@@ -4,6 +4,7 @@ from collections import defaultdict, Counter
 
 class AlfagoldTokenizer:
     def __init__(self):
+        # Mapeia bytes para caracteres unicode seguros
         self.byte_encoder = self.bytes_to_unicode()
         self.byte_decoder = {v: k for k, v in self.byte_encoder.items()}
         
@@ -11,9 +12,14 @@ class AlfagoldTokenizer:
         self.inverse_vocab = {} 
         self.bpe_ranks = {}
         self.cache = {}
+        
+        # Estado inicial
         self.vocab_size = 0
 
     def bytes_to_unicode(self):
+        """
+        Cria um mapa de bytes para caracteres unicode imprimíveis.
+        """
         bs = list(range(ord("!"), ord("~")+1)) + list(range(ord("¡"), ord("¬")+1)) + list(range(ord("®"), ord("ÿ")+1))
         cs = bs[:]
         n = 0
@@ -26,6 +32,7 @@ class AlfagoldTokenizer:
         return dict(zip(bs, cs))
 
     def get_stats(self, vocab):
+        """Conta a frequência de pares de símbolos adjacentes."""
         pairs = defaultdict(int)
         for word, freq in vocab.items():
             symbols = word.split()
@@ -34,6 +41,7 @@ class AlfagoldTokenizer:
         return pairs
 
     def merge_vocab(self, pair, v_in):
+        """Mescla o par mais frequente em todo o vocabulário."""
         v_out = {}
         bigram = re.escape(' '.join(pair))
         p = re.compile(r'(?<!\S)' + bigram + r'(?!\S)')
@@ -45,13 +53,15 @@ class AlfagoldTokenizer:
     def train(self, text, vocab_size=1000):
         print(f"   🔨 [BPE] Treinando Tokenizer (Alvo: {vocab_size})...")
         tokens_raw = re.findall(r"\w+|[^\w\s]", text, re.UNICODE)
+        
+        # Conta frequência
         vocab = Counter()
         for token in tokens_raw:
             chars = " ".join([self.byte_encoder[b] for b in token.encode('utf-8')])
             vocab[chars] += 1
 
         self.vocab_size = vocab_size
-        num_merges = max(0, vocab_size - 260)
+        num_merges = max(0, vocab_size - 300) 
         
         for i in range(num_merges):
             pairs = self.get_stats(vocab)
@@ -60,28 +70,35 @@ class AlfagoldTokenizer:
             self.bpe_ranks[best] = i
             vocab = self.merge_vocab(best, vocab)
 
-        print("   🔨 [BPE] Mapeando IDs...")
+        print("   🔨 [BPE] Mapeando IDs Únicos...")
+        
+        # [FIX] Reinicia os dicionários para garantir limpeza
+        self.vocab = {}
+        self.inverse_vocab = {}
         current_id = 0
+        
+        # 1. Bytes Base (0-255)
         for b in self.byte_encoder.values():
             self.vocab[b] = current_id
             self.inverse_vocab[current_id] = b
             current_id += 1
             
-        for word in vocab.keys():
+        # 2. Tokens Aprendidos (Merges)
+        for word in sorted(vocab.keys()):
             token = word.replace(' ', '')
             if token not in self.vocab:
                 self.vocab[token] = current_id
                 self.inverse_vocab[current_id] = token
                 current_id += 1
                 
-        # [CRÍTICO] Garante que tokens especiais existam
+        # 3. Tokens Especiais
         for special in ["<UNK>", "<PAD>", "ENDMARKER"]:
             if special not in self.vocab:
                 self.vocab[special] = current_id
                 self.inverse_vocab[current_id] = special
                 current_id += 1
         
-        print(f"   ✅ [BPE] Concluído. Vocab: {len(self.vocab)}")
+        print(f"   ✅ [BPE] Concluído. Vocab Final: {len(self.vocab)} (Max ID: {current_id-1})")
 
     def bpe(self, token):
         if token in self.cache: return self.cache[token]
@@ -120,15 +137,12 @@ class AlfagoldTokenizer:
     def encode(self, text):
         tokens_raw = re.findall(r"\w+|[^\w\s]", text, re.UNICODE)
         ids = []
-        
-        # [FIX] Define um ID de fallback seguro (0 se UNK não existir)
         unk_id = self.vocab.get("<UNK>", 0)
         
         for token in tokens_raw:
             if not token: continue
             bpe_tokens = self.bpe(token).split(' ')
             for t in bpe_tokens:
-                # [FIX] Usa get com default para garantir que nunca retorne None
                 token_id = self.vocab.get(t, unk_id)
                 ids.append(token_id)
         return ids

@@ -1,55 +1,99 @@
 # doxoade/neural/logic.py
-from .patterns import match_pattern
+
+"""
+Neuro-Symbolic Logic Monitor v19.0 (Strict Args).
+"""
 
 class ArquitetoLogico:
     def __init__(self):
-        self.history = [] # Memória de curto prazo dos tokens
-        self.suggestion = None
+        self.memoria_variaveis = set()
+        self.pilha_parenteses = 0 
+        self.estado = "INICIO" 
+        self.ultimo_token = ""
+        self.assinatura_concluida = False
+        
+        self.pontuacao = ["(", ")", ":", ",", "."]
+        self.keywords = ["def", "return", "if", "else", "with", "open", "as", "pass", "import"]
         
     def reset(self):
-        self.history = []
-        self.suggestion = None
-
-    def set_constraints(self, min_args=0):
-        pass # Não usado nesta versão focada em padrão
+        self.__init__()
 
     def observar(self, token):
         token = token.strip()
         if not token: return
-        self.history.append(token)
         
-        # Limita histórico para não estourar memória (contexto local)
-        if len(self.history) > 20:
-            self.history.pop(0)
+        # Atualiza estado baseado em keywords
+        if token == "def": 
+            self.estado = "NOME"
+            self.assinatura_concluida = False
+        
+        # Processa caracteres estruturais
+        for char in token:
+            if char == "(": 
+                self.pilha_parenteses += 1
+                if self.estado in ["NOME", "ARGS_PRE"]: self.estado = "ARGS"
+            elif char == ")": 
+                if self.pilha_parenteses > 0: self.pilha_parenteses -= 1
+                if self.pilha_parenteses == 0 and self.estado == "ARGS": 
+                    self.estado = "TRANSICAO" 
+            elif char == ":": 
+                if self.estado == "TRANSICAO": 
+                    self.estado = "CORPO"
+                    self.assinatura_concluida = True
+
+        self.ultimo_token = token
 
     def validar(self, token):
-        # A validação agora é proativa via sugerir_correcao
-        # Se houver uma sugestão forte do padrão, bloqueamos qualquer outra coisa
-        expected = match_pattern(self.history)
-        
-        if expected:
-            # Se o padrão exige um token estrutural específico (ex: ':', '(', 'as')
-            if expected not in ["<ID>", "<ARGS>", "<STR>", "<EXPR>"]:
-                # Se o token atual não contém o esperado
-                if expected not in token:
-                    return False, f"Quebra de Padrão: Esperava '{expected}'"
-        
+        token = token.strip()
+        if not token: return True, "Espaço"
+
+        # 1. Proteção de NOME
+        if self.estado == "NOME":
+            # Aceita identificador ou '(' colado
+            if not token.isidentifier() and "(" not in token:
+                return False, "Nome inválido"
+            if any(c in ":.," for c in token):
+                return False, "Pontuação no nome"
+
+        # 2. Proteção de ARGS (Anti-Gagueira)
+        if self.estado == "ARGS":
+            # Proíbe keywords
+            if token in self.keywords: return False, "Keyword em argumento"
+            
+            # Se o último foi uma variável, EXIGE separador
+            last_was_var = self.ultimo_token.isidentifier() and self.ultimo_token not in self.keywords
+            
+            # Se o token atual é outra variável (e não tem virgula antes)
+            if last_was_var:
+                if token.isidentifier():
+                    return False, "BLOQUEIO: Variável duplicada (Esperando ',' ou ')')"
+                if token not in [",", ")"]:
+                    return False, "Esperando separador"
+
+        # 3. Proteção de Transição
+        if self.estado == "TRANSICAO":
+            if ":" not in token: return False, "Esperando ':'"
+
+        # 4. Proteção de Corpo
+        if self.estado == "CORPO":
+            if self.ultimo_token == ":" or self.ultimo_token.endswith(":"):
+                if token in [".", ",", ")", "]", "}"] or token == "(":
+                     return False, "Início de bloco inválido"
+
         return True, "OK"
 
     def sugerir_correcao(self):
-        """
-        Usa o Sistema de Espelho para prever o próximo token estrutural.
-        """
-        expected = match_pattern(self.history)
+        # Intervenções de Resgate
+        if self.estado == "ARGS_PRE": return "("
+        if self.estado == "TRANSICAO": return ":"
         
-        if expected:
-            # Se o próximo é um token fixo (não genérico), sugere ele!
-            if expected not in ["<ID>", "<ARGS>", "<STR>", "<EXPR>"]:
-                return expected
+        # Se travou no loop de argumentos
+        if self.estado == "ARGS":
+            # Se acabou de escrever uma var, fecha ou vírgula
+            if self.ultimo_token.isidentifier() and self.ultimo_token not in self.keywords:
+                return ")" # Fecha para sair do loop
             
-            # Se for genérico, podemos dar uma dica (opcional, mas o modelo gera bem nomes)
-            if expected == "<ARGS>" and self.history[-1] == "(":
-                # Se acabou de abrir parenteses, não sugere nada, deixa gerar var
-                pass
-                
+        if self.estado == "CORPO" and (self.ultimo_token == ":" or self.ultimo_token.endswith(":")):
+            return "with" 
+            
         return None
