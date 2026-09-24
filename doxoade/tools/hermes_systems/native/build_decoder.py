@@ -25,22 +25,12 @@ def find_python_lib():
         return Path(lib_dir) / lib_name
     return None
 
-def find_lzma():
-    """Encontra a biblioteca LZMA"""
-    # No Windows com w64devkit, geralmente está em /lib ou /usr/lib
-    search_paths = [
-        Path("C:/w64devkit/lib"),
-        Path("C:/w64devkit/x86_64-w64-mingw32/lib"),
-        Path("/usr/lib"),
-        Path("/usr/local/lib"),
-    ]
-    
-    for path in search_paths:
-        if path.exists():
-            # Procura por liblzma.a ou lzma.lib
-            for lib_file in path.glob("*lzma*"):
-                if lib_file.suffix in ['.a', '.lib']:
-                    return path
+def find_lzma() -> Optional[Path]:
+    """Encontra a biblioteca LZMA de forma portátil através do subsistema Toolchain."""
+    from doxoade.tools.toolchain import find_system_library
+    lib_path = find_system_library("lzma")
+    if lib_path:
+        return lib_path.parent
     return None
 
 def build_decoder():

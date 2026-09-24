@@ -40,60 +40,122 @@ def get_source_snippet(file_path: Path, line_no: int, radius: int = 2) -> List[T
     except Exception:
         return []
 
-def resolve_thread_origin(raw_id: str, mode: str = "test") -> Tuple[str, Optional[Path], int]:
-    """Resolve o template e linha reais de uma thread inspecionando diretamente os banners do init.lua."""
+# ═════════════════════════════════════════════════════════════════════
+# 🧩 CHRONOS SOURCE MAP & SNIPPET RESOLVER (PRODENOV V3.0)
+# ═════════════════════════════════════════════════════════════════════
+_UNIFIED_BUFFER_CACHE: list[str] | None = None
+
+def get_unified_buffer_lines() -> list[str]:
+    """Gera ou recupera do cache o buffer unificado soberano em memória (< 2ms)."""
+    global _UNIFIED_BUFFER_CACHE
+    if _UNIFIED_BUFFER_CACHE is not None:
+        return _UNIFIED_BUFFER_CACHE
+    try:
+        from doxoade.commands.lite_xl_systems.lite_xl_init_builder import LiteXLInitBuilder
+        unified_text = LiteXLInitBuilder.generate_sovereign_init()
+        _UNIFIED_BUFFER_CACHE = unified_text.splitlines()
+        return _UNIFIED_BUFFER_CACHE
+    except Exception:
+        return []
+
+# ═════════════════════════════════════════════════════════════════════
+# 🧩 CHRONOS SOURCE MAP & SNIPPET RESOLVER SOBERANO (PRODENOV V3.0)
+# ═════════════════════════════════════════════════════════════════════
+_TEMPLATE_MAP_CACHE = None
+
+def _get_template_line_map() -> List[Tuple[int, int, str, Path]]:
+    """
+    Mapeia em memória (< 2ms) a faixa de linhas de cada um dos 37 templates
+    dentro do init.lua consolidado.
+    Retorna: [(linha_inicio, linha_fim, nome_template, path_arquivo)]
+    """
+    global _TEMPLATE_MAP_CACHE
+    if _TEMPLATE_MAP_CACHE is not None:
+        return _TEMPLATE_MAP_CACHE
+
+    try:
+        from doxoade.commands.lite_xl_systems.lite_xl_paths import LiteXLPaths
+        from doxoade.commands.lite_xl_systems.lite_xl_init_builder import LiteXLInitBuilder
+
+        # Gera o buffer idêntico ao do boot em RAM
+        unified_text = LiteXLInitBuilder.generate_sovereign_init()
+        lines = unified_text.splitlines()
+        template_dir = LiteXLPaths.get_template_dir()
+
+        mapping = []
+        current_name = None
+        current_start = 1
+
+        for idx, line in enumerate(lines, start=1):
+            m_start = re.match(r"--\s*>>>\s*\[TEMPLATE:\s*(.+?)\]\s*>>>", line)
+            if m_start:
+                current_name = m_start.group(1).strip()
+                current_start = idx + 2  # Salta o banner e a chamada _doxoade_safe_boot
+            elif re.match(r"--\s*<<<\s*\[END\s+TEMPLATE:\s*(.+?)\]\s*<<<", line):
+                if current_name:
+                    t_path = template_dir / current_name
+                    mapping.append((current_start, idx - 1, current_name, t_path))
+                    current_name = None
+
+        _TEMPLATE_MAP_CACHE = mapping
+        return _TEMPLATE_MAP_CACHE
+    except Exception:
+        return []
+
+
+def resolve_thread_origin(raw_id: str, mode: str = "test") -> Tuple[str, Optional[Path], int, str]:
+    """
+    Resolve qualquer ID ('tmp2678vzvm.lua:L5826', 'init.lua:L1200' ou 'core_kernel:L285')
+    para o template real, linha relativa e trecho de código exato.
+    Retorna: (label_formatado, caminho_template, linha_relativa, snippet_codigo)
+    """
     import re
-    from pathlib import Path
-    from doxoade.commands.lite_xl_systems.engine_lite_xl import LiteXLEngine
     from doxoade.commands.lite_xl_systems.lite_xl_paths import LiteXLPaths
 
-    m = re.match(r"^(.+?):L(\d+)$", raw_id)
+    m = re.search(r"^(.+?):L?(\d+)$", raw_id)
     if not m:
-        return raw_id, None, 0
+        return raw_id, None, 0, ""
 
     raw_file, raw_line = m.group(1), int(m.group(2))
     template_dir = LiteXLPaths.get_template_dir()
-    if raw_file.startswith("core_kernel") or "core_kernel" in raw_id:
-        return "⚡ Kernel Lite XL (Event Loop)", None, raw_line
-    # 1. Se já for um arquivo .lua direto fora do init.lua
-    if not raw_file.endswith("init.lua"):
+
+    # 1. Trata o Kernel nativo do Lite XL
+    if "core_kernel" in raw_id or "core/init.lua" in raw_file:
+        return f"core_kernel:L{raw_line}", None, raw_line, "loop nativo de eventos e IPC do Lite XL (core.step)"
+
+    # 2. Se já for um arquivo .lua avulso no disco
+    if not (raw_file.endswith("init.lua") or raw_file.startswith("tmp") or "temp" in raw_file.lower()):
         t_path = template_dir / raw_file
         if t_path.exists():
-            return raw_file, t_path, raw_line
-        return raw_file, None, raw_line
+            snips = get_source_snippet(t_path, raw_line, radius=0)
+            code_str = snips[0][2].strip() if snips else ""
+            return f"{raw_file}:L{raw_line}", t_path, raw_line, code_str
 
-    # 2. Se for init.lua, resolve inspecionando o init.lua ativo na pasta de deploy
-    try:
-        user_dir = Path(LiteXLEngine.get_user_dir())
-        target_init = (user_dir / ".doxoade" / "test_deploy" / "init.lua") if mode == "test" else (user_dir / "init.lua")
+    # 3. Mapeamento Reverso no Source Map em Memória
+    mapping = _get_template_line_map()
+    for start_l, end_l, t_name, t_path in mapping:
+        if start_l <= raw_line <= (end_l + 1):
+            rel_line = max(1, raw_line - start_l + 1)
+            snippet = ""
+            if t_path.exists():
+                try:
+                    t_lines = t_path.read_text(encoding="utf-8", errors="replace").splitlines()
+                    if 1 <= rel_line <= len(t_lines):
+                        snippet = t_lines[rel_line - 1].strip()
+                        # Se for linha vazia ou 'end', busca a linha de contexto anterior
+                        if snippet in ("", "end", "end)", "}") and rel_line > 1:
+                            for off in [-1, 1, -2, 2]:
+                                target_idx = rel_line - 1 + off
+                                if 0 <= target_idx < len(t_lines) and t_lines[target_idx].strip():
+                                    snippet = t_lines[target_idx].strip()
+                                    break
+                except Exception:
+                    pass
 
-        if target_init.exists():
-            lines = target_init.read_text(encoding="utf-8", errors="replace").splitlines()
-            current_template = None
-            template_start = 0
+            label = f"{t_name}:L{rel_line}"
+            return label, t_path, rel_line, snippet[:75]
 
-            for idx, line in enumerate(lines, start=1):
-                m_start = re.match(r"--\s*>>>\s*\[TEMPLATE:\s*(.+?)\]\s*>>>", line)
-                if m_start:
-                    current_template = m_start.group(1).strip()
-                    template_start = idx
-                elif re.match(r"--\s*<<<\s*\[END\s+TEMPLATE:\s*(.+?)\]\s*<<<", line):
-                    if idx >= raw_line and current_template:
-                        break
-
-                if idx == raw_line and current_template:
-                    rel_line = max(1, raw_line - template_start)
-                    t_path = template_dir / current_template
-                    return current_template, (t_path if t_path.exists() else None), rel_line
-
-            # Se a linha for anterior a qualquer template, pertence ao header
-            if raw_line < 50:
-                h_path = template_dir / "00_header_and_logger.lua"
-                return "00_header_and_logger.lua", (h_path if h_path.exists() else None), raw_line
-    except Exception:
-        pass
-
-    return raw_file, None, raw_line
+    return raw_id, None, raw_line, ""
 
 # =============================================================================
 # 🧠 CHRONOS ADVISOR — MOTOR DE TOMADA DE DECISÃO BASEADA EM EVIDÊNCIAS
@@ -355,6 +417,50 @@ class ProfilerEngine:
     """Analisador de Telemetria e Hotspots do Lite XL."""
 
     @staticmethod
+    def _resolve_thread_label(raw_id: str) -> tuple[str, str]:
+        """
+        Converte 'tmp2678vzvm.lua:L5826' ou 'init.lua:L5826' no nome real do template
+        e extrai o snippet de código fonte da linha.
+        Retorna: (label_formatado, snippet_de_codigo)
+        """
+        import re
+        from pathlib import Path
+
+        # Extrai nome do arquivo e linha (ex: tmp...lua e 5826)
+        m = re.search(r"([^/\\]+?\.lua):L?(\d+)", raw_id)
+        if not m:
+            return raw_id, ""
+
+        file_name, line_str = m.group(1), m.group(2)
+        line_no = int(line_str)
+
+        # Se for o kernel nativo do Lite XL
+        if "core_kernel" in file_name or "core/init.lua" in file_name:
+            return f"core_kernel:L{line_no}", "loop principal de eventos e IPC do Lite XL"
+
+        try:
+            from doxoade.commands.lite_xl_systems.typhon_doxly.doxly_khonsu_gate import DoxlyKhonsuGate
+            target_path, rel_line, t_name = DoxlyKhonsuGate.resolve_unified_trace(file_name, line_no)
+
+            snippet = ""
+            if target_path and target_path.exists():
+                lines = target_path.read_text(encoding="utf-8", errors="replace").splitlines()
+                if 1 <= rel_line <= len(lines):
+                    snippet = lines[rel_line - 1].strip()
+                    # Se for linha vazia ou fechamento, busca contexto próximo
+                    if snippet in ("", "end", "end)", "}"):
+                        for offset in [-1, 1, -2, 2]:
+                            idx = rel_line - 1 + offset
+                            if 0 <= idx < len(lines) and lines[idx].strip():
+                                snippet = lines[idx].strip()
+                                break
+
+            label = f"{t_name}:L{rel_line}"
+            return label, snippet[:75]
+        except Exception:
+            return raw_id, ""
+
+    @staticmethod
     def get_telemetry_file(user_dir: Optional[Path] = None) -> Path:
         if user_dir is None:
             user_dir = Path.home() / ".config" / "lite-xl"
@@ -603,8 +709,13 @@ class ProfilerEngine:
             gc_rate_kbs = live_data.get("gc", {}).get("growth_rate_kbs", live_data.get("gc_growth_rate_kbs", 0.0))
 
             fps_col = Fore.GREEN if fps >= 55 else (Fore.YELLOW if fps >= 30 else Fore.RED)
-            print(f"  {Fore.WHITE}Taxa de Quadros:{Fore.RESET} {fps_col}{fps:.1f} FPS{Fore.RESET} "
-                  f"| {Fore.WHITE}Latência:{Fore.RESET} P50: {p50:.2f}ms • P95: {p95:.2f}ms • P99: {p99:.2f}ms • Jitter: {jitter:.2f}ms")
+            active_fps = round(1000.0 / max(1.0, p50), 1) if p50 > 0 else 60.0
+            active_col = Fore.GREEN if active_fps >= 30 else (Fore.YELLOW if active_fps >= 15 else Fore.RED)
+
+            status_note = f"{Fore.GREEN}[Em Uso]{Fore.RESET}" if fps > 5 else f"{Fore.LIGHTBLACK_EX}[Ocioso / Repouso]{Fore.RESET}"
+
+            print(f"  {Fore.WHITE}Velocidade Interativa:{Fore.RESET} {active_col}{active_fps:.1f} FPS{Fore.RESET} ({status_note}) "
+                  f"| {Fore.WHITE}Latência:{Fore.RESET} P50: {p50:.2f}ms • P95: {p95:.2f}ms • Jitter: {jitter:.2f}ms")
             print(f"  {Fore.WHITE}Ciclo do Loop   :{Fore.RESET} Lógica/IPC: {Fore.CYAN}{step_logic_ms:.2f}ms{Fore.RESET} "
                   f"| Render/SDL2: {Fore.CYAN}{draw_ms:.2f}ms{Fore.RESET} | Total: {step_total_ms:.2f}ms")
             print(f"  {Fore.WHITE}Memória Lua (GC):{Fore.RESET} {gc_mem_kb / 1024.0:.2f} MB "
@@ -622,50 +733,65 @@ class ProfilerEngine:
                     print(f"    ├─ Barra de Status (HUD)    : {Fore.YELLOW}{subs.get('status_ms', 0.0):.2f}ms{Fore.RESET}")
                     print(f"    └─ GPU / Swap de Buffers    : {Fore.YELLOW}{subs.get('rencache_ms', subs.get('rencache_avg_ms', 0)):.2f}ms{Fore.RESET}\n")
 
-            # 6. Threads e Corrotinas Ativas
-            if show_threads:
-                threads = live_data.get("threads", live_data.get("active_threads", []))
-                if threads:
-                    print(f"  {Fore.CYAN}■ CORROTINAS / THREADS ATIVAS (Consumo Acumulado):{Fore.RESET}")
-                    if isinstance(threads, list):
-                        sorted_th = sorted(threads, key=lambda x: x.get("cpu_ms", x.get("total_ms", 0)), reverse=True)
-                        # Exibe o ranking de threads
-                        top_culprit_thread = sorted_th[0] if sorted_th else None
+            # 🔬 RAIO-X FORENSE DA GPU & FILLRATE (DOXLY V22.0)
+            gpu_data = live_data.get("gpu", {})
+            if gpu_data:
+                r_total = gpu_data.get("rects_total", 0)
+                r_solid = gpu_data.get("rects_solid", 0)
+                r_alpha = gpu_data.get("rects_alpha", 0)
+                px_mp = gpu_data.get("pixels_mp", 0.0)
+                txt_calls = gpu_data.get("text_calls", 0)
+                chars = gpu_data.get("chars_drawn", 0)
+                swap_hw = gpu_data.get("swap_ms", 0.0)
 
-                        for idx, st in enumerate(sorted_th[:6]):
-                            tid = st.get("id", "thread")
-                            total_ms = st.get("cpu_ms", st.get("total_ms", 0))
-                            calls = st.get("calls", 0)
-                            peak = st.get("peak_ms", st.get("max_ms", 0))
-                            
-                            # Resolve o nome real do template
-                            t_name, t_path, rel_line = resolve_thread_origin(tid, mode=mode)
-                            display_id = f"{t_name}:L{rel_line}" if t_path else tid
+                alpha_warn = Fore.RED if r_alpha > 50 else Fore.GREEN
+                print(f"  {Fore.CYAN}■ RAIO-X FORENSE DA GPU & FILLRATE (Por Frame):{Fore.RESET}")
+                print(f"    ├─ Retângulos no Frame     : {r_total} (Sólidos: {Fore.GREEN}{r_solid}{Fore.RESET} | Translúcidos: {alpha_warn}{r_alpha}{Fore.RESET})")
+                print(f"    ├─ Carga de Texto / Glifos : {txt_calls} chamadas ({chars} caracteres)")
+                print(f"    ├─ Fillrate / Overdraw     : {Fore.YELLOW}{px_mp:.2f} MPx/frame{Fore.RESET}")
+                print(f"    └─ Swap de Hardware Real   : {Fore.YELLOW}{swap_hw:.2f} ms{Fore.RESET} (Espera de V-Sync / SDL_RenderPresent)\n")
 
-                            print(f"    • {Fore.WHITE}{display_id:<34}{Fore.RESET} "
-                                f"CPU: {Fore.YELLOW}{total_ms:6.2f}ms{Fore.RESET} "
-                                f"({calls:>3} calls | pico: {Fore.RED if peak > 15 else Fore.YELLOW}{peak:5.2f}ms{Fore.RESET})")
 
-                        # 🧩 CHRONOS SNIPPET SOLVER: Imprime o código-fonte da thread número 1
-                        if top_culprit_thread:
-                            top_id = top_culprit_thread.get("id", "")
-                            t_name, t_path, rel_line = resolve_thread_origin(top_id, mode=mode)
-                            if t_path and t_path.exists() and rel_line > 0:
-                                snippets = get_source_snippet(t_path, rel_line, radius=2)
-                                if snippets:
-                                    print(f"\n      {Fore.CYAN}┌─ [SNIPPET SOLVER] 📄 {t_name}:{rel_line}{Fore.RESET}")
-                                    for ln, is_target, code in snippets:
-                                        prefix = f"{Fore.RED} >> {Fore.RESET}" if is_target else "    "
-                                        num_col = f"{Fore.YELLOW}{ln:4d} |{Fore.RESET}"
-                                        print(f"      {prefix}{num_col} {code}")
-                                    print(f"      {Fore.CYAN}└{'─' * 55}{Fore.RESET}\n")
-                    elif isinstance(threads, dict):
-                        sorted_th = sorted(threads.items(), key=lambda x: x[1].get("total_ms", 0), reverse=True)
-                        for tid, st in sorted_th[:8]:
-                            print(f"    • {Fore.WHITE}{tid:<32}{Fore.RESET} "
-                                  f"CPU: {Fore.YELLOW}{st.get('total_ms', 0):.2f}ms{Fore.RESET} "
-                                  f"({st.get('calls', 0)} calls | pico: {st.get('max_ms', 0):.2f}ms)")
-                    print()
+            # 6. Threads e Corrotinas Ativas (Unificado com Snippets e Source Map)
+            # 6. Threads e Corrotinas Ativas (Com Source Map e Snippets Reais)
+            threads = live_data.get("thread_bottlenecks") or live_data.get("threads") or live_data.get("active_threads") or []
+            print(f"  {Fore.MAGENTA}■ CORROTINAS / THREADS ATIVAS (Consumo Acumulado):{Fore.RESET}")
+
+            if isinstance(threads, dict):
+                threads = [{"id": k, "cpu_ms": v.get("total_ms", 0), "calls": v.get("calls", 0), "peak_ms": v.get("max_ms", 0)} for k, v in threads.items()]
+
+            if not threads:
+                print(f"    {Fore.LIGHTBLACK_EX}Nenhuma corrotina ativa registrada.{Fore.RESET}\n")
+            else:
+                sorted_th = sorted(threads, key=lambda x: x.get("cpu_ms", x.get("total_ms", 0.0)), reverse=True)
+                top_culprit = sorted_th[0] if sorted_th else None
+
+                for st in sorted_th[:8]:
+                    tid = st.get("id", "thread")
+                    total_ms = st.get("cpu_ms", st.get("total_ms", 0.0))
+                    calls = st.get("calls", 0)
+                    peak = st.get("peak_ms", st.get("max_ms", 0.0))
+
+                    label, t_path, rel_line, snippet = resolve_thread_origin(tid, mode=mode)
+                    peak_col = Fore.RED if peak > 10 else Fore.YELLOW
+
+                    print(f"    • {Fore.CYAN}{label:<35}{Fore.RESET} CPU: {Fore.YELLOW}{total_ms:6.2f}ms{Fore.RESET} ({calls:4d} calls | pico: {peak_col}{peak:5.2f}ms{Fore.RESET})")
+                    if snippet:
+                        print(f"      {Fore.LIGHTBLACK_EX}↳ Código: {Fore.WHITE}{snippet}{Fore.RESET}")
+
+                # 🧩 Caixa de Snippet da Maior Ofensora (#1)
+                if top_culprit:
+                    t_label, t_path, rel_l, _ = resolve_thread_origin(top_culprit.get("id", ""), mode=mode)
+                    if t_path and t_path.exists() and rel_l > 0:
+                        snippets = get_source_snippet(t_path, rel_l, radius=2)
+                        if snippets:
+                            print(f"\n      {Fore.CYAN}┌─ [CHRONOS SNIPPET SOLVER] 📄 {t_label}{Fore.RESET}")
+                            for ln, is_target, code in snippets:
+                                prefix = f"{Fore.RED} >> {Fore.RESET}" if is_target else "    "
+                                num_col = f"{Fore.YELLOW}{ln:4d} |{Fore.RESET}"
+                                print(f"      {prefix}{num_col} {code}")
+                            print(f"      {Fore.CYAN}└{'─' * 60}{Fore.RESET}")
+                print()
         else:
             print(f"  {Fore.YELLOW}⚠ Telemetria de runtime pendente (abra o editor para capturar).{Fore.RESET}\n")
 
@@ -690,10 +816,17 @@ class ProfilerEngine:
             print(f"    {'─' * 82}")
             for s in timeseries[-6:]:
                 t_str = time.strftime("%H:%M:%S", time.localtime(s.get("ts", time.time())))
-                top_th = f"{s.get('top_thread', 'none')} ({s.get('top_cpu', 0.0):.1f}ms)"
+                
+                # Resolve o nome da thread no histórico usando 's'
+                raw_top = s.get("top_thread", "none")
+                resolved_top, _, _, _ = resolve_thread_origin(raw_top, mode=mode)
+                if len(resolved_top) > 20:
+                    resolved_top = resolved_top[:20]
+                top_th = f"{resolved_top} ({s.get('top_cpu', s.get('top_thread_ms', 0.0)):.1f}ms)"
+
                 print(f"    {t_str:<10} {s.get('fps', 60.0):<6.1f} {s.get('p95', 0.0):<9.2f} "
-                      f"{s.get('step_ms', 0.0):<9.2f} {s.get('draw_ms', 0.0):<9.2f} "
-                      f"{s.get('gc_kb', 0.0) / 1024.0:<10.2f} {top_th[:25]:<25}")
+                      f"{s.get('step_logic_ms', s.get('step_ms', 0.0)):<9.2f} {s.get('draw_ms', 0.0):<9.2f} "
+                      f"{s.get('gc_kb', 0.0) / 1024.0:<10.2f} {top_th:<25}")
             print()
 
         # 8. Ranking de Inicialização (Boot Telemetry)

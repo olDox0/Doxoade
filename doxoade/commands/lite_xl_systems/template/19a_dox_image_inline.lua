@@ -13,6 +13,9 @@ local keymap = require "core.keymap"
 local DocView = require "core.docview"
 local rencache = rawget(_G, "rencache") or (pcall(require, "core.rencache") and require("core.rencache") or nil)
 local native_renderer = rawget(_G, "renderer") or (pcall(require, "renderer") and require("renderer") or nil)
+-- ═══ INTEGRAÇÃO COM BATCH RENDERER (Culling + Batch) ═══
+local BatchRenderer = rawget(_G, "BatchRenderer")
+local _batch_enabled = (BatchRenderer ~= nil)
 
 -- =============================================================================
 -- CONFIGURAÇÕES E ESTADO
@@ -217,17 +220,33 @@ local function load_rle_binary(path)
   if not f then return nil end
   local data = f:read("*a") or ""
   f:close()
-  if #data < 21 or data:sub(1, 7) ~= "DOXRLE1" then return nil end
+
+  if #data < 20 then return nil end
+  local magic = data:sub(1, 7)
+  if magic ~= "DOXRLE1" and magic ~= "DOXRLE2" then return nil end
+
   local ok, ver, gw, gh, ow, oh, count = pcall(string.unpack, "<BHHHHI", data, 8)
-  if not ok or ver ~= 1 or not count or count > 350000 then return nil end
+  if not ok or not count or count > 350000 then return nil end
+
   local rects = {}
   local off = 21
-  for i = 1, count do
-    local ok2, rx, ry, rw, r, g, b = pcall(string.unpack, "<HHHBBB", data, off)
-    if not ok2 or not rx then break end
-    off = off + 9
-    rects[i] = { x = rx, y = ry, w = rw, h = 1, color = { r, g, b, 255 } }
+
+  if magic == "DOXRLE1" or ver == 1 then
+    for i = 1, count do
+      local ok2, rx, ry, rw, r, g, b = pcall(string.unpack, "<HHHBBB", data, off)
+      if not ok2 or not rx then break end
+      off = off + 9
+      rects[i] = { x = rx, y = ry, w = rw, h = 1, color = { r, g, b, 255 } }
+    end
+  elseif magic == "DOXRLE2" or ver == 2 then
+    for i = 1, count do
+      local ok2, rx, ry, rw, rh, r, g, b = pcall(string.unpack, "<HHHHBBB", data, off)
+      if not ok2 or not rx then break end
+      off = off + 11
+      rects[i] = { x = rx, y = ry, w = rw, h = rh, color = { r, g, b, 255 } }
+    end
   end
+
   return { grid_w = gw, grid_h = gh, orig_w = ow, orig_h = oh, rects = rects }
 end
 
@@ -327,12 +346,12 @@ local function draw_toggle_arrow(view, line_idx, line_y, line_h, is_collapsed)
   }
 end
 
--- =============================================================================
--- RENDERIZAÇÃO DO CARD DE IMAGEM (overlay flutuante)
--- =============================================================================
-local function draw_image_card(view, line_idx, info, x, y, line_h)
+-- ═══════════════════════════════════════════════════════════════════
+-- 🖼️ FUNÇÃO DE DESENHO DO CARD DE IMAGEM (COM CULLING O(1) CORRETO)
+-- ═══════════════════════════════════════════════════════════════════
+local function draw_image_card(view, line_idx, info, line_y, line_h)
   if is_image_collapsed(line_idx) then return end
-  
+
   local info_fn = (info and info.filename) or "image.png"
   local meta = load_image_meta(info_fn)
   local font = view:get_font()
@@ -341,53 +360,63 @@ local function draw_image_card(view, line_idx, info, x, y, line_h)
   local card_w = math.max(260, math.min(max_available_w, 540))
   local card_h = CARD_HEIGHT
   local card_x = view.position.x + gw + CARD_MARGIN_X
-  local card_y = y + line_h + 2  -- Logo abaixo da linha do código
-  
+  local card_y = line_y + line_h + 2  -- Logo abaixo da linha de texto
+
+  -- ═══ CULLING O(1) REAL DE TELA ═══
+  -- Se o card está totalmente acima ou totalmente abaixo da janela visível, descarta em 0ms!
+  local screen_top = view.position.y
+  local screen_bottom = view.position.y + view.size.y
+  if (card_y + card_h) < screen_top or card_y > screen_bottom then
+    return
+  end
+
   -- Fundo do card
   draw_rect_safe(card_x - 1, card_y - 1, card_w + 2, card_h + 2, { 30, 30, 32, 255 })
   draw_rect_safe(card_x, card_y, card_w, card_h, style.background2 or { 24, 24, 27, 255 })
   draw_rect_safe(card_x, card_y, 3, card_h, style.accent or { 38, 188, 95, 255 })
-  
+
   -- Header
   local disp_w = tonumber(meta and meta.width) or 1920
   local disp_h = tonumber(meta and meta.height) or 1080
   local header_text = string.format("[IMG] %s (%dx%d)", tostring(info_fn), disp_w, disp_h)
   draw_text_safe(font, header_text, card_x + 10, card_y + 8, style.accent or { 38, 188, 95, 255 })
-  
+
   -- Botões
   local btn_copy_x = card_x + card_w - 120
   local btn_hd_x = card_x + card_w - 54
   local btn_y = card_y + 4
   local btn_h = 18
-  
+
   draw_rect_safe(btn_copy_x, btn_y, 60, btn_h, { 40, 40, 45, 255 })
   draw_text_safe(font, "[Copiar]", btn_copy_x + 4, btn_y + 1, { 220, 220, 220, 255 })
   draw_rect_safe(btn_hd_x, btn_y, 48, btn_h, { 40, 40, 45, 255 })
   draw_text_safe(font, "[HD]", btn_hd_x + 7, btn_y + 1, { 56, 189, 248, 255 })
-  
+
   -- Regiões interativas
   _card_interactive_regions[info.filename] = {
-    btn_copy = { x = btn_copy_x, y = btn_y, w = 30, h = btn_h, filename = info.filename },
-    btn_hd = { x = btn_hd_x, y = btn_y, w = 48, h = btn_h, filename = info.filename },
+    btn_copy = { x = btn_copy_x, y = btn_y, w = 60, h = btn_h, filename = info.filename },
+    btn_hd   = { x = btn_hd_x,   y = btn_y, w = 48, h = btn_h, filename = info.filename },
   }
-  
+
   -- Thumbnail box
   local thumb_box_x = card_x + 8
   local thumb_box_y = card_y + 26
   local thumb_box_w = card_w - 16
   local thumb_box_h = card_h - 32
-  
+
   draw_rect_safe(thumb_box_x, thumb_box_y, thumb_box_w, thumb_box_h, { 10, 10, 10, 255 })
-  
-  if meta.loaded and #meta.rects > 0 then
+
+  -- Desenho dos pixels da imagem
+  if meta and meta.loaded and meta.rects and #meta.rects > 0 then
     local scale = math.min(thumb_box_w / math.max(1, meta.grid_w), thumb_box_h / math.max(1, meta.grid_h))
     local rendered_w = meta.grid_w * scale
     local rendered_h = meta.grid_h * scale
     local offset_x = thumb_box_x + math.floor((thumb_box_w - rendered_w) / 2)
     local offset_y = thumb_box_y + math.floor((thumb_box_h - rendered_h) / 2)
-    
+
     safe_push_clip_rect(thumb_box_x, thumb_box_y, thumb_box_w, thumb_box_h)
-    for _, r in ipairs(meta.rects) do
+    for i = 1, #meta.rects do
+      local r = meta.rects[i]
       local rx = offset_x + (r.x * scale)
       local ry = offset_y + (r.y * scale)
       local rw = math.max(1, r.w * scale)
@@ -396,7 +425,7 @@ local function draw_image_card(view, line_idx, info, x, y, line_h)
     end
     safe_pop_clip_rect()
   else
-    draw_text_safe(font, "Carregando preview...", thumb_box_x + 10, thumb_box_y + 20, style.dim)
+    draw_text_safe(font, "Carregando preview ou thumbnail ausente...", thumb_box_x + 10, thumb_box_y + 20, style.dim)
   end
 end
 
@@ -449,7 +478,7 @@ if not rawget(_G, "_DOXOADE_IMAGE_INLINE_V63_HOOKED") then
           
           -- Desenha card apenas se EXPANDIDA
           if not is_collapsed then
-            draw_image_card(self, line_idx, info, text_x, line_y, line_h)
+            draw_image_card(self, line_idx, info, line_y, line_h)
           end
         end
       end

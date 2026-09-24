@@ -25,6 +25,10 @@ local PHANTO_CONFIG = {
   ndjson_file = "phanto_crisis.ndjson",
 }
 
+pcall(function()
+  collectgarbage("generational")
+end)
+
 local _phanto_ring = {}
 local _phanto_head = 1
 local _phanto_count = 0
@@ -487,6 +491,33 @@ function Node:add_view(view)
     if not view.is then view.is = function(self, class) return false end end
   end
   return original_node_add_view(self, view)
+end
+
+-- No RootView:on_mouse_moved:
+local orig_mouse_moved = RootView.on_mouse_moved
+function RootView:on_mouse_moved(...)
+  if rawget(_G, "Khonsu") and Khonsu.notify_user_activity then
+    Khonsu.notify_user_activity()
+  end
+  return orig_mouse_moved(self, ...)
+end
+
+-- No RootView:on_mouse_pressed:
+local orig_mouse_pressed = RootView.on_mouse_pressed
+function RootView:on_mouse_pressed(...)
+  if rawget(_G, "Khonsu") and Khonsu.notify_user_activity then
+    Khonsu.notify_user_activity()
+  end
+  return orig_mouse_pressed(self, ...)
+end
+
+-- No RootView:on_text_input:
+local orig_text_input = RootView.on_text_input
+function RootView:on_text_input(...)
+  if rawget(_G, "Khonsu") and Khonsu.notify_user_activity then
+    Khonsu.notify_user_activity()
+  end
+  return orig_text_input(self, ...)
 end
 
 -- =============================================================================

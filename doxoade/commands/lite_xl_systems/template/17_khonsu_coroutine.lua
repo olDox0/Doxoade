@@ -38,9 +38,8 @@ function Khonsu.notify_user_activity()
   Khonsu.last_user_activity = os.clock()
 end
 
-function Khonsu.is_user_active()
-  -- Usuário é considerado ativo por 0.35s após o último toque
-  return (os.clock() - Khonsu.last_user_activity) < 0.35
+function Khonsu.is_user_active(threshold_sec)
+  return (os.clock() - Khonsu.last_user_activity) < (threshold_sec or 0.8)
 end
 
 function Khonsu.get_adaptive_budget()
@@ -115,10 +114,15 @@ end
 if core and core.add_thread then
   core.add_thread(function()
     while true do
+      -- Se não há timers ativos, dorme por mais tempo (Sono Reativo)
       if next(Khonsu.debounce_timers) == nil then
-        coroutine.yield(0.25)  -- Sono profundo quando não há timers
+        -- Se o usuário está ativo, verifica a cada 0.1s. Se está inativo, dorme 0.5s.
+        local sleep_time = Khonsu.is_user_active() and 0.10 or 0.50
+        coroutine.yield(sleep_time)
       else
+        -- Se há timers, verifica a cada 0.02s para precisão
         coroutine.yield(0.02)
+        
         local now = os.clock()
         local expired = {}
         for id, timer in pairs(Khonsu.debounce_timers) do
@@ -127,6 +131,8 @@ if core and core.add_thread then
             Khonsu.debounce_timers[id] = nil
           end
         end
+        
+        -- Executa ações expiradas
         for i = 1, #expired do
           pcall(expired[i])
         end
@@ -140,3 +146,5 @@ if core.log then
 end
 
 return Khonsu
+
+

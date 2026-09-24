@@ -14,6 +14,7 @@ local keymap  = require "core.keymap"
 keymap.add {
   ["ctrl+alt+d"]       = "root:move-tab-to-opposite-panel",
   ["ctrl+alt+i"]       = "doxoade:toggle-indent-guides",
+  ["ctrl+alt+shift+n"] = "doxoade:note-hub-menu",
   ["ctrl+alt+shift+d"] = "root:move-following-tabs-to-opposite-panel",
   ["ctrl+alt+shift+f"] = "doxoade:global-project-search",
   ["ctrl+alt+shift+k"] = "doxoade:diagnose-live",

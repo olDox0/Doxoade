@@ -14,6 +14,7 @@ local command = require "core.command"
 local keymap = require "core.keymap"
 local Node = require "core.node"
 local DocView = require "core.docview"
+local Profiler
 
 local user_dir = USERDIR or "."
 local sep = PATHSEP or "/"
@@ -31,6 +32,83 @@ local TIMESERIES_MAX = 120
 local _timeseries_ring = {}
 local _timeseries_head = 1
 local _timeseries_count = 0
+
+-- ═════════════════════════════════════════════════════════════════
+-- 🔬 SONDA DE GPU & FILLRATE (PRODENOV CAPÍTULO 1 ZERO-STUTTER)
+-- ═════════════════════════════════════════════════════════════════
+local rencache = rawget(_G, "rencache") or (pcall(require, "core.rencache") and require("core.rencache") or nil)
+local native_renderer = rawget(_G, "renderer") or (pcall(require, "renderer") and require("renderer") or nil)
+
+local function get_active_profiler()
+  return rawget(_G, "_DOXOADE_PROFILER")
+end
+
+local function record_gpu_rect(x, y, w, h, color)
+  local prof = get_active_profiler()
+  if not prof or not prof.gpu_census then return end
+  local gc = prof.gpu_census
+  if color and color[4] and color[4] < 255 then
+    gc.rects_alpha = gc.rects_alpha + 1
+  else
+    gc.rects_solid = gc.rects_solid + 1
+  end
+  gc.pixels_drawn = gc.pixels_drawn + math.abs((w or 0) * (h or 0))
+end
+
+local function record_gpu_text(font, text)
+  local prof = get_active_profiler()
+  if not prof or not prof.gpu_census then return end
+  local gc = prof.gpu_census
+  gc.text_calls = gc.text_calls + 1
+  local text_str = tostring(text or "")
+  gc.chars_drawn = gc.chars_drawn + #text_str
+end
+
+if rencache and rencache.draw_rect then
+  local _orig_ren_rect = rencache.draw_rect
+  rencache.draw_rect = function(x, y, w, h, color)
+    record_gpu_rect(x, y, w, h, color)
+    return _orig_ren_rect(x, y, w, h, color)
+  end
+end
+
+if native_renderer and native_renderer.draw_rect then
+  local _orig_nat_rect = native_renderer.draw_rect
+  native_renderer.draw_rect = function(x, y, w, h, color)
+    record_gpu_rect(x, y, w, h, color)
+    return _orig_nat_rect(x, y, w, h, color)
+  end
+end
+
+if rencache and rencache.draw_text then
+  local _orig_ren_text = rencache.draw_text
+  rencache.draw_text = function(font, text, x, y, color)
+    record_gpu_text(font, text)
+    return _orig_ren_text(font, text, x, y, color)
+  end
+end
+
+if native_renderer and native_renderer.draw_text then
+  local _orig_nat_text = native_renderer.draw_text
+  native_renderer.draw_text = function(font, text, x, y, color)
+    record_gpu_text(font, text)
+    return _orig_nat_text(font, text, x, y, color)
+  end
+end
+
+-- Medição isolada do Swap de Hardware real (SDL_RenderPresent)
+if rencache and rencache.end_frame then
+  local _orig_end_frame = rencache.end_frame
+  rencache.end_frame = function(...)
+    local t_swap0 = os.clock()
+    local res = _orig_end_frame(...)
+    local prof = get_active_profiler()
+    if prof and prof.gpu_census then
+      prof.gpu_census.swap_hardware_ms = (os.clock() - t_swap0) * 1000.0
+    end
+    return res
+  end
+end
 
 -- =============================================================================
 -- 📈 SLAB PRE-ALLOCATED RING BUFFER (Pilar 3)
@@ -93,6 +171,23 @@ local Profiler = {
     avg_step_logic_ms = 0.0,
     avg_draw_ms = 0.0,
   },
+  gpu_census = {
+    rects_solid = 0,
+    rects_alpha = 0,
+    pixels_drawn = 0,
+    text_calls = 0,
+    chars_drawn = 0,
+    swap_hardware_ms = 0.0,
+  },
+  gpu_snapshot = {
+    rects_solid = 0,
+    rects_alpha = 0,
+    rects_total = 0,
+    pixels_mp = 0.0,
+    text_calls = 0,
+    chars_drawn = 0,
+    swap_ms = 0.0,
+  },
   frame_spikes = {},
   cmd_frequencies = {},
   thread_bottlenecks = {},
@@ -111,6 +206,12 @@ local Profiler = {
   boot_timestamp = os.date("%Y-%m-%d %H:%M:%S"),
   _last_subsystem_reset = os.clock(),
 }
+
+local _br_ref = nil
+pcall(function()
+    _br_ref = rawget(_G, "BatchRenderer")
+end)
+
 rawset(_G, "_DOXOADE_PROFILER", Profiler)
 
 local forensic_data = {
@@ -192,6 +293,17 @@ function core.error(...)
 
   if original_core_error then
     return original_core_error(...)
+  end
+end
+
+local _frame_text_ms = 0.0
+local original_draw_line_text = DocView.draw_line_text
+if original_draw_line_text then
+  DocView.draw_line_text = function(self, ...)
+    local t0 = os.clock()
+    local res = original_draw_line_text(self, ...)
+    _frame_text_ms = _frame_text_ms + ((os.clock() - t0) * 1000)
+    return res
   end
 end
 
@@ -294,23 +406,52 @@ end)
 
 local original_rootview_draw = RootView.draw
 function RootView:draw(...)
+  if _br_ref then
+    _br_ref.begin_frame(self.size and self.size.x or 1920, self.size and self.size.y or 1080)
+  end
+
   _frame_tabs_ms = 0.0
   _frame_body_ms = 0.0
+  _frame_text_ms = 0.0
   _frame_gutter_ms = 0.0
   _frame_tree_ms = 0.0
   _frame_status_ms = 0.0
+
+  -- 1. Zera contadores antes de começar a pintura do frame
+  local gc = Profiler.gpu_census
+  if gc then
+    gc.rects_solid = 0
+    gc.rects_alpha = 0
+    gc.pixels_drawn = 0
+    gc.text_calls = 0
+    gc.chars_drawn = 0
+  end
 
   local t0 = os.clock()
   original_rootview_draw(self, ...)
   local t_draw_total = (os.clock() - t0) * 1000
 
-  -- Decomposição de todos os componentes medidos
-  local measured = _frame_tabs_ms + _frame_body_ms + _frame_gutter_ms + _frame_tree_ms + _frame_status_ms
+  -- 2. 🟢 [PRODENOV CORREÇÃO] Salva o Snapshot no FINAL, após tudo ter sido desenhado!
+  if gc then
+    Profiler.gpu_snapshot = {
+      rects_solid = gc.rects_solid,
+      rects_alpha = gc.rects_alpha,
+      rects_total = gc.rects_solid + gc.rects_alpha,
+      pixels_mp = math.floor(((gc.pixels_drawn or 0) / 1000000.0) * 100) / 100,
+      text_calls = gc.text_calls,
+      chars_drawn = gc.chars_drawn,
+      swap_ms = math.floor((gc.swap_hardware_ms or 0) * 100) / 100,
+    }
+  end
+
+  -- 3. 🟢 [PRODENOV CORREÇÃO] Desconta o texto/fontes para isolar o Swap real da GPU
+  local measured = _frame_tabs_ms + _frame_body_ms + _frame_text_ms + _frame_gutter_ms + _frame_tree_ms + _frame_status_ms
   local frame_gpu = math.max(0, t_draw_total - measured)
 
-  -- Média móvel exponencial (EMA - 70/30) suave e contínua
+  -- Média móvel suave (EMA 70/30)
   Profiler.subsystems.tabs_ms = math.floor((Profiler.subsystems.tabs_ms * 0.7 + _frame_tabs_ms * 0.3) * 100) / 100
   Profiler.subsystems.body_ms = math.floor((Profiler.subsystems.body_ms * 0.7 + _frame_body_ms * 0.3) * 100) / 100
+  Profiler.subsystems.text_ms = math.floor(((Profiler.subsystems.text_ms or 0) * 0.7 + _frame_text_ms * 0.3) * 100) / 100
   Profiler.subsystems.gutter_ms = math.floor((Profiler.subsystems.gutter_ms * 0.7 + _frame_gutter_ms * 0.3) * 100) / 100
   Profiler.subsystems.tree_ms = math.floor((Profiler.subsystems.tree_ms * 0.7 + _frame_tree_ms * 0.3) * 100) / 100
   Profiler.subsystems.status_ms = math.floor((Profiler.subsystems.status_ms * 0.7 + _frame_status_ms * 0.3) * 100) / 100
@@ -323,22 +464,8 @@ function RootView:draw(...)
 
   table.insert(Profiler.frame_samples_1s, t_draw_total)
 
-  local target_fps = config.fps or 60
-  local frame_budget_ms = (1000.0 / target_fps) * 1.15
-  local now_clock = os.clock()
-
-  if t_draw_total > frame_budget_ms and (now_clock - (Profiler._last_spike_record or 0)) >= 1.0 then
-    Profiler._last_spike_record = now_clock
-    local active_name = (core.active_view and core.active_view.get_name and core.active_view:get_name()) or "workspace"
-    table.insert(Profiler.frame_spikes, {
-      timestamp = os.date("%H:%M:%S"),
-      duration_ms = math.floor(t_draw_total * 100) / 100,
-      active_file = active_name,
-      is_spike = true
-    })
-    if #Profiler.frame_spikes > 20 then
-      table.remove(Profiler.frame_spikes, 1)
-    end
+  if _br_ref then
+    _br_ref.flush()
   end
 end
 
@@ -365,29 +492,24 @@ end
 -- =============================================================================
 -- 🧵 MONITOR LÍQUIDO DE CORROTINAS (Zero Sleep Overhead + Alocação KB)
 -- =============================================================================
-local function extract_safe_thread_id(fn, target)
-  if target then
-    if type(target) == "string" then return target end
-    if type(target) == "table" then
-      if target.class and target.class.name then return tostring(target.class.name) end
-      if target.get_name and pcall(target.get_name, target) then
-        local ok, n = pcall(target.get_name, target)
-        if ok and n then return tostring(n) end
-      end
-    end
-  end
-  local info = debug.getinfo(fn, "Sl")
-  if info and info.short_src then
-    local src = tostring(info.short_src):lower():gsub("\\", "/")
-    -- Se a thread nasceu no núcleo nativo do Lite XL (data/core/init.lua ou core/init.lua)
-    if src:find("/core/init%.lua$") or src:find("^core/init%.lua$") or src:find("data/core/") then
-      return string.format("core_kernel:L%d", info.linedefined or 0)
-    end
+local _thread_id_memo = setmetatable({}, { __mode = "k" })
 
-    local fname = info.short_src:match("[^/\\]+$") or info.short_src
-    return string.format("%s:L%d", fname, info.linedefined or 0)
+local function extract_safe_thread_id(fn)
+  if not fn then return "unknown" end
+  if _thread_id_memo[fn] then
+    return _thread_id_memo[fn]
   end
-  return "thread_" .. tostring(fn):sub(-6)
+
+  local info = debug.getinfo(fn, "Sl")
+  local id = "unknown"
+  if info then
+    local src = info.short_src or info.source or "unknown"
+    local line = info.linedefined or 0
+    id = string.format("%s:L%d", src:match("[^/\\]+$") or src, line)
+  end
+
+  _thread_id_memo[fn] = id
+  return id
 end
 
 local original_add_thread = core.add_thread
@@ -479,6 +601,7 @@ local function export_boot_telemetry()
     f:write('  "subsystems": {\n')
     f:write(string.format('    "tabs_ms": %.2f,\n', Profiler.subsystems.tabs_ms or 0.0))
     f:write(string.format('    "body_ms": %.2f,\n', Profiler.subsystems.body_ms or 0.0))
+    f:write(string.format('    "text_ms": %.2f,\n', Profiler.subsystems.text_ms or 0.0))
     f:write(string.format('    "gutter_ms": %.2f,\n', Profiler.subsystems.gutter_ms or 0.0))
     f:write(string.format('    "tree_ms": %.2f,\n', Profiler.subsystems.tree_ms or 0.0))
     f:write(string.format('    "status_ms": %.2f,\n', Profiler.subsystems.status_ms or 0.0))
@@ -492,6 +615,10 @@ end
 local function export_profiler_telemetry()
   local ordered_ts = get_ordered_timeseries()
   local ts_json = {}
+  local gpu = Profiler.gpu_snapshot or {
+    rects_solid = 0, rects_alpha = 0, rects_total = 0,
+    pixels_mp = 0.0, text_calls = 0, chars_drawn = 0, swap_ms = 0.0
+  }
   for _, s in ipairs(ordered_ts) do
     table.insert(ts_json, string.format(
       '    { "ts": %d, "fps": %.1f, "frame_ms": %.2f, "p95": %.2f, "step_ms": %.2f, "draw_ms": %.2f, "gc_kb": %.1f, "alloc_kbs": %.1f, "top_thread": %q, "top_cpu": %.2f }',
@@ -504,7 +631,7 @@ local function export_profiler_telemetry()
       s.gc_kb or 0.0,
       s.alloc_kbs or 0.0,
       tostring(s.top_thread or "none"),
-      tonumber(s.top_thread_ms or s.top_cpu or 0.0) or 0.0 -- 👈 Blindado com fallback numérico!
+      tonumber(s.top_thread_ms or s.top_cpu or 0.0) or 0.0
     ))
   end
 
@@ -557,6 +684,24 @@ local function export_profiler_telemetry()
     f:write(string.format('    "memory_kb": %.1f,\n', Profiler.gc_memory_kb or 0.0))
     f:write(string.format('    "growth_rate_kbs": %.1f\n', Profiler.gc_growth_rate_kbs or 0.0))
     f:write('  },\n')
+    f:write(string.format([=[  "gpu": {
+    "rects_solid": %d,
+    "rects_alpha": %d,
+    "rects_total": %d,
+    "pixels_mp": %.2f,
+    "text_calls": %d,
+    "chars_drawn": %d,
+    "swap_ms": %.2f
+  },
+]=],
+      gpu.rects_solid,
+      gpu.rects_alpha,
+      gpu.rects_total,
+      gpu.pixels_mp,
+      gpu.text_calls,
+      gpu.chars_drawn,
+      gpu.swap_ms
+    ))
     f:write('  "threads": [\n' .. table.concat(thread_entries, ",\n") .. '\n  ],\n')
     f:write('  "frame_spikes": [\n' .. table.concat(spike_entries, ",\n") .. '\n  ],\n')
     f:write('  "timeseries": [\n' .. table.concat(ts_json, ",\n") .. '\n  ]\n')
@@ -575,7 +720,9 @@ core.add_thread(function()
 
   local flush_timer = 0
   while true do
-    coroutine.yield(1.0)
+    -- Se o editor estiver em repouso absoluto, descansa a telemetria por 2.5s
+    local sleep_sec = (Profiler.current_fps == 0.0) and 2.5 or 1.0
+    coroutine.yield(sleep_sec)
     flush_timer = flush_timer + 1
 
     local now_clock = os.clock()
@@ -635,6 +782,13 @@ core.add_thread(function()
     -- Exporta para o disco a cada 2 segundos para cortar I/O e alocações pela metade
     if flush_timer >= 2 then
       flush_timer = 0
+      -- Se a tela não foi redesenhada no último intervalo, reseta o snapshot para 0
+      if Profiler.current_fps == 0.0 then
+        Profiler.gpu_snapshot = {
+          rects_solid = 0, rects_alpha = 0, rects_total = 0,
+          pixels_mp = 0.0, text_calls = 0, chars_drawn = 0, swap_ms = 0.0
+        }
+      end
       export_profiler_telemetry()
     end
   end

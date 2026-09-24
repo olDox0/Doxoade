@@ -43,6 +43,18 @@ local function shell_short_name(shell)
 end
 
 local function get_active_project_dir()
+  -- 1. Prioriza a raiz real do projeto aberta no Lite XL
+  if core.project_directories and #core.project_directories > 0 then
+    for _, p in ipairs(core.project_directories) do
+      local p_str = tostring(type(p) == "table" and (p.path or p.name) or p)
+      if not p_str:find("test_deploy") and not p_str:find("sandbox") then
+        local abs = (system.absolute_path(p_str) or p_str):gsub("\\", "/")
+        return abs:gsub("[/\\]+$", "")
+      end
+    end
+  end
+
+  -- 2. Fallback via python_path.txt (expurgando /venv se presente)
   local user_dir = USERDIR or "."
   local sep = PATHSEP or "/"
   local py_anchor = user_dir .. sep .. ".doxoade" .. sep .. "python_path.txt"
@@ -52,23 +64,20 @@ local function get_active_project_dir()
     if f then
       local py_exe = f:read("*l") or ""
       f:close()
+      py_exe = py_exe:gsub("[\r\n]", "")
       if py_exe ~= "" and system.get_file_info(py_exe) then
         local pdir = py_exe:match("^(.*)[/\\]Scripts[/\\]") or py_exe:match("^(.*)[/\\]bin[/\\]") or py_exe:match("^(.*)[/\\]")
-        if pdir and system.get_file_info(pdir) then
-          return (system.absolute_path(pdir) or pdir):gsub("\\", "/")
+        if pdir then
+          -- Se parou em .../venv, sobe para o diretório pai do projeto
+          local clean = pdir:gsub("[/\\]+$", "")
+          local parent = clean:match("^(.*)[/\\][%.%w_-]*venv$") or clean:match("^(.*)[/\\]env$") or clean
+          return (system.absolute_path(parent) or parent):gsub("\\", "/")
         end
       end
     end
   end
-  if core.project_directories and #core.project_directories > 0 then
-    for _, p in ipairs(core.project_directories) do
-      local p_str = tostring(type(p) == "table" and (p.path or p.name) or p)
-      if not p_str:find("test_deploy") and not p_str:find("sandbox") then
-        return (system.absolute_path(p_str) or p_str):gsub("\\", "/")
-      end
-    end
-  end
-  return (system.absolute_path(".") or "."):gsub("\\", "/")
+
+  return (system.absolute_path(".") or "."):gsub("\\", "/"):gsub("[/\\]+$", "")
 end
 
 local function detect_project_venv(proj_dir)
@@ -261,6 +270,8 @@ function TerminalEngine:start()
     return false
   end
 
+  self._font_size = 13
+  self._base_font = style.code_font or style.font
   self._running = true
   self.is_executing = true
   self._status_msg = "Conectado."
@@ -320,15 +331,18 @@ function TerminalEngine:_start_poller()
       local prev_count = #engine.lines
       engine:tick()
 
-      -- Se a contagem de linhas não mudou, entra em sono reativo imediatamente
-      if #engine.lines == prev_count then
+      local sleep_sec
+      -- ⚡ Durante o handshake de boot, responde a cada 30ms sem atrasos
+      if not (engine._client and engine._client._handshake_done) then
+        sleep_sec = 0.03
+      elseif #engine.lines == prev_count then
         idle_ticks = idle_ticks + 1
-        local sleep_sec = idle_ticks > 2 and 0.20 or 0.05
-        coroutine.yield(sleep_sec)
+        sleep_sec = (idle_ticks > 4) and 0.12 or 0.04
       else
         idle_ticks = 0
-        coroutine.yield(0.02)
+        sleep_sec = 0.02
       end
+      coroutine.yield(sleep_sec)
     end
   end, engine)
 end
@@ -473,10 +487,37 @@ TerminalRealEngine.scroll_to_bottom = TerminalEngine.scroll_to_bottom
 
 function TerminalEngine:scroll_by(delta)
   local line_h = self:_line_height()
-  local content_h = #self.lines * line_h
-  local max_scroll = math.max(0, content_h - self._last_view_h + line_h)
-  self.scroll_y = math.max(0, math.min(max_scroll, self.scroll_y - delta))
-  self._auto_scroll = (self.scroll_y >= max_scroll - 4)
+  local total_lines = #self.lines + 1
+  local total_content_h = total_lines * line_h
+  local view_h = self._last_view_h and self._last_view_h > 0 and self._last_view_h or 400
+  local max_scroll = math.max(0, total_content_h - view_h + line_h)
+
+  self.scroll_y = math.max(0, math.min(max_scroll, (self.scroll_y or 0) - delta))
+  core.redraw = true
+end
+
+function TerminalEngine:adjust_font_size(delta)
+  local current_size = self._font_size or 13
+  local step = (delta > 0) and 1 or -1
+  local new_size = math.max(8, math.min(28, current_size + step))
+  
+  if new_size ~= current_size then
+    self._font_size = new_size
+    local base = self._base_font or style.code_font or style.font
+    local ok, new_font = pcall(function()
+      if base and base.copy then
+        return base:copy(new_size * (SCALE or 1))
+      end
+      return base
+    end)
+    if ok and new_font then
+      self:set_font(new_font)
+      core.redraw = true
+      if core.log then
+        core.log(string.format("🔍 [TERMINAL] Tamanho da fonte: %dpt", new_size))
+      end
+    end
+  end
 end
 
 function TerminalEngine:send_text(text)
@@ -736,12 +777,214 @@ function TerminalEngine:delete_word_backwards()
 end
 
 -- =============================================================================
+-- DESPACHANTE DE PROJETOS E TERMINAL EXTERNO ADMINISTRADOR
+-- =============================================================================
+
+-- Coleta todos os projetos reais abertos na árvore
+local function get_all_open_projects()
+  local roots = {}
+  local seen = {}
+  if core.project_directories then
+    for _, p in ipairs(core.project_directories) do
+      local p_str = tostring(type(p) == "table" and (p.path or p.name) or p or "")
+      if p_str ~= "" and not p_str:find("test_deploy") and not p_str:find("sandbox") then
+        local abs = (system.absolute_path(p_str) or p_str):gsub("\\", "/"):gsub("/+$", "")
+        local key = abs:lower()
+        if not seen[key] then
+          seen[key] = true
+          table.insert(roots, abs)
+        end
+      end
+    end
+  end
+  if #roots == 0 then
+    local cwd = (system.absolute_path(".") or "."):gsub("\\", "/"):gsub("/+$", "")
+    table.insert(roots, cwd)
+  end
+  return roots
+end
+
+-- Resolve o projeto ativo com base no documento aberto
+local function get_current_active_project()
+  local view = core.active_view
+  local doc_path = view and view.doc and view.doc.filename
+  local projects = get_all_open_projects()
+  
+  if doc_path then
+    local abs_doc = (system.absolute_path(doc_path) or doc_path):gsub("\\", "/"):lower()
+    local best_match = nil
+    local best_len = 0
+    for _, proj in ipairs(projects) do
+      local p_lower = proj:lower()
+      if abs_doc:sub(1, #p_lower) == p_lower and #p_lower > best_len then
+        best_match = proj
+        best_len = #p_lower
+      end
+    end
+    if best_match then return best_match end
+  end
+  
+  return projects[1]
+end
+
+-- Detecta o script de ativação do virtualenv
+local function find_project_venv(proj_dir)
+  local sep = PATHSEP or "/"
+  local candidates = {
+    proj_dir .. sep .. "venv",
+    proj_dir .. sep .. ".venv",
+    proj_dir .. sep .. "env",
+    proj_dir .. sep .. ".env",
+    proj_dir .. sep .. "doxoade" .. sep .. "venv",
+    proj_dir .. sep .. "doxoade" .. sep .. ".venv",
+  }
+  
+  -- Checa âncora do Doxoade se existir
+  local user_dir = USERDIR or "."
+  local py_anchor = user_dir .. sep .. ".doxoade" .. sep .. "python_path.txt"
+  local finfo = system.get_file_info(py_anchor)
+  if finfo and finfo.type == "file" then
+    local f = io.open(py_anchor, "r")
+    if f then
+      local py_exe = f:read("*l") or ""
+      f:close()
+      py_exe = py_exe:gsub("[\r\n]", "")
+      if py_exe ~= "" and system.get_file_info(py_exe) then
+        local pdir = py_exe:match("^(.*)[/\\]Scripts[/\\]") or py_exe:match("^(.*)[/\\]bin[/\\]")
+        if pdir and system.get_file_info(pdir) then
+          local act_test = pdir .. (is_windows() and "\\activate.bat" or "/activate")
+          if system.get_file_info(act_test) then
+            return act_test, pdir:match("^(.*)[/\\]")
+          end
+        end
+      end
+    end
+  end
+
+  for _, vpath in ipairs(candidates) do
+    local info = system.get_file_info(vpath)
+    if info and info.type == "dir" then
+      local scripts = is_windows() and (vpath .. sep .. "Scripts") or (vpath .. sep .. "bin")
+      local act = scripts .. sep .. (is_windows() and "activate.bat" or "activate")
+      if system.get_file_info(act) then
+        return act, vpath
+      end
+    end
+  end
+  return nil, nil
+end
+
+-- Lança o CMD nativo com UAC (Administrador), venv e diretório raiz
+function TerminalEngine:launch_cmd_admin(target_proj)
+  local proj = target_proj or get_current_active_project()
+  local proj_native = proj:gsub("/", "\\")
+  local act_bat, venv_dir = find_project_venv(proj)
+  
+  local user_dir = USERDIR or "."
+  local sep = PATHSEP or "\\"
+  local diag_dir = user_dir .. sep .. ".doxoade"
+  pcall(function() system.mkdir(diag_dir) end)
+  
+  local launcher_bat = diag_dir .. sep .. "launch_admin_cmd.bat"
+  local f = io.open(launcher_bat, "w")
+  if f then
+    f:write("@echo off\n")
+    f:write("title Doxoade Sovereign CMD (Admin) - " .. proj_native .. "\n")
+    f:write("cd /d \"" .. proj_native .. "\"\n")
+    if act_bat then
+      local act_native = act_bat:gsub("/", "\\")
+      f:write("if exist \"" .. act_native .. "\" (\n")
+      f:write("    call \"" .. act_native .. "\"\n")
+      f:write("    echo [VENV ATIVO] " .. tostring(venv_dir):gsub("/", "\\") .. "\n")
+      f:write(") else (\n")
+      f:write("    echo [AVISO] Script activate.bat nao localizado.\n")
+      f:write(")\n")
+    else
+      f:write("echo [AVISO] Nenhum virtualenv detectado para este projeto.\n")
+    end
+    f:write("echo [DIRETORIO RAIZ] %CD%\n")
+    f:write("echo.\n")
+    f:flush()
+    f:close()
+  end
+
+  -- Invocação com elevação via PowerShell RunAs (ShellExecuteEx)
+  local ps_cmd = string.format(
+    'powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "Start-Process -FilePath cmd.exe -ArgumentList \'/k \"\"%s\"\"\' -WorkingDirectory \'%s\' -Verb RunAs"',
+    launcher_bat:gsub('"', '""'),
+    proj_native:gsub("'", "''")
+  )
+  
+  local ok = pcall(system.exec, ps_cmd)
+  if ok then
+    if core.log then
+      core.log("🛡️ [TERMINAL ADMIN] CMD elevado solicitado para: " .. proj_native)
+    end
+  else
+    if core.error then
+      core.error("✖ Falha ao solicitar elevacao do CMD via UAC.")
+    end
+  end
+end
+
+-- Seletor Interativo de Projetos caso haja mais de um
+function TerminalEngine:select_project_and_launch_admin()
+  local projects = get_all_open_projects()
+  if #projects <= 1 then
+    self:launch_cmd_admin(projects[1])
+    return
+  end
+
+  local common = require "core.common"
+  local labels = {}
+  local map = {}
+  for _, p in ipairs(projects) do
+    local name = p:match("([^/]+)$") or p
+    local act_bat = find_project_venv(p)
+    local venv_status = act_bat and " [venv detectado]" or " [sem venv]"
+    local label = string.format("%s (%s)%s", name, p, venv_status)
+    table.insert(labels, label)
+    map[label] = p
+  end
+
+  core.command_view:enter("Selecione o Projeto para abrir CMD Admin", {
+    submit = function(text)
+      local chosen = map[text]
+      if not chosen then
+        -- Fallback de matching parcial
+        for lbl, proj in pairs(map) do
+          if lbl:lower():find(text:lower(), 1, true) then
+            chosen = proj
+            break
+          end
+        end
+      end
+      chosen = chosen or projects[1]
+      self:launch_cmd_admin(chosen)
+    end,
+    suggest = function(text)
+      return common.fuzzy_match(labels, text)
+    end
+  })
+end
+
+-- =============================================================================
 -- ⌨️ INSTANCIAÇÃO E COMANDOS GLOBAIS SOBERANOS
 -- =============================================================================
 local global_terminal = TerminalRealEngine.new()
 rawset(_G, "_DOXOADE_TERMINAL_ENGINE", global_terminal)
 
 command.add(nil, {
+  ["doxoade:open-cmd-admin"] = function()
+    local term = rawget(_G, "_DOXOADE_TERMINAL_ENGINE") or TerminalEngine.new()
+    rawset(_G, "_DOXOADE_TERMINAL_ENGINE", term)
+    term:launch_cmd_admin()
+  end,
+  ["doxoade:select-project-cmd-admin"] = function()
+    local term = rawget(_G, "_DOXOADE_TERMINAL_ENGINE") or TerminalEngine.new()
+    rawset(_G, "_DOXOADE_TERMINAL_ENGINE", term)
+    term:select_project_and_launch_admin()
+  end,
   ["doxoade:terminal-launch-real"] = function()
     local term = rawget(_G, "_DOXOADE_TERMINAL_ENGINE")
     if term then term:ensure_started() end
@@ -760,11 +1003,10 @@ command.add(nil, {
     if term then term:launch_external_terminal(false) end
   end,
   ["doxoade:terminal-launch-admin"] = function()
-    local term = rawget(_G, "_DOXOADE_TERMINAL_ENGINE")
-    if term then term:launch_external_terminal(true) end
+    command.perform("doxoade:open-cmd-admin")
   end,
   ["doxoade:terminal-launch-admin-venv"] = function()
-    command.perform("doxoade:terminal-launch-admin")
+    command.perform("doxoade:open-cmd-admin")
   end,
 })
 

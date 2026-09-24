@@ -48,6 +48,7 @@ class NoteMeshEngine:
         self.hostname = socket.gethostname()
         self.local_ip = self._get_local_ip()
 
+        self._connecting = False
         self.running = False
         self.connected_peer_ip: Optional[str] = None
         self.connected_peer_name: Optional[str] = None
@@ -118,7 +119,6 @@ class NoteMeshEngine:
         last_broadcast = 0.0
         while self.running:
             now = time.time()
-            # Envia ping de anúncio a cada 3 segundos se não estiver conectado
             if now - last_broadcast > 3.0:
                 payload = json.dumps({
                     "magic": MESH_MAGIC,
@@ -132,7 +132,6 @@ class NoteMeshEngine:
                     pass
                 last_broadcast = now
 
-            # Escuta anúncios de outros computadores
             ready = select.select([sock], [], [], 0.5)
             if ready[0]:
                 try:
@@ -140,9 +139,14 @@ class NoteMeshEngine:
                     msg = json.loads(data.decode("utf-8"))
                     if msg.get("magic") == MESH_MAGIC and msg.get("ip") != self.local_ip:
                         remote_ip = msg["ip"]
-                        if not self.connected_peer_ip:
+
+                        # 🛡️ DESEMPATE SIMÉTRICO: O nó com o menor IP conecta; o maior apenas escuta
+                        # Isso elimina a colisão de conexões mútuas e o travamento de sockets
+                        should_i_connect = (self.local_ip < remote_ip)
+
+                        if should_i_connect and not self.connected_peer_ip and not self._connecting:
+                            self._connecting = True
                             self.connected_peer_name = msg.get("host")
-                            # Conecta via TCP ao par descoberto
                             threading.Thread(target=self._connect_to_peer, args=(remote_ip,), daemon=True).start()
                 except Exception:
                     pass
@@ -245,18 +249,36 @@ class NoteMeshEngine:
         except Exception:
             pass
         finally:
+            self._connecting = False
             if self.connected_peer_ip == peer_ip:
                 self.connected_peer_ip = None
                 self._update_state_file("searching")
 
+    def _collect_project_notes(self) -> Dict[str, str]:
+        """Coleta notas locais em .doxoade/note/*.md para sincronização entre computadores."""
+        notes = {}
+        # 1. Notas globais
+        note_dir = self.doxoade_dir / "note"
+        if note_dir.exists():
+            for p in note_dir.glob("*.md"):
+                if not p.name.startswith("."):
+                    try:
+                        notes[f"global:{p.name}"] = p.read_text(encoding="utf-8", errors="replace")
+                    except Exception:
+                        pass
+        return notes
+
     def _send_file_to_socket(self, sock: socket.socket):
         try:
-            content = self.notes_file.read_bytes()
+            content = self.notes_file.read_bytes() if self.notes_file.exists() else b""
             content_hash = hashlib.sha256(content).hexdigest()
+            project_notes = self._collect_project_notes()
+
             payload = json.dumps({
                 "hash": content_hash,
                 "ts": time.time(),
-                "content": content.decode("utf-8", errors="replace")
+                "content": content.decode("utf-8", errors="replace"),
+                "project_notes": project_notes
             }).encode("utf-8")
 
             length_header = len(payload).to_bytes(4, "big")
@@ -270,17 +292,28 @@ class NoteMeshEngine:
             msg = json.loads(raw_data.decode("utf-8"))
             in_hash = msg.get("hash")
             in_content = msg.get("content")
+            project_notes = msg.get("project_notes", {})
 
-            # 🛡️ FILTRO ANTI-ECHO: Se o hash for igual ao que já temos, descarta!
-            if in_hash and in_hash == self._last_processed_hash:
-                return
+            # 1. Atualiza o shared_notes.md
+            if in_content and in_hash != self._last_processed_hash:
+                self.notes_file.write_text(in_content, encoding="utf-8")
+                self._last_processed_hash = in_hash
+                self._last_mtime = self.notes_file.stat().st_mtime
 
-            self.notes_file.write_text(in_content, encoding="utf-8")
-            self._last_processed_hash = in_hash
-            self._last_mtime = self.notes_file.stat().st_mtime
+            # 2. Grava/Sincroniza as notas locais (.doxoade/note/*.md) no PC parceiro
+            if project_notes:
+                note_dir = self.doxoade_dir / "note"
+                note_dir.mkdir(parents=True, exist_ok=True)
+                for key, note_text in project_notes.items():
+                    fname = key.split(":", 1)[-1]
+                    target_note = note_dir / fname
+                    # Write-through: atualiza o arquivo local
+                    if not target_note.exists() or target_note.read_text(encoding="utf-8", errors="replace") != note_text:
+                        target_note.write_text(note_text, encoding="utf-8")
+
             self.last_sync_time = time.time()
             self._update_state_file("connected")
-            click.secho(f"  [{time.strftime('%H:%M:%S')}] ⚡ [SYNC RECEBIDO] Notas atualizadas via DoxNote Mesh.", fg="green")
+            click.secho(f"  [{time.strftime('%H:%M:%S')}] ⚡ [SYNC RECEBIDO] Notas e tarefas atualizadas via DoxNote Mesh.", fg="green")
         except Exception:
             pass
 

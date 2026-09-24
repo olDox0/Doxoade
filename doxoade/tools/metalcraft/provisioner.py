@@ -1,48 +1,36 @@
 # -*- coding: utf-8 -*-
-# [DOX-UNUSED] import os
-# [DOX-UNUSED] import sys
-import urllib.request
-import zipfile
-import shutil
-from pathlib import Path
-from doxoade.tools.telemetry_tools.logger import chief_heartbeat
+# doxoade/tools/metalcraft/provisioner.py
+"""
+Provisionador do Toolchain (Hefesto)
+=====================================
+Verifica a presença do GCC/MinGW/Clang no sistema e orienta o usuário.
+Delega toda detecção para doxoade/tools/toolchain.py.
+"""
+import click
+from doxoade.tools.toolchain import detect_toolchain, get_toolchain_install_instructions
 
-def download_w64devkit(target_path: Path):
-    """Baixa e extrai os binários do w64devkit (Release v1.21.0)."""
-    # URL da release binária estável que contém o .zip padrão
-    url = "https://github.com/skeeto/w64devkit/releases/download/v1.21.0/w64devkit-1.21.0.zip"
-    zip_tmp = target_path / "devkit.zip"
-    
-    chief_heartbeat("INFRA", "PROVISION_START", {"url": url, "target": str(target_path)})
-    
-    print("   📥 Baixando Toolchain Industrial v1.21.0 (85MB)...")
-    try:
-        # Configura um User-Agent para evitar bloqueios do GitHub em scripts
-        opener = urllib.request.build_opener()
-        opener.addheaders = [('User-agent', 'Mozilla/5.0')]
-        urllib.request.install_opener(opener)
-        
-        urllib.request.urlretrieve(url, zip_tmp)
-        
-        print(f"   📦 Extraindo binários em {target_path.name}...")
-        with zipfile.ZipFile(zip_tmp, 'r') as zip_ref:
-            zip_ref.extractall(target_path)
-        
-        # O w64devkit extrai para uma pasta interna. Vamos mover para a raiz de thirdparty/w64devkit
-        extracted_folder = target_path / "w64devkit"
-        if extracted_folder.exists():
-            for item in extracted_folder.iterdir():
-                dest = target_path / item.name
-                if dest.exists():
-                    if dest.is_dir(): shutil.rmtree(dest)
-                    else: dest.unlink()
-                shutil.move(str(item), str(target_path))
-            shutil.rmtree(extracted_folder)
 
-        zip_tmp.unlink()
-        chief_heartbeat("INFRA", "PROVISION_SUCCESS", {"status": "Compiler Ready"})
+def setup_system_toolchain() -> bool:
+    """
+    Verifica a presença da toolchain nativa e orienta caso ausente.
+    
+    Returns:
+        bool: True se pronta para compilação, False caso contrário.
+    """
+    tc = detect_toolchain()
+
+    if tc.is_valid and tc.cc:
+        click.secho(f"\n✅ Toolchain detectada e operacional!", fg="green", bold=True)
+        click.echo(f"   Família   : {tc.family.value.upper()}")
+        click.echo(f"   Compilador: {tc.cc}")
+        if tc.assembler:
+            click.echo(f"   Assembler : {tc.assembler} ({tc.assembler_family.value})")
+        if tc.version != "unknown":
+            click.echo(f"   Versão    : {tc.version}")
+        if tc.is_legacy_w64devkit:
+            click.secho("   ⚠️  Utilizando fallback w64devkit em thirdparty/", fg="yellow")
         return True
-    except Exception as e:
-        chief_heartbeat("INFRA", "PROVISION_FAILED", {"error": str(e)})
-        print(f"   ❌ Falha no provisionamento: {e}")
+    else:
+        click.secho("\n⚠️  Compilador C/C++ não detectado no sistema.", fg="yellow", bold=True)
+        click.echo(get_toolchain_install_instructions())
         return False

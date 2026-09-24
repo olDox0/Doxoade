@@ -198,10 +198,14 @@ function ProbeEngine.run_probe()
   end)
 end
 
+local _probe_executed = false
 if core and core.add_thread then
   core.add_thread(function()
-    coroutine.yield(0.05)
+    if _probe_executed then return end
+    _probe_executed = true
+    coroutine.yield(0.1)
     ProbeEngine.run_probe()
+    -- Thread finaliza naturalmente aqui sem loop infinito!
   end)
 else
   pcall(ProbeEngine.run_probe)

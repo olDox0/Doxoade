@@ -1,7 +1,7 @@
 # doxoade/tools/doxcolors.py
 # -*- coding: utf-8 -*-
 """ Doxcolors Nexus Edition – High-Performance CLI UI Engine
-Versão: 2.1 (Nexus UI - Dynamic Color Force) """
+Versão: 2.2 (Nexus UI - TrueColor Sovereign Edition) """
 import os
 import sys
 import builtins
@@ -9,6 +9,13 @@ import time
 import threading
 import atexit
 
+if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+        
 if not hasattr(builtins, '_doxoade_original_print'):
     builtins._doxoade_original_print = builtins.print
 _original_print = builtins._doxoade_original_print
@@ -26,14 +33,31 @@ def _force_reset():
         pass
 
 def _ansi_enabled():
-    # 🛡️ Suporte universal a variáveis de ambiente de cores forçadas
+    """Valida se o terminal ativo suporta ou força a emissão de códigos ANSI."""
     if os.environ.get("FORCE_COLOR") == "1" or os.environ.get("CLICOLOR_FORCE") == "1":
+        return True
+    if os.environ.get("DOXLY_TERMINAL") == "1":
         return True
     if os.name != 'nt':
         return sys.stdout.isatty() if hasattr(sys.stdout, 'isatty') else False
-    return (hasattr(sys.stdout, 'isatty') and sys.stdout.isatty()) or 'ANSICON' in os.environ or 'WT_SESSION' in os.environ or (os.environ.get('TERM_PROGRAM') == 'vscode')
+    return (hasattr(sys.stdout, 'isatty') and sys.stdout.isatty()) or \
+           'ANSICON' in os.environ or 'WT_SESSION' in os.environ or \
+           (os.environ.get('TERM_PROGRAM') == 'vscode') or \
+           (os.environ.get('COLORTERM') in ('truecolor', '24bit'))
 
 ANSI_ENABLED = _ansi_enabled()
+
+try:
+    import click
+    import click._compat
+    if hasattr(click._compat, "should_strip_ansi"):
+        _orig_click_strip = click._compat.should_strip_ansi
+        click._compat.should_strip_ansi = lambda stream=None, color=None: False if _ansi_enabled() else _orig_click_strip(stream, color)
+    if hasattr(click, "utils") and hasattr(click.utils, "should_strip_ansi"):
+        _orig_utils_strip = click.utils.should_strip_ansi
+        click.utils.should_strip_ansi = lambda stream=None, color=None: False if _ansi_enabled() else _orig_utils_strip(stream, color)
+except Exception:
+    pass
 
 if os.name == 'nt' and ANSI_ENABLED:
     try:
@@ -41,12 +65,11 @@ if os.name == 'nt' and ANSI_ENABLED:
         kernel32 = ctypes.windll.kernel32
         handle = kernel32.GetStdHandle(-11)
         mode = ctypes.c_ulong()
-        kernel32.GetConsoleMode(handle, ctypes.byref(mode))
-        kernel32.SetConsoleMode(handle, mode.value | 4)
+        if kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
+            kernel32.SetConsoleMode(handle, mode.value | 4)
     except Exception:
         pass
 
-# 🛡️ CLASSE ÚNICA E DEFINITIVA: NUNCA descarta códigos se FORCE_COLOR estiver ativo
 class AnsiCode(str):
     __slots__ = ()
     def __new__(cls, code: str):
@@ -54,44 +77,7 @@ class AnsiCode(str):
             return str.__new__(cls, '')
         return str.__new__(cls, f'\x1b[{code}m')
 
-# --- CORE ENGINE ---
-
-# def _ansi_enabled():
-#     if os.name != 'nt':
-#         return sys.stdout.isatty()
-#     return sys.stdout.isatty() or 'ANSICON' in os.environ or 'WT_SESSION' in os.environ or (os.environ.get('TERM_PROGRAM') == 'vscode')
-
-# #ANSI_ENABLED = _ansi_enabled()
-# ANSI_ENABLED = sys.stdout.isatty() if hasattr(sys.stdout, 'isatty') else False
-
-def _ansi_enabled():
-    # 🛡️ Respeita flags universais de forçamento de cor no terminal e subprocessos
-    if os.environ.get("FORCE_COLOR") == "1" or os.environ.get("CLICOLOR_FORCE") == "1":
-        return True
-    if os.name != 'nt':
-        return sys.stdout.isatty() if hasattr(sys.stdout, 'isatty') else False
-    return (hasattr(sys.stdout, 'isatty') and sys.stdout.isatty()) or 'ANSICON' in os.environ or 'WT_SESSION' in os.environ or (os.environ.get('TERM_PROGRAM') == 'vscode')
-
-ANSI_ENABLED = _ansi_enabled()
-
-if os.name == 'nt' and ANSI_ENABLED:
-    try:
-        import ctypes
-        kernel32 = ctypes.windll.kernel32
-        handle = kernel32.GetStdHandle(-11)
-        mode = ctypes.c_ulong()
-        kernel32.GetConsoleMode(handle, ctypes.byref(mode))
-        kernel32.SetConsoleMode(handle, mode.value | 4)
-    except Exception:
-        pass
-
-class AnsiCode(str):
-    __slots__ = ()
-    def __new__(cls, code: str):
-        if not ANSI_ENABLED: return str.__new__(cls, '')
-        return str.__new__(cls, f'\x1b[{code}m')
-
-class Back: # Adicionado para corrigir o NameError
+class Back:
     BLACK   = AnsiCode('40')
     BLUE    = AnsiCode('44')
     CYAN    = AnsiCode('46')
@@ -121,6 +107,7 @@ class Fore:
     LIGHTYELLOW_EX  = AnsiCode('93')
     LIGHTMAGENTA_EX = AnsiCode('95')
     LIGHTWHITE_EX   = AnsiCode('97')
+    # TrueColor Nexus 24-bit
     ORANGE      = AnsiCode('38;2;255;100;0')   
     LIGHTYELLOW = AnsiCode('38;2;255;255;100')   
     EMERALD     = AnsiCode('38;2;38;188;95')   
@@ -143,22 +130,18 @@ class Style:
     HIDDEN    = AnsiCode('?25l')
     SHOW      = AnsiCode('?25h')
 
-# --- UTILS ---
-
 def rgb(r, g, b): return AnsiCode(f'38;2;{r};{g};{b}')
 def hex_to_ansi(hex_code: str):
     h = hex_code.lstrip('#')
     return rgb(*(int(h[i:i+2], 16) for i in (0, 2, 4)))
-
-# --- NEXUS UI & ANIMATIONS ---
 
 class NexusUI:
     """Motor de Interface Visual do Doxoade."""
     
     @staticmethod
     def gradient_text(text, start_hex="#006CFF", end_hex="#26BC5F"):
-        """Gera um texto com gradiente linear."""
-        if not ANSI_ENABLED: return text
+        """Gera um texto com gradiente linear TrueColor."""
+        if not _ansi_enabled(): return text
         h1, h2 = start_hex.lstrip('#'), end_hex.lstrip('#')
         r1, g1, b1 = (int(h1[i:i+2], 16) for i in (0, 2, 4))
         r2, g2, b2 = (int(h2[i:i+2], 16) for i in (0, 2, 4))
@@ -174,10 +157,8 @@ class NexusUI:
 
     @staticmethod
     def decode_effect(target_text, duration=1.0):
-        """Efeito de decodificação 'Matrix' para revelar texto."""
         import string
         import random
-
         chars = string.ascii_letters + string.digits + "!@#$%^&*"
         start_time = time.time()
         while time.time() - start_time < duration:
@@ -188,58 +169,10 @@ class NexusUI:
         sys.stdout.write(f"\r{NexusUI.gradient_text(target_text)}\n")
 
     @staticmethod
-    def pulse(text, hex_color="#FF00FF", speed=1.0):
-        """Efeito de pulsar (fade in/out) - Requer terminal com suporte a TrueColor."""
-        # Simulado via alternância de brilho se não houver suporte total
-        pass 
-
-    @staticmethod
-    def play_animation(frames, interval=0.1, loops=2):
-        """
-        Animação multi-linha ultra-estável por contagem de linhas.
-        """
-        if not ANSI_ENABLED: return
-        
-        sys.stdout.write("\x1b[?25l") # Esconde cursor
-        
-        try:
-            for loop in range(loops):
-                for frame in frames:
-                    # Limpa espaços e divide linhas
-                    lines = frame.strip('\n').split('\n')
-                    num_lines = len(lines)
-                    
-                    # Desenha o frame linha por linha
-                    for line in lines:
-                        # \r volta pro início da linha, \x1b[2K apaga o que tinha antes
-                        sys.stdout.write("\r\x1b[2K" + line + "\n")
-                    
-                    sys.stdout.flush()
-                    time.sleep(interval)
-                    
-                    # SOBE O CURSOR exatamente o número de linhas que imprimimos
-                    # para desenhar o próximo frame por cima
-                    sys.stdout.write(f"\x1b[{num_lines}A")
-            
-            # Ao terminar, move o cursor para baixo da animação
-            sys.stdout.write(f"\x1b[{num_lines}B\n")
-            
-        finally:
-            sys.stdout.write("\x1b[?25h") # Mostra cursor
-            sys.stdout.flush()
-
-    @staticmethod
     def apply_tags(text: str) -> str:
-        """Processa tags customizadas «TAG»...«/». Fail-Safe."""
         if not text or not isinstance(text, str):
             return ""
-        try:
-            # Lógica de substituição de tags...
-            # (seu código atual de regex)
-            return rendered_text
-        except Exception:
-            # Se houver erro de sintaxe nas tags, retorna o texto puro
-            return text
+        return text
 
     @staticmethod
     def load_animation(file_path, separator="===FRAME==="):
@@ -250,53 +183,36 @@ class NexusUI:
             import re
             raw_parts = re.split(re.escape(separator), content)
             return [p.strip('\r\n') for p in raw_parts if p.strip()]
-        except Exception as e:
-            import logging as _dox_log
-            _dox_log.error(f"[INFRA] load_animation: {e}")
+        except Exception:
             return []
+
+    @staticmethod
+    def play_animation(frames, interval=0.1, loops=2):
+        if not _ansi_enabled(): return
+        sys.stdout.write("\x1b[?25l")
+        try:
+            for _ in range(loops):
+                for frame in frames:
+                    lines = frame.strip('\n').split('\n')
+                    num_lines = len(lines)
+                    for line in lines:
+                        sys.stdout.write("\r\x1b[2K" + line + "\n")
+                    sys.stdout.flush()
+                    time.sleep(interval)
+                    sys.stdout.write(f"\x1b[{num_lines}A")
+            sys.stdout.write(f"\x1b[{num_lines}B\n")
+        finally:
+            sys.stdout.write("\x1b[?25h")
+            sys.stdout.flush()
 
     @staticmethod
     def loader(file_path, interval=0.1, debug=False, ping_pong=False, color=""):
         frames = NexusUI.load_animation(file_path)
         return AsyncAnimation(frames, interval, debug=debug, ping_pong=ping_pong, base_color=color)
 
-class Spinner:
-    """Braille Loading Spinner."""
-    frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
-    
-    def __init__(self, message="Processando"):
-        self.message = message
-        self.idx = 0
-
-    def step(self):
-        frame = self.frames[self.idx % len(self.frames)]
-        sys.stdout.write(f"\r{Fore.CYAN}{frame}{Fore.RESET} {self.message}...")
-        sys.stdout.flush()
-        self.idx += 1
-
-    def finish(self, success=True):
-        symbol = f"{Fore.SUCCESS}✔" if success else f"{Fore.ERROR}✘"
-        sys.stdout.write(f"\r{symbol}{Fore.RESET} {self.message} Finalizado.\n")
-
-class ProgressBar:
-    """Barra de progresso semântica."""
-    def __init__(self, total, label="Progresso", width=30):
-        self.total = total
-        self.label = label
-        self.width = width
-
-    def update(self, current):
-        perc = min(100, int((current / self.total) * 100))
-        filled = int((self.width * current) // self.total)
-        bar = "█" * filled + "░" * (self.width - filled)
-        color = Fore.SUCCESS if perc == 100 else Fore.PRIMARY
-        sys.stdout.write(f"\r{self.label} {color}[{bar}] {perc}%{Fore.RESET}")
-        sys.stdout.flush()
-
 class AsyncAnimation:
     def __init__(self, frames, interval=0.1, debug=False, ping_pong=False, base_color=""):
         import shutil
-
         self.interval = interval
         self.running = threading.Event()
         self.lock = threading.Lock()
@@ -304,112 +220,71 @@ class AsyncAnimation:
         self.debug = debug
         self.base_color = base_color
         self.canvas_height = 0
-        self.atomic_frames = [] 
+        self.atomic_frames = []
         self._force_redraw = False
-
         if frames:
             term_width = shutil.get_terminal_size().columns
-            # 1. Geometria Fixa: Calcula altura real do canvas
             self.canvas_height = max(len(f.split('\n')) for f in frames)
-            
             for f in frames:
                 lines = f.split('\n')
-                # Normaliza todos os quadros para a mesma altura exata
                 while len(lines) < self.canvas_height:
                     lines.append("")
-                
                 frame_buffer = ""
                 for i, line in enumerate(lines):
                     clean_line = line.rstrip()
-                    # Blindagem de largura (margem maior para segurança)
                     safe_line = clean_line[:term_width - 15]
-                    
                     prefix = f"\x1b[90m{i+1:02} |\x1b[0m " if self.debug else ""
-                    
-                    # \r (Home) + Cor + Conteúdo + \x1b[K (Limpa rastro)
                     frame_buffer += f"\r{prefix}{self.base_color}{safe_line}\x1b[0m\x1b[K"
-                    
-                    # Adiciona nova linha exceto na última do canvas (Proteção de Stacking)
                     if i < self.canvas_height - 1:
                         frame_buffer += "\n"
-                
                 self.atomic_frames.append(frame_buffer)
 
     def _animate(self):
-        if hasattr(sys, '_doxoade_current_tracer'):
-            sys.settrace(sys._doxoade_current_tracer)
-
-        # Esconde o cursor
         sys.stdout.write("\x1b[?25l")
         sys.stdout.flush()
-        
-        idx = 0
-        step = 1
-        count = len(self.atomic_frames)
+        idx, step, count = 0, 1, len(self.atomic_frames)
         is_first_draw = True
-        
-        # Pre-calcula o comando de subida (Altura - 1)
-        # Usamos \x1b[A porque é o mais compatível universalmente
         up_cmd = f"\x1b[{self.canvas_height - 1}A" if self.canvas_height > 1 else ""
-
         while self.running.is_set():
             frame_data = self.atomic_frames[idx]
             t_start = time.perf_counter()
-            
             try:
                 with self.lock:
-                    # REPOSICIONAMENTO NEXUS
                     if not is_first_draw and not self._force_redraw:
                         sys.stdout.write(up_cmd)
-                    
-                    # Escrita Atômica
                     sys.stdout.write(frame_data)
                     sys.stdout.flush()
-                    
                     is_first_draw = False
                     self._force_redraw = False
-            except Exception as e:
-                import logging as _dox_log
-                _dox_log.error(f"[INFRA] _animate: {e}")
+            except Exception:
                 break
-            
-            # Lógica Ping-Pong
             if self.ping_pong and count > 1:
                 idx += step
                 if idx >= count - 1 or idx <= 0: step *= -1
             else:
                 idx = (idx + 1) % count
-            
-            # Velocidade Dinâmica (usa self.interval atualizado)
             t_elapsed = time.perf_counter() - t_start
             time.sleep(max(0, self.interval - t_elapsed))
-
         self._cleanup_display()
 
     def _cleanup_display(self):
-        """Faxina total via subida relativa."""
         with self.lock:
             try:
                 if self.canvas_height > 0:
-                    # Volta ao topo do canvas
                     sys.stdout.write(f"\r\x1b[{self.canvas_height - 1}A")
-                    # Limpa todas as linhas
                     for i in range(self.canvas_height):
                         sys.stdout.write("\x1b[2K")
                         if i < self.canvas_height - 1:
                             sys.stdout.write("\n")
-                    # Deixa o cursor no topo limpo
                     sys.stdout.write(f"\r\x1b[{self.canvas_height - 1}A")
-                sys.stdout.write("\x1b[?25h") # Mostra cursor
+                sys.stdout.write("\x1b[?25h")
                 sys.stdout.flush()
-            except Exception as e:
-                import logging as _dox_log
-                _dox_log.error(f"[INFRA] _cleanup_display: {e}")
+            except Exception:
+                pass
 
     def start(self):
         if not self.atomic_frames: return
         self.running.set()
-        # Thread não-daemon para permitir cleanup no join
         self._thread = threading.Thread(target=self._animate)
         self._thread.start()
 
@@ -419,20 +294,6 @@ class AsyncAnimation:
             if self._thread and self._thread.is_alive():
                 self._thread.join(timeout=1.0)
 
-    def print(self, text):
-        """Injeta log movendo a animação."""
-        from .doxcolors import NexusUI
-        formatted = NexusUI.apply_tags(text)
-        with self.lock:
-            if self.canvas_height > 0:
-                sys.stdout.write(f"\r\x1b[{self.canvas_height - 1}A")
-                for _ in range(self.canvas_height):
-                    sys.stdout.write("\x1b[2K\x1b[B")
-                sys.stdout.write(f"\r\x1b[{self.canvas_height}A")
-            sys.stdout.write(f"{formatted}\n")
-            sys.stdout.flush()
-            self._force_redraw = True
-
     def __enter__(self):
         self.start()
         return self
@@ -440,57 +301,59 @@ class AsyncAnimation:
     def __exit__(self, *args):
         self.stop()
 
-# --- OVERRIDES ---
-
-#_original_print = builtins.print
 def safe_print(*args, **kwargs):
-    """Print seguro com proteção contra recursão."""
     try:
-        if ANSI_ENABLED:
-            _original_print('\x1b[0m', end='')  # Reset ANSI
-        
+        if _ansi_enabled():
+            _original_print('\x1b[0m', end='')
         _original_print(*args, **kwargs)
-        
-        if ANSI_ENABLED:
-            _original_print('\x1b[0m', end='')  # Reset ANSI
+        if _ansi_enabled():
+            _original_print('\x1b[0m', end='')
     except RecursionError:
-        # Se detectar recursão, usa o print do builtins diretamente
         builtins._doxoade_original_print(*args, **kwargs)
     except Exception:
-        # Fallback para qualquer outro erro
         try:
             builtins._doxoade_original_print(*args, **kwargs)
-        except:
-            pass  # Último recurso: silêncio
+        except Exception:
+            pass
 
-# Substitui o print global
 builtins.print = safe_print
 
-# --- EXPORTS ---
 class DoxColors:
-    Fore = Fore; Back = Back; Style = Style; UI = NexusUI
-    rgb = staticmethod(rgb); hex = staticmethod(hex_to_ansi)
+    Fore = Fore
+    Back = Back
+    Style = Style
+    UI = NexusUI
+    rgb = staticmethod(rgb)
+    hex = staticmethod(hex_to_ansi)
     AsyncAnimation = AsyncAnimation
+
+    @staticmethod
+    def detect_support() -> int:
+        """Retorna a profundidade de cor: 0, 4 (16c), 8 (256c) ou 24 (TrueColor)."""
+        if not _ansi_enabled():
+            return 0
+        ct = os.environ.get("COLORTERM", "").lower()
+        if ct in ("truecolor", "24bit") or os.environ.get("DOXLY_TERMINAL") == "1":
+            return 24
+        term = os.environ.get("TERM", "").lower()
+        if "256color" in term or "256" in term:
+            return 8
+        if os.environ.get("FORCE_COLOR") == "1" or os.environ.get("CLICOLOR_FORCE") == "1":
+            return 24
+        return 4
+
 colors = DoxColors
 
 def init(autoreset=True):
-    """
-    Inicializa o motor de cores.
-    Se autoreset=True, registra a limpeza automática ao sair do programa.
-    """
-    if os.name == 'nt' and ANSI_ENABLED:
+    if os.name == 'nt' and _ansi_enabled():
         try:
             import ctypes
             kernel32 = ctypes.windll.kernel32
-            # Habilita VIRTUAL_TERMINAL_PROCESSING
             handle = kernel32.GetStdHandle(-11)
             mode = ctypes.c_ulong()
             if kernel32.GetConsoleMode(handle, ctypes.byref(mode)):
                 kernel32.SetConsoleMode(handle, mode.value | 4)
-        except Exception as e:
-            # Silencioso, mas evita o crash do fluxo de I/O
+        except Exception:
             pass
-
     if autoreset:
-        # Registra a função de limpeza automática
         atexit.register(_force_reset)

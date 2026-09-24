@@ -162,9 +162,15 @@ function ShelfHub:draw()
         action = function() if term then term:launch_external_terminal(false) end end,
       },
       {
-        id = "admin",
-        label = "[🛡️ Admin]",
-        action = function() if term then term:launch_external_terminal(true) end end,
+      id = "admin",
+      label = "[🛡️ Admin CMD]",
+      action = function()
+         if term and term.select_project_and_launch_admin then
+            term:select_project_and_launch_admin()
+         else
+            command.perform("doxoade:open-cmd-admin")
+         end
+      end,
       },
       {
         id = "maximize",
@@ -217,59 +223,250 @@ function ShelfHub:draw()
   core.push_clip_rect(x + 2, canvas_y, w - 4, canvas_h)
 
   if self.active_tab == "terminal" and term then
-    local line_h = font:get_height() + 2
-    local max_line_w = w - 32
+  local line_h = font:get_height() + 2
+  local max_line_w = w - 32
+  local total_lines = #term.lines
+  term._last_view_h = canvas_h
 
-    -- 🎯 VIEWPORT CULLING O(1): Calcula estritamente a janela visível
-    local total_lines = #term.lines
-    local start_idx = math.max(1, math.floor(term.scroll_y / line_h))
-    local visible_count = math.ceil(canvas_h / line_h) + 2
-    local end_idx = math.min(total_lines, start_idx + visible_count)
+  local max_scroll = math.max(0, ((total_lines + 1) * line_h) - canvas_h + line_h)
+  term.scroll_y = math.max(0, math.min(max_scroll, term.scroll_y or 0))
 
-    local cur_y = canvas_y + 6 + ((start_idx - 1) * line_h) - term.scroll_y
+  local start_idx = math.max(1, math.floor(term.scroll_y / line_h) + 1)
+  local visible_count = math.ceil(canvas_h / line_h) + 1
+  local end_idx = math.min(total_lines, start_idx + visible_count)
+  local cur_y = canvas_y + 4 + ((start_idx - 1) * line_h) - term.scroll_y
 
-    -- Itera APENAS nas ~25 linhas visíveis na tela
-    for i = start_idx, end_idx do
-      local item = term.lines[i]
-      local seg_x = x + 14
+  -- ===========================================================================
+  -- 1. RENDERIZADOR PRECISO: SUPORTE A FOREGROUND, BACKGROUND E GLIFOS NATIVOS
+  -- ===========================================================================
+  local COLOR_CYAN       = { 56, 189, 248, 255 }
+  local COLOR_RED_CRIT   = { 239, 68, 68, 255 }
+  local COLOR_GREEN_INFO = { 34, 197, 94, 255 }
+  local COLOR_TEXT_WHITE = { 220, 220, 220, 255 }
 
-      if item and item.segments then
-        for _, seg in ipairs(item.segments) do
-          local text_val = seg.text or ""
-          local style_col = (seg.style and seg.style.fg) or seg.fg or { 220, 220, 220, 255 }
+  local function draw_subseg(txt, x_pos, y_pos, fg_col, bg_col)
+    if not txt or txt == "" then return 0 end
 
-          if text_val:find("^%(venv%)") or text_val:find("^[a-zA-Z]:\\.*>") then
-            --style_col = { 34, 197, 94, 255 }
-            style_col = COLOR_PROMPT_DIR
+    -- 🌟 1. SUPORTE TOTAL A COR DE FUNDO (click.secho bg='blue', Back.RED, etc.)
+    local text_w = font:get_width(txt)
+    if bg_col and type(bg_col) == "table" then
+      if y_pos + line_h > canvas_y and y_pos < canvas_y + canvas_h then
+        draw_rect_safe(x_pos, y_pos + 1, text_w, line_h - 2, bg_col)
+      end
+    end
+
+    -- 🌟 2. BLOCOS SÓLIDOS DE PALETA (██████): Desenho retangular de hardware
+    if txt:find("█") then
+      local total_w = 0
+      local i = 1
+      local len = #txt
+      while i <= len do
+        if txt:sub(i, i+2) == "█" then
+          local b_start = i
+          while txt:sub(i, i+2) == "█" do i = i + 3 end
+          local block_count = math.floor((i - b_start) / 3)
+          local single_w = math.max(6, font:get_width("M") * 0.75)
+          local bw = math.floor(block_count * single_w)
+          if y_pos + line_h > canvas_y and y_pos < canvas_y + canvas_h then
+            draw_rect_safe(x_pos + total_w, y_pos + 2, bw, line_h - 4, fg_col)
           end
-
-          local text_w = font:get_width(text_val)
-
-          if seg_x + text_w > x + max_line_w and seg_x > x + 14 then
-            cur_y = cur_y + line_h
-            seg_x = x + 14
+          total_w = total_w + bw
+        else
+          local t_start = i
+          while i <= len and txt:sub(i, i+2) ~= "█" do i = i + 1 end
+          local plain = txt:sub(t_start, i - 1)
+          local pw = font:get_width(plain)
+          if y_pos + line_h > canvas_y and y_pos < canvas_y + canvas_h then
+            draw_text_safe(font, plain, x_pos + total_w, y_pos, fg_col)
           end
-
-          if cur_y + line_h > canvas_y and cur_y < canvas_y + canvas_h then
-            draw_text_safe(font, text_val, seg_x, cur_y, style_col)
-          end
-          seg_x = seg_x + text_w
+          total_w = total_w + pw
         end
       end
-      cur_y = cur_y + line_h
+      return total_w
     end
 
-    -- Desenha o prompt ativo
-    local cur_line_segs = term._client and term._client.current_line
-    if cur_line_segs and #cur_line_segs > 0 and cur_y < canvas_y + canvas_h then
-      local seg_x = x + 14
-      for _, seg in ipairs(cur_line_segs) do
+    -- 🌟 3. MAPA DE SÍMBOLOS UNIVERSAIS (Elimina [?] de emojis de 4-bytes)
+    local clean_txt = txt
+      :gsub("🗲", "⚡")
+      :gsub("⚔️?", "⚔")
+      :gsub("🐺", "⚖")
+      :gsub("🦉", "◈")
+      :gsub("🪽", "☤")
+      :gsub("💀", "†")
+      :gsub("🍷", "✦")
+      :gsub("🦅", "▲")
+      :gsub("🔥", "♨")
+
+    if y_pos + line_h > canvas_y and y_pos < canvas_y + canvas_h then
+      draw_text_safe(font, clean_txt, x_pos, y_pos, fg_col)
+    end
+    return font:get_width(clean_txt)
+  end
+
+  for i = start_idx, end_idx do
+    local item = term.lines[i]
+    local seg_x = x + 14
+
+    if item and item.segments then
+      for _, seg in ipairs(item.segments) do
         local text_val = seg.text or ""
-        local style_col = (seg.style and seg.style.fg) or seg.fg or { 34, 197, 94, 255 }
-        draw_text_safe(font, text_val, seg_x, cur_y, style_col)
-        seg_x = seg_x + font:get_width(text_val)
+        local bg_col = (seg.style and seg.style.has_bg) and seg.style.bg or nil
+        local seg_w = font:get_width(text_val)
+
+        -- 🛡️ QUEBRA DE LINHA DINÂMICA (Word/Line Wrap): Se ultrapassar a margem, desce para a próxima linha
+        if seg_x + seg_w > x + max_line_w and seg_x > x + 14 then
+          cur_y = cur_y + line_h
+          seg_x = x + 14
+        end
+
+        -- Se houver cor ANSI própria, respeita diretamente
+        if seg.style and seg.style.has_fg and seg.style.fg then
+          seg_x = seg_x + draw_subseg(text_val, seg_x, cur_y, seg.style.fg, bg_col)
+
+        -- Prompt do Shell
+        elseif text_val:find("^%(venv%)") or text_val:find("^[a-zA-Z]:\\.*>") then
+          seg_x = seg_x + draw_subseg(text_val, seg_x, cur_y, COLOR_PROMPT_DIR, bg_col)
+
+        -- Listagem de Comandos
+        elseif text_val:match("^%s%s+([%w_%-]+)%s%s+(.*)$") then
+          local lead_sp, cmd_name, mid_sp, desc = text_val:match("^(%s%s+)([%w_%-]+)(%s%s+)(.*)$")
+          seg_x = seg_x + draw_subseg(lead_sp, seg_x, cur_y, COLOR_TEXT_WHITE, bg_col)
+          
+          local cmd_color = COLOR_CYAN
+
+          -- 🔴 ARES / SET (Segurança, Ofensiva, Destrutivo)
+          if cmd_name == "audit" or cmd_name == "security" or cmd_name == "hack" or 
+             cmd_name == "purge-history" or cmd_name == "rebuild" or cmd_name == "kill" then
+            cmd_color = { 248, 113, 113, 255 } -- Vermelho
+
+          -- 🟡 ZEUS / MA'AT (Kernel, Governança, Risco)
+          elseif cmd_name == "init" or cmd_name == "canonize" or cmd_name == "regret" or 
+                 cmd_name == "risk" or cmd_name == "setup" or cmd_name == "diagnose" or 
+                 cmd_name == "fix" or cmd_name == "health" or cmd_name == "global-health" then
+            cmd_color = { 251, 191, 36, 255 } -- Dourado / Amarelo
+
+          -- 🟢 HORUS / THOTH (Observabilidade, Telemetria, Probes)
+          elseif cmd_name == "check" or cmd_name == "apicheck" or cmd_name == "deepcheck" or 
+                 cmd_name == "doctor" or cmd_name == "horus" or cmd_name == "intelligence" or 
+                 cmd_name == "history" or cmd_name == "telemetry" or cmd_name == "show-trace" or 
+                 cmd_name == "self-test" or cmd_name == "webcheck" or cmd_name == "probe-process" then
+            cmd_color = { 74, 222, 128, 255 } -- Verde Esmeralda
+
+          -- 🟠 HADES / VULCAN (Infraestrutura, Compilação, Dados)
+          elseif cmd_name == "db" or cmd_name == "db-query" or cmd_name == "metal" or 
+                 cmd_name == "mk" or cmd_name == "moduloid" or cmd_name == "vulcan" or 
+                 cmd_name == "engine" or cmd_name == "vault" or cmd_name == "stress-hades" or 
+                 cmd_name == "stress-abyss" then
+            cmd_color = { 251, 146, 60, 255 } -- Laranja Vulcan
+
+          -- 🟣 APOLO / DIONÍSIO (UI, IDE, Studio, Docs)
+          elseif cmd_name == "gui" or cmd_name == "guicheck" or cmd_name == "ide" or 
+                 cmd_name == "doxcolors" or cmd_name == "doxly" or cmd_name == "pedia" or 
+                 cmd_name == "note" or cmd_name == "panel" or cmd_name == "lab" or 
+                 cmd_name == "mody" or cmd_name == "timeline" then
+            cmd_color = { 192, 132, 252, 255 } -- Púrpura / Violeta
+
+          -- 🔵 HERMES / POSEIDON (Comunicação, Redes, Git, Pipelines)
+          elseif cmd_name == "git" or cmd_name == "git-clean" or cmd_name == "git-new" or 
+                 cmd_name == "flow" or cmd_name == "flow-diag" or cmd_name == "lan-git" or 
+                 cmd_name == "sync" or cmd_name == "pr" or cmd_name == "branch" or 
+                 cmd_name == "hermes" or cmd_name == "pipeline" or cmd_name == "create-pipeline" or 
+                 cmd_name == "auto" or cmd_name == "maestro" then
+            cmd_color = { 56, 189, 248, 255 } -- Ciano Hermes
+          
+          -- ⚪ DEMAIS UTILITÁRIOS (Azul Suave / Neutro)
+          else
+            cmd_color = { 147, 197, 253, 255 }
+          end
+
+          seg_x = seg_x + draw_subseg(cmd_name, seg_x, cur_y, cmd_color)
+          seg_x = seg_x + draw_subseg(mid_sp, seg_x, cur_y, COLOR_TEXT_WHITE, bg_col)
+          seg_x = seg_x + draw_subseg(desc, seg_x, cur_y, COLOR_TEXT_WHITE, bg_col)
+
+        -- Opções
+        elseif text_val:match("^%s%s+(%-%-[%w_%-]+)%s*(.*)$") then
+          local lead_sp, opt_name, rest = text_val:match("^(%s%s+)(%-%-[%w_%-]+)(.*)$")
+          seg_x = seg_x + draw_subseg(lead_sp, seg_x, cur_y, COLOR_TEXT_WHITE, bg_col)
+          seg_x = seg_x + draw_subseg(opt_name, seg_x, cur_y, COLOR_CYAN, bg_col)
+          seg_x = seg_x + draw_subseg(rest, seg_x, cur_y, COLOR_TEXT_WHITE, bg_col)
+
+        -- Logs [INFO]
+        elseif text_val:find("%[INFO%]") then
+          local p1, info_tag, p2 = text_val:match("^(.-)(%[INFO%])(.*)$")
+          if info_tag then
+            seg_x = seg_x + draw_subseg(p1, seg_x, cur_y, COLOR_TEXT_WHITE, bg_col)
+            seg_x = seg_x + draw_subseg(info_tag, seg_x, cur_y, COLOR_GREEN_INFO, bg_col)
+            seg_x = seg_x + draw_subseg(p2, seg_x, cur_y, COLOR_TEXT_WHITE, bg_col)
+          else
+            seg_x = seg_x + draw_subseg(text_val, seg_x, cur_y, COLOR_TEXT_WHITE, bg_col)
+          end
+
+        else
+          seg_x = seg_x + draw_subseg(text_val, seg_x, cur_y, COLOR_TEXT_WHITE, bg_col)
+        end
       end
     end
+    cur_y = cur_y + line_h
+  end
+
+  -- ===========================================================================
+  -- 2. DESENHO DA LINHA ATIVA CORRENTE (PROMPT)
+  -- ===========================================================================
+  local cur_line_segs = (term._client and term._client.current_line) or term.current_line
+  if cur_line_segs and #cur_line_segs > 0 then
+    local seg_x = x + 14
+    for _, seg in ipairs(cur_line_segs) do
+      local text_val = seg.text or ""
+      local style_col = (seg.style and seg.style.fg) or seg.fg or COLOR_PROMPT_DIR
+      if cur_y + line_h > canvas_y and cur_y < canvas_y + canvas_h then
+        draw_text_safe(font, text_val, seg_x, cur_y, style_col)
+      end
+      seg_x = seg_x + font:get_width(text_val)
+    end
+  end
+
+  -- ===========================================================================
+  -- ⏳ 3. HUD DE LOADING & FEEDBACK VISUAL (Durante o Cold-Start do Shell)
+  -- ===========================================================================
+  local is_buffer_empty = (#term.lines == 0) and (not cur_line_segs or #cur_line_segs == 0)
+  if is_buffer_empty then
+    local spinner_frames = { "⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏" }
+    local frame_idx = math.floor(os.clock() * 12) % #spinner_frames + 1
+    local spinner = spinner_frames[frame_idx]
+
+    local shell_label = (term and term.short_shell_label and term:short_shell_label()) or "CMD"
+    local main_msg = string.format("%s Inicializando Shell (%s) & Ativando Virtualenv...", spinner, shell_label)
+    local sub_msg  = "Estabelecendo canal PTY soberano e sincronizando diretório raiz..."
+
+    local main_w = font:get_width(main_msg)
+    local sub_w  = font:get_width(sub_msg)
+    local mid_x  = x + math.floor((w - main_w) / 2)
+    local mid_y  = canvas_y + math.floor(canvas_h / 2) - 18
+
+    -- Desenha a mensagem principal animada em Verde/Accent
+    draw_text_safe(font, main_msg, mid_x, mid_y, style.accent or { 38, 188, 95, 255 })
+    -- Desenha a dica de contexto em cinza suave
+    draw_text_safe(font, sub_msg, x + math.floor((w - sub_w) / 2), mid_y + line_h + 4, { 140, 140, 140, 255 })
+
+    -- Força redesenho contínuo suave enquanto o spinner estiver rodando
+    core.redraw = true
+  end
+
+  -- ===========================================================================
+  -- 2. DESENHO DA LINHA ATIVA CORRENTE
+  -- ===========================================================================
+  local cur_line_segs = (term._client and term._client.current_line) or term.current_line
+  if cur_line_segs and #cur_line_segs > 0 then
+    local seg_x = x + 14
+    for _, seg in ipairs(cur_line_segs) do
+      local text_val = seg.text or ""
+      local style_col = (seg.style and seg.style.fg) or seg.fg or COLOR_PROMPT_DIR
+      if cur_y + line_h > canvas_y and cur_y < canvas_y + canvas_h then
+        draw_text_safe(font, text_val, seg_x, cur_y, style_col)
+      end
+      seg_x = seg_x + font:get_width(text_val)
+    end
+  end
   elseif self.active_tab == "canvas" and canvas then
     canvas:draw_viewport(x + 2, canvas_y, w - 4, canvas_h)
   end
@@ -435,16 +632,29 @@ function RootView:on_mouse_released(button, x, y)
   if original_rootview_on_mouse_released then return original_rootview_on_mouse_released(self, button, x, y) end
 end
 
-local original_rootview_on_mouse_wheel = RootView.on_mouse_wheel
-function RootView:on_mouse_wheel(delta)
+local original_rootview_mouse_wheel = RootView.on_mouse_wheel
+function RootView:on_mouse_wheel(delta, ...)
   if ShelfHub.visible then
-    local canvas = rawget(_G, "_DOXOADE_CANVAS_STUDIO")
     local term = rawget(_G, "_DOXOADE_TERMINAL_ENGINE")
+    local canvas = rawget(_G, "_DOXOADE_CANVAS_STUDIO")
 
     if ShelfHub.active_tab == "terminal" and term then
-      term:scroll_by(delta * 40)
-      core.redraw = true
-      return true
+      -- 🔍 SE ESTIVER SEGURANDO CTRL: Altera o tamanho da fonte (Zoom In / Zoom Out)
+      local is_ctrl = (keymap.modkeys and (keymap.modkeys["ctrl"] or keymap.modkeys["left ctrl"] or keymap.modkeys["right ctrl"])) or false
+      if is_ctrl then
+        if term.adjust_font_size then
+          term:adjust_font_size(delta)
+        end
+        return true
+      end
+
+      -- Rolagem normal de conteúdo
+      if term.scroll_by then
+        term:scroll_by(delta * 45)
+        core.redraw = true
+        return true
+      end
+
     elseif ShelfHub.active_tab == "canvas" and canvas then
       canvas.zoom = (delta > 0) and math.min(6.0, canvas.zoom * 1.2) or math.max(0.1, canvas.zoom * 0.8)
       core.redraw = true
@@ -452,7 +662,7 @@ function RootView:on_mouse_wheel(delta)
     end
     return true
   end
-  return original_rootview_on_mouse_wheel(self, delta)
+  return original_rootview_mouse_wheel(self, delta, ...)
 end
 
 local original_rootview_on_text_input = RootView.on_text_input

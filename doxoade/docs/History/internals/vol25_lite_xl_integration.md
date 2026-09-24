@@ -1,12 +1,3 @@
-```lua
-return {
-  ["config"] = {
-    ["fps"] = 60,
-    ["transitions"] = false
-  }
-}
-```
-
 #### B. Binary Doc Guard & Preservação do Highlighter
 Em vez de anular `doc.highlighter`, o guard intercepta a abertura no `core.open_doc`:
 ```lua

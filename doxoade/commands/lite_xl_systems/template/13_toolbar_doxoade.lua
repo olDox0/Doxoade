@@ -116,56 +116,82 @@ core.add_thread(function()
     )
 
     -- 4. Status de Auditoria Ma'at / Check
-    register_status_item(
-      "doxoade:check_status",
-      StatusView.Item.LEFT,
-      function()
-        local summary = rawget(_G, "_DOXOADE_AUDIT_SUMMARY")
-        local text = "⚖️ Check "
-        local col = { 244, 114, 182, 255 }
-        if summary and type(summary) == "table" then
-          local errors_cnt = tonumber(summary.errors) or 0
-          local warnings_cnt = tonumber(summary.warnings) or 0
-          local total_cnt = tonumber(summary.total) or (errors_cnt + warnings_cnt)
-          if total_cnt > 0 then
-            if errors_cnt > 0 then
-              text = string.format("⚖️ Check: %dE %dW ", errors_cnt, warnings_cnt)
-              col = { 255, 60, 60, 255 }
-            else
-              text = string.format("⚖️ Check: %dW ", warnings_cnt)
-              col = { 234, 179, 8, 255 }
+  -- ===========================================================================
+  -- 🛡️ SENTINELA DE REDE MESH: Lê o status do disco em background (1.5s)
+  -- NUNCA executa io.open dentro do loop de desenho da StatusView!
+  -- ===========================================================================
+  rawset(_G, "_DOXOADE_MESH_STATUS_CACHE", {
+    text = "Offline",
+    color = { 150, 150, 150, 255 },
+    peer = nil
+  })
+
+  core.add_thread(function()
+    local home_dir = os.getenv("USERPROFILE") or os.getenv("HOME") or "."
+    local sep = PATHSEP or "/"
+    local state_path = home_dir .. sep .. ".doxoade" .. sep .. "mesh_state.json"
+
+    while true do
+      pcall(function()
+        local finfo = system and system.get_file_info and system.get_file_info(state_path)
+        if finfo and finfo.type == "file" then
+          local f = io.open(state_path, "r")
+          if f then
+            local data = f:read("*a") or ""
+            f:close()
+            local updated_at = tonumber(data:match('"updated_at":%s*([%d%.]+)')) or 0
+            local status = data:match('"status":%s*"([^"]+)"')
+            local peer = data:match('"peer_name":%s*"([^"]+)"')
+
+            local st_text = "Offline"
+            local st_col = { 150, 150, 150, 255 }
+
+            if (os.time() - updated_at) < 6 then
+              if status == "connected" then
+                st_text = "⚡ " .. (peer or "Conectado")
+                st_col = { 34, 197, 94, 255 } -- Verde
+              elseif status == "searching" then
+                st_text = "Procurando par..."
+                st_col = { 234, 179, 8, 255 } -- Amarelo
+              end
             end
-          elseif rawget(_G, "_DOXOADE_AUDIT_CHECKED") then
-            text = "⚖️ Check: Clean "
-            col = ACCENT_GREEN
+
+            local cache = rawget(_G, "_DOXOADE_MESH_STATUS_CACHE")
+            if cache then
+              cache.text = st_text
+              cache.color = st_col
+              cache.peer = peer
+            end
           end
         end
-        return {
-          col, text,
-          DIVIDER_COLOR, "| "
-        }
-      end,
-      function()
-        command.perform("doxoade:diagnose-live")
-      end,
-      4
-    )
+      end)
 
-    -- 5. Status DoxNote
-    register_status_item(
-      "doxoade:note_status",
-      StatusView.Item.LEFT,
-      function()
-        return {
-          { 56, 189, 248, 255 }, "📝 Note ",
-          DIVIDER_COLOR, "| "
-        }
-      end,
-      function()
-        command.perform("doxoade:note-hub-menu")
-      end,
-      5
-    )
+      coroutine.yield(1.5) -- Atualiza sem estresse de I/O
+    end
+  end)
+
+  -- ===========================================================================
+  -- 📝 BOTÃO UNIFICADO NO RODAPÉ: SHARED NOTE HUB
+  -- ===========================================================================
+  register_status_item(
+    "doxoade:shared_note_hub",
+    StatusView.Item.LEFT,
+    function()
+      local cache = rawget(_G, "_DOXOADE_MESH_STATUS_CACHE") or { text = "Offline", color = { 150, 150, 150, 255 } }
+      local DIVIDER_COLOR = style.divider or { 76, 69, 82, 255 }
+
+      return {
+        { 192, 132, 252, 255 }, "📝 Shared Note ",
+        DIVIDER_COLOR, "| ",
+        cache.color, cache.text .. " ",
+        DIVIDER_COLOR, "| "
+      }
+    end,
+    function()
+      command.perform("doxoade:note-hub-menu")
+    end,
+    5
+  )
 
     -- 6. Botão DoxNote Mesh Reativo no Rodapé
     register_status_item(

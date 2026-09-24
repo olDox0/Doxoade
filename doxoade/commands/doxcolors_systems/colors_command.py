@@ -3,6 +3,7 @@
 import click
 import os
 import re
+import sys
 import shutil
 import time
 
@@ -10,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 
 import doxoade.tools as dox_tools
-
+from doxoade.tools.doxcolors import DoxColors, Fore, Style, NexusUI, colors
 # Localização do motor no Doxoade
 DOXCOLORS_SOURCE_PATH = Path(dox_tools.__file__).parent / 'doxcolors.py'
 
@@ -252,18 +253,169 @@ def probe_colors():
     support = DoxColors.detect_support()
     level_map = {0: "Nenhum", 4: "ANSI 16", 8: "ANSI 256", 24: "TrueColor (24-bit)"}
     
-    click.echo(f"🔍 [PROBE] Nível de Suporte: {Fore.PRIMARY}{level_map.get(support)}{Style.RESET_ALL}")
+    # 🛡️ Usa print direto com UTF-8 para evitar que o click.echo filtre códigos 24-bit no Windows
+    print(f"🔍 [PROBE] Nível de Suporte: {Fore.PRIMARY}{level_map.get(support, 'TrueColor')}{Style.RESET_ALL}")
     
-    # Teste de Gradiente
+    # Teste de Gradiente Linear
     test_text = "NEXUS PERFORMANCE UI"
-    if support == 24:
-        click.echo("🎨 Teste TrueColor: " + NexusUI.gradient_text(test_text))
+    if support >= 8:
+        print("🎨 Teste TrueColor: " + NexusUI.gradient_text(test_text))
     else:
-        click.echo("🎨 Teste Fallback: " + Fore.PRIMARY + test_text + Style.RESET_ALL)
+        print("🎨 Teste Fallback: " + Fore.PRIMARY + test_text + Style.RESET_ALL)
 
-    # Exibe a paleta atual do colors.conf
-    click.echo("\n📋 Paleta Ativa (colors.conf):")
+    # Exibe a paleta ativa em blocos visuais
+    print("\n📋 Paleta Ativa (colors.conf):")
     for color_name in ['PRIMARY', 'SUCCESS', 'ERROR', 'WARNING', 'STABLE', 'EMERALD', 'ORANGE']:
         if hasattr(Fore, color_name):
             c = getattr(Fore, color_name)
-            click.echo(f"  • {color_name:<10}: {c}██████{Style.RESET_ALL} (Code: {c.replace(chr(27),'ESC')})")
+            raw_code = c.replace(chr(27), 'ESC')
+            # Imprime o bloco colorido com reset imediato
+            print(f"  • {color_name:<10}: {c}██████{Style.RESET_ALL} (Code: {raw_code})")
+    
+    sys.stdout.flush()
+
+@doxcolors_cmd.command('matrix')
+def matrix_colors():
+    """Bateria intensiva de estresse cromático (16c, 256c, TrueColor, Back e Estilos)."""
+    import sys
+    from doxoade.tools.doxcolors import DoxColors, Fore, Back, Style, NexusUI
+
+    if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
+    print(f"\n{Fore.PRIMARY}══════════════════════════════════════════════════════════════════════════{Style.RESET_ALL}")
+    print(f" 🎨 {Fore.PRIMARY}{Style.BRIGHT}DOXOADE NEXUS — BATERIA INTENSIVA DE CALIBRAÇÃO CROMÁTICA{Style.RESET_ALL}")
+    print(f"{Fore.PRIMARY}══════════════════════════════════════════════════════════════════════════{Style.RESET_ALL}\n")
+
+    # 1. PALETA CENTRAL NEXUS (TrueColor 24-bit em colunas duplas para economizar altura)
+    print(f"{Style.BRIGHT}■ 1. PALETA CENTRAL NEXUS (TrueColor 24-bit):{Style.RESET_ALL}")
+    tokens = [
+        ("PRIMARY", Fore.PRIMARY), ("SUCCESS", Fore.SUCCESS),
+        ("ERROR", Fore.ERROR), ("WARNING", Fore.WARNING),
+        ("EMERALD", Fore.EMERALD), ("ORANGE", Fore.ORANGE),
+        ("VOLATILE", Fore.VOLATILE), ("XYZ", Fore.XYZ),
+        ("STABLE", Fore.STABLE), ("GREY", Fore.GREY),
+        ("LIGHTYELLOW", Fore.LIGHTYELLOW),
+    ]
+    for i in range(0, len(tokens), 2):
+        t1 = tokens[i]
+        c1_str = f"  {t1[1]}██████{Style.RESET_ALL} {t1[0]:<12}"
+        if i + 1 < len(tokens):
+            t2 = tokens[i+1]
+            c2_str = f"    {t2[1]}██████{Style.RESET_ALL} {t2[0]:<12}"
+            print(f"{c1_str}{c2_str}")
+        else:
+            print(c1_str)
+
+    # 2. ANSI 16 CORES (Quebradas em 2 linhas: 8 Normais e 8 Bright)
+    print(f"\n{Style.BRIGHT}■ 2. ANSI 16 CORES (Padrão e Bright):{Style.RESET_ALL}")
+    std_16 = [
+        ("Black", Fore.BLACK), ("Red", Fore.RED), ("Green", Fore.GREEN), ("Yellow", Fore.YELLOW),
+        ("Blue", Fore.BLUE), ("Magenta", Fore.MAGENTA), ("Cyan", Fore.CYAN), ("White", Fore.WHITE),
+    ]
+    bright_16 = [
+        ("L-Black", Fore.LIGHTBLACK_EX), ("L-Red", Fore.LIGHTRED_EX), ("L-Green", Fore.LIGHTGREEN_EX), ("L-Yellow", Fore.LIGHTYELLOW_EX),
+        ("L-Blue", Fore.LIGHTBLUE_EX), ("L-Magenta", Fore.LIGHTMAGENTA_EX), ("L-Cyan", Fore.LIGHTCYAN_EX), ("L-White", Fore.LIGHTWHITE_EX)
+    ]
+    print("  Normal : " + "".join(f"{c}█ {name:<8}{Style.RESET_ALL} " for name, c in std_16))
+    print("  Bright : " + "".join(f"{c}█ {name:<8}{Style.RESET_ALL} " for name, c in bright_16))
+
+    # 3. CORES DE FUNDO (Background / Highlighting)
+    print(f"\n{Style.BRIGHT}■ 3. CORES DE FUNDO (Background / Highlighting):{Style.RESET_ALL}")
+    backs = [
+        ("BG RED", Back.RED, Fore.WHITE),
+        ("BG GREEN", Back.GREEN, Fore.BLACK),
+        ("BG YELLOW", Back.YELLOW, Fore.BLACK),
+        ("BG BLUE", Back.BLUE, Fore.WHITE),
+        ("BG MAGENTA", Back.MAGENTA, Fore.WHITE),
+        ("BG CYAN", Back.CYAN, Fore.BLACK),
+        ("BG WHITE", Back.WHITE, Fore.BLACK),
+    ]
+    print(" " + "".join(f" {bcode}{fcode} {name} {Style.RESET_ALL} " for name, bcode, fcode in backs))
+
+    # 4. CUBO DE 256 CORES (Fatiado em 3 linhas para não estourar a tela)
+    print(f"\n{Style.BRIGHT}■ 4. AMOSTRAGEM ANSI 256 CORES (Color Cube & Grayscale):{Style.RESET_ALL}")
+    for r in range(0, 6, 2):
+        row_str = "  "
+        for g in range(6):
+            for b in range(6):
+                idx = 16 + (r * 36) + (g * 6) + b
+                row_str += f"\x1b[38;5;{idx}m██"
+            row_str += " "
+        print(row_str + Style.RESET_ALL)
+
+    gray_buf = "  Escala de Cinza: "
+    for g in range(232, 256):
+        gray_buf += f"\x1b[38;5;{g}m█"
+    print(gray_buf + Style.RESET_ALL)
+
+    # 5. GRADIENTES TRUECOLOR LINEARES (38 blocos - proporção visual perfeita)
+    print(f"\n{Style.BRIGHT}■ 5. GRADIENTES TRUECOLOR INTERPOLADOS (Nexus Engine):{Style.RESET_ALL}")
+    grad_bar = "██████████████████████████████████████"
+    print("  Nexus Core : " + NexusUI.gradient_text(grad_bar, "#006CFF", "#26BC5F"))
+    print("  Cyberpunk  : " + NexusUI.gradient_text(grad_bar, "#00FFFF", "#FF007F"))
+    print("  Sunset     : " + NexusUI.gradient_text(grad_bar, "#FF3B00", "#FFD700"))
+
+    # 6. CENÁRIOS REAIS COMPOSTOS
+    print(f"\n{Style.BRIGHT}■ 6. CENÁRIOS REAIS COMPOSTOS (Múltiplas Cores por Linha):{Style.RESET_ALL}")
+    print(f"  {Fore.LIGHTBLACK_EX}[23:10:12]{Style.RESET_ALL} {Fore.CYAN}[HERMES]{Style.RESET_ALL} Status: {Fore.SUCCESS}ATIVO{Style.RESET_ALL} | CPU: {Fore.WARNING}1.25ms{Style.RESET_ALL} | Modo: {Fore.PRIMARY}SOBERANO{Style.RESET_ALL}")
+    print(f"  {Fore.LIGHTBLACK_EX}[23:10:13]{Style.RESET_ALL} {Fore.RED}{Style.BRIGHT}[SECURITY_ALERT]{Style.RESET_ALL} Tentativa em {Fore.YELLOW}/dev/root{Style.RESET_ALL} -> {Back.RED}{Fore.WHITE} BLOQUEADO {Style.RESET_ALL}")
+    print(f"  {Style.BRIGHT}Texto Negrito{Style.RESET_ALL} | {Style.DIM}Texto Dim/Apagado{Style.RESET_ALL} | {Style.ITALIC}Texto Itálico{Style.RESET_ALL}\n")
+    sys.stdout.flush()
+
+@doxcolors_cmd.command('test-channels')
+def test_channels_cmd():
+    """Testa múltiplos métodos de impressão de cores: print, click.echo, click.secho e Panteões."""
+    import sys
+    from doxoade.tools.doxcolors import Fore, Back, Style, NexusUI
+
+    if sys.platform == "win32" and hasattr(sys.stdout, "reconfigure"):
+        try:
+            sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+        except Exception:
+            pass
+
+    print(f"\n{Fore.PRIMARY}══════════════════════════════════════════════════════════════════════════{Style.RESET_ALL}")
+    print(f" 🧪 {Fore.PRIMARY}{Style.BRIGHT}DOXOADE — PROVA DOS CANAIS DE SAÍDA E CORES DE COMANDO{Style.RESET_ALL}")
+    print(f"{Fore.PRIMARY}══════════════════════════════════════════════════════════════════════════{Style.RESET_ALL}\n")
+
+    # CANAL 1: print() com Fore / TrueColor
+    print(f"{Style.BRIGHT}■ CANAL 1: print() com Fore Nexus:{Style.RESET_ALL}")
+    print(f"  {Fore.PRIMARY}● PRIMARY (Azul){Style.RESET_ALL}   {Fore.SUCCESS}● SUCCESS (Verde){Style.RESET_ALL}   {Fore.ERROR}● ERROR (Laranja/Vermelho){Style.RESET_ALL}")
+    print(f"  {Fore.WARNING}● WARNING (Âmbar){Style.RESET_ALL}   {Fore.EMERALD}● EMERALD (Esmeralda){Style.RESET_ALL} {Fore.VOLATILE}● VOLATILE (Magenta){Style.RESET_ALL}")
+
+    # CANAL 2: click.echo() com ANSI codes
+    print(f"\n{Style.BRIGHT}■ CANAL 2: click.echo() com ANSI codes:{Style.RESET_ALL}")
+    click.echo(f"  {Fore.CYAN}● Ciano via click.echo{Style.RESET_ALL}  |  {Fore.LIGHTYELLOW}● Amarelo Claro via click.echo{Style.RESET_ALL}", color=True)
+
+    # CANAL 3: click.secho() nativo do Click
+    print(f"\n{Style.BRIGHT}■ CANAL 3: click.secho() nativo:{Style.RESET_ALL}")
+    click.secho("  ● Texto Verde (fg='green')", fg="green")
+    click.secho("  ● Texto Vermelho Negrito (fg='red', bold=True)", fg="red", bold=True)
+    click.secho("  ● Texto Amarelo no Fundo Azul (fg='yellow', bg='blue')", fg="yellow", bg="blue")
+
+    # CANAL 4: sys.stdout.write() direto
+    print(f"\n{Style.BRIGHT}■ CANAL 4: sys.stdout.write() de baixo nível:{Style.RESET_ALL}")
+    sys.stdout.write(f"  \x1b[38;2;255;140;0m● Laranja Puro 24-bit\x1b[0m | \x1b[38;2;0;255;140m● Verde Menta 24-bit\x1b[0m | \x1b[38;2;205;0;255m● Roxo Elétrico 24-bit\x1b[0m\n")
+
+    # CANAL 5: Paleta Oficial dos Panteões do Doxoade
+    print(f"\n{Style.BRIGHT}■ CANAL 5: Identidade Cromática dos Panteões (Doxoade System):{Style.RESET_ALL}")
+    pantheons = [
+        ("ZEUS", "⚡", Fore.YELLOW, "Kernel, Orquestrador, Root (__main__, CLI)"),
+        ("ARES", "⚔️ ", Fore.RED, "Força Bruta, Segurança, Hack, Check"),
+        ("ANÚBIS", "🐺", Fore.LIGHTYELLOW_EX, "Auditoria, Contratos, Validação, Gate"),
+        ("ATENA", "🦉", Fore.BLUE, "Estratégia, Arquitetura, Análise Profunda"),
+        ("HERMES", "🪽", Fore.CYAN, "Comunicação, IPC, Bridges, Middlewares"),
+        ("HADES", "💀", Fore.ORANGE, "Persistência, DB, Snapshots, Blackbox"),
+        ("DIONÍSIO", "🍷", Fore.MAGENTA, "Caos Criativo, Plugins, Laboratório"),
+        ("HORUS", "🦅", Fore.GREEN, "Observabilidade, Telemetria, Chronos"),
+        ("VULCAN", "🔥", Fore.XYZ, "Compilação Nativa C/Cython de Alta Performance"),
+    ]
+    for name, icon, col, desc in pantheons:
+        print(f"  {col}{icon} {name:<10}{Style.RESET_ALL} : {desc}")
+
+    print(f"\n{Fore.PRIMARY}══════════════════════════════════════════════════════════════════════════{Style.RESET_ALL}\n")
+    sys.stdout.flush()

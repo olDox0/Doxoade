@@ -175,21 +175,24 @@ class GitSyncEngine:
             stashed = ("No local changes to save" not in out_stash)
 
         click.secho(f"\n[FETCH] Puxando objetos do branch '{branch}' via LAN ({remote_url})...", fg="cyan")
-        ok, fetch_out, code, fetch_err = cls._run_git_forensic(repo_path, ["fetch", cls.REMOTE_NAME, branch])
+        refspec = f"+refs/heads/{branch}:refs/remotes/{cls.REMOTE_NAME}/{branch}"
+        ok, fetch_out, code, fetch_err = cls._run_git_forensic(repo_path, ["fetch", cls.REMOTE_NAME, refspec])
         if not ok:
-            return False, f"Falha no 'git fetch' (Exit {code}): {fetch_err or fetch_out}"
+            # Fallback seguro para fetch simples
+            ok, fetch_out, code, fetch_err = cls._run_git_forensic(repo_path, ["fetch", cls.REMOTE_NAME, branch])
+            if not ok:
+                return False, f"Falha no 'git fetch' (Exit {code}): {fetch_err or fetch_out}"
 
-        # Identifica o branch ativo local
         ok_cb, cb_out, _, _ = cls._run_git_forensic(repo_path, ["branch", "--show-current"])
         current_branch = cb_out.strip() if ok_cb else ""
 
-        # Aplica Reset Hard APENAS se for repositório vazio (has_no_head) ou force explícito
-        if has_no_head:
-            click.secho(f"\n[APLICAÇÃO] Repositório inicializado. Espelhando ({cls.REMOTE_NAME}/{branch})...", fg="green", bold=True)
-            ok, reset_out, code, reset_err = cls._run_git_forensic(repo_path, ["reset", "--hard", f"{cls.REMOTE_NAME}/{branch}"])
+        # 🌟 Aplicação via FETCH_HEAD (imune a erros de nome de remote branch)
+        if has_no_head or live or branch == "dox-live":
+            click.secho(f"\n[APLICAÇÃO] Espelhando rascunho do Host no branch ativo (FETCH_HEAD)...", fg="magenta", bold=True)
+            ok, reset_out, code, reset_err = cls._run_git_forensic(repo_path, ["reset", "--hard", "FETCH_HEAD"])
             if not ok:
-                return False, f"Falha no Reset Hard inicial (Exit {code}): {reset_err or reset_out}"
-            return True, f"Repositório espelhado com sucesso com o Host ({branch})."
+                return False, f"Falha no Reset Hard live (Exit {code}): {reset_err or reset_out}"
+            return True, f"Repositório espelhado com sucesso com o Host ({branch} @ FETCH_HEAD)."
 
         if branch == "dox-live":
             # 🛡️ PROTEÇÃO PRODENOV: Aplica no main SOMENTE se force=True for solicitado expressamente!

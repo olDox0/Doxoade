@@ -24,23 +24,21 @@ AnsiParser.__index = AnsiParser
 -- ─────────────────────────────────────────────────────────────────────────────
 
 local DEFAULT_COLORS = {
-  -- Normais (30-37)
-  [0]  = { 0,   0,   0,   255 },  -- Black
-  [1]  = { 205, 49,  49,  255 },  -- Red
-  [2]  = { 13,  188, 121, 255 },  -- Green
-  [3]  = { 229, 229, 16,  255 },  -- Yellow
-  [4]  = { 36,  114, 200, 255 },  -- Blue
-  [5]  = { 188, 63,  188, 255 },  -- Magenta
-  [6]  = { 17,  168, 205, 255 },  -- Cyan
-  [7]  = { 229, 229, 229, 255 },  -- White
-  -- Bright (90-97)
-  [8]  = { 102, 102, 102, 255 },  -- Bright Black
-  [9]  = { 241, 76,  76,  255 },  -- Bright Red
-  [10] = { 35,  209, 139, 255 },  -- Bright Green
-  [11] = { 245, 245, 67,  255 },  -- Bright Yellow
-  [12] = { 59,  142, 234, 255 },  -- Bright Blue
-  [13] = { 214, 112, 214, 255 },  -- Bright Magenta
-  [14] = { 41,  184, 219, 255 },  -- Bright Cyan
+  [0]  = { 15,  15,  15,  255 },  -- Black
+  [1]  = { 239, 68,  68,  255 },  -- Red (audit, errors)
+  [2]  = { 34,  197, 94,  255 },  -- Green ([INFO], success)
+  [3]  = { 251, 191, 36,  255 },  -- Yellow (warnings)
+  [4]  = { 59,  130, 246, 255 },  -- Blue
+  [5]  = { 168, 85,  247, 255 },  -- Magenta
+  [6]  = { 56,  189, 248, 255 },  -- Cyan (commands, options)
+  [7]  = { 220, 220, 220, 255 },  -- White (descriptions)
+  [8]  = { 100, 116, 139, 255 },  -- Bright Black
+  [9]  = { 248, 113, 113, 255 },  -- Bright Red
+  [10] = { 74,  222, 128, 255 },  -- Bright Green
+  [11] = { 253, 224, 71,  255 },  -- Bright Yellow
+  [12] = { 96,  165, 250, 255 },  -- Bright Blue
+  [13] = { 192, 132, 252, 255 },  -- Bright Magenta
+  [14] = { 103, 232, 249, 255 },  -- Bright Cyan
   [15] = { 255, 255, 255, 255 },  -- Bright White
 }
 
@@ -81,9 +79,10 @@ end
 
 function AnsiParser.new()
   local self = setmetatable({}, AnsiParser)
-  -- Estado de estilo atual
-  self.fg = { 229, 229, 229, 255 }
-  self.bg = nil  -- nil = transparente
+  self.fg = { 220, 220, 220, 255 }
+  self.bg = nil
+  self.has_fg = false
+  self.has_bg = false
   self.bold = false
   self.dim = false
   self.italic = false
@@ -91,10 +90,8 @@ function AnsiParser.new()
   self.blink = false
   self.inverse = false
   self.hidden = false
-  -- Estado do cursor (para apps interativos)
   self.cursor_row = 1
   self.cursor_col = 1
-  -- Buffer de parse
   self._escape_buffer = ""
   self._in_escape = false
   self._in_csi = false
@@ -102,13 +99,11 @@ function AnsiParser.new()
   return self
 end
 
--- ─────────────────────────────────────────────────────────────────────────────
--- RESET DE ESTILO
--- ─────────────────────────────────────────────────────────────────────────────
-
 function AnsiParser:reset_style()
-  self.fg = { 229, 229, 229, 255 }
+  self.fg = { 220, 220, 220, 255 }
   self.bg = nil
+  self.has_fg = false
+  self.has_bg = false
   self.bold = false
   self.dim = false
   self.italic = false
@@ -120,12 +115,16 @@ end
 
 function AnsiParser:get_current_style()
   local fg, bg = self.fg, self.bg
+  local has_fg, has_bg = self.has_fg, self.has_bg
   if self.inverse then
-    fg, bg = bg or { 0, 0, 0, 255 }, fg
+    fg, bg = bg or { 15, 15, 15, 255 }, fg
+    has_fg, has_bg = true, true
   end
   return {
     fg = fg,
     bg = bg,
+    has_fg = has_fg,
+    has_bg = has_bg,
     bold = self.bold,
     dim = self.dim,
     italic = self.italic,
@@ -136,15 +135,14 @@ function AnsiParser:get_current_style()
   }
 end
 
--- ─────────────────────────────────────────────────────────────────────────────
--- PROCESSAMENTO SGR (SELECT GRAPHIC RENDITION)
--- ─────────────────────────────────────────────────────────────────────────────
-
 function AnsiParser:_apply_sgr(params)
+  if #params == 0 then
+    self:reset_style()
+    return
+  end
   local i = 1
   while i <= #params do
     local p = params[i] or 0
-
     if p == 0 then
       self:reset_style()
     elseif p == 1 then
@@ -155,75 +153,70 @@ function AnsiParser:_apply_sgr(params)
       self.italic = true
     elseif p == 4 then
       self.underline = true
-    elseif p == 5 or p == 6 then
-      self.blink = true
     elseif p == 7 then
       self.inverse = true
-    elseif p == 8 then
-      self.hidden = true
-    elseif p == 21 then
-      self.bold = false
-    elseif p == 22 then
+    elseif p == 21 or p == 22 then
       self.bold = false
       self.dim = false
     elseif p == 23 then
       self.italic = false
     elseif p == 24 then
       self.underline = false
-    elseif p == 25 then
-      self.blink = false
     elseif p == 27 then
       self.inverse = false
-    elseif p == 28 then
-      self.hidden = false
+    -- 16 Cores Frente
     elseif p >= 30 and p <= 37 then
-      -- Foreground padrão
       self.fg = DEFAULT_COLORS[p - 30]
+      self.has_fg = true
+    -- 256 ou TrueColor Frente
     elseif p == 38 then
-      -- Foreground estendido (256 ou true color)
       if params[i + 1] == 5 then
-        -- 256 cores: 38;5;N
         local color_idx = params[i + 2] or 0
         self.fg = PALETTE_256[color_idx] or DEFAULT_COLORS[7]
+        self.has_fg = true
         i = i + 2
       elseif params[i + 1] == 2 then
-        -- True color: 38;2;R;G;B
         local r = params[i + 2] or 0
         local g = params[i + 3] or 0
         local b = params[i + 4] or 0
         self.fg = { r, g, b, 255 }
+        self.has_fg = true
         i = i + 4
       end
     elseif p == 39 then
-      -- Default foreground
-      self.fg = { 229, 229, 229, 255 }
+      self.fg = { 220, 220, 220, 255 }
+      self.has_fg = false
+    -- 16 Cores Fundo
     elseif p >= 40 and p <= 47 then
-      -- Background padrão
       self.bg = DEFAULT_COLORS[p - 40]
+      self.has_bg = true
+    -- 256 ou TrueColor Fundo
     elseif p == 48 then
-      -- Background estendido
       if params[i + 1] == 5 then
         local color_idx = params[i + 2] or 0
         self.bg = PALETTE_256[color_idx] or DEFAULT_COLORS[0]
+        self.has_bg = true
         i = i + 2
       elseif params[i + 1] == 2 then
         local r = params[i + 2] or 0
         local g = params[i + 3] or 0
         local b = params[i + 4] or 0
         self.bg = { r, g, b, 255 }
+        self.has_bg = true
         i = i + 4
       end
     elseif p == 49 then
-      -- Default background
       self.bg = nil
+      self.has_bg = false
+    -- Bright Colors Frente (90..97)
     elseif p >= 90 and p <= 97 then
-      -- Foreground bright
       self.fg = DEFAULT_COLORS[p - 90 + 8]
+      self.has_fg = true
+    -- Bright Colors Fundo (100..107)
     elseif p >= 100 and p <= 107 then
-      -- Background bright
       self.bg = DEFAULT_COLORS[p - 100 + 8]
+      self.has_bg = true
     end
-
     i = i + 1
   end
 end

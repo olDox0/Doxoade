@@ -80,37 +80,16 @@ def _find_venv_python() -> 'str | None':
     return None
 
 def _ensure_gcc_in_path() -> 'str | None':
-    """
-    Garante que gcc está no PATH para compilação com --compiler=mingw32.
-
-    Estratégia:
-      1. Varre os.environ["PATH"] entrada por entrada procurando gcc.exe
-         (mais confiável que shutil.which em Windows com caminhos com espaços)
-      2. Busca w64devkit em caminhos relativos ao doxoade e ao projeto
-      3. Tenta MinGW em caminhos padrão
-
-    Retorna o diretório injetado (para log) ou None se já estava no PATH.
-    """
-    from pathlib import Path as _P
-    for entry in os.environ.get('PATH', '').split(os.pathsep):
-        entry = entry.strip().strip('"')
-        if not entry:
-            continue
-        gcc_candidate = _P(entry) / 'gcc.exe'
-        if gcc_candidate.exists():
-            return None
-    try:
-        import doxoade
-        doxoade_root = _P(doxoade.__file__).parent.parent
-        relative_candidates = [doxoade_root / 'opt' / 'w64devkit' / 'bin', doxoade_root / 'thirdparty' / 'w64devkit' / 'bin', doxoade_root / 'tools' / 'w64devkit' / 'bin']
-    except Exception:
-        relative_candidates = []
-    standard_candidates = [_P('C:\\w64devkit\\bin'), _P('C:\\mingw64\\bin'), _P('C:\\mingw32\\bin'), _P('C:\\MinGW\\bin'), _P('C:\\msys64\\mingw64\\bin'), _P('C:\\msys64\\ucrt64\\bin')]
-    for candidate in relative_candidates + standard_candidates:
-        if (candidate / 'gcc.exe').exists():
-            injected = str(candidate)
-            os.environ['PATH'] = injected + os.pathsep + os.environ.get('PATH', '')
-            return injected
+    """Garante que a Toolchain soberana esteja no PATH para o subprocesso MinGW."""
+    from doxoade.tools.toolchain import detect_toolchain
+    tc = detect_toolchain()
+    if not tc.is_valid or not tc.cc:
+        return None
+    bin_dir = str(tc.cc.parent)
+    current_path = os.environ.get("PATH", "")
+    if bin_dir not in current_path:
+        os.environ["PATH"] = bin_dir + os.pathsep + current_path
+        return bin_dir
     return None
 
 def _lib_compile_with_simd(target: str, root: str, simd_ctx: 'SIMDContext | None', run_optimizer: bool=True) -> tuple[bool, str]:

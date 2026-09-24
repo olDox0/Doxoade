@@ -13,9 +13,15 @@ def build_mercury():
     """Compila mercury_core.pyd linkando corretamente contra python3XX.dll."""
     print("🔨 Compilando Mercury Core Engine...")
 
-    gcc = "C:/Users/olDox222/Documents/A20251122/DOSSIER/Altonomo/Projetos_E_Programas/Projeto OADE/doxoade/thirdparty/w64devkit/bin/gcc.exe"
-    if not Path(gcc).exists():
-        gcc = "gcc"
+    # gcc = "C:/Users/olDox222/Documents/A20251122/DOSSIER/Altonomo/Projetos_E_Programas/Projeto OADE/doxoade/thirdparty/w64devkit/bin/gcc.exe"
+    # if not Path(gcc).exists():
+    #     gcc = "gcc"
+    tc = detect_toolchain()
+    if not tc.is_valid:
+        print(f"✘ Compilador não encontrado.\n{get_toolchain_install_instructions()}")
+        return False
+
+    gcc = str(tc.cc)
     print(f"GCC: {gcc}")
 
     python_include = sysconfig.get_path('include')

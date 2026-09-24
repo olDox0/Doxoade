@@ -116,9 +116,12 @@ def cmd_share(repo_path: str, project: Optional[str], port: int, http_port: int,
     daemon_server = GitDaemonServer(abs_path, port=port)
     daemon_server.start()
 
-    # O LANWebPortal provê simultaneamente Git Smart HTTP + Bloco de Notas LAN
-    password = click.prompt("Senha do portal web", hide_input=True, confirmation_prompt=True)
-    portal_server = LANWebPortal(abs_path, password=password, host_ip=host_ip, port=http_port)
+    # 🛡️ Em modo Live ou se não for interativo, usa chave padrão da malha sem travar o terminal
+    portal_password = os.environ.get("DOXOADE_LAN_PASSWORD", "doxoade_lan_mesh") if live else None
+    if not portal_password:
+        portal_password = click.prompt("Senha do portal web", hide_input=True, confirmation_prompt=True, default="doxoade")
+
+    portal_server = LANWebPortal(abs_path, password=portal_password, host_ip=host_ip, port=http_port)
     portal_server.start()
 
     beacon = LANBeaconHost(manifest, udp_port=udp_port)

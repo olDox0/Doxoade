@@ -131,10 +131,20 @@ end
 -- 3. CONFIGURAÇÃO DE CORES & PALETAS (Solid Color Baking - Zero Alpha Thrashing)
 -- =============================================================================
 config.draw_indent_guides  = config.draw_indent_guides ~= false
-local INDENT_GUIDE_COLOR   = { 42, 40, 48, 255 }    -- Sólido opaco (Cache Hit no rencache)
-local INDENT_GUIDE_ACTIVE  = { 88, 85, 98, 255 }    -- Sólido opaco (Cache Hit no rencache)
---local HIGHLIGHT_BLUE       = { 12, 55, 120, 255 }
-local HIGHLIGHT_BLUE       = { 25, 75, 255, 90 }   -- Sólido opaco (Cache Hit no rencache)
+local function mix_color(base, accent, t)
+  return {
+    math.floor(base[1] + (accent[1] - base[1]) * t),
+    math.floor(base[2] + (accent[2] - base[2]) * t),
+    math.floor(base[3] + (accent[3] - base[3]) * t),
+    255 -- 🟢 Força canal alfa opaco sólido
+  }
+end
+
+local bg_base = style.background or { 30, 28, 32, 255 }
+local INDENT_GUIDE_COLOR   = mix_color(bg_base, { 140, 140, 160 }, 0.12)
+local INDENT_GUIDE_ACTIVE  = mix_color(bg_base, { 180, 180, 210 }, 0.35)
+local HIGHLIGHT_BLUE       = mix_color(bg_base, { 25, 75, 255 }, 0.28) -- Sólido opaco sem alpha blending
+
 local GUTTER_DIVIDER_WIDTH = 3
 local GUTTER_DIVIDER_COLOR = { 115, 110, 130, 255 }
 local COLOR_DIRTY          = { 234, 179, 8, 255 }

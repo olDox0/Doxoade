@@ -45,19 +45,23 @@ class VulcanCompiler:
         self.py_link_lib = f"-lpython{py_ver}"
 
     def _prepare_pitstop_env(self):
-        """Prepara o toolkit GCC apenas uma vez (Hefesto)."""
+        """Prepara o ambiente de compilação Pitstop usando Toolchain Universal (Hefesto)."""
         if VulcanCompiler._cached_env is not None:
             return VulcanCompiler._cached_env
-        core_root = Path(__file__).resolve().parents[3]
-        gcc_exe = core_root / 'trirdparty' / 'w64devkit' / 'bin' / 'gcc.exe'
+        
+        from doxoade.tools.toolchain import detect_toolchain
+        tc = detect_toolchain()
+        
         env = os.environ.copy()
-        if gcc_exe.exists():
-            bin_dir = str(gcc_exe.parent)
+        if tc.is_valid and tc.cc:
+            bin_dir = str(tc.cc.parent)
             env['PATH'] = bin_dir + os.pathsep + env.get('PATH', '')
-            env['CC'] = 'gcc'
-            env['CXX'] = 'g++'
+            env['CC'] = str(tc.cc)
+            if tc.cxx:
+                env['CXX'] = str(tc.cxx)
             env['DISTUTILS_USE_SDK'] = '1'
             env['PY_VULCAN_PITSTOP'] = '1'
+            
         VulcanCompiler._cached_env = env
         return env
 
