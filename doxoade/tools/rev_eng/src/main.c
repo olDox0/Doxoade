@@ -10,6 +10,8 @@
 #include "patterns.h"
 #include "xref.h"
 #include "dominators.h"
+#include "defaultier.h"
+#include "structure.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -23,7 +25,7 @@ static void print_usage(const char *prog)
         "     %s cfg <exe> [--format text|dot] [--limit N] [--backend native|capstone]\n"
         "     %s functions <exe> [--format text|dot] [--backend native|capstone]\n"
         "     %s doctor [<exe>]                              -> self-diagnóstico\n",
-        prog, prog, prog, prog, prog);
+        prog, prog, prog, prog, prog, prog);
 }
 
 static DecoderBackend parse_backend(const char *s)
@@ -35,8 +37,6 @@ static DecoderBackend parse_backend(const char *s)
 
 int main(int argc, char **argv)
 {
-    if (argc < 2) { print_usage(argv[0]); return 1; }
-
     int mode = 0;  /* 0=json, 1=disasm, 2=cfg, 3=doctor, 4=functions */
     int argi = 1;
     if (strcmp(argv[1], "disasm") == 0)    { mode = 1; argi = 2; }
@@ -45,6 +45,7 @@ int main(int argc, char **argv)
     else if (strcmp(argv[1], "functions") == 0) { mode = 4; argi = 2; }
     else if (strcmp(argv[1], "xref") == 0) { mode = 5; argi = 2; }
     else if (strcmp(argv[1], "dominators") == 0) { mode = 6; argi = 2; }
+    else if (strcmp(argv[1], "defaultier") == 0) { mode = 7; argi = 2; }
 
     if (mode == 3) {
         const char *target = (argi < argc) ? argv[argi] : NULL;
@@ -59,9 +60,11 @@ int main(int argc, char **argv)
     uint64_t off = 0, len = 0;
     int has_off = 0, has_len = 0;
     int fmt_dot = 0;
+    int emit_comments = 0;
+    const char *target_func = NULL;
     uint32_t limit = 0;
     DecoderBackend backend = BACKEND_CAPSTONE;
-
+    int structured_mode = 0; // <-- ADICIONE ESTA LINHA
     while (argi < argc) {
         const char *a = argv[argi];
         if (strcmp(a, "--off") == 0 && argi + 1 < argc)
@@ -80,6 +83,12 @@ int main(int argc, char **argv)
             { backend = parse_backend(argv[++argi]); }
         else if (strcmp(a, "--target") == 0 && argi + 1 < argc)
             { xref_target = strtoull(argv[++argi], NULL, 0); has_xref_target = 1; }
+        else if (strcmp(a, "--func") == 0 && argi + 1 < argc)
+            { target_func = argv[++argi]; }
+        else if (strcmp(a, "--comments") == 0)
+            { emit_comments = 1; }
+        else if (strcmp(a, "--structured") == 0) // <-- ADICIONE ESTE BLOCO
+        { structured_mode = 1; }
         argi++;
     }
 
@@ -253,6 +262,49 @@ int main(int argc, char **argv)
                         dom_print_text(&dt, &sub, stdout);
                         dom_free(&dt);
                         cfg_free(&sub);
+                    }
+                    functions_free(&fl);
+                    cfg_free(&cfg);
+                }
+                free(insns.insns);
+            }
+        }
+    }
+    else if (mode == 7) {
+        const SectionEntry *text = NULL;
+        for (uint32_t i = 0; i < ir.section_count; i++)
+            if (strcmp(ir.sections[i].name, ".text") == 0) { text = &ir.sections[i]; break; }
+        if (text == NULL) {
+            fprintf(stderr, "doxreveng: seção .text não encontrada\n");
+            rc = -1;
+        } else {
+            uint64_t va_base = ir.image_base + text->va - text->raw_offset;
+            InsnList insns = {0};
+            if (disasm_collect(&fr, text->raw_offset, text->raw_size, va_base,
+                              backend, decode_mode, &insns, err, sizeof(err)) != 0) {
+                fprintf(stderr, "doxreveng: erro no disasm: %s\n", err);
+                rc = -1;
+            } else {
+                CFG cfg = {0};
+                if (cfg_build(&insns, &cfg, err, sizeof(err)) != 0) {
+                    fprintf(stderr, "doxreveng: erro no CFG: %s\n", err);
+                    rc = -1;
+                } else {
+                    FunctionList fl = {0};
+                    functions_build(&insns, &cfg, &ir, &fl, err, sizeof(err));
+                    patterns_analyze(&insns, &cfg, &ir, &fl, err, sizeof(err));
+
+                    DefaultierOptions opts = {0};
+                    opts.emit_comments = emit_comments;
+                    opts.structured_mode = structured_mode; // <-- ADICIONE ESTA LINHA
+                    opts.target_func = target_func;
+                    if (target_func && (strncmp(target_func, "0x", 2) == 0 || strncmp(target_func, "0X", 2) == 0)) {
+                        opts.target_va = strtoull(target_func, NULL, 16);
+                    }
+
+                    if (defaultier_run(&insns, &cfg, &fl, &ir, &opts, stdout, err, sizeof(err)) != 0) {
+                        fprintf(stderr, "doxreveng: erro no defaultier: %s\n", err);
+                        rc = -1;
                     }
                     functions_free(&fl);
                     cfg_free(&cfg);

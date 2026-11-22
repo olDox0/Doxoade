@@ -878,16 +878,15 @@ function RootView:on_mouse_wheel(delta)
   return original_rootview_on_mouse_wheel(self, delta)
 end
 
+-- 2. Depois consumimos ela no on_text_input:
 local original_rootview_on_text_input = RootView.on_text_input
 function RootView:on_text_input(text)
-  -- ✅ Só intercepta texto quando o foco está EXPLICITAMENTE no shelf
   if ShelfHub.visible and ShelfHub.active_tab == "terminal" and shelf_is_focused() then
     if not text or text == "" or text:find("^[%z\1-\31\127]") then return true end
     local term = rawget(_G, "_DOXOADE_TERMINAL_ENGINE")
     if type(term) == "table" and type(term.update_suggestions) == "function" then
       local s_from = term.input_sel_from and term.input_cursor and math.min(term.input_sel_from, term.input_cursor)
       local s_to   = term.input_sel_from and term.input_cursor and math.max(term.input_sel_from, term.input_cursor)
-
       if term._all_selected then
         term.input_text = text
         term.input_cursor = #text + 1
@@ -914,21 +913,16 @@ end
 -- =============================================================================
 
 -- ✅ FUNÇÃO DE FOCO (definitiva)
+-- 1. Primeiro definimos a função local shelf_is_focused:
 local function shelf_is_focused()
     if not ShelfHub.visible then return false end
     local active = core.active_view
     if not active then return false end
-
-    -- Se a view ativa é um DocView, o foco está no editor
     if active.doc ~= nil then return false end
-
-    -- Só retorna true se o term for uma tabela válida
     local term = rawget(_G, "_DOXOADE_TERMINAL_ENGINE")
     if type(term) ~= "table" then return false end
-
     if active == term then return true end
     if type(active.ensure_started) == "function" then return true end
-
     return false
 end  
 

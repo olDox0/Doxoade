@@ -6,6 +6,7 @@ Suporta buscas textuais no código, incidentes, histórico Git e arquivos deleta
 import os
 # [DOX-UNUSED] import sys
 import click
+from pathlib import Path
 # [DOX-UNUSED] import json
 # [DOX-UNUSED] from collections import defaultdict
 from doxoade.tools.doxcolors import Fore, Style
@@ -135,3 +136,40 @@ def search(query, code, full, commits, here, specify_commit, incidents, timeline
                 pass
             if matches >= limit:
                 break
+
+def _search_in_code_stream(project_root: Path, query: str, limit: int) -> list:
+    """
+    Motor de Busca Linear via Stream (Gargalo 4 Fix).
+    MPoT-5: Contrato de validação de entrada implementado.
+    """
+    if not project_root.exists() or not query:
+        return []
+    matches = []
+    query_lower = query.lower()
+    QUARANTINE = {
+        'venv', '.git', '__pycache__', 'build', 'dist',
+        '.doxoade_cache', '.doxoade', '.pytest_cache' # Adicionado .doxoade
+    }
+    for root, dirs, filenames in walk(project_root):
+        # Filtro de Pastas (Isolamento de Processamento)
+        dirs[:] = [d for d in dirs if d not in QUARANTINE]
+        for filename in filenames:
+            file_path = Path(root) / filename
+            if not _is_searchable(file_path):
+                continue
+            try:
+                # Busca via Stream para RAM constante (PASC-6.4)
+                with open(file_path, 'r', encoding='utf-8', errors='ignore') as f:
+                    for i, line in enumerate(f, 1):
+                        if query_lower in line.lower():
+                            matches.append({
+                                'file': str(file_path.relative_to(project_root)),
+                                'line': i,
+                                'text': line.strip(),
+                                'type': file_path.suffix
+                            })
+                            if len(matches) >= limit:
+                                return matches
+            except (OSError, UnicodeDecodeError):
+                continue
+    return matches

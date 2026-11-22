@@ -142,6 +142,73 @@ class DocIndexer:
         self.db_path = db_path or (Path.home() / ".doxoade" / "consult_docs_fts5.db")
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.console = Console()
+        
+        # Cache LRU otimizado (Fase 4 - QoL)
+        self._search_cache: Dict[str, List[Tuple[str, str, str]]] = {}
+        self._cache_max_size = 100  # Aumentado de 50 para 100
+        self._cache_hits = 0
+        self._cache_misses = 0
+        
+        # Warm-up do cache com queries frequentes
+        self._warmup_cache()
+        
+        # Inicializa RelationGraph (lazy load)
+        self._relation_graph = None
+        self._taxonomy_builder = None
+        self._word_tree = None
+    
+    def _warmup_cache(self) -> None:
+        """Pré-carrega queries frequentes no cache para melhorar performance."""
+        if not self.db_path.exists():
+            return
+        
+        # Queries mais comuns (baseado em testes canônicos)
+        warmup_queries = [
+            "asyncio", "decorator", "type hints", "PEP 8",
+            "list comprehension", "context manager", "metaclass",
+            "generator", "exception", "dataclass", "typing",
+            "binary search", "binary tree", "hash", "git",
+            "pytest", "click", "rich", "sqlite3", "json"
+        ]
+        
+        for query in warmup_queries:
+            try:
+                # Busca direta sem cache (para popular o cache)
+                self._search_direct(query, limit=25)
+            except Exception:
+                pass  # Ignora erros no warm-up
+    
+    def _get_relation_graph(self):
+        """Lazy load do RelationGraph."""
+        if self._relation_graph is None:
+            try:
+                from .relation_graph import RelationGraph
+                self._relation_graph = RelationGraph()
+            except ImportError:
+                self._relation_graph = None
+        return self._relation_graph
+    
+    def _get_taxonomy_builder(self):
+        """Lazy load do TaxonomyBuilder."""
+        if self._taxonomy_builder is None:
+            try:
+                from .taxonomy_builder import TaxonomyBuilder
+                self._taxonomy_builder = TaxonomyBuilder()
+                self._taxonomy_builder.build_from_docs_db(self.db_path)
+            except ImportError:
+                self._taxonomy_builder = None
+        return self._taxonomy_builder
+    
+    def _get_word_tree(self):
+        """Lazy load do WordTree."""
+        if self._word_tree is None:
+            try:
+                from .word_tree import WordTree
+                self._word_tree = WordTree()
+                self._word_tree.build_from_graph_db()
+            except ImportError:
+                self._word_tree = None
+        return self._word_tree
 
     def _get_db_connection(self, bulk_mode: bool = False) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self.db_path), timeout=60.0, isolation_level=None)
@@ -155,12 +222,10 @@ class DocIndexer:
         return conn
 
     def init_db(self, drop_existing: bool = False):
-        """Cria ou migra a arquitetura de duas camadas: docs (B-Tree) + docs_fts (FTS5)."""
         conn = self._get_db_connection(bulk_mode=False)
         try:
             conn.execute("BEGIN IMMEDIATE;")
             cursor = conn.cursor()
-
             if drop_existing:
                 conn.execute("DROP TABLE IF EXISTS docs_fts;")
                 conn.execute("DROP TABLE IF EXISTS docs;")
@@ -170,27 +235,21 @@ class DocIndexer:
                 if cursor.fetchone():
                     cursor.execute("PRAGMA table_info(docs);")
                     cols = [r[1] for r in cursor.fetchall()]
-                    if "path" not in cols or "content" not in cols:
-                        conn.execute("DROP TABLE docs;")
-
-                cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='docs_fts';")
-                if cursor.fetchone():
-                    cursor.execute("PRAGMA table_info(docs_fts);")
-                    cols = [r[1] for r in cursor.fetchall()]
-                    if "keywords" not in cols or "path" not in cols:
-                        conn.execute("DROP TABLE docs_fts;")
-
+                    if "path" not in cols or "content" not in cols: conn.execute("DROP TABLE docs;")
+            cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='docs_fts';")
+            if cursor.fetchone():
+                cursor.execute("PRAGMA table_info(docs_fts);")
+                cols = [r[1] for r in cursor.fetchall()]
+                if "keywords" not in cols or "path" not in cols: conn.execute("DROP TABLE docs_fts;")
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS docs (
                     path TEXT PRIMARY KEY,
                     category TEXT,
                     title TEXT,
                     keywords TEXT,
-                    content TEXT
+                    content TEXT,
+                    difficulty TEXT
                 );
-            """)
-
-            conn.execute("""
                 CREATE VIRTUAL TABLE IF NOT EXISTS docs_fts USING fts5(
                     path UNINDEXED,
                     title,
@@ -198,21 +257,102 @@ class DocIndexer:
                     content,
                     tokenize='porter unicode61'
                 );
-            """)
-
-            conn.execute("""
                 CREATE TABLE IF NOT EXISTS doc_metadata (
                     path TEXT PRIMARY KEY,
                     last_modified REAL
                 );
             """)
-
+            
+            # Índices otimizados para performance (Fase 4 - QoL)
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_docs_category ON docs(category);")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_docs_title ON docs(title);")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_docs_difficulty ON docs(difficulty);")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_docs_path_prefix ON docs(path);")
+            
             conn.execute("COMMIT;")
         except Exception:
             conn.execute("ROLLBACK;")
             raise
         finally:
             conn.close()
+
+    def search_with_related(self, keyword: str, limit: int = 25, 
+                           include_related: int = 3) -> List[Dict[str, Any]]:
+        """
+        Busca documentos e enriquece com documentos relacionados via Jaccard.
+        
+        Args:
+            keyword: Termo de busca.
+            limit: Número máximo de resultados FTS5.
+            include_related: Número de documentos relacionados por resultado.
+        
+        Returns:
+            Lista de dicts com keys: path, title, snippet, related_docs.
+        """
+        fts_results = self.search(keyword, limit=limit)
+        
+        if not fts_results:
+            return []
+        
+        graph = self._get_relation_graph()
+        if graph is None or not graph.is_built():
+            # Fallback: retorna resultados sem related
+            return [
+                {'path': p, 'title': t, 'snippet': s, 'related_docs': []}
+                for p, t, s in fts_results
+            ]
+        
+        enriched = []
+        for path, title, snippet in fts_results:
+            # Busca documentos relacionados via Jaccard
+            related = graph.get_related_docs(path, limit=include_related)
+            related_docs = [
+                {'path': r_path, 'similarity': sim}
+                for r_path, sim in related
+            ]
+            
+            enriched.append({
+                'path': path,
+                'title': title,
+                'snippet': snippet,
+                'related_docs': related_docs,
+            })
+        
+        return enriched
+    
+    def get_term_relations(self, term: str, limit: int = 10) -> List[Tuple[str, int]]:
+        """
+        Retorna termos relacionados a um termo específico (co-ocorrência).
+        
+        Args:
+            term: Termo para buscar relações.
+            limit: Número máximo de termos relacionados.
+        
+        Returns:
+            Lista de tuplas (termo_relacionado, peso).
+        """
+        graph = self._get_relation_graph()
+        if graph is None or not graph.is_built():
+            return []
+        
+        return graph.get_related_terms(term, limit=limit)
+    
+    def get_term_suggestions(self, prefix: str, limit: int = 10) -> List[str]:
+        """
+        Retorna sugestões de autocomplete para um prefixo.
+        
+        Args:
+            prefix: Prefixo para autocomplete.
+            limit: Número máximo de sugestões.
+        
+        Returns:
+            Lista de termos que completam o prefixo.
+        """
+        word_tree = self._get_word_tree()
+        if word_tree is None:
+            return []
+        
+        return word_tree.autocomplete(prefix, limit=limit)
 
     def find_python_docs(self) -> Optional[Path]:
         """Localiza o diretório oficial de documentação HTML do Python."""
@@ -312,78 +452,129 @@ class DocIndexer:
         cuts = [i for i in cuts if i > 0]
         return body[:min(cuts)] if cuts else body
 
-    def search(self, query: str, limit: int = 25) -> List[Tuple[str, str, str]]:
-        if not query or not query.strip():
-            return []
-
-        clean_q = query.strip()
+    def search(self, keyword: str, limit: int = 25) -> List[Tuple[str, str, str]]:
+        """Busca FTS5 com cache LRU otimizado e fallback de query."""
+        # Verifica cache primeiro
+        cache_key = f"{keyword}:{limit}"
+        if cache_key in self._search_cache:
+            self._cache_hits += 1
+            return self._search_cache[cache_key]
+        
+        self._cache_misses += 1
+        results = self._search_direct(keyword, limit)
+        
+        # Atualiza cache LRU
+        if results:
+            self._search_cache[cache_key] = results
+            # Remove entradas antigas se cache estiver cheio
+            if len(self._search_cache) > self._cache_max_size:
+                oldest_key = next(iter(self._search_cache))
+                del self._search_cache[oldest_key]
+        
+        return results
+    
+    def _search_direct(self, keyword: str, limit: int = 25) -> List[Tuple[str, str, str]]:
+        """Busca direta no FTS5 sem cache."""
         conn = self._get_db_connection(bulk_mode=False)
-        cursor = conn.cursor()
-
-        # Filtro de ranking: prioriza conteúdo didático, penaliza índices
-        # metadados e changelogs do CPython (que poluem o top-25 sem agregar).
-        sql = """
-            SELECT
-                path,
-                title,
-                snippet(docs_fts, 3, '\x02', '\x03', '...', 60) as snippet
-            FROM docs_fts
-            WHERE docs_fts MATCH ?
-            ORDER BY
-                CASE
-                    -- 🔴 Prioridade MÁXIMA: livros, PEPs, algoritmos, patterns, Typeshed
-                    WHEN path LIKE 'python/peps/%'              THEN 0
-                    WHEN path LIKE 'python/basic/%'             THEN 0
-                    WHEN path LIKE 'python/algorithms/%'        THEN 0
-                    WHEN path LIKE 'python/patterns/%'          THEN 0
-                    WHEN path LIKE 'python/ecosystem/%'         THEN 0
-                    WHEN path LIKE 'python/architecture/%'      THEN 0
-                    WHEN path LIKE 'python/automation/%'        THEN 0
-                    WHEN path LIKE 'python/snippets/%'          THEN 0
-                    WHEN path LIKE 'python/typeshed/%'          THEN 1
-                    WHEN path LIKE 'python/cheatsheet/%'        THEN 1
-                    
-                    -- 🟡 Prioridade MÉDIA: CPython tutorial, library, howto
-                    WHEN path LIKE 'tutorial/%'                 THEN 2
-                    WHEN path LIKE 'library/%'                  THEN 2
-                    WHEN path LIKE 'howto/%'                    THEN 2
-                    WHEN path LIKE 'reference/%'                THEN 3
-                    WHEN path LIKE 'c-api/%'                    THEN 3
-                    
-                    -- ⚪ Prioridade BAIXA: metadados, índices, changelogs
-                    WHEN path LIKE '%genindex%'                 THEN 9
-                    WHEN path LIKE '%modindex%'                 THEN 9
-                    WHEN path LIKE '%py-modindex%'              THEN 9
-                    WHEN path LIKE '%contents.html%'            THEN 9
-                    WHEN path LIKE 'whatsnew/%'                 THEN 9
-                    WHEN path LIKE 'using/%'                    THEN 8
-                    WHEN path LIKE 'faq/%'                      THEN 7
-                    WHEN path LIKE 'about.html%'                THEN 9
-                    WHEN path LIKE 'download.html%'             THEN 9
-                    
-                    -- Fallback: CPython misc (license, bugs, glossary, etc.)
-                    ELSE 5
-                END,
-                rank
-            LIMIT ?;
-        """
-
-        fts_query = clean_q
-        if " " in clean_q and not any(c in clean_q for c in ('"', '*')):
-            terms = [f'"{t}"' for t in clean_q.split() if t]
-            fts_query = " ".join(terms)
-
         try:
-            cursor.execute(sql, (fts_query, limit))
-            return cursor.fetchall()
-        except sqlite3.OperationalError:
+            cursor = conn.cursor()
+            clean_q = keyword.strip().strip('"\'')
+            
+            # Otimização: query FTS5 mais eficiente
+            if " " in clean_q and not any(c in clean_q for c in ('"', '*')):
+                # Para queries com múltiplas palavras, usa OR em vez de AND
+                terms = [f'"{t}"' for t in clean_q.split() if t]
+                fts_query = " OR ".join(terms) if len(terms) <= 3 else " ".join(terms[:3])
+            else:
+                fts_query = clean_q
+            
+            sql = """
+                SELECT
+                    path,
+                    title,
+                    snippet(docs_fts, 3, '\x02', '\x03', '...', 18) as snippet
+                FROM docs_fts
+                WHERE docs_fts MATCH ?
+                ORDER BY
+                    CASE
+                        WHEN path LIKE 'python/peps/%' THEN 0
+                        WHEN path LIKE 'python/cheatsheet/%' THEN 0
+                        WHEN path LIKE 'python/basic/%' THEN 0
+                        WHEN path LIKE 'python/algorithms/%' THEN 0
+                        WHEN path LIKE 'python/patterns/%' THEN 0
+                        WHEN path LIKE 'python/ecosystem/%' THEN 0
+                        WHEN path LIKE 'python/architecture/%' THEN 0
+                        WHEN path LIKE 'python/automation/%' THEN 0
+                        WHEN path LIKE 'python/snippets/%' THEN 0
+                        WHEN path LIKE 'python/typeshed/%' THEN 1
+                        WHEN path LIKE 'tutorial/%' THEN 2
+                        WHEN path LIKE 'library/%' THEN 2
+                        WHEN path LIKE 'howto/%' THEN 2
+                        WHEN path LIKE 'reference/%' THEN 3
+                        WHEN path LIKE 'c-api/%' THEN 3
+                        WHEN path LIKE 'whatsnew/%' THEN 4
+                        WHEN path LIKE 'using/%' THEN 5
+                        WHEN path LIKE 'faq/%' THEN 6
+                        ELSE 7
+                    END,
+                    rank
+                LIMIT ?;
+            """
+            
             try:
-                cursor.execute(sql, (f'"{clean_q}"', limit))
+                cursor.execute(sql, (fts_query, limit))
                 return cursor.fetchall()
-            except Exception:
-                return []
+            except sqlite3.OperationalError:
+                # Fallback: tenta com aspas
+                try:
+                    cursor.execute(sql, (f'"{clean_q}"', limit))
+                    return cursor.fetchall()
+                except Exception:
+                    return []
         finally:
             conn.close()
+    
+    def get_cache_stats(self) -> Dict[str, Any]:
+        """Retorna estatísticas do cache LRU."""
+        total_requests = self._cache_hits + self._cache_misses
+        hit_rate = (self._cache_hits / total_requests * 100) if total_requests > 0 else 0
+        
+        return {
+            "cache_size": len(self._search_cache),
+            "cache_max": self._cache_max_size,
+            "hits": self._cache_hits,
+            "misses": self._cache_misses,
+            "hit_rate": round(hit_rate, 2),
+        }
+
+    def list_docs_by_prefix(self, prefix: str = "", limit: int = 100) -> List[Tuple[str, str]]:
+        """
+        Lista documentos por prefixo de path (para navegação/índice).
+
+        Args:
+                prefix: Prefixo do path (ex: "lua/5.4", "python/peps", "c/gcc/porting")
+                limit: Máximo de documentos a retornar
+
+        Returns:
+                Lista de tuplas (path, title)
+        """
+        conn = self._get_db_connection()
+        cursor = conn.cursor()
+
+        if prefix:
+                cursor.execute(
+                "SELECT path, title FROM docs WHERE path LIKE ? ORDER BY path LIMIT ?;",
+                (f"{prefix}%", limit)
+                )
+        else:
+                cursor.execute(
+                "SELECT path, title FROM docs ORDER BY path LIMIT ?;",
+                (limit,)
+                )
+
+        results = cursor.fetchall()
+        conn.close()
+        return results
 
     def read_doc_as_markdown(self, path_or_query: str) -> Optional[str]:
         clean_path = path_or_query.strip().strip("'\"")

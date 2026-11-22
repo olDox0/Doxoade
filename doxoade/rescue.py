@@ -8,6 +8,7 @@ A Cena do Crime aponta para o frame REAL da exceção (intelligence.py:44),
 não para o call-site do lazy loader (cli.py:271). """
 import os
 import subprocess
+import click
 import re
 import sys
 import hashlib
@@ -761,7 +762,7 @@ def activate_protocol(error_text: str, exit_code: int = None, trace=None, **kwar
             print(Fore.CYAN + Style.BRIGHT + '[OPÇÕES DE INTERVENÇÃO]'.center(110) + RST + '\n\n')
             file_label   = _os.path.basename(info["file"])
             
-            opt1                            = f"{Back.RED}1.{RST} {Fore.GREEN} [GIT]  Reverter {Y}{file_label}{RST}"
+            opt1                            = f"{Back.RED}1.{RST} {Fore.GREEN} [GIT]  Diff {Y}{file_label}{RST}"
             if file_label == "NATIVO": opt1 = f"{Style.DIM}[1] [GIT]  (Indisponível p/ falha nativa){RST}"
 
 #            opt2 = f"{Back.RED}2.{RST} {Fore.CYAN} [EDIT] Abrir Notepad++ Linha {Y}{info['line']}{RST}"

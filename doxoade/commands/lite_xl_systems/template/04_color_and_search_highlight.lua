@@ -161,14 +161,16 @@ local function get_active_highlight_query()
     local l1, c1, l2, c2 = doc:get_selection(true)
     if l1 == l2 and c1 ~= c2 then
       local query = doc:get_text(l1, c1, l2, c2)
-      if query and #query >= 2 and #query <= 80 and not query:find("\n") and not query:match("^%s+$") then
+      -- 🚀 De 80 para 8192 caracteres
+      if query and #query >= 2 and #query <= 8192 and not query:find("\n") and not query:match("^%s+$") then
         return query
       end
     end
   end
   if core.command_view and core.command_view.text and #core.command_view.text >= 2 then
     local cv_text = core.command_view.text
-    if #cv_text <= 80 and not cv_text:find("\n") and not cv_text:match("^%s+$") then
+    -- 🚀 De 80 para 8192 caracteres
+    if #cv_text <= 8192 and not cv_text:find("\n") and not cv_text:match("^%s+$") then
       return cv_text
     end
   end
@@ -457,8 +459,12 @@ function DocView:draw_line_body(line_idx, x, y)
     end
   end
 
-  -- C. Chips de cor inline (Fast-Path: só analisa se houver marcadores)
-  if line_text:find("#", 1, true) or line_text:find("rgb", 1, true) or line_text:find("{", 1, true) then
+-- 🎯 Ignora preview de cores se for um arquivo de diff ou dossiê
+  local is_diff_file = doc.filename and (
+    doc.filename:find("%.diff$") or doc.filename:find("%.patch$") or 
+    doc.filename:find("%.diff%.md$") or doc.filename:find("dumppot%.txt$")
+  )
+  if not is_diff_file and (line_text:find("#", 1, true) or line_text:find("rgb", 1, true) or line_text:find("{", 1, true)) then
     local colors = parse_colors_in_line(line_text)
     if colors then
       for _, item in ipairs(colors) do
@@ -472,7 +478,7 @@ function DocView:draw_line_body(line_idx, x, y)
           draw_rect_safe(bx, by, rw, 1, { 0, 0, 0, 255 })
           draw_rect_safe(bx, by + bh - 1, rw, 1, { 0, 0, 0, 255 })
           local text_col = get_contrast_color(item.color)
-          draw_text_safe(font, item.text, bx, y, text_col)  -- ⚠️ Esta linha está CORRETA
+          draw_text_safe(font, item.text, bx, y, text_col)  
         end
       end
     end

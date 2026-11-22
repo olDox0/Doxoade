@@ -503,7 +503,8 @@ pcall(function()
             local ok2, txt = pcall(active_doc.get_text, active_doc, l1, c1, l2, c2)
             if ok2 and txt then
               txt = txt:gsub("^%s+", ""):gsub("%s+$", "")
-              if #txt > 0 and #txt <= 120 then default_term = txt end
+              -- 🚀 De 120 para 8192 caracteres
+              if #txt > 0 and #txt <= 8192 then default_term = txt end
             end
           end
         end

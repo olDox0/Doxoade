@@ -136,6 +136,7 @@ local function render_unified(script, a, b, coarse)
   local flat, maps_a = {}, {}
   local counts = { same = 0, mod = 0, new = 0, gone = 0 }
   local k = 1
+
   while k <= #script do
     local o = script[k]
     if o.op == "same" then
@@ -145,28 +146,31 @@ local function render_unified(script, a, b, coarse)
     else
       local dels, inss = {}, {}
       while k <= #script and script[k].op ~= "same" do
-        if script[k].op == "del" then dels[#dels + 1] = script[k].i
-        else inss[#inss + 1] = script[k].j end
+        if script[k].op == "del" then 
+          dels[#dels + 1] = script[k].i
+        else 
+          inss[#inss + 1] = script[k].j 
+        end
         k = k + 1
       end
-      local pair = math.min(#dels, #inss)
-      counts.mod = counts.mod + pair
-      counts.new = counts.new + (#dels - pair)
-      counts.gone = counts.gone + (#inss - pair)
-      for t = 1, pair do
-        flat[#flat + 1] = { mark = "-", text = b[inss[t]] }
-        flat[#flat + 1] = { mark = "+", text = a[dels[t]] }
-        maps_a[dels[t]] = "MODIFIED"
+
+      counts.mod = counts.mod + math.min(#dels, #inss)
+      counts.new = counts.new + math.max(0, #dels - #inss)
+      counts.gone = counts.gone + math.max(0, #inss - #dels)
+
+      -- 🎯 PADRÃO GIT UNIFIED: Primeiro TODO o bloco de remoções (-)
+      for _, j in ipairs(inss) do
+        flat[#flat + 1] = { mark = "-", text = b[j] }
       end
-      for t = pair + 1, #dels do
-        flat[#flat + 1] = { mark = "+", text = a[dels[t]] }
-        maps_a[dels[t]] = "MODIFIED"
-      end
-      for t = pair + 1, #inss do
-        flat[#flat + 1] = { mark = "-", text = b[inss[t]] }
+
+      -- 🎯 Depois TODO o bloco de adições (+)
+      for _, i in ipairs(dels) do
+        flat[#flat + 1] = { mark = "+", text = a[i] }
+        maps_a[i] = "MODIFIED"
       end
     end
   end
+
   local n = #flat
   local pa, pb = {}, {}
   local ca, cb = 0, 0
@@ -177,6 +181,7 @@ local function render_unified(script, a, b, coarse)
     elseif m == "+" then ca = ca + 1
     else cb = cb + 1 end
   end
+
   local change_pos = {}
   for i = 1, n do if flat[i].mark ~= " " then change_pos[#change_pos + 1] = i end end
   local md, budget = {}, MD_BUDGET
@@ -206,9 +211,7 @@ local function render_unified(script, a, b, coarse)
       ci = ci + 1
     end
   end
-  if coarse then
-    table.insert(md, 1, "⚠ Miolo > 300 linhas: LCS fino substituído por comparação em bloco.")
-  end
+
   return maps_a, counts, md
 end
 

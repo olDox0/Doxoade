@@ -226,7 +226,7 @@ local _state = {
 local DESCRIPTIONS = {
   check       = { title = "Auditoria Ma'at", sub = "Clique para executar análise de integridade" },
   notes       = { title = "Notas e Agenda P2P", sub = "Clique para abrir o painel de notas" },
-  search      = { title = "Docs Hub & Busca Global", sub = "Clique para localizar no projeto" },
+  search      = { title =  "Docs Hub  & Busca Global ", sub =  "Clique para localizar no projeto " },
   term        = { title = "Terminal / Console", sub = "Clique para abrir o prompt inferior" },
   leap        = { title = "Leap KVM", sub = "Clique para alternar serviço Host/Cliente" },
   scroll      = { title = "Scroll Lock", sub = "Se vermelho, desative a tecla no teclado" },
@@ -239,6 +239,11 @@ local DESCRIPTIONS = {
   promote     = { title = "⚡ Promover staging → test+prod", sub = "Clique = promote · Direito = menu" },
   promote_ok  = { title = "Canonical em sincronia", sub = "Sem promoção pendente" },
   env_canon   = { title = "🏛️ Ambiente CANONICAL", sub = "Clique = abrir ~/.config/lite-xl (sem redeploy) · Direito = menu" },
+  backup      = { title = "🕰️ Backup Timeline & Diff", sub = "Clique = abrir timeline (Alt+Z) · Direito = menu" },
+  diff_active = { title = "⚡ Diff de Backup Ativo",    sub = "Comparação ativa contra snapshot (Clique = fechar)" },
+  diff_rst    = { title = "💾 Restaurar Snapshot",      sub = "Sobrescreve o arquivo atual pelo snapshot (Alt+Shift+B)" },
+  diff_cls    = { title = "✕ Fechar Diff",              sub = "Fecha a visualização de diff e limpa marcas (Alt+Shift+Z)" },
+  mody_chip   = { title = "🩹 Mody Patch (Dry-Run / Sandbox)", sub = "Clique = simular cirurgia · Direito = menu" },
 }
 
 -- ═══════════════════════════════════════════════════════════════
@@ -514,13 +519,52 @@ local function build_action_chips(is_two_rows, total_w)
 
   add("notes", "note", "N", "NOTAS", { 45, 30, 60, 255 }, { 216, 180, 254, 255 }, open_notes_action)
 
-  local s_txt, s_col = "BUSCA", { 147, 197, 253, 255 }
-  local st = rawget(_G, "_DOXOADE_SEARCH_STATE")
-  if st and st.is_searching then s_txt, s_col = "…", { 234, 179, 8, 255 } end
-  local search_cmd = (command.map and command.map["doxoade:open-search-docs-hub"]) and "doxoade:open-search-docs-hub" or "doxoade:execute-pot-search"
+  local s_txt, s_col =  "BUSCA ", { 147, 197, 253, 255 }
+  local st = rawget(_G,  "_DOXOADE_SEARCH_STATE ")
+  if st and st.is_searching then s_txt, s_col =  "… ", { 234, 179, 8, 255 } end
+  local search_cmd = (command.map and command.map[ "doxoade:open-search-docs-hub "]) and  "doxoade:open-search-docs-hub " or  "doxoade:execute-pot-search "
   add("search", "search", "Q", s_txt, { 30, 50, 70, 255 }, s_col, search_cmd)
-
   add("term", "term", ">_", "CLI", { 25, 45, 60, 255 }, { 56, 189, 248, 255 }, "doxoade:toggle-bottom-shelf")
+
+  -- ============================================================================
+  -- CHIPS DE DECISÃO CIRÚRGICA (MODY PATCH - PARTES 3 & 4)
+  -- ============================================================================
+  local mody = rawget(_G, "_DOXOADE_MODY_STATE")
+  local m_st = mody and mody.status or "IDLE"
+
+  if m_st == "SIMULATING" then
+    add("mody_chip", "check", "⏳", "SIMULANDO...", { 45, 38, 18, 255 }, { 245, 158, 11, 255 }, nil)
+  elseif m_st == "APPLICABLE" then
+    -- Cirurgia aprovada: Botões de Ação Imediata
+    add("mody_apply", "check", "⚡", "APLICAR", { 20, 50, 35, 255 }, { 52, 211, 153, 255 }, "doxoade:mody-apply-patch")
+    add("mody_clear", "check", "✕", "LIMPAR",  { 45, 25, 25, 255 }, { 248, 113, 113, 255 }, "doxoade:mody-clear-markers")
+  elseif m_st == "APPLIED" then
+    -- Já aplicado: Botão de Rollback preventivo
+    add("mody_roll",  "check", "💾", "ROLLBACK", { 45, 35, 18, 255 }, { 245, 158, 11, 255 }, "doxoade:mody-rollback-patch")
+    add("mody_clear", "check", "✕", "LIMPAR",   { 30, 30, 35, 255 }, { 180, 180, 190, 255 }, "doxoade:mody-clear-markers")
+  elseif m_st == "CONFLICT" then
+    add("mody_chip",  "check", "✘", "CONFLITO", { 50, 25, 25, 255 }, { 248, 113, 113, 255 }, "doxoade:mody-simulate-dryrun")
+  else
+    -- Estado padrão
+    add("mody_chip",  "check", "🩹", "MODY",     { 35, 28, 48, 255 }, { 216, 180, 254, 255 }, "doxoade:mody-simulate-dryrun")
+  end
+
+  -- ============================================================================
+  -- CONTROLES DE BACKUP & DIFF NO FRAMELESS HUD (PARTE 2)
+  -- ============================================================================
+  local comparator = rawget(_G, "_DOXOADE_COMPARATOR_STATE")
+  local tl = rawget(_G, "_DOXOADE_BACKUP_TIMELINE")
+  local is_diff_active = (comparator and comparator.active == true) or (tl and tl.item ~= nil)
+
+  if is_diff_active then
+    -- Estado ATIVO: 3 botões de controle de alta visibilidade
+    add("diff_active", "check", "⚡", "DIFF ON", { 55, 38, 18, 255 }, { 245, 158, 11, 255 }, "doxoade:clear-backup-diff")
+    add("diff_rst",    "check", "💾", "RESTAURAR", { 20, 50, 35, 255 }, { 52, 211, 153, 255 }, "doxoade:backup-restore-active")
+    add("diff_cls",    "check", "✕", "FECHAR",    { 50, 25, 25, 255 }, { 248, 113, 113, 255 }, "doxoade:clear-backup-diff")
+  else
+    -- Estado PADRÃO: botão de backup ágil
+    add("backup", "note", "BAK", "BAK", { 28, 35, 48, 255 }, { 147, 197, 253, 255 }, "doxoade:backup-timeline")
+  end
 
   local leap_fg = _state.leap_active and { 110, 231, 183, 255 } or { 120, 120, 128, 255 }
   local leap_lbl = _state.leap_active and (_state.leap_mode == "host" and "HST" or "CLI") or "OFF"
@@ -779,6 +823,61 @@ local MENU_ITEM_H = 22
 local MENU_PAD = 6
 local MENU_W = 200
 
+local function _open_backup_context_menu(x, y)
+  local comparator = rawget(_G, "_DOXOADE_COMPARATOR_STATE")
+  local is_diff_active = (comparator and comparator.active == true)
+  local items = {
+    { text = "🕰️ Linha do Tempo (Alt+Z)", cmd = "doxoade:backup-timeline" },
+  }
+  if is_diff_active then
+    table.insert(items, { text = "💾 Restaurar Snapshot (Alt+Shift+B)", cmd = "doxoade:backup-restore-active" })
+    table.insert(items, { text = "🧹 Fechar Diff Ativo (Alt+Shift+Z)", cmd = "doxoade:clear-backup-diff" })
+  end
+  table.insert(items, { text = "📁 Abrir Pasta de Backups", cmd = "doxoade:open-backup-dir" })
+
+  local menu_h = #items * MENU_ITEM_H + MENU_PAD * 2
+  local sw = tonumber(core.root_view and core.root_view.size.x) or 1200
+  local sh = tonumber(core.root_view and core.root_view.size.y) or 800
+  _state.ctx_menu = {
+    x = math.min(tonumber(x) or 0, sw - MENU_W - 8),
+    y = math.min(tonumber(y) or 0, sh - menu_h - 8),
+    w = MENU_W, h = menu_h, items = items, hovered_idx = nil,
+  }
+  _state.ctx_menu_rects = {}
+  core.redraw = true
+end
+
+local function _open_mody_context_menu(x, y)
+  local mody = rawget(_G, "_DOXOADE_MODY_STATE")
+  local m_st = mody and mody.status or "IDLE"
+
+  local items = {
+    { text = "🔬 Simular Cirurgia (Dry-Run)", cmd = "doxoade:mody-simulate-dryrun" },
+  }
+
+  if m_st == "APPLICABLE" then
+    table.insert(items, { text = "⚡ Aplicar Cirurgia em Disco (--apply)", cmd = "doxoade:mody-apply-patch" })
+  end
+  if m_st == "APPLIED" or m_st == "APPLICABLE" then
+    table.insert(items, { text = "💾 Desfazer / Rollback (.bak)", cmd = "doxoade:mody-rollback-patch" })
+    table.insert(items, { text = "🧹 Limpar Destaques Visuais", cmd = "doxoade:mody-clear-markers" })
+  end
+
+  table.insert(items, { text = "📄 Abrir patch_diff.patch", cmd = "doxoade:mody-open-patch-file" })
+  table.insert(items, { text = "🔍 Identificar Alvos do Patch", cmd = "doxoade:mody-detect-patch" })
+
+  local menu_h = #items * MENU_ITEM_H + MENU_PAD * 2
+  local sw = tonumber(core.root_view and core.root_view.size.x) or 1200
+  local sh = tonumber(core.root_view and core.root_view.size.y) or 800
+  _state.ctx_menu = {
+    x = math.min(tonumber(x) or 0, sw - MENU_W - 8),
+    y = math.min(tonumber(y) or 0, sh - menu_h - 8),
+    w = MENU_W, h = menu_h, items = items, hovered_idx = nil,
+  }
+  _state.ctx_menu_rects = {}
+  core.redraw = true
+end
+
 local function _open_env_context_menu(env_id, x, y)
   local env_name = env_id:gsub("env_", "")
   local items = {}
@@ -926,6 +1025,16 @@ function RootView:on_mouse_pressed(button, x, y, clicks)
         elseif b.id == "promote" then
           _open_promote_context_menu(nx, ny)
           return true
+        -- 🎯 Gatilho do menu de backup com botão direito:
+        elseif b.id == "backup" or b.id == "diff_active" or b.id == "diff_rst" or b.id == "diff_cls" then
+          _open_backup_context_menu(nx, ny)
+          return true
+        elseif b.id == "mody_chip" then
+          _open_mody_context_menu(nx, ny)
+          return true
+        elseif b.id == "mody_chip" or b.id == "mody_apply" or b.id == "mody_roll" or b.id == "mody_clear" then
+          _open_mody_context_menu(nx, ny)
+          return true
         end
       end
     end
@@ -1071,5 +1180,20 @@ command.add(nil, {
   ["doxoade:redeploy-staging"] = function()
     _toast("🔄 Redeploy STAGING...", { 100, 200, 200, 255 })
     _run_async("doxoade doxly deploy staging -f --launch-test")
+  end,
+ ["doxoade:open-backup-dir"] = function()
+    local FB = rawget(_G, "DOXOADE_FILE_BACKUP")
+    local doc = core.active_view and core.active_view.doc
+    local bdir = FB and FB.dir_for and FB.dir_for(doc)
+    if bdir and system.get_file_info(bdir) then
+      if PLATFORM == "Windows" then
+        system.exec(string.format('explorer.exe "%s"', bdir:gsub("/", "\\")))
+      else
+        system.exec(string.format('xdg-open "%s"', bdir))
+      end
+      core.log("📁 Pasta de backups aberta: " .. bdir)
+    else
+      core.log("⚠ Nenhuma pasta de backups encontrada para o arquivo ativo.")
+    end
   end,
 })

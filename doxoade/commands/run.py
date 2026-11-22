@@ -29,6 +29,8 @@ from doxoade.tools.doxcolors import Fore
 @click.pass_context
 def run(ctx, script, args, shadow, **kwargs):
     """Executor Universal v83.5: Decisão Única de Fluxo com Controle de Célula de Carga."""
+    from doxoade.tools.rescue_systems.execution_context import ExecutionContext, ExecutionMode
+    from doxoade.rescue import activate_protocol
     
     if shadow:
         click.secho("🛡️  [AEGIS] Shadow Runtime Ativado. Vacinação em progresso...", fg='cyan', bold=True)
@@ -42,7 +44,6 @@ def run(ctx, script, args, shadow, **kwargs):
         click.secho("🛡️  [SOTERIA] Modo de Resgate DESATIVADO.", fg="yellow", dim=True)
     
     try:
-        from doxoade.rescue_systems.execution_context import ExecutionContext, ExecutionMode
         context = ExecutionContext.detect(mode=ExecutionMode.SANDBOX)
     except Exception:
         context = None

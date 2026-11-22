@@ -80,7 +80,8 @@ local function get_selected_term(doc)
   local ok2, text = pcall(doc.get_text, doc, l1, c1, l2, c2)
   if not ok2 or not text or text == "" then return nil end
   text = text:gsub("^%s+", ""):gsub("%s+$", "")
-  if #text == 0 or #text > 120 then return nil end
+  -- 🚀 De 120 para 8192 caracteres
+  if #text == 0 or #text > 8192 then return nil end
   return text
 end
 

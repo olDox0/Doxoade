@@ -264,9 +264,75 @@ end
 
 rawset(_G, "DOXOADE_GET_TAB_THEME", doxoade_resolve_tab_theme)
 
--- =============================================================================
--- HOOK DE RENDERIZAÇÃO DE TÍTULO DE ABA (CONTRASTE WCAG & LINHA SUTIL)
--- =============================================================================
+-- ============================================================================
+-- ⚡ DOXOADE BLINK & INTERACTION ENGINE (REUTILIZÁVEL)
+-- ============================================================================
+local _active_interactions = {}
+
+local DOXOADE_BLINK = {
+  -- 1. Piscar Bruto / Hard Toggle (quadrada, sem interpolação)
+  hard = function(interval_sec)
+    local interval = interval_sec or 0.3
+    return (math.floor(os.clock() / interval) % 2) == 0
+  end,
+
+  -- 2. Pulso Suave / Breathing (senoide contínua para atenção visual)
+  pulse = function(period_sec, min_val, max_val)
+    local period = period_sec or 1.0
+    local min_v  = min_val or 0.0
+    local max_v  = max_val or 1.0
+    local t = (os.clock() % period) / period
+    local sine = 0.5 - 0.5 * math.cos(t * 2 * math.pi)
+    return min_v + (max_v - min_v) * sine
+  end,
+
+  -- 3. Gatilho de Interação com Fade Out (para foco, cliques, saltos)
+  trigger = function(id, duration_sec)
+    _active_interactions[id] = {
+      start_time = os.clock(),
+      duration   = duration_sec or 0.6,
+    }
+    core.redraw = true
+  end,
+
+  get_fade = function(id)
+    local item = _active_interactions[id]
+    if not item then return 0.0 end
+    local elapsed = os.clock() - item.start_time
+    if elapsed >= item.duration then
+      _active_interactions[id] = nil
+      return 0.0
+    end
+    return 1.0 - (elapsed / item.duration)
+  end,
+
+  has_active_interactions = function()
+    return next(_active_interactions) ~= nil
+  end,
+
+  -- 4. Geometria de Moldura Dupla (Amarelo Neon Externo + Preto Interno)
+  draw_double_border = function(x, y, w, h, outer_col, inner_col)
+    local out_c = outer_col or { 255, 235, 0, 255 } -- Amarelo vivo
+    local in_c  = inner_col or { 0, 0, 0, 255 }       -- Preto de alto contraste
+
+    -- Moldura Externa (2px)
+    draw_rect_safe(x, y, w, 2, out_c)
+    draw_rect_safe(x, y + h - 2, w, 2, out_c)
+    draw_rect_safe(x, y, 2, h, out_c)
+    draw_rect_safe(x + w - 2, y, 2, h, out_c)
+
+    -- Moldura Interna (1px recuado)
+    draw_rect_safe(x + 2, y + 2, w - 4, 2, in_c)
+    draw_rect_safe(x + 2, y + h - 4, w - 4, 2, in_c)
+    draw_rect_safe(x + 2, y + 2, 2, h - 4, in_c)
+    draw_rect_safe(x + w - 4, y + 2, 2, h - 4, in_c)
+  end
+}
+rawset(_G, "DOXOADE_BLINK", DOXOADE_BLINK)
+
+-- ============================================================================
+-- RENDERIZAÇÃO DA ABA COM CONTORNO DUPLO E BLINK DE 0.3s
+-- ============================================================================
 local original_draw_tab_title = Node.draw_tab_title
 function Node:draw_tab_title(view, font, is_active, is_hovered, x, y, w, h)
   local filename = nil
@@ -288,24 +354,22 @@ function Node:draw_tab_title(view, font, is_active, is_hovered, x, y, w, h)
     end)
 
     if is_dirty then
-      -- Borda de modificação amarela quando o buffer estiver dirty
-      local YEL = { 254, 139, 8, 255 }
-      draw_rect_safe(x, y, w, 2, YEL)
-      draw_rect_safe(x, y + 2, w, 1, { 254, 139, 8, 115 })
-      draw_rect_safe(x, y, 1, h, YEL)
-      draw_rect_safe(x + w - 1, y, 1, h, YEL)
-      draw_rect_safe(x, y + h - 1, w, 1, YEL)
+      -- ⚡ BLINK BRUTO 0.3s: Estado LIGADO desenha borda dupla; DESLIGADO não desenha
+      if DOXOADE_BLINK.hard(0.3) then
+        local YEL = { 255, 240, 0, 255 }
+        local BLK = { 0, 0, 0, 255 }
+        DOXOADE_BLINK.draw_double_border(x, y, w, h, YEL, BLK)
+      end
     else
+      -- Aba limpa (comportamento nativo com acento do tema)
       local a = theme.accent
       local alpha = is_active and 240 or (is_hovered and 160 or 90)
       draw_rect_safe(x, y, w, is_active and 2 or 1, { a[1], a[2], a[3], alpha })
     end
 
-    -- Contraste inteligente baseado na luminância da aba
     local old_text = style.text
     local old_dim = style.dim
     local bg = rawget(_G, "_DOXOADE_TAB_BG")
-    
     if type(bg) == "table" then
       local lum = 0.2126 * (bg[1] / 255) + 0.7152 * (bg[2] / 255) + 0.0722 * (bg[3] / 255)
       if lum > 0.45 then
@@ -327,4 +391,29 @@ function Node:draw_tab_title(view, font, is_active, is_hovered, x, y, w, h)
   end
 
   return original_draw_tab_title(self, view, font, is_active, is_hovered, x, y, w, h)
+end
+
+-- ============================================================================
+-- 🌙 GUARDIÃO KHONSU: Tick de animação com recuo total quando tudo estiver salvo
+-- ============================================================================
+local function has_any_dirty_doc()
+  if core.docs then
+    for _, doc in ipairs(core.docs) do
+      if doc.is_dirty and doc:is_dirty() then return true end
+    end
+  end
+  return false
+end
+
+if core.add_thread then
+  core.add_thread(function()
+    while true do
+      if has_any_dirty_doc() or DOXOADE_BLINK.has_active_interactions() then
+        core.redraw = true
+        coroutine.yield(0.06) -- ~16 FPS apenas enquanto houver piscar ativo
+      else
+        coroutine.yield(0.4)  -- Repouso profundo quando tudo estiver salvo (0.0% CPU)
+      end
+    end
+  end)
 end
