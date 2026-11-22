@@ -834,31 +834,24 @@ append_session_log("DIAG", string.format("CWD=%s", tostring(system.getcwd and sy
 -- 🔬 [FASE 1.5] Sonda de keymap (remover depois)
 core.add_thread(function()
   coroutine.yield(2.0)
-  local keymap = require "core.keymap"
-  local path = USERDIR .. PATHSEP .. ".doxoade" .. PATHSEP .. "keymap_snapshot.json"
-  local f = io.open(path, "w")
-  if f then
-    f:write("{\n")
-    local first = true
-    for k, v in pairs(keymap.map) do
-      if not first then f:write(",\n") end
-      first = false
-      f:write(string.format('  %q: ', k))
-      if type(v) == "table" then
-        f:write("[")
-        for i, cmd in ipairs(v) do
-          f:write(string.format('%q', cmd))
-          if i < #v then f:write(", ") end
+  local original_on_event = core.on_event
+  core.on_event = function(event_type, a, b, c, d)
+    if event_type == "keypressed" or event_type == 3 then
+      local key = tostring(a or b or c or d or "?")
+      local mods = ""
+      if keymap and keymap.modkeys then
+        for mod, active in pairs(keymap.modkeys) do
+          if active then mods = mods .. mod .. "+" end
         end
-        f:write("]")
-      else
-        f:write(string.format('%q', tostring(v)))
+      end
+      if core.log then
+        core.log(string.format("🔬 [KEY-RAW] event=%s key=%s mods=%s", 
+          tostring(event_type), key, mods ~= "" and mods or "none"))
       end
     end
-    f:write("\n}\n")
-    f:close()
-    if core.log then core.log("🔬 [KEYMAP PROBE] Snapshot salvo em: " .. path) end
+    return original_on_event(event_type, a, b, c, d)
   end
+  if core.log then core.log("🔬 [KEY-RAW] Sonda de teclado ativa.") end
 end)
 
 -- 🔬 [FASE 1.5] Sonda de teclado físico (temporária — remover depois)

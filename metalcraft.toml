@@ -115,7 +115,10 @@ sources = [
     "doxoade/tools/rev_eng/src/functions.c",
     "doxoade/tools/rev_eng/src/patterns.c",
     "doxoade/tools/rev_eng/src/xref.c",
-    "doxoade/tools/rev_eng/src/dominators.c"
+    "doxoade/tools/rev_eng/src/dominators.c",
+    "doxoade/tools/rev_eng/src/defaultier.c",
+    "doxoade/tools/rev_eng/src/structure.c", 
+    "doxoade/tools/rev_eng/src/varname.c"
 ]
 output = "doxoade/tools/rev_eng/bin/doxreveng.exe"
 flags = [
@@ -123,7 +126,7 @@ flags = [
     "-Ithirdparty/capstone-src/install/include",
     "-DHAVE_CAPSTONE",
     "-Lthirdparty/capstone-src/install/lib",
-    "-lcapstone"
+    "-lcapstone",
 ]
 opt = "O2"
 soteria = false
@@ -131,7 +134,7 @@ soteria = false
 # -- Degrau 0: alvos de teste (gabarito) -----------------------
 [[targets]]
 name = "degrau0_O0_g"
-sources = ["doxoade/tools/rev_eng/tests/fixtures/degrau0.c"]
+sources = ["doxoade/tools/rev_eng/exp/fixtures/degrau0.c"]
 output = "doxoade/tools/rev_eng/tests/fixtures/degrau0_O0_g.exe"
 flags = ["-g", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
 opt = "O0"
@@ -139,8 +142,183 @@ soteria = false
 
 [[targets]]
 name = "degrau0_O2_s"
-sources = ["doxoade/tools/rev_eng/tests/fixtures/degrau0.c"]
+sources = ["doxoade/tools/rev_eng/exp/fixtures/degrau0.c"]
 output = "doxoade/tools/rev_eng/tests/fixtures/degrau0_O2_s.exe"
+flags = ["-s", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O2"
+soteria = false
+
+# -- Fixtures de Padrão: pattern_if ---------------------------
+[[targets]]
+name = "pattern_if_O0"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if_O0.exe"
+flags = ["-g", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O0"
+soteria = false
+
+[[targets]]
+name = "pattern_if_O2"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if_O2.exe"
+flags = ["-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O2"
+soteria = false
+
+[[targets]]
+name = "pattern_if_O2_s"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if_O2_s.exe"
+flags = ["-s", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O2"
+soteria = false
+
+# -- Fixtures de Padrão: pattern_while ------------------------
+[[targets]]
+name = "pattern_while_O0"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_while.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_while_O0.exe"
+flags = ["-g", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O0"
+soteria = false
+
+[[targets]]
+name = "pattern_while_O2"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_while.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_while_O2.exe"
+flags = ["-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O2"
+soteria = false
+
+[[targets]]
+name = "pattern_while_O2_s"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_while.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_while_O2_s.exe"
+flags = ["-s", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O2"
+soteria = false
+
+# -- Fixtures de Padrão: pattern_for --------------------------
+[[targets]]
+name = "pattern_for_O0"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_for.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_for_O0.exe"
+flags = ["-g", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O0"
+soteria = false
+
+[[targets]]
+name = "pattern_for_O2"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_for.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_for_O2.exe"
+flags = ["-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O2"
+soteria = false
+
+[[targets]]
+name = "pattern_for_O2_s"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_for.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_for_O2_s.exe"
+flags = ["-s", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O2"
+soteria = false
+
+# -- Fixtures de Padrão: pattern_if ---------------------------
+[[targets]]
+name = "pattern_if_O0"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if_O0.exe"
+flags = ["-g", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O0"
+soteria = false
+
+[[targets]]
+name = "pattern_if_O2"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if_O2.exe"
+flags = ["-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O2"
+soteria = false
+
+[[targets]]
+name = "pattern_if_O2_s"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if_O2_s.exe"
+flags = ["-s", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O2"
+soteria = false
+
+# -- Fixtures de Padrão: pattern_while ------------------------
+[[targets]]
+name = "pattern_while_O0"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_while.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_while_O0.exe"
+flags = ["-g", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O0"
+soteria = false
+
+[[targets]]
+name = "pattern_while_O2"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_while.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_while_O2.exe"
+flags = ["-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O2"
+soteria = false
+
+[[targets]]
+name = "pattern_while_O2_s"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_while.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_while_O2_s.exe"
+flags = ["-s", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O2"
+soteria = false
+
+# -- Fixtures de Padrão: pattern_for --------------------------
+[[targets]]
+name = "pattern_for_O0"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_for.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_for_O0.exe"
+flags = ["-g", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O0"
+soteria = false
+
+[[targets]]
+name = "pattern_for_O2"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_for.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_for_O2.exe"
+flags = ["-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O2"
+soteria = false
+
+[[targets]]
+name = "pattern_for_O2_s"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_for.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_for_O2_s.exe"
+flags = ["-s", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O2"
+soteria = false
+
+# -- Fixtures de Padrão: pattern_switch -----------------------
+[[targets]]
+name = "pattern_switch_O0"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_switch.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_switch_O0.exe"
+flags = ["-g", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O0"
+soteria = false
+
+[[targets]]
+name = "pattern_switch_O2"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_switch.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_switch_O2.exe"
+flags = ["-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
+opt = "O2"
+soteria = false
+
+[[targets]]
+name = "pattern_switch_O2_s"
+sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_switch.c"]
+output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_switch_O2_s.exe"
 flags = ["-s", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
 opt = "O2"
 soteria = false

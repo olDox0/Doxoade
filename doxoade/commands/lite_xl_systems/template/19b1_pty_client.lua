@@ -189,17 +189,21 @@ function PTYClient:spawn()
   -- 🎯 Invocação blindada: Executa o daemon via Python do DoxOADE, operando no CWD do projeto
   local cmd
   if PLATFORM == "Windows" or os.getenv("OS") == "Windows_NT" then
-    cmd = string.format(
-      'start /b "" cmd /c "set PYTHONPATH=%s;%%PYTHONPATH%% && "%s" -m doxoade.tools.terminal_pty.pty_file_daemon --ipc-dir "%s" --shell "%s" --cols %d --rows %d',
-      dox_engine_root, python_exe, self.ipc_dir, self.shell, self.cols, self.rows
+    -- Usa cmd /s /c com sintaxe de aspas protegidas contra caminhos com espaços
+    local daemon_args = string.format(
+      '--ipc-dir "%s" --shell %s --cols %d --rows %d',
+      self.ipc_dir, self.shell, self.cols, self.rows
     )
     if target_cwd ~= "" then
-      cmd = cmd .. string.format(' --cwd "%s"', target_cwd)
+      daemon_args = daemon_args .. string.format(' --cwd "%s"', target_cwd)
     end
-    cmd = cmd .. '"'
+    cmd = string.format(
+      'start /b "" cmd /s /c "set "PYTHONPATH=%s;%%PYTHONPATH%%" && "%s" -m doxoade.tools.terminal_pty.pty_file_daemon %s"',
+      dox_engine_root, python_exe, daemon_args
+    )
   else
     cmd = string.format(
-      'PYTHONPATH="%s:$PYTHONPATH" "%s" -m doxoade.tools.terminal_pty.pty_file_daemon --ipc-dir "%s" --shell "%s" --cols %d --rows %d',
+      'PYTHONPATH="%s:$PYTHONPATH" "%s" -m doxoade.tools.terminal_pty.pty_file_daemon --ipc-dir "%s" --shell %s --cols %d --rows %d',
       dox_engine_root, python_exe, self.ipc_dir, self.shell, self.cols, self.rows
     )
     if target_cwd ~= "" then

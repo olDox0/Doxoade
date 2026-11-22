@@ -36,6 +36,13 @@ _GENERIC_HEADERS = frozenset({
     'return;', 'else', 'else {', 'do {',
     'default:', 'case',
 })
+ 
+def _is_significant_line(norm: str) -> bool:
+    if not norm or norm in _GENERIC_HEADERS:
+        return False
+    if len(norm) < 6:
+        return False
+    return any(c.isalpha() for c in norm)
 
 # --- DESCONCATENAÇÃO ---
 
@@ -184,8 +191,8 @@ def find_addition_location(
     post_headers = collect_headers(hunk, post_context_indices)
     
     # ── Camada 1: pré-âncora → pós-âncora ──────────────────────────
+    pre_matches = []
     if pre_headers:
-        pre_matches = []
         for cand in range(len(file_lines) - len(pre_headers) + 1):
             if normalize_file_slice(file_lines, cand, len(pre_headers)) == pre_headers:
                 pre_matches.append(cand)
@@ -222,16 +229,27 @@ def find_addition_location(
     if post_headers and len(post_headers) >= 2:
         post_matches = []
         for cand in range(len(file_lines) - len(post_headers) + 1):
-            if normalize_file_slice(file_lines, cand, len(post_headers)) == post_headers:
-                post_matches.append(cand)
-        
+            if normalize_file_slice(file_lines, cand, len(post_headers)) == post_headers: post_matches.append(cand)
         if post_matches:
-            post_matches.sort(key=lambda c: abs(c - target_idx))
+            pre_matches.sort(key=lambda c: abs(c - target_idx))
             best = post_matches[0]
             return (best, best - target_idx, 'ADD_ONLY_POST_HEADER', 0, post_matches[:5])
-    
-    # ── Camada 3: contexto completo desconcatenado ─────────────────
-    full_context = []
+    # --- Âncora Significativa (suporte a blocos internos C e linhas com chamada) ---
+    post_sig = [normalize_line(hunk.lines[i].text) for i in post_context_indices if _is_significant_line(normalize_line(hunk.lines[i].text))]
+    if post_sig:
+        target_norm = post_sig[0]
+        matches = [i for i, ln in enumerate(file_lines) if normalize_line(ln) == target_norm]
+        if len(matches) == 1 or (matches and abs(matches[0] - target_idx) <= max_offset):
+            matches.sort(key=lambda c: abs(c - target_idx))
+            hit = matches[0]
+            # Recua para antes de eventuais tokens de abertura do post-context (ex: 'else {')
+            insert_loc = hit
+            while insert_loc > 0 and normalize_line(file_lines[insert_loc - 1]) in _GENERIC_HEADERS:
+                insert_loc -= 1
+            while insert_loc > 0 and not normalize_line(file_lines[insert_loc - 1]):
+                insert_loc -= 1
+            return (insert_loc, insert_loc - target_idx, 'ADD_ONLY_POST_SIGNIFICANT', 1, matches[:5])
+
     for i in context_indices:
         expanded = desconcatenate_line(hunk.lines[i].text)
         full_context.extend([normalize_line(l) for l in expanded])
@@ -251,7 +269,34 @@ def find_addition_location(
                 insert_offset += len(expanded)
         insert_loc = best + insert_offset
         return (insert_loc, insert_loc - target_idx, 'ADD_ONLY_CTX_DESCONC', 0, all_matches[:5])
-    
+    # --- Matching tolerante a linhas em branco intermediárias ---
+    clean_ctx = [normalize_line(hunk.lines[i].text) for i in context_indices if normalize_line(hunk.lines[i].text)]
+    if len(clean_ctx) >= 3:
+        for cand in range(len(file_lines)):
+            matched = 0
+            fi = cand
+            while fi < len(file_lines) and matched < len(clean_ctx):
+                fnorm = normalize_line(file_lines[fi])
+                if not fnorm:
+                    fi += 1
+                    continue
+                if fnorm == clean_ctx[matched]:
+                    matched += 1
+                    fi += 1
+                else:
+                    break
+            if matched == len(clean_ctx):
+                # Encontrou o bloco tolerante a blanks; interpola a posição do '+'
+                pre_cnt = sum(1 for i in context_indices if i < first_plus and normalize_line(hunk.lines[i].text))
+                c_idx = cand
+                seen = 0
+                while c_idx < len(file_lines) and seen < pre_cnt:
+                    if normalize_line(file_lines[c_idx]):
+                        seen += 1
+                    c_idx += 1
+                while c_idx < len(file_lines) and not normalize_line(file_lines[c_idx]):
+                    c_idx += 1
+                return (c_idx, c_idx - target_idx, 'ADD_ONLY_BLANK_TOLERANT', matched, [cand])
     # ── Camada 4: rejeitar ─────────────────────────────────────────
     if context_indices and len(context_indices) >= 2:
         return (None, 0, 'NONE', 0, [])

@@ -54,8 +54,8 @@ _G.pcall = function(fn, ...)
       err:find("no field package.preload") or
       err:find("no file")
     )
-
-    if not is_probe_require and not err:find("core%.emptyview") then
+    local is_tokenizer_rescue = err:find("tokenizer%.lua")
+    if not is_probe_require and not is_tokenizer_rescue and not err:find("core%.emptyview") then
       local caller = trace:match("\t([^\r\n]+)") or "desconhecido"
       _forensic_sync_write("GHOST_PCALL", err .. " | Origem: " .. caller)
       if core and core.log then

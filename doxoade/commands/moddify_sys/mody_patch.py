@@ -841,10 +841,16 @@ class PatchSurgeon:
             # criar diretório pai se não existir
             if patch.target_path.parent and not patch.target_path.parent.exists():
                 patch.target_path.parent.mkdir(parents=True, exist_ok=True)
-            if apply:
-                with open(patch.target_path, 'w', encoding='utf-8') as f:
-                    f.write(new_content)
-                report["saved"] = True
+            write_target = patch.target_path
+            if shadow_dir:
+                try: rel = patch.target_path.relative_to(root)
+                except (ValueError, AttributeError): rel = Path(patch.target_path.name)
+                write_target = shadow_dir / rel
+                write_target.parent.mkdir(parents=True, exist_ok=True)
+            if apply or shadow_dir:
+                with open(write_target, 'w', encoding='utf-8') as f: f.write(new_content)
+                if apply and not shadow_dir: report["saved"] = True
+                else: report["shadow_saved"] = True; report["shadow_path"] = str(write_target)
             report["details"].append({
                 "hunk": 0, "status": "ARQUIVO CRIADO",
                 "reason": f"{len(new_lines)} linhas escritas",
@@ -1506,7 +1512,7 @@ def mod_patch(ctx, patch_file, apply, archive, generate, checkshot,
             changed_files = sum(1 for ln in diff_process.stdout.splitlines() if ln.startswith('+++ b/'))
             pct = _run_phase(f"Analisando {changed_files} arquivo(s) modificado(s)", 0.80, pct)
 
-            target_diff = root / "mody_patch_diff.txt"
+            target_diff = root / "mody_patch_diff.patch"
             target_diff.write_text(diff_process.stdout, encoding='utf-8')
             pct = _run_phase("Salvando patch em disco", 1.00, pct)
 
@@ -1520,7 +1526,7 @@ def mod_patch(ctx, patch_file, apply, archive, generate, checkshot,
             click.secho("✘ Comando 'git' não encontrado. Certifique-se de que o Git está instalado e no PATH.", fg='red')
             ctx.exit(1)
     else:
-        target_diff = Path(patch_file) if patch_file else (root / "patch_diff.txt")
+        target_diff = Path(patch_file) if patch_file else (root / "patch_diff.patch")
 
     #click.echo(f"\n{Fore.CYAN}{Style.BRIGHT}🩹 [MODY PATCH v6.2] Cirurgia Atômica de Diff{Style.RESET_ALL}")
     click.echo(f"\n{Fore.CYAN}{Style.BRIGHT}🩹 [MODY PATCH v6.4.2] Cirurgia Atômica de Diff{Style.RESET_ALL}")
@@ -2045,7 +2051,7 @@ def mod_patch(ctx, patch_file, apply, archive, generate, checkshot,
 def mod_replace(file_path, pairs, line):
     """Substitui texto em lote.
 
-    Uso: replace arquivo.txt "velho1" "novo1" "velho2" "novo2"
+    Uso: replace arquivo.patch "velho1" "novo1" "velho2" "novo2"
 
     ⚠️ O `replace` faz substituição LITERAL de string. `@@` não é
        interpretado como newline. Para multi-linha, use `mody add`.
@@ -2079,7 +2085,7 @@ def mod_replace(file_path, pairs, line):
         click.secho(
             f"✘ Erro: número ímpar de argumentos ({len(pairs)}).\n"
             f"   Esperado: pares OLD NEW [OLD NEW ...]\n"
-            f"   Exemplo: doxoade mody replace arq.txt \"velho\" \"novo\"",
+            f"   Exemplo: doxoade mody replace arq.patch \"velho\" \"novo\"",
             fg='red', err=True,
         )
         raise click.exceptions.Exit(1)

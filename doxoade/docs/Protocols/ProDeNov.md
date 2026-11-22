@@ -21,6 +21,7 @@ este é o novo protocolo simplificado e sucinto de desenvolveimento do doxoade. 
    1.2.1. os sistemas devem ter na sua implementação, dito capitulo, deve ter na parte do capitulo um pano A e B no minimo, pois caso haja falha, tera um plano B, isso aumenta a segurança da implementação.
   1.3. revisão de regressão deve ser colocada na tasklist e checklist.
   1.4. prazo e prioridade do sistema(automatico ou manual).
+  1.5. estruturar um rascunho geral do sistema pode garantir uma maior qualidade ao desenvolvimento incremental dos sistemas. talqual como uma pintura, um rascunho ajuda muito como referencia.
 2. placeholders: deve se estabelecer o que sera usado e preparar os placeholder naqual é o esboço do sistema, neste sera estabilicido os seguintes elementos:
   2.1. os arquivos com seus objetivos, obs: limite de 50kb. os arquivos devem ter o seguinte modelo:
     2.1.1. o comentario com o local relativo ao projeto, exemplo pratico # RAIZ/DIRETORIO/ARQUIVO.xyz . outro exemplo real: "# doxoade/commands/lite_xl_systems/template/03_tab_colors.lua"
@@ -62,6 +63,7 @@ este é o novo protocolo simplificado e sucinto de desenvolveimento do doxoade. 
     3.1.6. Anti Long Shot policy - nao deve-se dar tiro no escuro, deve-se ter sistemas de diagnostico para problemsa complexos, deve-se obter dados por meio de sistemas, ou sondas.
     3.1.7. tabelamento e ratreio de problemas? listar sistemas e seus componentes, e dependencias pode ser util para tabelar rastreio de problemas, um sistema que depende de B e internet pode ter mecanismos para verificar falta de B ou internet. typhon serve para este tipo de tecnica.
     3.1.8. numa aplicação complexa, recomenda-se fazer funções de diagnostico para identificar problemas nas operações,
+    3.1.9. testes em arquivos python ficam nos arquivos por razoes de dinamca, pelo if __name__ == "__main__": isso porque basta acionar oa rquivo que roda o teste, assim nao necessitando arquivos aparte.
 4. Situações reais
   4.1. Caso o prazo não permitir o sistema estiver estavel o suficiente, pode-se não seguir o protocolo
     4.1.1. se o sistema funciona naquele contexto limitado, pode-se cosidera-lo pronto temporariamente até a proxima revisão.
@@ -90,6 +92,7 @@ este é o novo protocolo simplificado e sucinto de desenvolveimento do doxoade. 
   6.1.3. solução, a resposta deve ser breve, o snipped de modificação com referencia do final e começo dos codigos anteriores.
   6.1.4. previsão do resultado.
   6.1.5. citações devem ser mencionadas no codigo por razões eticas e de responsabilidade com a comunidade dev. então um comentario como: # solução de github.com/fulano/projeto ou """ fix https://site.com/exemplo/123 """
+  6.1.6. Dirty - arquivo para colocar comandos para facilitar para outros devs e colaboradores.
 7. Preservação e ciencia:
   7.1. Pesquisa em produção deve ser registrada, onde, quando, e o que no minimo para preservar experiencias.
   7.2. Registrar problemas é adequando e desejado.

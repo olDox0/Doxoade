@@ -459,31 +459,99 @@ local function resolve_smart_file_path(input_path)
   return primary_root .. "/" .. clean_input
 end
 
--- =============================================================================
--- HOOKS NA TREEVIEW: MARGEM ESQUERDA ZERO + INDENTAÇÃO COMPACTA
--- =============================================================================
+-- ============================================================================
+-- TREEVIEW SANITIZER: Nome Limpo de Raízes + Deduplicação
+-- ============================================================================
+local function sanitize_tree_name(name)
+  if not name or type(name) ~= "string" then return name end
+  -- Se for um caminho absoluto com barras ou dois-pontos, extrai apenas o diretório final
+  if name:find("/") or name:find("\\") or name:find(":") then
+    local clean = name:gsub("[/\\]+$", ""):match("([^/\\]+)$")
+    if clean and clean ~= "" then return clean end
+  end
+  return name
+end
+
+-- Deduplicação preventiva em core.add_project_directory
+if core and core.add_project_directory and not rawget(_G, "_DOXOADE_ADD_PROJ_DEDUP") then
+  rawset(_G, "_DOXOADE_ADD_PROJ_DEDUP", true)
+  local orig_add_proj = core.add_project_directory
+  core.add_project_directory = function(path, ...)
+    if not path then return end
+    local norm = (system.absolute_path(path) or path):gsub("\\", "/"):lower():gsub("/+$", "")
+    for _, existing in ipairs(core.project_directories or {}) do
+      local ep = type(existing) == "table" and (existing.name or existing.path) or existing
+      if ep then
+        local en = (system.absolute_path(ep) or ep):gsub("\\", "/"):lower():gsub("/+$", "")
+        if en == norm then
+          return existing -- Já existe, ignora duplicação
+        end
+      end
+    end
+    return orig_add_proj(path, ...)
+  end
+end
+
+-- Limpeza de duplicatas já existentes na inicialização
+core.add_thread(function()
+  coroutine.yield(0.1)
+  if core.project_directories then
+    local seen = {}
+    local i = 1
+    while i <= #core.project_directories do
+      local p = core.project_directories[i]
+      local ppath = type(p) == "table" and (p.name or p.path) or p
+      local norm = ppath and (system.absolute_path(ppath) or ppath):gsub("\\", "/"):lower():gsub("/+$", "") or ""
+      if norm == "" or seen[norm] then
+        table.remove(core.project_directories, i)
+        core.redraw = true
+      else
+        seen[norm] = true
+        i = i + 1
+      end
+    end
+  end
+end)
+
 pcall(function()
   local TreeView = require "plugins.treeview" or require "core.treeview"
   if TreeView then
-    -- 1. Altura compacta das linhas
     TreeView.get_item_height = function(self)
       local font = style.tree_font or style.font
       return math.floor(font:get_height() + 2)
     end
-
-    -- 2. Recuo do texto/ícone encostado na margem esquerda
     if TreeView.get_item_text_offset then
       TreeView.get_item_text_offset = function(self)
         local font = style.tree_font or style.font
         return font:get_width("w") + (config.treeview_left_padding or 2)
       end
     end
-
-    -- 3. Interceptação de indentação por profundidade
     if TreeView.get_item_indent then
       TreeView.get_item_indent = function(self, item)
         local depth = item and (item.depth or item.level or 1) or 1
         return (config.treeview_left_padding or 2) + (depth - 1) * (config.treeview_indent or 8)
+      end
+    end
+
+    -- Hook no cache de itens da TreeView para forçar exibição do nome relativo/limpo
+    if TreeView.get_cached then
+      local orig_get_cached = TreeView.get_cached
+      TreeView.get_cached = function(self, ...)
+        local t = orig_get_cached(self, ...)
+        if t and t.name then
+          t.name = sanitize_tree_name(t.name)
+        end
+        return t
+      end
+    end
+
+    -- Hook em get_item_text (versões 2.1+)
+    if TreeView.get_item_text then
+      local orig_get_item_text = TreeView.get_item_text
+      TreeView.get_item_text = function(self, item, ...)
+        local text, font, color = orig_get_item_text(self, item, ...)
+        text = sanitize_tree_name(text)
+        return text, font, color
       end
     end
   end
