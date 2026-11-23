@@ -1080,12 +1080,11 @@ keymap.add({
   ["ctrl+alt+b"] = "doxoade:open-search-docs-hub", -- 🆕 Força a abertura do Hub de Busca Consult
   ["f1"]         = "doxoade:consult-selection-or-word",
 --  ["ctrl+return"]= "doxoade:follow-docs-link",
---  ["ctrl+c"]     = "doxoade:copy-reader-selection",
-  -- 🆕 CTRL+F KEYMAPS (overwrite=true)
-  ["ctrl+f"] = "doxoade:universal-find",
-  ["f3"] = "doxoade:universal-find-next",
-  ["shift+f3"] = "doxoade:universal-find-prev",
-  ["escape"] = "doxoade:consult-search-clear",
+--  ["ctrl+c"]     = "doxoade:copy-reader-selection",-- 🆕 CTRL+F KEYMAPS (overwrite=true)
+--  ["ctrl+f"] = "doxoade:universal-find",
+--  ["f3"] = "doxoade:universal-find-next",
+--  ["shift+f3"] = "doxoade:universal-find-prev",
+--  ["escape"] = "doxoade:consult-search-clear",
 }, true)
 
 -- 🆕 Fase Índice/Harvest: exporta Views p/ 08b_pot_panel_index_harvest.lua
