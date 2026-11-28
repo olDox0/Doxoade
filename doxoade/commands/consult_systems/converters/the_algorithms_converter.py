@@ -90,6 +90,16 @@ class TheAlgorithmsConverter(BaseCanonicalConverter):
         prefix = "async def" if isinstance(node, ast.AsyncFunctionDef) else "def"
         return f"{prefix} {node.name}({', '.join(parts)}){ret}"
 
+    @staticmethod
+    def _with_code_body(entry: str, node) -> str:
+        """🦺 FIX 'artigos sem conteúdo': inclui o corpo real (ast.unparse).
+        Antes o extractor guardava só assinatura+docstring."""
+        try:
+            body = ast.unparse(node)
+            return entry + "\n```python\n" + body + "\n```\n"
+        except Exception:
+            return entry
+
     def _extract_from_py(self, source: str, rel_path: str) -> Optional[Dict[str, Any]]:
         try:
             tree = ast.parse(source)
@@ -109,7 +119,7 @@ class TheAlgorithmsConverter(BaseCanonicalConverter):
                 entry = f"### `{sig}`"
                 if doc:
                     entry += f"\n\n{doc}"
-                symbols.append(entry)
+                entry = self._with_code_body(entry, node); symbols.append(entry)
             elif isinstance(node, ast.Assign) and len(symbols) < 5:
                 # Captura constantes top-level úteis (LIMITS, TABLES, etc.)
                 try:

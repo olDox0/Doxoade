@@ -519,10 +519,14 @@ local function build_action_chips(is_two_rows, total_w)
 
   add("notes", "note", "N", "NOTAS", { 45, 30, 60, 255 }, { 216, 180, 254, 255 }, open_notes_action)
 
-  local s_txt, s_col =  "BUSCA ", { 147, 197, 253, 255 }
-  local st = rawget(_G,  "_DOXOADE_SEARCH_STATE ")
-  if st and st.is_searching then s_txt, s_col =  "… ", { 234, 179, 8, 255 } end
-  local search_cmd = (command.map and command.map[ "doxoade:open-search-docs-hub "]) and  "doxoade:open-search-docs-hub " or  "doxoade:execute-pot-search "
+  local s_txt, s_col = "BUSCA", { 147, 197, 253, 255 }
+  local st = rawget(_G, "DOXOADE_SEARCH_STATE")
+  if st and st.is_searching then s_txt, s_col = "…", { 234, 179, 8, 255 } end
+  -- 🛡️ FIX P1: resolução NO CLIQUE (dispatcher), não no draw.
+  -- Antes: command.map era consultado a cada draw e o fallback morto
+  -- (doxoade:execute-pot-search) era congelado no chip => clique não abria nada.
+  local search_cmd = "doxoade:hud-search-dispatch"
+
   add("search", "search", "Q", s_txt, { 30, 50, 70, 255 }, s_col, search_cmd)
   add("term", "term", ">_", "CLI", { 25, 45, 60, 255 }, { 56, 189, 248, 255 }, "doxoade:toggle-bottom-shelf")
 
@@ -1136,6 +1140,19 @@ local function _run_async(cmd)
 end
 
 command.add(nil, {
+  -- 🛡️ FIX P1: dispatcher resolvido no momento do clique (nunca congelado no chip)
+  ["doxoade:hud-search-dispatch"] = function()
+    if command.map and command.map["doxoade:open-search-docs-hub"] then
+      command.perform("doxoade:open-search-docs-hub")
+    elseif command.map and command.map["doxoade:consult-selection-or-word"] then
+      command.perform("doxoade:consult-selection-or-word")
+    elseif command.map and command.map["doxoade:execute-pot-search"] then
+      command.perform("doxoade:execute-pot-search")
+    else
+      core.log("⚠️ [HUD] Nenhum backend de busca disponível.")
+      command.perform("core:find-file")
+    end
+  end,
   ["doxoade:launch-production"] = function()
     _toast("🏛️ Redeploy PRODUCTION (recompila + lança)...", { 110, 231, 183, 255 })
     _run_async("doxoade doxly deploy production -f --legacy-direct")

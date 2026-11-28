@@ -261,17 +261,21 @@ end
 -- 4. DESPACHANTE IPC
 -- =============================================================================
 local function process_ipc_line(line)
-  if not line or line == "" then return end
-  line = line:gsub("^%s*", ""):gsub("%s*$", "")
-  line = line:gsub('^["\']', ''):gsub('["\']$', '')
-
-  if line == "__DOXOADE_GRACEFUL_QUIT__" then
-    if core.quit then
-      pcall(save_sovereign_session)
-      core.quit()
+    if not line or line == "" then return end
+    line = line:gsub("^%s*", ""):gsub("%s*$", "")
+    line = line:gsub('^["\']', ''):gsub('["\']$', '')
+    -- 🛠️ FIX: Suporte a comandos via IPC (ex: doxoade:load-merge-conflicts)
+    if line:find("^doxoade:") then
+        pcall(command.perform, line)
+        return
     end
-    return
-  end
+    if line == "__DOXOADE_GRACEFUL_QUIT__" then
+        if core.quit then
+            pcall(save_sovereign_session)
+            core.quit()
+        end
+        return
+    end
 
   local target_fn = line
   local target_line = nil

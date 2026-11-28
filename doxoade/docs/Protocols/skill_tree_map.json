@@ -1,0 +1,191 @@
+{
+  "meta": {
+    "version": "1.1",
+    "languages": ["python", "c"],
+    "last_updated": "2026-11-25",
+    "description": "Mapa pedagógico de Vias e Domínios para o Consult"
+  },
+  
+  "vias": {
+    "via_0_fundamentos": {
+      "id": "via_0",
+      "nome": "Fundamentos",
+      "descricao": "Lógica de programação, sintaxe básica, controle de fluxo",
+      "nivel": 0,
+      "pre_requisitos": [],
+      "habilidades": [
+        {
+          "id": "var_types",
+          "titulo": "Variáveis e Tipos",
+          "via": 0,
+          "nivel": 0,
+          "pre_requisitos": [],
+          "libera": ["operators", "control_flow"],
+          "evidencia": "Criar variáveis de diferentes tipos e converter entre elas",
+          "docs": [
+            {"path": "python/basic/byte_of_python/basics", "papel": "teoria"},
+            {"path": "python/basic/py4e/ch02_02_variables", "papel": "teoria"},
+            {"path": "python/basic/30_days/day_02_variables_builtin_functions", "papel": "pratica"},
+            {"path": "python/cheatsheet/variables", "papel": "referencia"}
+          ]
+        },
+        {
+          "id": "operators",
+          "titulo": "Operadores e Expressões",
+          "via": 0,
+          "nivel": 0,
+          "pre_requisitos": ["var_types"],
+          "libera": ["control_flow"],
+          "evidencia": "Usar operadores aritméticos, de comparação e lógicos",
+          "docs": [
+            {"path": "python/basic/byte_of_python/op_exp", "papel": "teoria"},
+            {"path": "python/basic/30_days/day_03_operators", "papel": "pratica"},
+            {"path": "python/cheatsheet/operators", "papel": "referencia"}
+          ]
+        },
+        {
+          "id": "control_flow",
+          "titulo": "Controle de Fluxo",
+          "via": 0,
+          "nivel": 0,
+          "pre_requisitos": ["operators"],
+          "libera": ["functions", "lists"],
+          "evidencia": "Usar if/elif/else, for e while corretamente",
+          "docs": [
+            {"path": "python/basic/byte_of_python/control_flow", "papel": "teoria"},
+            {"path": "python/basic/py4e/ch03_03_conditional", "papel": "teoria"},
+            {"path": "python/basic/30_days/day_09_conditionals", "papel": "pratica"},
+            {"path": "python/basic/30_days/day_10_loops", "papel": "pratica"},
+            {"path": "python/cheatsheet/conditionals", "papel": "referencia"},
+            {"path": "python/cheatsheet/loops", "papel": "referencia"}
+          ]
+        },
+        {
+          "id": "functions",
+          "titulo": "Funções",
+          "via": 0,
+          "nivel": 0,
+          "pre_requisitos": ["control_flow"],
+          "libera": ["modules", "oop_basic"],
+          "evidencia": "Definir funções com parâmetros e retorno",
+          "docs": [
+            {"path": "python/basic/byte_of_python/functions", "papel": "teoria"},
+            {"path": "python/basic/py4e/ch04_04_functions", "papel": "teoria"},
+            {"path": "python/basic/30_days/day_11_functions", "papel": "pratica"},
+            {"path": "python/cheatsheet/functions", "papel": "referencia"}
+          ]
+        }
+      ]
+    },
+    
+    "via_1_estruturas_dados": {
+      "id": "via_1",
+      "nome": "Estruturas de Dados",
+      "descricao": "Listas, dicionários, tuplas, sets e suas operações",
+      "nivel": 1,
+      "pre_requisitos": ["via_0_fundamentos"],
+      "habilidades": [
+        {
+          "id": "lists",
+          "titulo": "Listas",
+          "via": 1,
+          "nivel": 1,
+          "pre_requisitos": ["control_flow"],
+          "libera": ["dicts", "list_comprehension"],
+          "evidencia": "Criar, acessar e modificar listas; usar métodos e slicing",
+          "docs": [
+            {"path": "python/basic/byte_of_python/data_structures", "papel": "teoria"},
+            {"path": "python/basic/py4e/ch08_08_lists", "papel": "teoria"},
+            {"path": "python/basic/30_days/day_05_lists", "papel": "pratica"},
+            {"path": "python/cheatsheet/lists", "papel": "referencia"}
+          ]
+        },
+        {
+          "id": "dicts",
+          "titulo": "Dicionários",
+          "via": 1,
+          "nivel": 1,
+          "pre_requisitos": ["lists"],
+          "libera": ["tuples_sets", "dict_comprehension"],
+          "evidencia": "Criar e acessar dicionários; iterar sobre keys/values/items",
+          "docs": [
+            {"path": "python/basic/py4e/ch09_09_dictionaries", "papel": "teoria"},
+            {"path": "python/basic/30_days/day_08_dictionaries", "papel": "pratica"},
+            {"path": "python/cheatsheet/dictionaries", "papel": "referencia"}
+          ]
+        },
+        {
+          "id": "tuples_sets",
+          "titulo": "Tuplas e Sets",
+          "via": 1,
+          "nivel": 1,
+          "pre_requisitos": ["dicts"],
+          "libera": ["algorithms_basic"],
+          "evidencia": "Diferenciar lista/tupla; usar operações de set",
+          "docs": [
+            {"path": "python/basic/py4e/ch10_10_tuples", "papel": "teoria"},
+            {"path": "python/basic/30_days/day_06_tuples", "papel": "pratica"},
+            {"path": "python/basic/30_days/day_07_sets", "papel": "pratica"},
+            {"path": "python/cheatsheet/tuples", "papel": "referencia"},
+            {"path": "python/cheatsheet/sets", "papel": "referencia"}
+          ]
+        },
+        {
+          "id": "list_comprehension",
+          "titulo": "List Comprehension",
+          "via": 1,
+          "nivel": 1,
+          "pre_requisitos": ["lists", "functions"],
+          "libera": ["functional"],
+          "evidencia": "Usar list/dict/set comprehensions com filtros",
+          "docs": [
+            {"path": "python/basic/30_days/day_13_list_comprehension", "papel": "pratica"},
+            {"path": "python/cheatsheet/comprehensions", "papel": "referencia"}
+          ]
+        }
+      ]
+    },
+    
+    "via_2_algoritmos": {
+      "id": "via_2",
+      "nome": "Algoritmos",
+      "descricao": "Busca, ordenação, recursão e complexidade",
+      "nivel": 2,
+      "pre_requisitos": ["via_1_estruturas_dados"],
+      "habilidades": [
+        {
+          "id": "algorithms_basic",
+          "titulo": "Algoritmos Básicos",
+          "via": 2,
+          "nivel": 2,
+          "pre_requisitos": ["tuples_sets"],
+          "libera": ["data_structures_advanced", "recursion"],
+          "evidencia": "Implementar busca linear/binária e bubble/quick sort",
+          "docs": [
+            {"path": "python/algorithms/searches_binary_search", "papel": "implementacao"},
+            {"path": "python/algorithms/sorts_bubble_sort", "papel": "implementacao"},
+            {"path": "python/algorithms/sorts_quick_sort", "papel": "implementacao"}
+          ]
+        }
+      ]
+    }
+  },
+  
+  "dominios": {
+    "web": {
+      "id": "web",
+      "nome": "Desenvolvimento Web",
+      "descricao": "APIs, frameworks, deploy",
+      "via_minima": "via_4_sistemas"
+    }
+  },
+  
+  "navegacao": {
+    "regras": [
+      "Cada habilidade tem fontes de múltiplos tipos (teoria, pratica, referencia, implementacao)",
+      "O dev pode escolher a fonte que preferir",
+      "Progressão é sugerida, não obrigatória",
+      "Domínios podem ser explorados em paralelo após via_minima"
+    ]
+  }
+}

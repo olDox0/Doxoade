@@ -1204,6 +1204,76 @@ class TyphonDeployEngine:
                 print(f"  {Fore.YELLOW}💾 Backups: Nenhum{Fore.RESET}")
             print()
 
+    @classmethod
+    def canonical_live_dir(cls) -> Path:
+        from .lite_xl_paths import LiteXLPaths
+        return LiteXLPaths.get_user_dir() / ".doxoade" / "canonical_live"
+
+    @classmethod
+    def watch_canonical_boot(cls, timeout: float = 8.0, launch_time: float = None) -> bool:
+        """🐺 Watchdog do cofre: prova que o canonical bootou após relançamento."""
+        live = cls.canonical_live_dir()
+        sess, err = live / "session_log.txt", live / "error.txt"
+        t0 = launch_time or time.time()
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            try:
+                if err.exists() and err.stat().st_size > 0 and err.stat().st_mtime >= t0 - 1:
+                    return False
+                if sess.exists() and sess.stat().st_mtime >= t0 - 1:
+                    if "SOVEREIGN BOOT OK" in sess.read_text(encoding="utf-8", errors="replace"):
+                        return True
+            except OSError:
+                pass
+            time.sleep(0.4)
+        return False
+
+    @classmethod
+    def relaunch_canonical_supervised(cls, timeout: float = 8.0) -> Tuple[bool, str]:
+        """🏛️ Reabre o canonical e supervisiona; em falha: auto-rollback + 1 retry."""
+        live = cls.canonical_live_dir()
+        cls.exorcise_mode_instance("production")
+        time.sleep(0.3)
+        diag = live / ".doxoade" / "diagnostics"
+        diag.mkdir(parents=True, exist_ok=True)
+        stamp = time.strftime("%Y%m%d_%H%M%S")
+        for src, dst in (
+            (live / "error.txt", diag / f"error_{stamp}.txt"),
+            (live / "session_log.txt", live / "session_log.txt.bak"),
+        ):
+            if src.exists():
+                try:
+                    if dst.exists():
+                        dst.unlink()
+                    src.rename(dst)
+                except Exception:
+                    pass
+        t0 = time.time()
+        pid = cls.launch("production", exorcise=False)
+        if pid is None:
+            return False, "Falha ao lançar o canonical."
+        if cls.watch_canonical_boot(timeout, launch_time=t0):
+            return True, f"Canonical reaberto e estável (PID {pid})."
+        print(f"{Fore.RED}🐺 [WATCHDOG] Boot canônico falhou pós-promote. Auto-rollback...{Fore.RESET}")
+        ok, msg = cls.rollback_canonical()
+        if not ok:
+            return False, f"Watchdog reprovou e o rollback falhou: {msg}"
+        cls.exorcise_mode_instance("production")
+        time.sleep(0.3)
+        for src in (live / "error.txt", live / "session_log.txt"):
+            try:
+                if src.exists():
+                    src.unlink()
+            except Exception:
+                pass
+        t1 = time.time()
+        pid2 = cls.launch("production", exorcise=False)
+        if pid2 is None:
+            return False, f"Rollback aplicado ({msg}), mas o relançamento falhou."
+        if cls.watch_canonical_boot(timeout, launch_time=t1):
+            return True, f"🛡️ Auto-rollback OK: canonical restaurado e estável (PID {pid2})."
+        return False, f"Rollback aplicado ({msg}), mas o boot segue instável. Use 'deploy restore --list -m production'."
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # 🖼️ ÁRTEMIS HOOK V1.3 — wrapper module-level (APÓS a classe, indent 0)
 # Plano A: delega a _pre_generate_thumbnails corrigido + deploy canônico.

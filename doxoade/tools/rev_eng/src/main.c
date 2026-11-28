@@ -302,7 +302,7 @@ int main(int argc, char **argv)
                         opts.target_va = strtoull(target_func, NULL, 16);
                     }
 
-                    if (defaultier_run(&insns, &cfg, &fl, &ir, &opts, stdout, err, sizeof(err)) != 0) {
+                    if (defaultier_run(&fr, &insns, &cfg, &fl, &ir, &opts, stdout, err, sizeof(err)) != 0) {
                         fprintf(stderr, "doxreveng: erro no defaultier: %s\n", err);
                         rc = -1;
                     }

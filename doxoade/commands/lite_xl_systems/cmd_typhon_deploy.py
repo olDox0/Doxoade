@@ -360,7 +360,9 @@ def cmd_deploy_staging(force, no_khonsu, allow_aot, launch_test):
 @click.option("--force", "-f", is_flag=True, help="Sem confirmação.")
 @click.option("--allow-aot", is_flag=True,
               help="Permite AOT no canonical (D4: bloqueado por default).")
-def cmd_promote(force, allow_aot):
+@click.option("--launch/--no-launch", "-l/-nl", default=True,
+              help="Reabre o canonical supervisionado após promover (default: sim).")
+def cmd_promote(force, allow_aot, launch):
     print(f"\n{Fore.CYAN}{Style.BRIGHT}⚡ PROMOTE — Staging → test + production{Style.RESET_ALL}\n")
 
     status = TyphonDeployEngine.get_canonical_status()
@@ -397,12 +399,35 @@ def cmd_promote(force, allow_aot):
 
     ok, msg = TyphonDeployEngine.promote(force=force, allow_aot=allow_aot)
     if ok:
-        print(f"\n{Fore.GREEN}{Style.BRIGHT}✔ PROMOTE CONCLUÍDO{Fore.RESET}")
+        print(f"\n{Fore.GREEN}{Style.BRIGHT}✔ PROMOTE CONCLUÍDO{Style.RESET_ALL}")
         for line in msg.splitlines():
             print(f"  {Fore.WHITE}{line}{Fore.RESET}")
-        print(f"\n{Fore.LIGHTBLACK_EX}  Rollback: doxoade doxly deploy restore --list -m production{Fore.RESET}\n")
+        print(f"\n{Fore.LIGHTBLACK_EX}  Rollback manual: doxoade doxly deploy restore --list -m production{Fore.RESET}\n")
+        if launch:
+            print(f"{Fore.CYAN}🏛️ Reabrindo canonical supervisionado (watchdog 8s)...{Fore.RESET}")
+            stable, report = TyphonDeployEngine.relaunch_canonical_supervised(timeout=8.0)
+            try:
+                from doxoade.tools.audio_systems import emit as _audio_emit
+                _audio_emit("deploy_ok" if stable else "deploy_fail")
+            except Exception:
+                pass
+            if stable:
+                print(f"  {Fore.GREEN}✔ {report}{Fore.RESET}\n")
+            else:
+                print(f"  {Fore.RED}✖ {report}{Fore.RESET}\n")
+        else:
+            try:
+                from doxoade.tools.audio_systems import emit as _audio_emit
+                _audio_emit("deploy_ok")
+            except Exception:
+                pass
     else:
         print(f"\n{Fore.RED}✖ Promote falhou: {msg}{Fore.RESET}\n")
+        try:
+            from doxoade.tools.audio_systems import emit as _audio_emit
+            _audio_emit("deploy_fail")
+        except Exception:
+            pass
 
 @deploy_group.command("launch", help="🚀 Abre Lite XL num ambiente específico (sem redeploy).")
 @click.option("--mode", "-m",

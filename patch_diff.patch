@@ -1,3 +1,138 @@
---- a/doxoade/tools/rev_eng/src/defaultier.c
-+++ b/doxoade/tools/rev_eng/src/defaultier.c
-+ doxoade\tools\rev_eng\src\defaultier.c
+# 🕰️ BACKUP DIFF — 37_merge_navigator.lua
+
+- **Atual (A/new):** 127 linhas
+- **Backup (B/old):** #0013 · 2026-11-27 19:31:20 · 2.9 KB
+- **Resumo:** ~12 modificadas · +52 novas no atual · -6 sumiram · 63 iguais
+- **Direção:** `-` estava no backup e sumiu · `+` é novo no atual · par -/+ = modificado
+
+```diff
+@@ -3,10 +3,25 @@
+ local command = require "core.command"
+ local keymap = require "core.keymap"
+ local style = require "core.style"
++
++local rencache = rawget(_G, "rencache") or (pcall(require, "core.rencache") and require("core.rencache") or nil)
++local native_renderer = rawget(_G, "renderer") or (pcall(require, "renderer") and require("renderer") or nil)
++
++local function draw_rect_safe(x, y, w, h, color)
++    if rencache and rencache.draw_rect then rencache.draw_rect(x, y, w, h, color)
++    elseif native_renderer and native_renderer.draw_rect then native_renderer.draw_rect(x, y, w, h, color) end
++end
++
++local function draw_text_safe(font, text, x, y, color)
++    if rencache and rencache.draw_text then rencache.draw_text(font, text, x, y, color)
++    elseif native_renderer and native_renderer.draw_text then native_renderer.draw_text(font, text, x, y, color) end
++end
++
+ local MergeNavigator = {
+     visible = false,
+     files = {},
+     current_idx = 1,
++    hide_timer = 0,
+ }
+ rawset(_G, "_DOXOADE_MERGE_NAVIGATOR", MergeNavigator)
+ 
+@@ -21,21 +36,26 @@
+     local doc = core.open_doc(file_path)
+     if doc then
+         core.root_view:open_doc(doc)
+-        core.log(string.format("🔀 [MERGE NAV] Arquivo %d/%d: %s", idx, #MergeNavigator.files, file_path:match("[^/\\]+$") or file_path))
++        MergeNavigator.visible = true
++        MergeNavigator.hide_timer = os.clock() + 4.0 -- Mostra overlay por 4 segundos
+         
+-        -- Opcional: tentar pular para a primeira ocorrência de "<<<<<<<"
+-        -- (Deixado como melhoria futura, por enquanto foca na troca de aba)
++        local fname = file_path:match("[^/\\]+$") or file_path
++        core.log(string.format("🔀 [MERGE NAV] Arquivo %d/%d: %s", idx, #MergeNavigator.files, fname))
++        core.redraw = true
+     end
+-    core.redraw = true
+ end
+ 
+ command.add(nil, {
+     ["doxoade:load-merge-conflicts"] = function(file_list_json)
+-        -- file_list_json é uma string JSON ou separada por vírgulas vinda do CLI
+         MergeNavigator.files = {}
+         if file_list_json and file_list_json ~= "" then
++            -- Remove aspas externas se houver
++            file_list_json = file_list_json:gsub('^["\']', ''):gsub('["\']$', '')
+             for path in file_list_json:gmatch("[^,]+") do
+-                table.insert(MergeNavigator.files, path:match("^%s*(.-)%s*$")) -- trim
++                local clean_path = path:match("^%s*(.-)%s*$") -- Trim
++                if clean_path ~= "" then
++                    table.insert(MergeNavigator.files, clean_path)
++                end
+             end
+         end
+         
+@@ -51,31 +71,57 @@
+     end,
+     
+     ["doxoade:next-merge-conflict"] = function()
+-        if not MergeNavigator.visible then return end
++        if #MergeNavigator.files == 0 then 
++            core.log("✔ [MERGE NAV] Nenhum conflito pendente.")
++            return 
++        end
+         open_file_at_index(MergeNavigator.current_idx + 1)
+     end,
+     
+     ["doxoade:prev-merge-conflict"] = function()
+-        if not MergeNavigator.visible then return end
++        if #MergeNavigator.files == 0 then return end
+         open_file_at_index(MergeNavigator.current_idx - 1)
+     end,
++})
++
++-- Hook para desenhar o overlay de navegação na tela
++local orig_rootview_draw = RootView.draw
++function RootView:draw(...)
++    orig_rootview_draw(self, ...)
+     
+-    ["doxoade:close-merge-navigator"] = function()
++    if MergeNavigator.visible and os.clock() < MergeNavigator.hide_timer then
++        local font = style.font or style.code_font
++        local fname = MergeNavigator.files[MergeNavigator.current_idx]:match("[^/\\]+$") or MergeNavigator.files[MergeNavigator.current_idx]
++        local text = string.format("🔀 Merge: %d/%d - %s", MergeNavigator.current_idx, #MergeNavigator.files, fname)
++        
++        local w = font:get_width(text) + 32
++        local h = 36
++        local x = math.floor((self.size.x - w) / 2)
++        local y = math.floor(self.size.y - h - 50)
++        
++        -- Fundo semi-transparente com borda
++        draw_rect_safe(x, y, w, h, { 15, 15, 20, 240 })
++        draw_rect_safe(x, y, w, 3, style.accent or { 38, 188, 95, 255 })
++        draw_rect_safe(x, y, 1, h, style.accent or { 38, 188, 95, 255 })
++        draw_rect_safe(x + w - 1, y, 1, h, style.accent or { 38, 188, 95, 255 })
++        draw_rect_safe(x, y + h - 1, w, 1, style.accent or { 38, 188, 95, 255 })
++        
++        -- Texto centralizado
++        draw_text_safe(font, text, x + 16, y + 10, { 255, 255, 255, 255 })
++    elseif MergeNavigator.visible and os.clock() >= MergeNavigator.hide_timer then
+         MergeNavigator.visible = false
+-        MergeNavigator.files = {}
+-        core.log("🔀 [MERGE NAV] Navegador de conflitos fechado.")
+-    end,
+-})
++        core.redraw = true
++    end
++end
+ 
+--- Mapeamento de Teclas Soberano
+ keymap.add({
+-    ["ctrl+."] = "doxoade:next-merge-conflict",
+-    ["ctrl+,"] = "doxoade:prev-merge-conflict",
+-    ["alt+m"]  = "doxoade:next-merge-conflict", -- Seu atalho customizado
++    ["alt+m"]       = "doxoade:next-merge-conflict",
+     ["alt+shift+m"] = "doxoade:prev-merge-conflict",
++    ["ctrl+."]      = "doxoade:next-merge-conflict",
++    ["ctrl+,"]      = "doxoade:prev-merge-conflict",
+ }, true)
+ 
+ if core.log then
+-    core.log("🔀 [MERGE NAV] Navegador de Conflitos registrado (Ctrl+. / Alt+M).")
++    core.log("🔀 [MERGE NAV] Navegador de Conflitos V2.0 ativo (Overlay Visual + Atalhos).")
+ end
+ end
+```
