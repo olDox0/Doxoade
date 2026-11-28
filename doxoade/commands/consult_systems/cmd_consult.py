@@ -163,30 +163,50 @@ def cmd_doc(ctx, term):
 @click.option("--expand", "-e", is_flag=True, help="Expande a query com sinônimos e termos relacionados.")
 @click.option("--strict", is_flag=True, help="Busca estrita sem expansão de query (FTS5 puro).")
 @click.option("--related", "-r", is_flag=True, help="Mostra documentos relacionados após os resultados.")
+@click.option("--limit", "-l", type=int, default=25, help="Número máximo de resultados (padrão: 25).")
 @click.pass_context
-def cmd_search(ctx, keyword, deep, md, lua, output, expand, strict, related):
+def cmd_search(ctx, keyword, deep, md, lua, output, expand, strict, related, limit):
     is_prof = ctx.obj.get("shadow_prof", False)
     with ShadowProfiler("consult_search", enabled=is_prof) as profiler:
         from .doc_indexer import DocIndexer
+        from .learn_events import LearnEvents  # 🆕 Hook Pedagógico
+        
         renderer = ConsultRenderer()
         indexer = DocIndexer()
-
-        # Expansão de query (Fase 1) — só se --expand e não --strict
+        events = LearnEvents()  # 🆕 Hook Pedagógico
+        
         search_term = keyword
         if expand and not strict and QueryExpander is not None:
             try:
                 expander = QueryExpander()
                 expanded_terms = expander.expand(keyword)
                 if len(expanded_terms) > 1:
-                    # Usa os 5 termos mais curtos/originais para não poluir o FTS5
                     search_term = keyword + " " + " ".join(expanded_terms[:4])
                     click.echo(f"🔍 Query expandida: '{keyword}' → '{search_term}'\n")
             except Exception:
                 search_term = keyword
-
-        fts_results = indexer.search(search_term, limit=25)
-
-        # Enriquecimento com relacionados (Fase 2) — apenas no modo terminal
+                
+        fts_results = indexer.search(search_term, limit=limit)
+        
+        # 🆕 Hook Pedagógico: Registrar a busca (NUNCA quebra o fluxo)
+        try:
+            from .learn_events import LearnEvents
+            events = LearnEvents()
+            if fts_results:
+                events.record_query(keyword, len(fts_results))
+        except Exception:
+            pass  # Falha silenciosa - NÃO afeta a busca
+        
+        # 🆕 Hook Pedagógico: Registrar a busca (temporariamente desabilitado para debug)
+        # TODO: Reabilitar após resolver conflito de import
+        # try:
+        #     from .learn_events import LearnEvents
+        #     events = LearnEvents()
+        #     if fts_results:
+        #         events.record_query(keyword, len(fts_results))
+        # except Exception as e:
+        #     pass  # Falha silenciosa - não afeta a busca"
+        
         related_map = {}
         if related and not md and not lua:
             try:
@@ -194,84 +214,29 @@ def cmd_search(ctx, keyword, deep, md, lua, output, expand, strict, related):
                 if graph is not None and graph.is_built():
                     for path, title, snippet in fts_results[:8]:
                         rel = graph.get_related_docs(path, limit=3)
-                        if rel:
-                            related_map[path] = rel
+                        if rel: related_map[path] = rel
             except Exception:
                 related_map = {}
-
-        # Emissão nativa para o Doxly/Lite XL
-        if lua:
-            lines = [
-                "return {",
-                f'  query = "{_escape_lua_str(keyword)}",',
-                f'  total = {len(fts_results)},',
-                "  results = {"
-            ]
-            for path, title, snippet in fts_results:
-                clean_snip = re.sub(r'[\x02\x03]', '', str(snippet or title or '')).replace("\r", "").replace("\n", " ")
-                lines.append("    {")
-                lines.append(f'      title = "{_escape_lua_str(str(title or path))}",')
-                lines.append(f'      path = "{_escape_lua_str(str(path))}",')
-                lines.append(f'      snippet = "{_escape_lua_str(clean_snip)}"')
-                lines.append("    },")
-            lines.append("  }")
-            lines.append("}")
-            out_content = "\n".join(lines)
-            if output:
-                out_p = Path(output)
-                out_p.parent.mkdir(parents=True, exist_ok=True)
-                out_p.write_text(out_content, encoding="utf-8")
-            else:
-                click.echo(out_content)
-            return
-
-        if md:
-            lines = [
-                f"# 🔍 Doxoade Consult — Resultados: `{keyword}`",
-                f"> 📊 **Encontrados:** `{len(fts_results)}` documentos relevantes",
-                "---",
-                ""
-            ]
-            for path, title, snippet in fts_results:
-                clean_snip = snippet.replace("\x02", "**`").replace("\x03", "`**").replace("\r", "")
-                lines.append(f"### 📄 {title}")
-                lines.append(f"↳ `{path}`\n")
-                lines.append(f"> {clean_snip}\n")
-                lines.append("---\n")
-            out_content = "\n".join(lines)
-            if output:
-                out_p = Path(output)
-                out_p.parent.mkdir(parents=True, exist_ok=True)
-                out_p.write_text(out_content, encoding="utf-8")
-            else:
-                click.echo(out_content)
-            return
-
-        if fts_results:
-            renderer.render_deep_search_results(keyword, fts_results)
-
-            # Mostra relacionados no terminal
-            if related_map:
-                click.echo("\n🕸️  Documentos relacionados (Jaccard):")
-                for path, rel_list in related_map.items():
-                    click.echo(f"  ↳ de {path}:")
-                    for rel_path, sim in rel_list:
-                        click.echo(f"      • {rel_path} ({sim:.2f})")
-        else:
-            renderer.render_error(keyword, f"Nenhum resultado encontrado para '{keyword}'.")
-
-    if is_prof:
-        profiler.render_hud()
-
 
 @consult_group.command("read", help="Exibe o conteúdo integral de um documento pelo path.")
 @click.argument("doc_path", type=str)
 @click.option("--output", "-o", type=click.Path(dir_okay=False, writable=True), default=None, help="Grava o resultado diretamente em arquivo UTF-8.")
 def cmd_read(doc_path, output):
     from .doc_indexer import DocIndexer
+    from .learn_events import LearnEvents  # 🆕 Hook Pedagógico
+    
     indexer = DocIndexer()
     md_content = indexer.read_doc_as_markdown(doc_path)
+    
     if md_content:
+        # 🆕 Hook Pedagógico: Registrar a leitura (sem quebrar o fluxo)
+        try:
+            from .learn_events import LearnEvents
+            events = LearnEvents()
+            events.record_read(doc_path)
+        except Exception:
+            pass  # Falha silenciosa
+        
         if output:
             out_p = Path(output)
             out_p.parent.mkdir(parents=True, exist_ok=True)
@@ -280,7 +245,6 @@ def cmd_read(doc_path, output):
             click.echo(md_content)
     else:
         click.secho(f"Documento não localizado no banco: {doc_path}", fg="red")
-
 
 @consult_group.command("index", help="🗃️ Indexa e unifica todas as fontes de documentação (CPython + Cheatsheet).")
 @click.option("--force", "-f", is_flag=True, help="Força a reconstrução total da base unificada.")
@@ -760,6 +724,7 @@ def _get_converter_registry() -> Dict[str, str]:
         "ecosystem":      "doxoade.commands.consult_systems.converters.devdocs_bridge_converter:DevDocsBridgeConverter",
         "lua":            "doxoade.commands.consult_systems.converters.lua_reference_converter:LuaReferenceConverter",
         "bash":           "doxoade.commands.consult_systems.converters.bash_shell_converter:BashShellConverter",
+        "bucket_a_errors":"doxoade.commands.consult_systems.converters.bucket_a_classic_errors_converter:BucketAClassicErrorsConverter",
     }
 
 
@@ -799,7 +764,6 @@ def _ingest_one(name: str, converter) -> int:
 def cmd_ingest(ctx, source: str, limit: int):
     is_prof = ctx.obj.get("shadow_prof", False) if ctx.obj else False
     registry = _get_converter_registry()
-
     if source == "all":
         targets = list(registry.keys())
     elif source in registry:
@@ -828,6 +792,92 @@ def cmd_ingest(ctx, source: str, limit: int):
             f"de {len(targets)} fonte(s).",
             fg="green", bold=True
         )
+        if is_prof:
+            profiler.render_hud()
 
-    if is_prof:
-        profiler.render_hud()
+
+# ═══════════════════════════════════════════════════════════════════════════════
+# COMANDOS PEDAGÓGICOS (Fase 0 — Placeholders)
+# ═══════════════════════════════════════════════════════════════════════════════
+
+@consult_group.command("audit", help="🔍 Auditoria do acervo (divergência, ilhas, blobs). [Fase 1]")
+@click.option("--divergence", "-d", is_flag=True, help="Mostra divergências path vs difficulty.")
+@click.option("--islands", "-i", is_flag=True, help="Mostra documentos isolados (ilhas).")
+@click.option("--blob", "-b", is_flag=True, help="Mostra documentos gigantes (> 8KB).")
+@click.option("--full", "-f", is_flag=True, help="Executa auditoria completa.")
+def cmd_audit(divergence, islands, blob, full):
+    """Auditoria do acervo FTS5 — detecta problemas de qualidade."""
+    try:
+        from .learn_cli import cmd_audit as _cmd_audit
+        _cmd_audit(divergence, islands, blob, full)
+    except NotImplementedError as e:
+        click.secho(f"⚠️  Comando pedagógico ainda não implementado: {e}", fg="yellow")
+    except ImportError as e:
+        click.secho(f"❌ Erro ao importar learn_cli: {e}", fg="red")
+
+
+@consult_group.command("where", help="📍 Mostra o estado atual do aprendiz. [Fase 2]")
+def cmd_where():
+    """Mostra via, nível e nós concluídos pelo aprendiz."""
+    try:
+        from .learn_cli import cmd_where as _cmd_where
+        _cmd_where()
+    except NotImplementedError as e:
+        click.secho(f"⚠️  Comando pedagógico ainda não implementado: {e}", fg="yellow")
+    except ImportError as e:
+        click.secho(f"❌ Erro ao importar learn_cli: {e}", fg="red")
+
+
+@consult_group.command("next", help="➡️ Sugere próximos nós elegíveis. [Fase 2]")
+@click.option("--limit", "-l", type=int, default=5, help="Máximo de nós a sugerir.")
+def cmd_next(limit):
+    """Sugere próximos nós pedagógicos baseado no estado atual."""
+    try:
+        from .learn_cli import cmd_next as _cmd_next
+        _cmd_next(limit)
+    except NotImplementedError as e:
+        click.secho(f"⚠️  Comando pedagógico ainda não implementado: {e}", fg="yellow")
+    except ImportError as e:
+        click.secho(f"❌ Erro ao importar learn_cli: {e}", fg="red")
+
+
+@consult_group.command("node", help="📄 Mostra detalhes de um nó pedagógico. [Fase 1]")
+@click.argument("node_id", type=str)
+@click.option("--docs", "-d", is_flag=True, help="Lista documentos associados.")
+@click.option("--tree", "-t", is_flag=True, help="Mostra sub-árvore do nó.")
+def cmd_node(node_id, docs, tree):
+    """Mostra metadados, documentos e sub-árvore de um nó pedagógico."""
+    try:
+        from .learn_cli import cmd_node as _cmd_node
+        _cmd_node(node_id, docs, tree)
+    except NotImplementedError as e:
+        click.secho(f"⚠️  Comando pedagógico ainda não implementado: {e}", fg="yellow")
+    except ImportError as e:
+        click.secho(f"❌ Erro ao importar learn_cli: {e}", fg="red")
+
+
+@consult_group.command("activity", help="📊 Mostra timeline de atividade do aprendiz. [Fase 3]")
+@click.option("--days", "-d", type=int, default=7, help="Número de dias (padrão: 7).")
+def cmd_activity(days):
+    """Mostra timeline de atividade dos últimos N dias."""
+    try:
+        from .learn_cli import cmd_activity as _cmd_activity
+        _cmd_activity(days)
+    except NotImplementedError as e:
+        click.secho(f"⚠️  Comando pedagógico ainda não implementado: {e}", fg="yellow")
+    except ImportError as e:
+        click.secho(f"❌ Erro ao importar learn_cli: {e}", fg="red")
+
+
+@consult_group.command("complete", help="✅ Marca um nó pedagógico como concluído.")
+@click.argument("node_id", type=str)
+def cmd_complete(node_id):
+    """Registra que o dev completou um nó pedagógico."""
+    try:
+        from .learn_cli import cmd_complete as _cmd_complete
+        _cmd_complete(node_id)
+    except NotImplementedError as e:
+        click.secho(f"⚠️  Comando pedagógico ainda não implementado: {e}", fg="yellow")
+    except ImportError as e:
+        click.secho(f"❌ Erro ao importar learn_cli: {e}", fg="red")
+

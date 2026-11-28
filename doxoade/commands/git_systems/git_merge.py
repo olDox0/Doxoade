@@ -1,23 +1,45 @@
 # doxoade/doxoade/commands/git_systems/git_merge.py
+
 import click
+import os
 import subprocess
+from pathlib import Path
+
+from doxoade.commands.check import run_check_logic
+from doxoade.commands.git_systems.git_branch import branch
 from doxoade.commands.lite_xl_systems.engine_lite_xl import LiteXLEngine
+
 from doxoade.tools.doxcolors import Fore, Style
 from doxoade.tools.git import _run_git_command
-from doxoade.commands.check import run_check_logic
+from doxoade.tools.git.pre_commit_guard import scan_merge_markers, format_report # <-- NOVO: Sensor Anúbis
 from doxoade.tools.telemetry_tools.logger import ExecutionLogger
-from doxoade.commands.git_systems.git_branch import branch
 
 def open_conflicts_in_doxly(conflicted_files):
-    """Abre todos os arquivos conflitados diretamente como abas no Doxly (Lite XL)."""
-    click.echo(Fore.CYAN + "\n🚀 [DOXLY] Abrindo arquivos conflitados no editor...")
-    for fpath in conflicted_files:
-        abs_path = os.path.abspath(fpath)
-        LiteXLEngine.send_to_running_instance(abs_path)
+    import os
+    from doxoade.commands.lite_xl_systems.engine_lite_xl import LiteXLEngine
     
-    click.echo(Fore.GREEN + f"✔ {len(conflicted_files)} arquivo(s) aberto(s) no Doxly.")
-    click.echo(Fore.YELLOW + "💡 Dica: Resolva os blocos <<<<<<< no editor, salve (Ctrl+S) e execute:")
-    click.echo(Fore.WHITE + Style.BRIGHT + "   doxoade merge --consolidate\n" + Style.RESET_ALL)
+    click.echo(Fore.CYAN + "\n🚀 [DOXLY] Preparando Navegador de Conflitos...")
+    
+    # Normaliza caminhos para evitar problemas com barras no Lua
+    abs_paths = [os.path.abspath(f).replace('\\', '/') for f in conflicted_files]
+    files_str = ",".join(abs_paths)
+    
+    # Tenta enviar o comando diretamente para a instância em execução
+    try:
+        # Envia o comando Lua que alimenta o navegador
+        LiteXLEngine.send_command(f'doxoade:load-merge-conflicts "{files_str}"')
+        click.echo(Fore.GREEN + f"✔ {len(conflicted_files)} arquivo(s) carregados no Navegador.")
+    except Exception as e:
+        # Fallback: Abre os arquivos manualmente se o comando falhar
+        click.echo(Fore.YELLOW + f"⚠ Falha ao enviar comando de navegação ({e}). Abrindo arquivos individualmente...")
+        for fpath in abs_paths:
+            LiteXLEngine.send_to_running_instance(fpath)
+
+    click.echo(Fore.CYAN + "💡 Dica de Navegação:")
+    click.echo(Fore.WHITE + "   [Alt+M] ou [Ctrl+. ] ➔ Próximo arquivo com conflito")
+    click.echo(Fore.WHITE + "   [Alt+Shift+M] ou [Ctrl+,] ➔ Arquivo anterior")
+    click.echo(Fore.YELLOW + "   Resolva os blocos <<<<<<< no editor, salve (Ctrl+S) e execute:")
+    click.echo(Fore.WHITE + Style.BRIGHT + "   doxoade git merge --consolidate\n" + Style.RESET_ALL)
 
 def consolidate_merge():
     """Valida se ainda restam marcadores <<<<<<<, roda Ma'at syntax check e comita o merge."""
@@ -53,11 +75,44 @@ def consolidate_merge():
     return True
     
 def _get_conflicted_files():
-    """Retorna lista de arquivos marcados como 'Unmerged' pelo Git."""
     output = _run_git_command(['diff', '--name-only', '--diff-filter=U'], capture_output=True)
     if not output:
         return []
     return [f.strip() for f in output.splitlines()]
+
+def consolidate_merge():
+    console_print = click.echo
+    
+    # 1. Verificar se o Git ainda vê conflitos
+    conflicted = _get_conflicted_files()
+    if conflicted:
+        console_print(Fore.RED + f"[ERRO] O Git ainda marca {len(conflicted)} arquivo(s) como em conflito.")
+        console_print(Fore.YELLOW + "Use 'doxoade git merge --ide' para resolvê-los ou 'git add <arquivo>' após editar.")
+        return False
+
+    # 2. BLINDAGEM ANÚBIS: Escanear working tree em busca de marcadores residuais
+    console_print(Fore.CYAN + "\n⚖️ [ANÚBIS] Escaneando working tree em busca de marcadores de merge residuais...")
+    git_root = _run_git_command(['rev-parse', '--show-toplevel'], capture_output=True)
+    merge_findings = scan_merge_markers(Path(git_root) if git_root else Path('.'))
+    
+    if merge_findings:
+        report = format_report(merge_findings)
+        console_print(report)
+        real_conflicts = sum(1 for f in merge_findings if f["has_conflict"])
+        if real_conflicts > 0:
+            console_print(Fore.RED + Style.BRIGHT + "\n🚨 CONSOLIDAÇÃO BLOQUEADA: Marcadores de merge ainda presentes no código!")
+            console_print(Fore.YELLOW + "💡 Abra os arquivos listados acima no Doxly, remova os blocos <<<<<<< / ======= / >>>>>>> e salve.")
+            return False
+
+    # 3. Se passou por Anúbis, o código está limpo. Podemos commitar.
+    console_print(Fore.CYAN + "\n✅ [ANÚBIS] Nenhum marcador de merge detectado. Código limpo.")
+    console_print(Fore.CYAN + "⚖️ [MA'AT] Finalizando merge...")
+    
+    _run_git_command(['add', '-A'])
+    _run_git_command(['commit', '--no-edit', '-m', "merge: resolução assistida de conflitos"])
+    
+    console_print(Fore.GREEN + Style.BRIGHT + "\n✔ [SUCESSO] Merge consolidado e commit finalizado com segurança!\n" + Style.RESET_ALL)
+    return True
 
 def _parse_and_resolve_file(filepath):
     """
@@ -206,3 +261,48 @@ def merge(ctx, branch, abort, doxly, consolidate, theirs, ours):
     elif choice == "0":
         _run_git_command(['merge', '--abort'])
         click.echo(Fore.YELLOW + "Merge abortado.")
+
+# ==============================================================================
+# BLOCO DE TESTE E DIAGNÓSTICO (Execute com: python -m doxoade.commands.git_systems.git_merge)
+# ==============================================================================
+if __name__ == "__main__":
+    import os
+    import sys
+    
+    print("=" * 70)
+    print("🧪 [DIAGNÓSTICO] Teste direto de git_merge.py")
+    print("=" * 70)
+    
+    # 1. Detectar conflitos
+    print("\n[1] Verificando arquivos em conflito no Git...")
+    conflicted = _get_conflicted_files()
+    
+    if not conflicted:
+        print("   ⚠ Nenhum conflito detectado pelo Git no momento.")
+        print("   (Certifique-se de estar no diretório do projeto com um merge ativo)")
+    else:
+        print(f"   ✔ {len(conflicted)} arquivo(s) em conflito encontrados:")
+        
+        # 2. Verificar existência e caminhos absolutos
+        print("\n[2] Validando caminhos absolutos e existência no disco:")
+        abs_paths = []
+        for f in conflicted:
+            abs_path = os.path.abspath(f).replace('\\', '/')
+            abs_paths.append(abs_path)
+            exists = "✔" if os.path.exists(abs_path) else "✖"
+            print(f"   {exists} {abs_path}")
+            
+        # 3. Simular a chamada do Doxly
+        print("\n[3] Simulando envio para o Doxly (LiteXLEngine):")
+        print("   Os seguintes comandos seriam enviados à fila IPC:")
+        for ap in abs_paths:
+            print(f"   > LiteXLEngine.send_to_running_instance('{ap}')")
+            
+        # 4. Instrução de fallback
+        print("\n[4] Teste de abertura manual (Fallback):")
+        print("   Se o Doxly não abriu automaticamente, tente abrir manualmente:")
+        print(f"   > doxoade lite-xl '{abs_paths[0]}'")
+        
+    print("\n" + "=" * 70)
+    print("✅ Diagnóstico concluído.")
+    print("=" * 70)

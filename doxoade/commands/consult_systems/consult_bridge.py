@@ -206,6 +206,161 @@ def cmd_index_lua(out_lua: str) -> Dict[str, Any]:
         except Exception: pass
         return {"error": str(e)}
 
+BRIDGE_LOG = Path.home() / ".doxoade" / "consult_bridge_last.log"
+
+
+def _bridge_log(msg: str) -> None:
+    """🦺 Diagnóstico (ProDeNov §3.1.6): toda invocação deixa rastro legível."""
+    try:
+        import datetime
+        BRIDGE_LOG.parent.mkdir(parents=True, exist_ok=True)
+        with open(BRIDGE_LOG, "a", encoding="utf-8") as f:
+            f.write(f"[{datetime.datetime.now():%H:%M:%S}] {msg}\n")
+    except Exception:
+        pass
+
+
+def _skill_map_path(extra: Optional[str] = None) -> Optional[Path]:
+    candidates = []
+    if extra:
+        candidates.append(Path(extra))
+    candidates += [
+        Path(_HERE) / ".." / ".." / "docs" / "Protocols" / "skill_tree_map.json",
+        Path(_HERE) / ".." / ".." / ".." / "docs" / "Protocols" / "skill_tree_map.json",
+        Path.home() / ".doxoade" / "skill_tree_map.json",
+    ]
+    for c in candidates:
+        try:
+            if c.exists():
+                _bridge_log(f"map resolvido: {c.resolve()}")
+                return c.resolve()
+        except Exception:
+            continue
+    _bridge_log("map NAO encontrado; candidatos: " + " | ".join(str(c) for c in candidates))
+    return None
+
+
+def _learn_state():
+    """Retorna (nós concluídos, paths lidos) derivados do event sourcing."""
+    done, read_paths = set(), set()
+    ldb = Path.home() / ".doxoade" / "consult_learn.db"
+    if not ldb.exists():
+        return done, read_paths
+    try:
+        conn = sqlite3.connect(str(ldb), timeout=15.0)
+        # 🦺 Guarda anti-duplicata (manual marking): 2º clique não spamma o event sourcing
+        try:
+            done_before = conn.execute(
+                "SELECT COUNT(*) FROM learn_event "
+                "WHERE kind='node_complete' AND node_id=?;", (node_id,)).fetchone()[0]
+        except sqlite3.OperationalError:
+            done_before = 0
+        if done_before > 0:
+            conn.close()
+            return {"ok": True, "node": node_id, "already": True}
+        for (nid,) in conn.execute(
+            "SELECT DISTINCT node_id FROM learn_event "
+            "WHERE kind='node_complete' AND node_id IS NOT NULL;"
+        ):
+            done.add(nid)
+        for (p,) in conn.execute(
+            "SELECT DISTINCT path FROM learn_event "
+            "WHERE kind='read' AND path IS NOT NULL;"
+        ):
+            read_paths.add(p)
+        conn.close()
+    except Exception:
+        pass
+    return done, read_paths
+
+
+def cmd_skill_tree(out_lua: str, map_path: Optional[str] = None) -> Dict[str, Any]:
+    """Gera a árvore pedagógica (Vias→Nós→Docs) com status derivado dos eventos.
+
+    🦺 Contratos anti-timeout (ProDeNov §5.2):
+    - SEMPRE escreve out_lua (mesmo em erro) => polling Lua nunca expira às cegas.
+    - Sempre deixa rastro em consult_bridge_last.log => diagnóstico sem tiro no escuro.
+    """
+    _bridge_log(f"skill_tree out={out_lua} map_arg={map_path}")
+
+    def _emit(body: str) -> None:
+        Path(out_lua).parent.mkdir(parents=True, exist_ok=True)
+        Path(out_lua).write_text(body + "\n", encoding="utf-8")
+
+    mp = _skill_map_path(map_path)
+    if mp is None:
+        _emit("return {vias={},stats={done=0,total=0},error='mapa nao encontrado'}")
+        return {"error": "skill_tree_map.json não encontrado"}
+    try:
+        data = json.loads(mp.read_text(encoding="utf-8"))
+    except Exception as e:
+        _bridge_log(f"skill_tree JSON invalido: {e}")
+        _emit("return {vias={},stats={done=0,total=0},error='json invalido'}")
+        return {"error": f"JSON inválido: {e}"}
+    done, read_paths = _learn_state()
+    total = 0
+    via_lines: List[str] = []
+    for via_key, via in (data.get("vias") or {}).items():
+        via_lines.append('    {id="%s", nome="%s", nodes={' % (
+            _lua_str(via.get("id", via_key)), _lua_str(via.get("nome", via_key))))
+        for h in (via.get("habilidades") or []):
+            nid = h.get("id", "")
+            total += 1
+            prereqs = h.get("pre_requisitos") or []
+            docs = h.get("docs") or []
+            if nid in done:
+                status = "done"
+            elif any(d.get("path") in read_paths for d in docs):
+                status = "progress"
+            elif all(p in done for p in prereqs):
+                status = "eligible"
+            else:
+                status = "blocked"
+            prereqs_lua = ", ".join('"%s"' % _lua_str(p) for p in prereqs)
+            docs_lua = ", ".join(
+                '{path="%s", papel="%s"}' % (
+                    _lua_str(d.get("path", "")), _lua_str(d.get("papel", "teoria")))
+                for d in docs)
+            via_lines.append(
+                '      {id="%s", titulo="%s", via=%d, nivel=%d, status="%s", prereqs={%s}, docs={%s}},' % (
+                    _lua_str(nid), _lua_str(h.get("titulo", nid)),
+                    int(h.get("via", 0) or 0), int(h.get("nivel", 0) or 0),
+                    status, prereqs_lua, docs_lua))
+        via_lines.append("    }},")
+    body = "\n".join(
+        ["return {", "  vias = {"] + via_lines + [
+            "  },",
+            "  stats = {done=%d, total=%d}," % (len(done), total),
+            "}"])
+    _emit(body)
+    _bridge_log(f"skill_tree OK nodes={total} done={len(done)}")
+    return {"nodes": total, "done": len(done)}
+
+
+def cmd_complete_node(node_id: str) -> Dict[str, Any]:
+    """Append-only: registra node_complete no event sourcing (mesmo banco do CLI)."""
+    if not node_id:
+        return {"ok": False, "error": "node_id vazio"}
+    ldb = Path.home() / ".doxoade" / "consult_learn.db"
+    try:
+        conn = sqlite3.connect(str(ldb), timeout=15.0)
+        conn.execute(
+            "CREATE TABLE IF NOT EXISTS learn_event ("
+            "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+            "ts REAL DEFAULT (strftime('%s','now')),"
+            "kind TEXT NOT NULL, node_id TEXT, path TEXT, payload TEXT);"
+        )
+        conn.execute(
+            "INSERT INTO learn_event (kind, node_id) VALUES ('node_complete', ?);",
+            (node_id,),
+        )
+        conn.commit()
+        conn.close()
+        return {"ok": True, "node": node_id}
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+
+
 def main():
     if len(sys.argv) < 2:
         print(json.dumps({"error": "Uso: consult_bridge.py <cmd> [args...]"})); sys.exit(1)
@@ -225,9 +380,33 @@ def main():
         elif cmd == "index":
             out = sys.argv[2] if len(sys.argv)>2 else str(Path.home()/".doxoade"/"consult_index.lua")
             print(json.dumps(cmd_index_lua(out), ensure_ascii=False))
+        elif cmd == "skill_tree":
+            out = sys.argv[2] if len(sys.argv) > 2 else str(Path.home() / ".doxoade" / "consult_skill_tree.lua")
+            map_arg = sys.argv[3] if len(sys.argv) > 3 else None
+            try:
+                res = cmd_skill_tree(out, map_arg)
+            except Exception as e:
+                import traceback
+                _bridge_log("skill_tree EXCECAO: " + traceback.format_exc(limit=8).replace("\n", " | "))
+                try:
+                    Path(out).parent.mkdir(parents=True, exist_ok=True)
+                    Path(out).write_text(
+                        "return {vias={},stats={done=0,total=0},error='" + _lua_str(str(e))[:120] + "'}\n",
+                        encoding="utf-8")
+                except Exception:
+                    pass
+                res = {"error": str(e)}
+            print(json.dumps(res, ensure_ascii=False))
+        elif cmd == "complete_node":
+            nid = sys.argv[2] if len(sys.argv) > 2 else ""
+            _bridge_log(f"complete_node {nid}")
+            print(json.dumps(cmd_complete_node(nid), ensure_ascii=False))
         else:
+            _bridge_log(f"comando desconhecido: {cmd} argv={sys.argv[1:]}")
             print(json.dumps({"error": f"Comando desconhecido: {cmd}"}))
     except Exception as e:
+        import traceback
+        _bridge_log("EXCECAO GLOBAL: " + traceback.format_exc(limit=8).replace("\n", " | "))
         print(json.dumps({"error": str(e)})); sys.exit(1)
 
 if __name__ == "__main__":

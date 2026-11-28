@@ -204,3 +204,99 @@ Se as duas versões não descrevem o mesmo fluxo, o structured mentiu.
 - → **A**: fixtures `pattern_if/while/for/switch` em `-O0/-O2/-O2 -s` + gabaritos.
 - → **B**: exits múltiplos, `for` canônico, jump table via `FUNC_FLAG_SWITCH`.
 - → bug de emissão duplicada (§4.3) — investigar junto com B.
+
+---
+
+## 8. Atualização 2026-11-23 — pós artificial + real
+
+### 8.1. Correções fechadas
+
+| ID | Correção | Evidência |
+|---|---|---|
+| B0 | fallback honesto do `--structured` | `parse_args --structured` emite fallback + goto |
+| B4 | blocos duplicados no goto | `_matherr` e `main` sem repetição |
+| D1 | `arg_N` / `local_N` | `[arg_0]`, `[local_0]` |
+| B1a | classificação de loops com múltiplos exits | `parse_args` cai em fallback por 2 exits |
+| B2b.1 | `for` com placeholders | `for_canonical` e `report` emitem `for (...)` |
+| P1 | flag JCC (`jns`) com sujeito | `hostname.exe` emite `if (eax >= 0)` |
+| P2 | não tratar `call` como condição | desapareceu `while (0 /* call */)` |
+
+### 8.2. Evidência principal do P1
+
+Comando:
+
+```bat
+.\doxoade\tools\rev_eng\bin\doxreveng.exe defaultier doxoade\tools\rev_eng\exp\fixtures\hostname.exe --func 0x140001008 --structured
+```
+
+Antes:
+
+```c
+if (0 /* jns sem flag-setter */) {
+```
+
+Depois:
+
+```c
+if (eax >= 0) {
+```
+
+Debug usado durante a investigação:
+
+```text
+[DEBUG] jns em block_1073746204, insn_count=3
+[DEBUG] find_flag_setter retornou kind=2
+[DEBUG] fs->mnemonic='test'
+```
+
+Conclusão: o sujeito veio de `test eax, eax`, não de `call`.
+
+**Nota arquitetural:** `CALL` não seta flags em x86. Se houver suporte `FS_CALL`, ele deve ser tratado como heurística de retorno, não como flag-setter real.
+
+### 8.3. Regressões artificiais
+
+```bat
+.\doxoade\tools\rev_eng\bin\doxreveng.exe defaultier doxoade\tools\rev_eng\exp\fixtures\patterns\pattern_if_O0.exe --func classify --structured
+```
+
+Continua:
+
+```c
+if (dword ptr [rbp + 0x10] <= 0) {
+```
+
+```bat
+.\doxoade\tools\rev_eng\bin\doxreveng.exe defaultier doxoade\tools\rev_eng\exp\fixtures\patterns\pattern_for_O0.exe --func for_canonical --structured
+```
+
+Continua:
+
+```c
+for (/* init */; eax < dword ptr [rbp + 0x10]; /* step */) {
+```
+
+### 8.4. Estratégia validada
+
+O ciclo:
+
+```text
+feature -> artificial -> real -> problemas reais -> correção -> regressão
+```
+
+foi confirmado como melhor que o modelo linear.
+
+Binários reais expuseram:
+- condições de flag;
+- `call` em contexto que não podia virar condição;
+- dados interpretados como código em `where32.exe`;
+- volume excessivo de output.
+
+### 8.5. Limites ainda ativos
+
+| Limite | Status |
+|---|---|
+| loops com múltiplos exits | fallback honesto, ainda não estrutura |
+| `for` init/step reais | placeholders apenas |
+| switch jump table | TODO |
+| dados como código em `where32.exe` | TODO |
+| validação semântica dos fixtures | TODO |

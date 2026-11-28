@@ -5,6 +5,8 @@
 #include "disasm.h"
 #include "dominators.h"
 #include "functions.h"
+#include "file_reader.h"
+#include "pre_ir.h"
 #include <stdio.h>
 #include <stddef.h>
 
@@ -13,7 +15,8 @@ typedef enum {
     STMT_IF,
     STMT_WHILE,
     STMT_DO_WHILE,
-    STMT_FOR,        /* NOVO */
+    STMT_FOR,
+    STMT_SWITCH,     /* NOVO */
     STMT_GOTO,
     STMT_RETURN,
     STMT_EXPR,
@@ -21,6 +24,13 @@ typedef enum {
 } StmtKind;
 
 typedef struct StmtNode StmtNode;
+
+/* NOVO: Case de switch */
+typedef struct {
+    int64_t   value;
+    uint32_t  target_block;
+    StmtNode *body;
+} SwitchCase;
 
 struct StmtNode {
     StmtKind   kind;
@@ -56,6 +66,13 @@ struct StmtNode {
             uint32_t  exit_block;
         } for_stmt;
         struct {
+            char        expr[256];
+            SwitchCase *cases;
+            uint32_t    n_cases;
+            StmtNode   *default_body;
+            uint32_t    switch_block;
+        } switch_stmt;
+        struct {
             uint32_t  target_block;
         } goto_stmt;
         struct {
@@ -81,16 +98,20 @@ typedef struct {
     uint32_t             arena_used;
     uint32_t             n_ifs;
     uint32_t             n_loops;
-    uint32_t             n_fors;      /* NOVO */
+    uint32_t             n_fors;
+    uint32_t             n_switches;  /* NOVO */
     uint32_t             n_gotos;
     uint32_t             n_unstructured;
     char                 fallback_reason[96];
 } StructuredFunc;
 
+/* ATUALIZADO: agora recebe FileReader e PreIR */
 int  structure_build(const CFG *sub_cfg,
                      const DominatorTree *dt,
                      const InsnList *insns,
                      const FunctionEntry *fe,
+                     const FileReader *fr,
+                     const PreIR *ir,
                      StructuredFunc *out,
                      char *err_buf, size_t err_buf_size);
 void structure_free(StructuredFunc *sf);

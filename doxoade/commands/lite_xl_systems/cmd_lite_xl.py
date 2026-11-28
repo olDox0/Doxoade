@@ -2761,3 +2761,120 @@ try:
 except Exception:
     pass
 
+@lite_xl_group.group("audio", help="🔊 Feedback sonoro do Doxly (daemon procedural).")
+def audio_group(): pass
+
+@audio_group.command("test", help="Toca um chime de teste imediatamente.")
+@click.argument("event", default="test")
+def cmd_audio_test(event):
+    from doxoade.tools.audio_systems.audio_daemon import Daemon
+    d = Daemon()
+    wav = d._wav_for(event)
+    click.echo(f"  WAV: {len(wav):,} bytes | player: {d.player.kind}")
+    ok = d.player.play(wav, block=True)
+    if ok:
+        click.echo(f"{Fore.GREEN}✔ Som '{event}' reproduzido via {d.player.played_via}.{Fore.RESET}")
+    else:
+        click.echo(f"{Fore.RED}✖ Falha total de playback. Último erro: {d.player.last_error}{Fore.RESET}")
+
+@audio_group.command("status", help="Estado do daemon, player e config.")
+def cmd_audio_status():
+    from doxoade.tools.audio_systems import daemon_alive, home_dox
+    import json as _j
+    hb = home_dox() / "audio_heartbeat.json"
+    alive = daemon_alive()
+    data = {}
+    from doxoade.tools.audio_systems import daemon_stale
+    ver = data.get("ver", "1.0/1.1 (antigo)")
+    click.echo(f"  Versão cód. : {Fore.WHITE}{ver}{Fore.RESET}")
+    if daemon_stale():
+        click.echo(f"  {Fore.RED}⚠ DAEMON STALE: rode 'doxoade doxly audio restart'.{Fore.RESET}")
+    if hb.exists():
+        try: data = _j.loads(hb.read_text(encoding="utf-8"))
+        except Exception: pass
+    click.echo(f"\n{Fore.CYAN}🔊 DOXLY AUDIO STATUS{Fore.RESET}")
+    click.echo(f"  Daemon    : {Fore.GREEN if alive else Fore.RED}{'VIVO' if alive else 'PARADO'}{Fore.RESET}")
+    click.echo(f"  Player    : {Fore.WHITE}{data.get('player', '?')}{Fore.RESET}")
+    click.echo(f"  Último som: {Fore.WHITE}{data.get('played_via') or 'nenhum ainda'}{Fore.RESET}")
+    cfg = home_dox() / "audio_config.json"
+    if cfg.exists():
+        click.echo(f"  Config    : {cfg.read_text(encoding='utf-8')}")
+    click.echo()
+
+@audio_group.command("play", help="Toca evento, sequência 'f,d,g;f,d,g' ou caminho .wav.")
+@click.argument("spec")
+@click.option("--volume", "-v", type=int, default=None)
+def cmd_audio_play(spec, volume):
+    from doxoade.tools.audio_systems import play
+    if "," in spec and not spec.lower().endswith(".wav"):
+        seq = [list(map(float, g.split(","))) for g in spec.split(";")]
+        play(seq)
+    else:
+        play(spec, volume=volume)
+    click.echo(f"{Fore.GREEN}✔ Enviado à fila de áudio.{Fore.RESET}")
+
+@audio_group.command("reg", help="Registra evento custom: reg NOME 'f,d,g;...' ou reg NOME som.wav")
+@click.argument("name")
+@click.argument("spec")
+def cmd_audio_reg(name, spec):
+    from doxoade.tools.audio_systems import register
+    if spec.lower().endswith(".wav"):
+        ok = register(name, spec)
+    else:
+        seq = [list(map(float, g.split(","))) for g in spec.split(";")]
+        ok = register(name, seq)
+    click.echo(f"{Fore.GREEN}✔ Evento '%s' registrado.{Fore.RESET}" % name if ok
+               else f"{Fore.RED}✖ Falha ao registrar.{Fore.RESET}")
+
+@audio_group.command("vol", help="Ajusta o volume global (0-100).")
+@click.argument("value", type=int)
+def cmd_audio_vol(value):
+    from doxoade.tools.audio_systems import tune
+    tune(volume=value)
+    click.echo(f"{Fore.GREEN}✔ Volume: {value}%.{Fore.RESET}")
+
+@audio_group.command("restart", help="🔄 Reinicia o daemon carregando o código atual do disco.")
+def cmd_audio_restart():
+    from doxoade.tools.audio_systems import restart_daemon, emit
+    ok, reason = restart_daemon()
+    if ok:
+        emit("test")
+        click.echo(f"{Fore.GREEN}✔ Daemon reiniciado (código fresco) + chime de teste enviado.{Fore.RESET}")
+    else:
+        click.echo(f"{Fore.RED}✖ Falha ao reiniciar: {reason}{Fore.RESET}")
+        click.echo(f"{Fore.YELLOW}  Dica: rode 'python -m doxoade.tools.audio_systems.audio_daemon --once test'{Fore.RESET}")
+        click.echo(f"{Fore.YELLOW}        para ver o erro real do daemon.{Fore.RESET}")
+
+@audio_group.command("diagnose", help="🔬 Diagnóstico completo do subsistema de áudio.")
+@click.option("--daemon", is_flag=True, help="Inclui auto-teste interno do daemon.")
+def cmd_audio_diagnose(daemon):
+    from doxoade.tools.audio_systems import run_diagnostics
+    
+    click.echo(f"\n{Fore.CYAN}{Style.BRIGHT}🔬 DOXLY AUDIO — DIAGNÓSTICO{Style.RESET_ALL}\n")
+    
+    # Diagnóstico da API pública
+    diag = run_diagnostics(verbose=True)
+    
+    if daemon:
+        click.echo(f"\n{Fore.CYAN}🔬 Teste interno do daemon:{Fore.RESET}\n")
+        from doxoade.tools.audio_systems.audio_daemon import run_self_test
+        diag2 = run_self_test(verbose=True)
+        diag["ok"] = diag["ok"] and diag2["ok"]
+        diag["total"] += diag2["total"]
+        diag["passed"] += diag2["passed"]
+        diag["failed"] += diag2["failed"]
+    
+    click.echo(diag["summary"])
+    
+    if not diag["ok"]:
+        click.echo(f"{Fore.RED}✖ Diagnóstico revelou falhas. Verifique os logs acima.{Fore.RESET}\n")
+        sys.exit(1)
+    else:
+        click.echo(f"{Fore.GREEN}✔ Subsistema de áudio operacional.{Fore.RESET}\n")
+
+@audio_group.command("chime", help="Toca um chime de 2 notas (teste rápido).")
+def cmd_audio_chime():
+    from doxoade.tools.audio_systems import play
+    play([(523.25, 0.07, 0.14), (659.25, 0.10, 0.12)])
+    click.echo(f"{Fore.GREEN}✔ Chime enviado à fila.{Fore.RESET}")
+

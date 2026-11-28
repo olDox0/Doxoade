@@ -46,6 +46,12 @@ class PepsConverter(BaseCanonicalConverter):
         (636,  "Structural Pattern Matching: Tutorial"),
         (646,  "Variadic Generics (TypeVarTuple)"),
         (675,  "Arbitrary Literal String Type"),
+        (3151, "Reworking the OS and IO exception hierarchy"),
+        (3155, "Qualified name for classes and functions"),
+        (654,  "Exception Groups and except*"),
+        (657,  "Include fine-grained error locations in tracebacks"),
+        (678,  "Enriching Exceptions with Notes"),
+        (691,  "JSON-based simple API for Python Package Indexes"),
     ]
 
     def _download_pep(self, item: Tuple[int, str]) -> Tuple[int, str, Optional[str]]:

@@ -11,6 +11,8 @@ typedef struct {
     const DominatorTree *dt;
     const FunctionEntry *fe;
     const InsnList      *insns;
+    const FileReader    *fr;   /* NOVO */
+    const PreIR         *ir;   /* NOVO */
     StructuredFunc      *sf;
     uint8_t             *consumed;
 } BuildCtx;
@@ -23,11 +25,149 @@ typedef struct {
     uint32_t  n_body;
 } LoopClassification;
 
+/* NOVO: Lê a jump table e retorna os cases */
+static int read_jump_table(const FileReader *fr, const PreIR *ir,
+                          uint64_t table_va, uint32_t entry_size,
+                          uint32_t n_entries, SwitchCase **out_cases,
+                          uint32_t *out_n_cases)
+{
+    if (!fr || !ir || !out_cases || !out_n_cases) return -1;
+    
+    *out_cases = NULL;
+    *out_n_cases = 0;
+    
+    /* Converte VA para offset no arquivo */
+    uint64_t table_off = 0;
+    for (uint32_t i = 0; i < ir->section_count; i++) {
+        const SectionEntry *s = &ir->sections[i];
+        uint64_t va_start = ir->image_base + s->va;
+        uint64_t va_end = va_start + s->virtual_size;
+        if (table_va >= va_start && table_va < va_end) {
+            table_off = s->raw_offset + (table_va - va_start);
+            break;
+        }
+    }
+    
+    if (table_off == 0) return -1;
+    
+    /* Aloca array de cases */
+    SwitchCase *cases = (SwitchCase *)calloc(n_entries, sizeof(SwitchCase));
+    if (!cases) return -1;
+    
+    /* Lê cada entrada da tabela */
+    for (uint32_t i = 0; i < n_entries; i++) {
+        uint64_t entry_off = table_off + i * entry_size;
+        int32_t offset = 0;
+        
+        if (entry_size == 4) {
+            if (file_reader_u32(fr, entry_off, (uint32_t*)&offset) != 0) {
+                free(cases);
+                return -1;
+            }
+        } else if (entry_size == 8) {
+            int64_t off64 = 0;
+            if (file_reader_u64(fr, entry_off, (uint64_t*)&off64) != 0) {
+                free(cases);
+                return -1;
+            }
+            offset = (int32_t)off64;
+        } else {
+            free(cases);
+            return -1;
+        }
+        
+        cases[i].value = i;
+        cases[i].target_block = INVALID_BLOCK;  /* Será preenchido depois */
+        cases[i].body = NULL;
+    }
+    
+    *out_cases = cases;
+    *out_n_cases = n_entries;
+    return 0;
+}
+
+/* NOVO: Detecta se um bloco é um switch e extrai a tabela */
+static int detect_and_read_switch(const BuildCtx *ctx, uint32_t b,
+                                 char *expr, size_t expr_size,
+                                 SwitchCase **cases, uint32_t *n_cases)
+{
+    const BasicBlock *blk = &ctx->cfg->blocks[b];
+    
+    /* Procura por padrão: cmp + ja/jb + lea + movsxd + add + jmp */
+    for (uint32_t i = 0; i < blk->insn_count; i++) {
+        const DecodedInsn *in = &ctx->insns->insns[blk->insn_first + i];
+        
+        /* Procura "lea reg, [rip + tabela]" */
+        if (strcmp(in->mnemonic, "lea") == 0 && strstr(in->op_str, "rip") != NULL) {
+            /* Extrai o endereço da tabela */
+            const char *rip_pos = strstr(in->op_str, "rip");
+            if (!rip_pos) continue;
+            
+            /* Procura o offset */
+            const char *plus = strchr(rip_pos, '+');
+            if (!plus) continue;
+            
+            uint64_t table_va = 0;
+            if (sscanf(plus + 1, " 0x%llx", &table_va) != 1) continue;
+            
+            /* Ajusta para VA real (rip + offset) */
+            table_va = in->va + in->length + table_va;
+            
+            /* Procura "movsxd reg, [table + reg*scale]" */
+            for (uint32_t j = i + 1; j < blk->insn_count; j++) {
+                const DecodedInsn *in2 = &ctx->insns->insns[blk->insn_first + j];
+                
+                if (strcmp(in2->mnemonic, "movsxd") == 0 && 
+                    (strstr(in2->op_str, "*4") != NULL || strstr(in2->op_str, "*8") != NULL)) {
+                    
+                    /* Determina o tamanho da entrada */
+                    uint32_t entry_size = strstr(in2->op_str, "*8") != NULL ? 8 : 4;
+                    
+                    /* Procura "cmp reg, max" para saber o número de cases */
+                    uint32_t n_cases = 0;
+                    for (uint32_t k = 0; k < i; k++) {
+                        const DecodedInsn *in3 = &ctx->insns->insns[blk->insn_first + k];
+                        if (strcmp(in3->mnemonic, "cmp") == 0) {
+                            /* Extrai o valor do cmp */
+                            const char *comma = strrchr(in3->op_str, ',');
+                            if (comma) {
+                                n_cases = (uint32_t)strtoul(comma + 1, NULL, 0) + 1;
+                            }
+                            break;
+                        }
+                    }
+                    
+                    if (n_cases == 0 || n_cases > 100) continue;  /* Limite de segurança */
+                    
+                    /* Extrai a expressão do switch */
+                    for (uint32_t k = 0; k < i; k++) {
+                        const DecodedInsn *in3 = &ctx->insns->insns[blk->insn_first + k];
+                        if (strcmp(in3->mnemonic, "mov") == 0 || 
+                            strcmp(in3->mnemonic, "movsxd") == 0) {
+                            snprintf(expr, expr_size, "%s", in3->op_str);
+                            break;
+                        }
+                    }
+                    
+                    /* Lê a tabela */
+                    if (read_jump_table(ctx->fr, ctx->ir, table_va, entry_size,
+                                       n_cases, cases, &n_cases) != 0) {
+                        return -1;
+                    }
+                    
+                    return 0;
+                }
+            }
+        }
+    }
+    
+    return -1;
+}
+
 /* Forward declarations */
 static StmtNode *structure_range(BuildCtx *ctx, uint32_t start,
                                  const uint32_t *stop, uint32_t nstop,
                                  uint32_t *out_end);
-static StmtNode *structure_block(BuildCtx *ctx, uint32_t b);
 static StmtNode *structure_if   (BuildCtx *ctx, uint32_t b);
 static StmtNode *structure_loop (BuildCtx *ctx, uint32_t h, int is_do_while);
 static int detect_tail_split(const CFG *cfg, const InsnList *insns, uint32_t h,
@@ -52,32 +192,149 @@ static StmtNode *arena_alloc(StructuredFunc *sf)
 
 static const char *jcc_op_raw(const char *mn)
 {
+    /* Signed comparisons */
+    if (strcmp(mn, "jl")  == 0 || strcmp(mn, "jnge") == 0) return "<";
+    if (strcmp(mn, "jle") == 0 || strcmp(mn, "jng")  == 0) return "<=";
+    if (strcmp(mn, "jg")  == 0 || strcmp(mn, "jnle") == 0) return ">";
+    if (strcmp(mn, "jge") == 0 || strcmp(mn, "jnl")  == 0) return ">=";
+    
+    /* Unsigned comparisons */
+    if (strcmp(mn, "jb")  == 0 || strcmp(mn, "jnae") == 0 || strcmp(mn, "jc") == 0) return "<";
+    if (strcmp(mn, "jbe") == 0 || strcmp(mn, "jna")  == 0) return "<=";
+    if (strcmp(mn, "ja")  == 0 || strcmp(mn, "jnbe") == 0) return ">";
+    if (strcmp(mn, "jae") == 0 || strcmp(mn, "jnb")  == 0 || strcmp(mn, "jnc") == 0) return ">=";
+    
+    /* Equality */
     if (strcmp(mn, "je")  == 0 || strcmp(mn, "jz")  == 0) return "==";
     if (strcmp(mn, "jne") == 0 || strcmp(mn, "jnz") == 0) return "!=";
-    if (strcmp(mn, "jl")  == 0 || strcmp(mn, "jnge")== 0) return "<";
-    if (strcmp(mn, "jle") == 0 || strcmp(mn, "jng") == 0) return "<=";
-    if (strcmp(mn, "jg")  == 0 || strcmp(mn, "jnle")== 0) return ">";
-    if (strcmp(mn, "jge") == 0 || strcmp(mn, "jnl") == 0) return ">=";
-    if (strcmp(mn, "jb")  == 0 || strcmp(mn, "jnae")== 0) return "<";
-    if (strcmp(mn, "jbe") == 0 || strcmp(mn, "jna") == 0) return "<=";
-    if (strcmp(mn, "ja")  == 0 || strcmp(mn, "jnbe")== 0) return ">";
-    if (strcmp(mn, "jae") == 0 || strcmp(mn, "jnb") == 0) return ">=";
+    
+    /* Sign flag */
+    if (strcmp(mn, "js")  == 0) return "< 0";
+    if (strcmp(mn, "jns") == 0) return ">= 0";
+    
+    /* Overflow flag */
+    if (strcmp(mn, "jo")  == 0) return "overflow";
+    if (strcmp(mn, "jno") == 0) return "!overflow";
+    
+    /* Parity flag */
+    if (strcmp(mn, "jp")  == 0 || strcmp(mn, "jpe") == 0) return "parity";
+    if (strcmp(mn, "jnp") == 0 || strcmp(mn, "jpo") == 0) return "!parity";
+    
     return NULL;
 }
 
 static const char *jcc_op_negated(const char *mn)
 {
-    if (strcmp(mn, "je")  == 0 || strcmp(mn, "jz")  == 0) return "!=";
-    if (strcmp(mn, "jne") == 0 || strcmp(mn, "jnz") == 0) return "==";
+    /* Signed comparisons */
     if (strcmp(mn, "jl")  == 0) return ">=";
     if (strcmp(mn, "jle") == 0) return ">";
     if (strcmp(mn, "jg")  == 0) return "<=";
     if (strcmp(mn, "jge") == 0) return "<";
+    
+    /* Unsigned comparisons */
     if (strcmp(mn, "jb")  == 0) return ">=";
     if (strcmp(mn, "jbe") == 0) return ">";
     if (strcmp(mn, "ja")  == 0) return "<=";
     if (strcmp(mn, "jae") == 0) return "<";
+    
+    /* Equality */
+    if (strcmp(mn, "je")  == 0) return "!=";
+    if (strcmp(mn, "jne") == 0) return "==";
+    
+    /* Sign flag */
+    if (strcmp(mn, "js")  == 0) return ">= 0";
+    if (strcmp(mn, "jns") == 0) return "< 0";
+    
+    /* Overflow flag */
+    if (strcmp(mn, "jo")  == 0) return "!overflow";
+    if (strcmp(mn, "jno") == 0) return "overflow";
+    
+    /* Parity flag */
+    if (strcmp(mn, "jp")  == 0) return "!parity";
+    if (strcmp(mn, "jnp") == 0) return "parity";
+    
     return NULL;
+}
+
+/* --- P1/P2: quem setou as flags? ------------------------------------- */
+typedef enum { FS_NONE = 0, FS_CMP, FS_TEST, FS_CALL, FS_ALU } FlagSetter;
+
+static int alu_sets_flags(const char *m)
+{
+    static const char *k[] = { "add","adc","sub","sbb","and","or","xor",
+                               "inc","dec","neg","shl","shr","sar","sal",
+                               "imul","mul", NULL };
+    for (int i = 0; k[i]; i++) if (strcmp(m, k[i]) == 0) return 1;
+    return 0;
+}
+
+static const DecodedInsn *find_flag_setter(const InsnList *insns,
+                                           const BasicBlock *blk,
+                                           FlagSetter *kind)
+{
+    *kind = FS_NONE;
+    for (int i = (int)blk->insn_count - 2; i >= 0; i--) {
+        const DecodedInsn *in = &insns->insns[blk->insn_first + i];
+        if (!in->mnemonic[0]) continue;
+        if (strcmp(in->mnemonic, "cmp")  == 0) { *kind = FS_CMP;  return in; }
+        if (strcmp(in->mnemonic, "test") == 0) { *kind = FS_TEST; return in; }
+        if (strcmp(in->mnemonic, "call") == 0) { *kind = FS_CALL; return in; }
+        if (alu_sets_flags(in->mnemonic))      { *kind = FS_ALU;  return in; }
+        if (in->mnemonic[0] == 'j' || strcmp(in->mnemonic, "ret") == 0) break;
+    }
+    return NULL;
+}
+
+static void flag_subject(const DecodedInsn *fs, FlagSetter kind,
+                         char *out, size_t out_size)
+{
+    out[0] = '\0';
+    if (kind == FS_CALL) { 
+        snprintf(out, out_size, "eax"); 
+        return; 
+    }
+    if (kind == FS_ALU && fs) {
+        const char *c = strchr(fs->op_str, ',');
+        if (c) {
+            int n = (int)(c - fs->op_str);
+            while (n > 0 && fs->op_str[n-1] == ' ') n--;
+            snprintf(out, out_size, "%.*s", n, fs->op_str);
+        } else {
+            snprintf(out, out_size, "%s", fs->op_str);
+        }
+        return;
+    }
+    /* NOVO: Para FS_TEST e FS_CMP, extrair o primeiro operando */
+    if ((kind == FS_TEST || kind == FS_CMP) && fs) {
+        const char *c = strchr(fs->op_str, ',');
+        if (c) {
+            int n = (int)(c - fs->op_str);
+            while (n > 0 && fs->op_str[n-1] == ' ') n--;
+            snprintf(out, out_size, "%.*s", n, fs->op_str);
+        } else {
+            snprintf(out, out_size, "%s", fs->op_str);
+        }
+        return;
+    }
+}
+
+static int flag_pred(const char *mn, int negate, const char *subj,
+                     char *buf, size_t buf_size)
+{
+    const char *fmt = NULL;
+    if      (strcmp(mn, "js")  == 0) fmt = negate ? "%s >= 0" : "%s < 0";
+    else if (strcmp(mn, "jns") == 0) fmt = negate ? "%s < 0"  : "%s >= 0";
+    else if (strcmp(mn, "jo")  == 0) fmt = negate ? "!overflow(%s)" : "overflow(%s)";
+    else if (strcmp(mn, "jno") == 0) fmt = negate ? "overflow(%s)"  : "!overflow(%s)";
+    else if (strcmp(mn, "jp")  == 0 || strcmp(mn, "jpe") == 0)
+                                     fmt = negate ? "!parity(%s)" : "parity(%s)";
+    else if (strcmp(mn, "jnp") == 0 || strcmp(mn, "jpo") == 0)
+                                     fmt = negate ? "parity(%s)" : "!parity(%s)";
+    else if (strcmp(mn, "jc")  == 0) fmt = negate ? "!carry(%s)" : "carry(%s)";
+    else if (strcmp(mn, "jnc") == 0) fmt = negate ? "carry(%s)"  : "!carry(%s)";
+    if (!fmt) return 0;
+    snprintf(buf, buf_size, fmt, subj);
+    return 1;
 }
 
 static void format_cond(const InsnList *insns, const BasicBlock *blk,
@@ -85,35 +342,78 @@ static void format_cond(const InsnList *insns, const BasicBlock *blk,
 {
     buf[0] = '\0';
     if (!blk || blk->insn_count == 0) { snprintf(buf, buf_size, "0"); return; }
+
     const DecodedInsn *last = &insns->insns[blk->insn_first + blk->insn_count - 1];
-    if (!last->mnemonic[0]) { snprintf(buf, buf_size, "0"); return; }
-    
-    const char *op = negate ? jcc_op_negated(last->mnemonic) : jcc_op_raw(last->mnemonic);
-    if (!op) { snprintf(buf, buf_size, "0 /* %s */", last->mnemonic); return; }
-    
-    const DecodedInsn *cmp = NULL;
-    for (int i = (int)blk->insn_count - 2; i >= 0; i--) {
-        const DecodedInsn *in = &insns->insns[blk->insn_first + i];
-        if (!in->mnemonic[0]) continue;
-        if (strcmp(in->mnemonic, "cmp") == 0 || strcmp(in->mnemonic, "test") == 0) {
-            cmp = in; break;
-        }
+    if (!last->mnemonic[0] || last->mnemonic[0] != 'j' ||
+        strcmp(last->mnemonic, "jmp") == 0) {
+        snprintf(buf, buf_size, "0 /* nao-JCC: %s */", last->mnemonic);
+        return;
     }
-    if (!cmp) { snprintf(buf, buf_size, "0 /* %s */", last->mnemonic); return; }
+
+    FlagSetter kind;
+    const DecodedInsn *fs = find_flag_setter(insns, blk, &kind);
+
+    /* DEBUG: mostrar o que find_flag_setter encontrou */
+    // if (strcmp(last->mnemonic, "jns") == 0) {
+    //     fprintf(stderr, "[DEBUG] jns em block_%u, insn_count=%u\n", 
+    //             blk->start_va, blk->insn_count);
+    //     fprintf(stderr, "[DEBUG] find_flag_setter retornou kind=%d, fs=%p\n", 
+    //             kind, (void*)fs);
+    //     if (fs) {
+    //         fprintf(stderr, "[DEBUG] fs->mnemonic='%s'\n", fs->mnemonic);
+    //     } else {
+    //         fprintf(stderr, "[DEBUG] fs=NULL — listando instruções do bloco:\n");
+    //         for (uint32_t i = 0; i < blk->insn_count; i++) {
+    //             const DecodedInsn *in = &insns->insns[blk->insn_first + i];
+    //             fprintf(stderr, "  [%u] %s %s\n", i, in->mnemonic, in->op_str);
+    //         }
+    //     }
+    // }
     
-    const char *comma = strrchr(cmp->op_str, ',');
-    if (!comma) { snprintf(buf, buf_size, "%s %s 0", cmp->op_str, op); return; }
+    char subj[128];
+    flag_subject(fs, kind, subj, sizeof(subj));
     
-    int lhs_len = (int)(comma - cmp->op_str);
-    while (lhs_len > 0 && cmp->op_str[lhs_len - 1] == ' ') lhs_len--;
+    /* DEBUG TEMPORÁRIO */
+    // if (strcmp(last->mnemonic, "jns") == 0) {
+    //     fprintf(stderr, "[DEBUG] subj='%s'\n", subj);
+    // }
+    
+    /* JCC de flag puro: precisa de sujeito */
+    if (!subj[0]) {
+        char probe[8];
+        if (flag_pred(last->mnemonic, negate, "x", probe, sizeof(probe))) {
+            snprintf(buf, buf_size, "0 /* %s sem flag-setter */", last->mnemonic);
+            return;
+        }
+    } else if (flag_pred(last->mnemonic, negate, subj, buf, buf_size)) {
+        return;
+    }
+
+    /* Relacional/igualdade: exige cmp/test */
+    const char *op = negate ? jcc_op_negated(last->mnemonic)
+                            : jcc_op_raw(last->mnemonic);
+    if (!op) {
+        snprintf(buf, buf_size, "0 /* JCC desconhecido: %s */", last->mnemonic);
+        return;
+    }
+    if (kind != FS_CMP && kind != FS_TEST) {
+        snprintf(buf, buf_size, "0 /* %s sem cmp/test */", last->mnemonic);
+        return;
+    }
+
+    const char *comma = strrchr(fs->op_str, ',');
+    if (!comma) { snprintf(buf, buf_size, "%s %s 0", fs->op_str, op); return; }
+
+    int lhs_len = (int)(comma - fs->op_str);
+    while (lhs_len > 0 && fs->op_str[lhs_len-1] == ' ') lhs_len--;
     const char *rhs = comma + 1;
     while (*rhs == ' ') rhs++;
-    
-    if (strcmp(cmp->mnemonic, "test") == 0 && (size_t)lhs_len == strlen(rhs) &&
-        strncmp(cmp->op_str, rhs, (size_t)lhs_len) == 0) {
-        snprintf(buf, buf_size, "%.*s %s 0", lhs_len, cmp->op_str, op);
+
+    if (kind == FS_TEST && (size_t)lhs_len == strlen(rhs) &&
+        strncmp(fs->op_str, rhs, (size_t)lhs_len) == 0) {
+        snprintf(buf, buf_size, "%.*s %s 0", lhs_len, fs->op_str, op);
     } else {
-        snprintf(buf, buf_size, "%.*s %s %s", lhs_len, cmp->op_str, op, rhs);
+        snprintf(buf, buf_size, "%.*s %s %s", lhs_len, fs->op_str, op, rhs);
     }
 }
 
@@ -569,6 +869,8 @@ int structure_build(const CFG *sub_cfg,
                     const DominatorTree *dt,
                     const InsnList *insns,
                     const FunctionEntry *fe,
+                    const FileReader *fr,
+                    const PreIR *ir,
                     StructuredFunc *out,
                     char *err_buf, size_t err_buf_size)
 {
@@ -588,12 +890,13 @@ int structure_build(const CFG *sub_cfg,
     
     BuildCtx ctx = {0};
     ctx.cfg = sub_cfg; ctx.dt = dt; ctx.fe = fe;
-    ctx.insns = insns; ctx.sf = out; ctx.consumed = consumed;
+    ctx.insns = insns; ctx.fr = fr; ctx.ir = ir;
+    ctx.sf = out; ctx.consumed = consumed;
     
     uint32_t entry = 0;
     for (uint32_t r = 0; r < dt->nblocks; r++)
         if (dt->reachable[dt->rpo[r]]) { entry = dt->rpo[r]; break; }
-        
+    
     StmtNode *root = arena_alloc(out);
     if (!root) {
         free(consumed);

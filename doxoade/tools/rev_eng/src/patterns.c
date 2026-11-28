@@ -140,8 +140,50 @@ static int switch_cb(const DecodedInsn *insn) {
     return 0;
 }
 
-static int detect_switch(const InsnList *insns, const CFG *cfg, const FunctionEntry *fe) {
-    return scan_function(insns, cfg, fe, switch_cb);
+static int detect_switch(const InsnList *insns, const CFG *cfg, const FunctionEntry *fe)
+{
+    if (cfg == NULL || fe->block_first == UINT32_MAX) return 0;
+    
+    int has_jmp_reg = 0;
+    int has_scaled_mem = 0;
+    
+    uint32_t b0 = fe->block_first;
+    uint32_t bN = b0 + fe->block_count;
+    
+    for (uint32_t b = b0; b < bN && b < cfg->block_count; b++) {
+        uint32_t i0 = cfg->blocks[b].insn_first;
+        uint32_t iN = i0 + cfg->blocks[b].insn_count;
+        
+        for (uint32_t i = i0; i < iN && i < insns->count; i++) {
+            const DecodedInsn *insn = &insns->insns[i];
+            if (!insn->mnemonic[0]) continue;
+            
+            /* 1. Detecta jmp indireto (jmp rax, jmp rdx, etc.) */
+            if (is_jmp_mnemo(insn->mnemonic) && insn->op_str[0] != '\0' &&
+                strchr(insn->op_str, '[') == NULL && 
+                strstr(insn->op_str, "0x") == NULL) {
+                has_jmp_reg = 1;
+            }
+            
+            /* 2. Detecta acesso à memória com fator de escala (*4 ou *8) */
+            if (strstr(insn->op_str, "*4") != NULL || strstr(insn->op_str, "*8") != NULL) {
+                has_scaled_mem = 1;
+            }
+            
+            /* 3. Fallback: padrão antigo onde o próprio jmp tem a escala */
+            if (is_jmp_mnemo(insn->mnemonic) && 
+                (strstr(insn->op_str, "*4") != NULL || strstr(insn->op_str, "*8") != NULL)) {
+                return 1;
+            }
+        }
+    }
+    
+    /* Se a função tem BOTH jmp indireto E acesso com escala, é switch */
+    if (has_jmp_reg && has_scaled_mem) {
+        return 1;
+    }
+    
+    return 0;
 }
 
 /* --- Main --- */

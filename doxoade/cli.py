@@ -130,6 +130,7 @@ class DoxoadeLazyGroup(click.Group):
             'rewind': 'doxoade.commands.backup_systems.rewind:rewind',
             'risk': 'doxoade.commands.risk:risk',
             'run': 'doxoade.commands.run:run',
+            'reveng': 'doxoade.commands.reveng_sys.reveng_cmd:reveng_cmd',
             'save': 'doxoade.commands.git_systems.save:save',
             'search': 'doxoade.commands.search:search',
             'security': 'doxoade.commands.security_systems.security_cmd:security',

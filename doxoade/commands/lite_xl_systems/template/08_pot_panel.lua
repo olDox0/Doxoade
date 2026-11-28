@@ -939,12 +939,11 @@ command.add(nil, {
   ["doxoade:find-selection-in-opposite-split"] = function()
       local view = core.active_view
       local doc = view and view.doc
-      if not doc then
+      -- 🛡️ FIX D1: guard contra doc mock sem get_selection (Shadow Audit / gate)
+      if not doc or not doc.get_selection then
           core.log("Nenhum documento ativo.")
           return
       end
-      
-      -- 🛡️ BLINDAGEM: Verifica seleção pelas coordenadas reais, evitando doc:has_selection() nil
       local l1, c1, l2, c2 = doc:get_selection(true)
       local has_sel = (l1 ~= l2) or (c1 ~= c2)
       

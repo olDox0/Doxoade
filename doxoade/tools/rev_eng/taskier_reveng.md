@@ -464,3 +464,46 @@ Regra: **não pular B0/B4.** Eles são pré-condição de observar qualquer outr
 - ✅ B0 (fallback honesto) funcionando em todos os binários
 - ✅ Binários stripped com nomes sintéticos
 - ✅ Estratégia de ciclos iterativos validada
+
+
+### P1 — JCC de flag vs JCC de comparação (reaberto e corrigido)
+- status: DOING
+- hipótese revisada: não era tabela incompleta. `js/jns/jo/jno/jp/jnp/jc/jnc`
+  não comparam dois operandos; testam um flag setado por call/alu/test/cmp.
+  Precisam de SUJEITO (eax no caso de call), não de operador binário.
+- aceite: nenhum `if`/`while` emite operador sem operando; nenhum `0 /* jns */`;
+  artificiais sem regressão.
+- lição: completar tabela sem separar as categorias gerou 2 bugs derivados
+  (`eax >= 0 0` e `>= 0`). Classificar antes de tabular.
+
+---  
+
+### P1 — JCC de flag vs JCC de comparação
+- status: **DONE** (2026-11-19)
+- evidência: `hostname.exe --func 0x140001008 --structured` emite
+  `if (eax >= 0)` em vez de `if (>= 0)` ou `if (0 /* jns sem flag-setter */)`.
+- nota: `call` agora é reconhecido como flag-setter (retorna em `eax`).
+  `test`/`cmp` extraem o primeiro operando como sujeito.
+
+### P2 — `call` interpretado como condição
+- status: **DONE** (2026-11-19)
+- evidência: não há mais `while (0 /* call */)` em nenhum binário testado.
+  O `format_cond` valida que existe `cmp`/`test` antes de emitir condição relacional.
+
+---
+
+### P1 — JCC de flag vs JCC de comparação
+- status: **DONE** (2026-11-23)
+- evidência: `hostname.exe --func 0x140001008 --structured` emite `if (eax >= 0)`.
+  `test eax, eax` antes de `jns` é reconhecido como flag-setter.
+
+### P2 — `call` interpretado como condição
+- status: **DONE** (2026-11-23)
+- evidência: não há mais `while (0 /* call */)`. `format_cond` valida flag-setter.
+
+### B3a — Detector real de jump table
+- status: **DONE** (2026-11-23)
+- evidência: `pattern_switch_O2.exe` reporta `switch=3` (antes `switch=0`).
+  Heurística: "jmp indireto + acesso com escala (*4/*8)".
+
+

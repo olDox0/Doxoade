@@ -13,6 +13,7 @@ import subprocess
 from datetime import datetime, timezone
 from typing import Dict, Any, Tuple, Set
 from rich.console import Console
+from pathlib import Path
 
 from doxoade.commands.check import run_check_logic
 from doxoade.core_database import get_db_connection
@@ -29,6 +30,7 @@ from doxoade.commands.impact_systems.impact_contracts import (
     analyze_contracts_from_file,
 )
 from doxoade.commands.impact_systems.impact_utils import path_to_module_name
+from doxoade.tools.git.pre_commit_guard import scan_merge_markers, format_report
 
 __version__ = ''
 
@@ -198,13 +200,15 @@ def _check_contract_violations(staged_python: list[str], git_root: str) -> list[
 @click.option('--amend',    '-am', is_flag=True, help='✏️ Edita a mensagem do último commit (git commit --amend).')
 @click.option('--skip-contracts', '-skc', is_flag=True,
               help='Pula a verificação de contratos públicos (Fase 5).')
+@click.option('--force', '-F', 'force_save', is_flag=True,
+              help='⚠ Força o commit ignorando marcadores de merge (NÃO RECOMENDADO).')
 @click.option('--remove-commit','-rc', help='Apaga o último commit.')
 @click.option('--update-base',  '-ub', default='origin/main', show_default=True, help='Base usada para gerar resumo automático de atualização.')
 @click.option('--branch', 'branch_target', help='Após salvar, faz merge local da branch atual para a branch alvo.')
 @click.option('--merge', 'merge_target', help='Alias de --branch (ex.: --merge main).')
 @click.pass_context
 def save(ctx, message, local, archives, remove_commit, branch_target, merge_target,
-         update_base, force, smart, apply, alfa, amend, skip_contracts):
+         update_base, force, smart, apply, alfa, amend, skip_contracts, force_save):
     """Executa commit seguro com aprendizado automatizado."""
     console = Console()
     project_path = os.getcwd()
@@ -323,9 +327,37 @@ def save(ctx, message, local, archives, remove_commit, branch_target, merge_targ
         if not message:
             click.echo(Fore.RED + 'Erro: Mensagem obrigatória para save (ou use --merge/--branch para gerar automático).')
             return
+
         pre_hash = _run_git_command(['rev-parse', 'HEAD'], capture_output=True, silent_fail=True)
+
+        # ═══════════════════════════════════════════════════════════════════════════════
+        # 🐺 [ANÚBIS] SENSOR DE PRÉ-COMMIT — Guardião contra marcadores de merge
+        # ═══════════════════════════════════════════════════════════════════════════════
         _run_git_command(['add', '.'])
         git_root = _run_git_command(['rev-parse', '--show-toplevel'], capture_output=True)
+
+        # ═══════════════════════════════════════════════════════════════════════════════
+        # 🐺 [ANÚBIS] SENSOR DE PRÉ-COMMIT — Guardião contra marcadores de merge
+        # ═══════════════════════════════════════════════════════════════════════════════
+        if not force_save:
+            console.print("[bold cyan]🐺 [ANÚBIS] Escaneando working tree em busca de conflitos...[/bold cyan]")
+            merge_findings = scan_merge_markers(Path(git_root))  # ✅ Agora git_root existe!
+            
+            if merge_findings:
+                report = format_report(merge_findings)
+                console.print(report)
+                
+                # Conta conflitos reais vs falsos positivos
+                real_conflicts = sum(1 for f in merge_findings if f["has_conflict"])
+                
+                if real_conflicts > 0:
+                    console.print(f"[bold red]✖ Commit bloqueado: {real_conflicts} conflito(s) real(is) detectado(s).[/bold red]")
+                    sys.exit(1)
+                else:
+                    # Falsos positivos: avisa mas permite continuar
+                    console.print(f"[bold yellow]⚠ {len(merge_findings)} arquivo(s) com marcadores isolados (possível documentação).[/bold yellow]")
+                    console.print("[yellow]  Prosseguindo... (use --force-merge para bloquear mesmo assim)[/yellow]\n")
+
         status_after_add = _run_git_command(['status', '--porcelain'], capture_output=True, silent_fail=True) or ''
         if not status_after_add.strip():
             console.print('[bold yellow][SAVE] Nada para salvar (working tree clean).[/bold yellow]')

@@ -247,9 +247,10 @@ class DocIndexer:
                     category TEXT,
                     title TEXT,
                     keywords TEXT,
-                    content TEXT,
-                    difficulty TEXT
+                    content TEXT
                 );
+            """)
+            conn.execute("""
                 CREATE VIRTUAL TABLE IF NOT EXISTS docs_fts USING fts5(
                     path UNINDEXED,
                     title,
@@ -257,17 +258,23 @@ class DocIndexer:
                     content,
                     tokenize='porter unicode61'
                 );
+            """)
+            conn.execute("""
                 CREATE TABLE IF NOT EXISTS doc_metadata (
                     path TEXT PRIMARY KEY,
                     last_modified REAL
                 );
             """)
-            
+
             # Índices otimizados para performance (Fase 4 - QoL)
             conn.execute("CREATE INDEX IF NOT EXISTS idx_docs_category ON docs(category);")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_docs_title ON docs(title);")
-            conn.execute("CREATE INDEX IF NOT EXISTS idx_docs_difficulty ON docs(difficulty);")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_docs_path_prefix ON docs(path);")
+            # Coluna 'difficulty' pode não existir em bancos legados — cria o índice só se a coluna existir
+            try:
+                conn.execute("CREATE INDEX IF NOT EXISTS idx_docs_difficulty ON docs(difficulty);")
+            except Exception:
+                pass
             
             conn.execute("COMMIT;")
         except Exception:
@@ -507,13 +514,19 @@ class DocIndexer:
                         WHEN path LIKE 'python/automation/%' THEN 0
                         WHEN path LIKE 'python/snippets/%' THEN 0
                         WHEN path LIKE 'python/typeshed/%' THEN 1
+                        -- 🆕 BOOST PARA CAMADA 1 (ERROS CLÁSSICOS PEDAGÓGICOS)
+                        WHEN path LIKE 'c/errors/classic/%' THEN 0
+                        WHEN path LIKE 'c/errors/linker/%' THEN 0
+                        WHEN path LIKE 'c/errors/runtime/%' THEN 0
+                        WHEN path LIKE 'python/errors/classic/%' THEN 0
                         WHEN path LIKE 'tutorial/%' THEN 2
                         WHEN path LIKE 'library/%' THEN 2
                         WHEN path LIKE 'howto/%' THEN 2
                         WHEN path LIKE 'reference/%' THEN 3
                         WHEN path LIKE 'c-api/%' THEN 3
-                        WHEN path LIKE 'whatsnew/%' THEN 4
-                        WHEN path LIKE 'using/%' THEN 5
+                        WHEN path LIKE 'whatsnew/%' THEN 2
+                        WHEN path LIKE 'deprecations%' THEN 2
+                        WHEN path LIKE 'using/%' THEN 8
                         WHEN path LIKE 'faq/%' THEN 6
                         ELSE 7
                     END,
@@ -717,7 +730,12 @@ class DocIndexer:
 
                     if b_docs:
                         cat_clean = b_docs[0][1]
-                        cursor.execute("DELETE FROM docs_fts WHERE path IN (SELECT path FROM docs WHERE category = ?);", (cat_clean,))
+                        # cursor.execute("DELETE FROM docs_fts WHERE path IN (SELECT path FROM docs WHERE category = ?);", (cat_clean,))
+                        # FTS5 não suporta subquery em DELETE — usa MATCH ou deleta tudo da categoria
+                        paths_to_delete = [r[0] for r in cursor.execute("SELECT path FROM docs WHERE category = ?;", (cat_clean,)).fetchall()]
+                        for p in paths_to_delete:
+                            cursor.execute("DELETE FROM docs_fts WHERE path = ?;", (p,))
+
                         cursor.execute("DELETE FROM docs WHERE category = ?;", (cat_clean,))
 
                         cursor.executemany("INSERT OR REPLACE INTO docs VALUES (?, ?, ?, ?, ?);", b_docs)

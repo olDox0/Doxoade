@@ -64,6 +64,20 @@ este é o novo protocolo simplificado e sucinto de desenvolveimento do doxoade. 
     3.1.7. tabelamento e ratreio de problemas? listar sistemas e seus componentes, e dependencias pode ser util para tabelar rastreio de problemas, um sistema que depende de B e internet pode ter mecanismos para verificar falta de B ou internet. typhon serve para este tipo de tecnica.
     3.1.8. numa aplicação complexa, recomenda-se fazer funções de diagnostico para identificar problemas nas operações,
     3.1.9. testes em arquivos python ficam nos arquivos por razoes de dinamca, pelo if __name__ == "__main__": isso porque basta acionar oa rquivo que roda o teste, assim nao necessitando arquivos aparte.
+      3.1.9.1. exemplo:```
+if __name__ == "__main__":
+    # ==========================================
+    # AUTO-TESTE / VERIFICAÇÃO DIRETA
+    # ==========================================
+    print("[TESTE] Iniciando verificação do comando...")
+    
+    # 1. Teste sem argumentos
+    print("\n[TESTE 1] Sem argumentos (espera [ER])")
+    ret = comando([])
+    assert ret == 1, "[ER] Deveria falhar sem argumentos"
+    print("[OK] Teste 1 passou")
+    ```
+      3.1.9.2. Claro que usar pytest ou unitests e bem vindo.
 4. Situações reais
   4.1. Caso o prazo não permitir o sistema estiver estavel o suficiente, pode-se não seguir o protocolo
     4.1.1. se o sistema funciona naquele contexto limitado, pode-se cosidera-lo pronto temporariamente até a proxima revisão.

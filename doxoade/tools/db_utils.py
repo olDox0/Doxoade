@@ -11,7 +11,7 @@ import hashlib
 from pathlib import Path
 
 from doxoade.core_database import get_db_connection
-from doxoade.tools.git import _get_git_commit_hash 
+from .git import _get_git_commit_hash 
 
 _LOG_QUEUE = queue.Queue()
 _WORKER_THREAD = None

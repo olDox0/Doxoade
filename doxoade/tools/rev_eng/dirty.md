@@ -695,3 +695,206 @@ Após validar os fixtures artificiais (Etapa A), atacamos as limitações do `st
   Se o estruturador não reconhece o padrão, emite `/* DEFAULTIER_FALLBACK: <motivo> */`
   seguido do corpo goto. Nunca mais saída vazia.
 
+
+---
+
+```bash
+:: Opção 1: Caminho relativo com .\
+.\doxoade\tools\rev_eng\bin\doxreveng.exe defaultier doxoade\tools\rev_eng\exp\fixtures\hostname.exe --func 0x140001008 --structured
+
+:: Opção 2: Caminho absoluto
+doxoade\tools\rev_eng\bin\doxreveng.exe defaultier doxoade\tools\rev_eng\exp\fixtures\hostname.exe --func 0x140001008 --structured
+
+:: Opção 3: Setar variável BIN corretamente
+set BIN=doxoade\tools\rev_eng\bin\doxreveng.exe
+%BIN% defaultier doxoade\tools\rev_eng\exp\fixtures\hostname.exe --func 0x140001008 --structured
+
+:: 1. hostname.exe - condição de flag (jns)
+.\doxoade\tools\rev_eng\bin\doxreveng.exe defaultier doxoade\tools\rev_eng\exp\fixtures\hostname.exe --func 0x140001008 --structured
+:: 2. pattern_if_O0.exe - regressão (não pode mudar)
+.\doxoade\tools\rev_eng\bin\doxreveng.exe defaultier doxoade\tools\rev_eng\exp\fixtures\patterns\pattern_if_O0.exe --func classify --structured
+:: 3. pattern_for_O0.exe - regressão (não pode mudar)
+.\doxoade\tools\rev_eng\bin\doxreveng.exe defaultier doxoade\tools\rev_eng\exp\fixtures\patterns\pattern_for_O0.exe --func for_canonical --structured
+```
+
+# dirty.md — estado vigente
+
+Última revisão: 2026-11-23
+
+> Este arquivo é caderno de campo. Pode conter histórico duplicado abaixo.
+> O bloco acima é a verdade operacional mais recente.
+
+## Build
+
+```bat
+doxoade metal build --target doxreveng
+```
+
+Binário real:
+
+```bat
+.\doxoade\tools\rev_eng\bin\doxreveng.exe
+```
+
+**Gotcha Windows CMD:** não use `#` como comentário. Use `::`.
+
+**Gotcha shell:** use barras invertidas ou `.\` para executar binário local.
+Evite:
+
+```bat
+doxoade/tools/rev_eng/bin/doxreveng.exe ...
+```
+
+Prefira:
+
+```bat
+.\doxoade\tools\rev_eng\bin\doxreveng.exe ...
+```
+
+---
+
+## Defaultier — comandos úteis
+
+```bat
+set BIN=.\doxoade\tools\rev_eng\bin\doxreveng.exe
+set FX=doxoade\tools\rev_eng\exp\fixtures\degrau0_O0_g.exe
+
+%BIN% defaultier %FX% --func process
+%BIN% defaultier %FX% --func process --structured
+%BIN% defaultier %FX% --func parse_args --structured
+```
+
+### Modo goto
+
+- É o modo de referência.
+- Após B4, não deve duplicar blocos alcançáveis.
+- Usa `arg_N` / `local_N` quando reconhece `[rbp±off]`.
+
+### Modo `--structured`
+
+- Se reconhece o padrão, emite `if`, `while`, `do while` ou `for` placeholder.
+- Se não reconhece, emite:
+
+```c
+/* DEFAULTIER_FALLBACK: motivo */
+```
+
+e cai no modo goto.
+
+**Nunca deve retornar só os `#include`.**
+
+---
+
+## Estado das features
+
+| Feature | Estado |
+|---|---|
+| `arg_N` / `local_N` | DONE |
+| fallback honesto do structured | DONE |
+| blocos duplicados no goto | DONE |
+| `for (/* init */; cond; /* step */)` | DONE |
+| `jns/js` com sujeito correto | DONE |
+| `call` como condição falsa | DONE |
+| switch jump table | TODO |
+| break/return em loops | TODO |
+| validação semântica dos fixtures | TODO |
+
+---
+
+## Testes reais que passaram
+
+### Condição de flag em Windows real
+
+```bat
+.\doxoade\tools\rev_eng\bin\doxreveng.exe defaultier doxoade\tools\rev_eng\exp\fixtures\hostname.exe --func 0x140001008 --structured
+```
+
+Trecho esperado:
+
+```c
+if (eax >= 0) {
+```
+
+### Regressão artificial: if
+
+```bat
+.\doxoade\tools\rev_eng\bin\doxreveng.exe defaultier doxoade\tools\rev_eng\exp\fixtures\patterns\pattern_if_O0.exe --func classify --structured
+```
+
+Trecho esperado:
+
+```c
+if (dword ptr [rbp + 0x10] <= 0) {
+```
+
+### Regressão artificial: for placeholder
+
+```bat
+.\doxoade\tools\rev_eng\bin\doxreveng.exe defaultier doxoade\tools\rev_eng\exp\fixtures\patterns\pattern_for_O0.exe --func for_canonical --structured
+```
+
+Trecho esperado:
+
+```c
+for (/* init */; eax < dword ptr [rbp + 0x10]; /* step */) {
+```
+
+---
+
+## Ciclo de teste adotado
+
+```text
+feature -> artificial -> real -> problemas reais -> correção -> regressão
+```
+
+Binários reais atuais:
+
+```bat
+.\doxoade\tools\rev_eng\bin\doxreveng.exe defaultier doxoade\tools\rev_eng\exp\fixtures\hostname.exe --structured
+.\doxoade\tools\rev_eng\bin\doxreveng.exe defaultier doxoade\tools\rev_eng\exp\fixtures\where32.exe --structured
+```
+
+**Cuidado:** esses dumps podem ter milhares de linhas. Para análise dirigida, use `--func 0xVA`.
+
+---
+
+## Problemas reais conhecidos
+
+### `where32.exe`: dados como código
+
+`sub_401000` parece começar em dados/tabela, não função real.
+Sintoma:
+
+```c
+add byte ptr [eax], al
+add byte ptr [eax], al
+...
+```
+
+Registrado como P3 no `taskier.md`.
+
+### Output grande
+
+Binários reais geram muitas funções. Usar filtro por VA ou função.
+Registrado como P4.
+
+---
+
+## Nota técnica importante: CALL não seta flags
+
+Durante P1, o problema era `jns`.
+O caso real observado tinha:
+
+```asm
+test eax, eax
+jns ...
+```
+
+O debug confirmou `FS_TEST`.
+
+Portanto:
+- `jns` virou `eax >= 0`;
+- sujeito veio do primeiro operando de `test`;
+- não afirmar que `call` seta flags em x86.
+
+Se houver heurística `FS_CALL`, ela deve ser documentada como inferência de retorno, não como verdade arquitetural.
