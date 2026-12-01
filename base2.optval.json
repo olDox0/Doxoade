@@ -1,0 +1,3612 @@
+[
+  {
+    "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_module_path",
+        "line": 26,
+        "original": "rel",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "extract_imports",
+        "line": 36,
+        "original": "tree",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "extract_imports",
+        "line": 35,
+        "original": "content",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "extract_imports",
+        "line": 32,
+        "original": "imports",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_project_graph",
+        "line": 79,
+        "original": "imports",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_project_graph",
+        "line": 78,
+        "original": "f_abs",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_project_graph",
+        "line": 72,
+        "original": "mod_path",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_project_graph",
+        "line": 69,
+        "original": "rel_path",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_project_graph",
+        "line": 63,
+        "original": "all_files",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_project_graph",
+        "line": 62,
+        "original": "nav",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_project_graph",
+        "line": 60,
+        "original": "module_dependents",
+        "suggested": "d0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_project_graph",
+        "line": 59,
+        "original": "file_deps",
+        "suggested": "d1",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_project_graph",
+        "line": 58,
+        "original": "file_to_module",
+        "suggested": "d2",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_project_graph",
+        "line": 57,
+        "original": "module_to_file",
+        "suggested": "d3",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_text_index",
+        "line": 132,
+        "original": "content",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_text_index",
+        "line": 119,
+        "original": "module_name",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_text_index",
+        "line": 117,
+        "original": "f_path",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_text_index",
+        "line": 108,
+        "original": "f_rel",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_text_index",
+        "line": 105,
+        "original": "project_root_path",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_text_index",
+        "line": 100,
+        "original": "all_files",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_text_index",
+        "line": 99,
+        "original": "nav",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "build_text_index",
+        "line": 95,
+        "original": "index",
+        "suggested": "v7",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "resolve_import",
+        "line": 149,
+        "original": "pkg_key",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 263,
+        "original": "new_files_abs",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 262,
+        "original": "new_files_rel",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 259,
+        "original": "k_abs",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 256,
+        "original": "edges_abs",
+        "suggested": "d0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 251,
+        "original": "current_level",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 237,
+        "original": "search_terms",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 224,
+        "original": "mod_variants",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 222,
+        "original": "curr_mod",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 214,
+        "original": "target",
+        "suggested": "v7",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 206,
+        "original": "next_level",
+        "suggested": "v8",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 202,
+        "original": "edges",
+        "suggested": "v9",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 200,
+        "original": "visited",
+        "suggested": "v10",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 198,
+        "original": "text_index",
+        "suggested": "v11",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 194,
+        "original": "base",
+        "suggested": "v12",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 189,
+        "original": "mod_path",
+        "suggested": "v13",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 187,
+        "original": "target_terms",
+        "suggested": "v14",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 179,
+        "original": "rel",
+        "suggested": "v15",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/graph_builder.py",
+        "function": "get_graph_neighbors",
+        "line": 177,
+        "original": "initial_files_rel",
+        "suggested": "v16",
+        "type": "None"
+      }
+    ],
+    "total": 41
+  },
+  {
+    "file": "doxoade/commands/intelligence_systems/intelligence.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_md_fence",
+        "line": 44,
+        "original": "longest",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_md_path",
+        "line": 48,
+        "original": "p",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "parse_args",
+        "line": 68,
+        "original": "result",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "parse_args",
+        "line": 61,
+        "original": "original_interspersed",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "parse_args",
+        "line": 60,
+        "original": "original_params",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "parse_args",
+        "line": 58,
+        "original": "first_pos",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "intelligence",
+        "line": 118,
+        "original": "scan_paths",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "intelligence",
+        "line": 108,
+        "original": "_sonda_contrato",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 331,
+        "original": "optval_output",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 326,
+        "original": "renamed_src",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 324,
+        "original": "src",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 289,
+        "original": "rep",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 288,
+        "original": "_src",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 282,
+        "original": "optval_report",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 278,
+        "original": "toml_preserves",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 274,
+        "original": "intel_path",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 269,
+        "original": "optval_mapping",
+        "suggested": "d0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 249,
+        "original": "_minified",
+        "suggested": "v7",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 241,
+        "original": "_raw",
+        "suggested": "v8",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 235,
+        "original": "res",
+        "suggested": "v9",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 230,
+        "original": "dossier_files",
+        "suggested": "lst1",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 228,
+        "original": "neighbors_map",
+        "suggested": "d1",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 223,
+        "original": "excluded",
+        "suggested": "v10",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 222,
+        "original": "unique_files",
+        "suggested": "v11",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 221,
+        "original": "before",
+        "suggested": "v12",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 210,
+        "original": "_OUTPUT_PATTERNS",
+        "suggested": "v13",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 209,
+        "original": "output_stem",
+        "suggested": "v14",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 208,
+        "original": "output_abs",
+        "suggested": "v15",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 184,
+        "original": "rel_path",
+        "suggested": "v16",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 176,
+        "original": "scanned",
+        "suggested": "v17",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 171,
+        "original": "nav",
+        "suggested": "v18",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 167,
+        "original": "p_abs",
+        "suggested": "v19",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 165,
+        "original": "all_files_raw",
+        "suggested": "lst2",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 160,
+        "original": "valid_exts",
+        "suggested": "v20",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 153,
+        "original": "ignore_spec",
+        "suggested": "v21",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 150,
+        "original": "ext",
+        "suggested": "v22",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 147,
+        "original": "extra_patterns",
+        "suggested": "lst3",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 145,
+        "original": "console",
+        "suggested": "v23",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_dossier_scan",
+        "line": 144,
+        "original": "root",
+        "suggested": "v24",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_is_self_output",
+        "line": 215,
+        "original": "f_abs_l",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 457,
+        "original": "payload",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 444,
+        "original": "ai_output",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 425,
+        "original": "report",
+        "suggested": "d0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 419,
+        "original": "total_graph_edges",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 409,
+        "original": "economic_summary",
+        "suggested": "d1",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 408,
+        "original": "total_mpot_violations",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 407,
+        "original": "total_debt_tags",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 406,
+        "original": "total_complexity",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 405,
+        "original": "report_files",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 390,
+        "original": "summarized_report_files",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 372,
+        "original": "include_file",
+        "suggested": "b0",
+        "type": "bool"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 369,
+        "original": "complexity",
+        "suggested": "v7",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 368,
+        "original": "debt_tags",
+        "suggested": "v8",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 367,
+        "original": "mpot_violations",
+        "suggested": "v9",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 363,
+        "original": "god_assignment",
+        "suggested": "v10",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_report",
+        "line": 353,
+        "original": "report_type",
+        "suggested": "v11",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_calculate_distribution",
+        "line": 465,
+        "original": "g",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_calculate_distribution",
+        "line": 463,
+        "original": "dist",
+        "suggested": "d0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 572,
+        "original": "new_size",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 561,
+        "original": "old_size",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 554,
+        "original": "content",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 553,
+        "original": "md_output",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 546,
+        "original": "fence",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 545,
+        "original": "lang",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 543,
+        "original": "src",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 537,
+        "original": "graph_n",
+        "suggested": "v7",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 533,
+        "original": "mpot",
+        "suggested": "v8",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 532,
+        "original": "debt",
+        "suggested": "v9",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 525,
+        "original": "funcs_str",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 523,
+        "original": "funcs",
+        "suggested": "v10",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 518,
+        "original": "status",
+        "suggested": "v11",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 517,
+        "original": "comp",
+        "suggested": "v12",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 516,
+        "original": "god",
+        "suggested": "v13",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 515,
+        "original": "path",
+        "suggested": "v14",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 506,
+        "original": "glossary",
+        "suggested": "v15",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 496,
+        "original": "eco",
+        "suggested": "v16",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 487,
+        "original": "mapping",
+        "suggested": "v17",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 477,
+        "original": "meta",
+        "suggested": "v18",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_md_report",
+        "line": 473,
+        "original": "lines",
+        "suggested": "lst1",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 693,
+        "original": "attr",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 692,
+        "original": "safe_src",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 690,
+        "original": "trunc",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 689,
+        "original": "src",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 682,
+        "original": "graph_n",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 678,
+        "original": "mpot",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 677,
+        "original": "debt",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 670,
+        "original": "funcs_str",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 664,
+        "original": "doc_escaped",
+        "suggested": "v7",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 662,
+        "original": "doc",
+        "suggested": "v8",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 661,
+        "original": "name",
+        "suggested": "v9",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 656,
+        "original": "has_docs",
+        "suggested": "v10",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 642,
+        "original": "funcs",
+        "suggested": "v11",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 638,
+        "original": "classes",
+        "suggested": "v12",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 635,
+        "original": "status",
+        "suggested": "v13",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 634,
+        "original": "comp",
+        "suggested": "v14",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 633,
+        "original": "god",
+        "suggested": "v15",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 632,
+        "original": "path",
+        "suggested": "v16",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 626,
+        "original": "desc_escaped",
+        "suggested": "v17",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 624,
+        "original": "safe_god",
+        "suggested": "v18",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 618,
+        "original": "glossary",
+        "suggested": "v19",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 600,
+        "original": "eco",
+        "suggested": "v20",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 590,
+        "original": "meta",
+        "suggested": "v21",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_save_llm_report",
+        "line": 586,
+        "original": "lines",
+        "suggested": "lst1",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 855,
+        "original": "fail_table",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 838,
+        "original": "total_processed",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 830,
+        "original": "sorted_exts",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 825,
+        "original": "ext_table",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 807,
+        "original": "table",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 789,
+        "original": "res",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 780,
+        "original": "ext",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 768,
+        "original": "rel_path",
+        "suggested": "v7",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 758,
+        "original": "scanned",
+        "suggested": "v8",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 755,
+        "original": "nav",
+        "suggested": "v9",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 751,
+        "original": "p_abs",
+        "suggested": "v10",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 749,
+        "original": "all_files_raw",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 745,
+        "original": "console",
+        "suggested": "v11",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 743,
+        "original": "unsupported_exts",
+        "suggested": "d0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 742,
+        "original": "ignored_files",
+        "suggested": "lst1",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 741,
+        "original": "failures",
+        "suggested": "lst2",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 736,
+        "original": "stats",
+        "suggested": "d1",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 732,
+        "original": "ignore_spec",
+        "suggested": "v12",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 726,
+        "original": "extra_patterns",
+        "suggested": "lst3",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_run_analyze_coverage",
+        "line": 723,
+        "original": "root",
+        "suggested": "v13",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_clean_type",
+        "line": 866,
+        "original": "t",
+        "suggested": "s0",
+        "type": "str"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_extract_examples",
+        "line": 877,
+        "original": "m",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_extract_examples",
+        "line": 876,
+        "original": "clean",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_cmd_to_xml",
+        "line": 933,
+        "original": "sub_cmd",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_cmd_to_xml",
+        "line": 923,
+        "original": "d",
+        "suggested": "s0",
+        "type": "str"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_cmd_to_xml",
+        "line": 914,
+        "original": "help_text",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_cmd_to_xml",
+        "line": 911,
+        "original": "t",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_cmd_to_xml",
+        "line": 908,
+        "original": "attrs",
+        "suggested": "d0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_cmd_to_xml",
+        "line": 893,
+        "original": "ex_elem",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_cmd_to_xml",
+        "line": 891,
+        "original": "examples",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_cmd_to_xml",
+        "line": 886,
+        "original": "desc",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "_cmd_to_xml",
+        "line": 884,
+        "original": "elem",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "generate_manifest",
+        "line": 982,
+        "original": "line_count",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "generate_manifest",
+        "line": 981,
+        "original": "cmd_count",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "generate_manifest",
+        "line": 966,
+        "original": "out_path",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "generate_manifest",
+        "line": 963,
+        "original": "xml_str",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "generate_manifest",
+        "line": 962,
+        "original": "xml_bytes",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "generate_manifest",
+        "line": 956,
+        "original": "cmd",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "generate_manifest",
+        "line": 951,
+        "original": "desc_elem",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence.py",
+        "function": "generate_manifest",
+        "line": 945,
+        "original": "root",
+        "suggested": "v7",
+        "type": "None"
+      }
+    ],
+    "total": 143
+  },
+  {
+    "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier_md",
+        "line": 54,
+        "original": "source_raw",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier_md",
+        "line": 53,
+        "original": "fence_match",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier_md",
+        "line": 50,
+        "original": "section",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier_md",
+        "line": 49,
+        "original": "end_pos",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier_md",
+        "line": 48,
+        "original": "start_pos",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier_md",
+        "line": 45,
+        "original": "path",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier_md",
+        "line": 44,
+        "original": "god",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier_md",
+        "line": 41,
+        "original": "headers",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier_md",
+        "line": 39,
+        "original": "fence_pattern",
+        "suggested": "v7",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier_md",
+        "line": 37,
+        "original": "header_pattern",
+        "suggested": "v8",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier_md",
+        "line": 35,
+        "original": "files",
+        "suggested": "lst1",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier_md",
+        "line": 30,
+        "original": "raw",
+        "suggested": "v9",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier",
+        "line": 85,
+        "original": "source_raw",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier",
+        "line": 84,
+        "original": "src_elem",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier",
+        "line": 83,
+        "original": "path",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier",
+        "line": 81,
+        "original": "files",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier",
+        "line": 74,
+        "original": "root",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier",
+        "line": 71,
+        "original": "fixed",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_parse_dossier",
+        "line": 62,
+        "original": "raw",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_classify_diff",
+        "line": 108,
+        "original": "content",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_classify_diff",
+        "line": 100,
+        "original": "code",
+        "suggested": "n0",
+        "type": "int"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_classify_diff",
+        "line": 99,
+        "original": "comments",
+        "suggested": "n1",
+        "type": "int"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_classify_diff",
+        "line": 98,
+        "original": "whitespace",
+        "suggested": "n2",
+        "type": "int"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_diff_literal",
+        "line": 226,
+        "original": "note",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_diff_literal",
+        "line": 196,
+        "original": "classification",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_diff_literal",
+        "line": 195,
+        "original": "ext",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_diff_literal",
+        "line": 187,
+        "original": "diff_lines",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_diff_literal",
+        "line": 186,
+        "original": "disk_lines",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_diff_literal",
+        "line": 185,
+        "original": "xml_lines",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_render_report",
+        "line": 260,
+        "original": "other_div",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_render_report",
+        "line": 259,
+        "original": "doc_div",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_render_report",
+        "line": 257,
+        "original": "c_minif",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_render_report",
+        "line": 255,
+        "original": "c_real",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_render_report",
+        "line": 254,
+        "original": "py_div",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_render_report",
+        "line": 248,
+        "original": "divergences",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_render_report",
+        "line": 241,
+        "original": "src",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "audit",
+        "line": 338,
+        "original": "result",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "audit",
+        "line": 337,
+        "original": "disk_src",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "audit",
+        "line": 332,
+        "original": "abs_path",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "audit",
+        "line": 327,
+        "original": "path",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "audit",
+        "line": 325,
+        "original": "diverged",
+        "suggested": "n0",
+        "type": "int"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "audit",
+        "line": 324,
+        "original": "compared",
+        "suggested": "n1",
+        "type": "int"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "audit",
+        "line": 321,
+        "original": "target_rel",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "audit",
+        "line": 317,
+        "original": "target_abs",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "audit",
+        "line": 311,
+        "original": "dossier",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "audit",
+        "line": 304,
+        "original": "root",
+        "suggested": "v7",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_emit_exit_code",
+        "line": 378,
+        "original": "classification",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_emit_exit_code",
+        "line": 377,
+        "original": "ext",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+        "function": "_emit_exit_code",
+        "line": 373,
+        "original": "src",
+        "suggested": "v2",
+        "type": "None"
+      }
+    ],
+    "total": 49
+  },
+  {
+    "file": "doxoade/commands/intelligence_systems/intelligence_css.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_css.py",
+        "function": "_parse",
+        "line": 20,
+        "original": "clean_content",
+        "suggested": "v0",
+        "type": "None"
+      }
+    ],
+    "total": 1
+  },
+  {
+    "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 208,
+        "original": "_raw",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 201,
+        "original": "_content",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 183,
+        "original": "src_clean",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 168,
+        "original": "sem_c",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 160,
+        "original": "sem_txt",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 153,
+        "original": "sem_json",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 146,
+        "original": "sem_asm",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 139,
+        "original": "sem_md",
+        "suggested": "v7",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 132,
+        "original": "sem_toml",
+        "suggested": "v8",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 125,
+        "original": "sem_js",
+        "suggested": "v9",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 118,
+        "original": "sem_css",
+        "suggested": "v10",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 111,
+        "original": "sem_html",
+        "suggested": "v11",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 104,
+        "original": "sem_lua",
+        "suggested": "v12",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 99,
+        "original": "backups",
+        "suggested": "v13",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 94,
+        "original": "all_imports",
+        "suggested": "v14",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 91,
+        "original": "visitor",
+        "suggested": "v15",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 88,
+        "original": "sem",
+        "suggested": "v16",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 84,
+        "original": "is_lua",
+        "suggested": "v17",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 83,
+        "original": "is_txt",
+        "suggested": "v18",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 82,
+        "original": "is_json",
+        "suggested": "v19",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 80,
+        "original": "is_asm",
+        "suggested": "v20",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 79,
+        "original": "is_md",
+        "suggested": "v21",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 78,
+        "original": "is_toml",
+        "suggested": "v22",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 77,
+        "original": "is_js",
+        "suggested": "v23",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 76,
+        "original": "is_css",
+        "suggested": "v24",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 75,
+        "original": "is_html",
+        "suggested": "v25",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 74,
+        "original": "is_python",
+        "suggested": "v26",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 59,
+        "original": "trunc_check",
+        "suggested": "v27",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 54,
+        "original": "content",
+        "suggested": "v28",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 33,
+        "original": "valid_exts",
+        "suggested": "v29",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 27,
+        "original": "data",
+        "suggested": "d0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "analyze_file_chief",
+        "line": 25,
+        "original": "rel_path",
+        "suggested": "v30",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "_get_safe_backups",
+        "line": 227,
+        "original": "mtime",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "_get_safe_backups",
+        "line": 223,
+        "original": "base",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "_get_safe_backups",
+        "line": 221,
+        "original": "npp_dir",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "_get_safe_backups",
+        "line": 220,
+        "original": "potentials",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "_get_safe_backups",
+        "line": 218,
+        "original": "candidates",
+        "suggested": "lst1",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "_perform_triple_diff",
+        "line": 244,
+        "original": "layer",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "_perform_triple_diff",
+        "line": 242,
+        "original": "curr_funcs",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "_perform_triple_diff",
+        "line": 241,
+        "original": "curr_tree",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "_perform_triple_diff",
+        "line": 239,
+        "original": "diff_report",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "_analyze_layer",
+        "line": 264,
+        "original": "report",
+        "suggested": "d0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "_analyze_layer",
+        "line": 263,
+        "original": "mtime",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "_analyze_layer",
+        "line": 261,
+        "original": "b_funcs",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "_analyze_layer",
+        "line": 260,
+        "original": "b_tree",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+        "function": "_analyze_layer",
+        "line": 258,
+        "original": "b_code",
+        "suggested": "v3",
+        "type": "None"
+      }
+    ],
+    "total": 46
+  },
+  {
+    "file": "doxoade/commands/intelligence_systems/intelligence_js.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_js.py",
+        "function": "_parse",
+        "line": 32,
+        "original": "requires_cjs",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_js.py",
+        "function": "_parse",
+        "line": 31,
+        "original": "imports_esm",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_js.py",
+        "function": "_parse",
+        "line": 30,
+        "original": "flow_control",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_js.py",
+        "function": "_parse",
+        "line": 28,
+        "original": "dom_methods",
+        "suggested": "s0",
+        "type": "str"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_js.py",
+        "function": "_parse",
+        "line": 24,
+        "original": "arrow_matches",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_js.py",
+        "function": "_parse",
+        "line": 23,
+        "original": "func_matches",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_js.py",
+        "function": "_parse",
+        "line": 22,
+        "original": "clean_content",
+        "suggested": "v5",
+        "type": "None"
+      }
+    ],
+    "total": 7
+  },
+  {
+    "file": "doxoade/commands/intelligence_systems/intelligence_lua.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua.py",
+        "function": "_parse",
+        "line": 52,
+        "original": "flow_control",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua.py",
+        "function": "_parse",
+        "line": 44,
+        "original": "requires",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua.py",
+        "function": "_parse",
+        "line": 36,
+        "original": "names",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua.py",
+        "function": "_parse",
+        "line": 32,
+        "original": "func_patterns",
+        "suggested": "lst1",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua.py",
+        "function": "_parse",
+        "line": 25,
+        "original": "clean_content",
+        "suggested": "v2",
+        "type": "None"
+      }
+    ],
+    "total": 5
+  },
+  {
+    "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "_has_unclosed_long_bracket",
+        "line": 29,
+        "original": "stack",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "_has_unclosed_long_bracket",
+        "line": 27,
+        "original": "close_levels",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "_has_unclosed_long_bracket",
+        "line": 26,
+        "original": "open_levels",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "_has_unclosed_long_bracket",
+        "line": 25,
+        "original": "closes",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "_has_unclosed_long_bracket",
+        "line": 24,
+        "original": "opens",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "analyze_lua_integrity",
+        "line": 78,
+        "original": "last_line",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "analyze_lua_integrity",
+        "line": 61,
+        "original": "closed",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "analyze_lua_integrity",
+        "line": 60,
+        "original": "opened",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "analyze_lua_integrity",
+        "line": 58,
+        "original": "until_count",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "analyze_lua_integrity",
+        "line": 57,
+        "original": "end_count",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "analyze_lua_integrity",
+        "line": 56,
+        "original": "repeat_count",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "analyze_lua_integrity",
+        "line": 55,
+        "original": "do_count",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "analyze_lua_integrity",
+        "line": 54,
+        "original": "elseif_count",
+        "suggested": "v7",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "analyze_lua_integrity",
+        "line": 53,
+        "original": "then_count",
+        "suggested": "v8",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "analyze_lua_integrity",
+        "line": 52,
+        "original": "func_count",
+        "suggested": "v9",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+        "function": "analyze_lua_integrity",
+        "line": 51,
+        "original": "clean",
+        "suggested": "v10",
+        "type": "None"
+      }
+    ],
+    "total": 16
+  },
+  {
+    "file": "doxoade/commands/intelligence_systems/intelligence_truncation.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_truncation.py",
+        "function": "check_python",
+        "line": 21,
+        "original": "msg",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_truncation.py",
+        "function": "check_lua",
+        "line": 34,
+        "original": "ends",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_truncation.py",
+        "function": "check_lua",
+        "line": 33,
+        "original": "openers",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_truncation.py",
+        "function": "check_lua",
+        "line": 30,
+        "original": "clean",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_truncation.py",
+        "function": "check_c_cpp",
+        "line": 46,
+        "original": "closes",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_truncation.py",
+        "function": "check_c_cpp",
+        "line": 45,
+        "original": "opens",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_truncation.py",
+        "function": "check_c_cpp",
+        "line": 43,
+        "original": "clean",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_truncation.py",
+        "function": "analyze",
+        "line": 60,
+        "original": "mapping",
+        "suggested": "d0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_truncation.py",
+        "function": "analyze",
+        "line": 59,
+        "original": "stack",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_truncation.py",
+        "function": "analyze",
+        "line": 53,
+        "original": "ext",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_truncation.py",
+        "function": "verify_dossier_integrity",
+        "line": 78,
+        "original": "content",
+        "suggested": "v0",
+        "type": "None"
+      }
+    ],
+    "total": 11
+  },
+  {
+    "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 123,
+        "original": "joined_from",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 115,
+        "original": "next_match",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 107,
+        "original": "next_indent",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 106,
+        "original": "next_stripped",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 105,
+        "original": "next_line",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 101,
+        "original": "collected_from_items",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 100,
+        "original": "first_items",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 99,
+        "original": "mod_name",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 97,
+        "original": "match",
+        "suggested": "v7",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 96,
+        "original": "indent",
+        "suggested": "v8",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 84,
+        "original": "joined_items",
+        "suggested": "v9",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 64,
+        "original": "collected_imports",
+        "suggested": "lst1",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 55,
+        "original": "stripped",
+        "suggested": "v10",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 54,
+        "original": "line",
+        "suggested": "v11",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 51,
+        "original": "n",
+        "suggested": "v12",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 49,
+        "original": "new_lines",
+        "suggested": "lst2",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "compact_python_imports",
+        "line": 45,
+        "original": "lines",
+        "suggested": "v13",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 215,
+        "original": "inlined",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 208,
+        "original": "is_single_body",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 204,
+        "original": "after_idx",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 196,
+        "original": "is_simple_stmt",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 191,
+        "original": "indent_nxt",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 190,
+        "original": "indent_curr",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 189,
+        "original": "stripped_nxt",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 188,
+        "original": "nxt",
+        "suggested": "v7",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 183,
+        "original": "next_idx",
+        "suggested": "v8",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 175,
+        "original": "is_block_header",
+        "suggested": "v9",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 172,
+        "original": "stripped_curr",
+        "suggested": "v10",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 171,
+        "original": "curr",
+        "suggested": "v11",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 168,
+        "original": "n",
+        "suggested": "v12",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 166,
+        "original": "new_lines",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 161,
+        "original": "COMPOUND_START",
+        "suggested": "v13",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 156,
+        "original": "BLOCK_KEYWORDS",
+        "suggested": "v14",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "inline_single_statement_blocks",
+        "line": 141,
+        "original": "lines",
+        "suggested": "v15",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "has_balanced_delimiters",
+        "line": 153,
+        "original": "double_quotes",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "has_balanced_delimiters",
+        "line": 152,
+        "original": "single_quotes",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "has_balanced_delimiters",
+        "line": 151,
+        "original": "braces",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "has_balanced_delimiters",
+        "line": 150,
+        "original": "brackets",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "has_balanced_delimiters",
+        "line": 149,
+        "original": "parens",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "strip_py_docstrings",
+        "line": 273,
+        "original": "pattern",
+        "suggested": "s0",
+        "type": "str"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "strip_py_docstrings",
+        "line": 257,
+        "original": "indent",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "strip_py_docstrings",
+        "line": 256,
+        "original": "needs_pass",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "strip_py_docstrings",
+        "line": 254,
+        "original": "end",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "strip_py_docstrings",
+        "line": 253,
+        "original": "start",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "strip_py_docstrings",
+        "line": 250,
+        "original": "is_str",
+        "suggested": "b0",
+        "type": "bool"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "strip_py_docstrings",
+        "line": 245,
+        "original": "val",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "strip_py_docstrings",
+        "line": 243,
+        "original": "first",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "strip_py_docstrings",
+        "line": 237,
+        "original": "spans_to_remove",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "strip_py_docstrings",
+        "line": 236,
+        "original": "lines",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "strip_py_docstrings",
+        "line": 235,
+        "original": "tree",
+        "suggested": "v7",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "minify_code",
+        "line": 343,
+        "original": "result",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "minify_code",
+        "line": 341,
+        "original": "body",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "minify_code",
+        "line": 332,
+        "original": "temp_body",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "minify_code",
+        "line": 312,
+        "original": "header",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "minify_code",
+        "line": 303,
+        "original": "lines",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_ignore_spec",
+        "line": 389,
+        "original": "pyproject_patterns",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_ignore_spec",
+        "line": 387,
+        "original": "data",
+        "suggested": "d0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_ignore_spec",
+        "line": 375,
+        "original": "pyproject_path",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_ignore_spec",
+        "line": 368,
+        "original": "intel_patterns",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_ignore_spec",
+        "line": 367,
+        "original": "config",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_ignore_spec",
+        "line": 364,
+        "original": "intel_path",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_ignore_spec",
+        "line": 356,
+        "original": "patterns",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_infer_type",
+        "line": 466,
+        "original": "v",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_generate_short_name",
+        "line": 480,
+        "original": "idx",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_generate_short_name",
+        "line": 479,
+        "original": "prefix",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_own_scope",
+        "line": 488,
+        "original": "cur",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_own_scope",
+        "line": 486,
+        "original": "stack",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "visit_FunctionDef",
+        "line": 513,
+        "original": "short",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "visit_FunctionDef",
+        "line": 512,
+        "original": "vtype",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "visit_FunctionDef",
+        "line": 507,
+        "original": "name",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "visit_FunctionDef",
+        "line": 496,
+        "original": "params",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "visit_FunctionDef",
+        "line": 495,
+        "original": "a",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "apply_variable_renaming",
+        "line": 567,
+        "original": "result",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "apply_variable_renaming",
+        "line": 566,
+        "original": "pattern",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "apply_variable_renaming",
+        "line": 561,
+        "original": "sorted_items",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_detect_io_calls",
+        "line": 581,
+        "original": "io_found",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_analyze_func",
+        "line": 596,
+        "original": "complexity",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_analyze_func",
+        "line": 593,
+        "original": "line_count",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "visit_FunctionDef",
+        "line": 608,
+        "original": "doc",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "visit_ClassDef",
+        "line": 619,
+        "original": "methods",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_sort_import",
+        "line": 630,
+        "original": "root_mod",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "analyze_document",
+        "line": 645,
+        "original": "headers",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "analyze_document",
+        "line": 641,
+        "original": "data",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "analyze_document",
+        "line": 639,
+        "original": "content",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "find_debt_tags",
+        "line": 658,
+        "original": "m",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "find_debt_tags",
+        "line": 656,
+        "original": "patterns",
+        "suggested": "s0",
+        "type": "str"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "find_debt_tags",
+        "line": 655,
+        "original": "debt",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_print_forensic",
+        "line": 665,
+        "original": "line_n",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_print_forensic",
+        "line": 664,
+        "original": "f_name",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "__init__",
+        "line": 706,
+        "original": "line_n",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "__init__",
+        "line": 705,
+        "original": "f_name",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_map",
+        "line": 715,
+        "original": "imports",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_summary",
+        "line": 742,
+        "original": "doc_preview",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_summary",
+        "line": 741,
+        "original": "doc",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_summary",
+        "line": 735,
+        "original": "funcs",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_docstrings",
+        "line": 772,
+        "original": "blocks",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_docstrings",
+        "line": 771,
+        "original": "docs",
+        "suggested": "d0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "identify",
+        "line": 789,
+        "original": "name",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_parse",
+        "line": 824,
+        "original": "logic_branches",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_parse",
+        "line": 820,
+        "original": "reserved",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_parse",
+        "line": 817,
+        "original": "funcs",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_parse",
+        "line": 816,
+        "original": "func_pattern",
+        "suggested": "s0",
+        "type": "str"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_docstrings",
+        "line": 839,
+        "original": "blocks",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_docstrings",
+        "line": 838,
+        "original": "docs",
+        "suggested": "d0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_summary",
+        "line": 878,
+        "original": "top_tags",
+        "suggested": "d0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_parse",
+        "line": 902,
+        "original": "data",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "get_summary",
+        "line": 956,
+        "original": "branches",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+        "function": "_parse",
+        "line": 979,
+        "original": "data",
+        "suggested": "v0",
+        "type": "None"
+      }
+    ],
+    "total": 108
+  },
+  {
+    "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 106,
+        "original": "final_name",
+        "suggested": "v0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 98,
+        "original": "dest",
+        "suggested": "v1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 81,
+        "original": "clean_name",
+        "suggested": "v2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 77,
+        "original": "file_dt",
+        "suggested": "v3",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 76,
+        "original": "orig_name",
+        "suggested": "v4",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 67,
+        "original": "match",
+        "suggested": "v5",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 62,
+        "original": "file_path",
+        "suggested": "v6",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 61,
+        "original": "f_lower",
+        "suggested": "v7",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 50,
+        "original": "re_timestamp",
+        "suggested": "v8",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 44,
+        "original": "latest_matches",
+        "suggested": "d0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 41,
+        "original": "npp_custom",
+        "suggested": "s0",
+        "type": "str"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 35,
+        "original": "search_locations",
+        "suggested": "lst0",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 32,
+        "original": "target_limit",
+        "suggested": "v9",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 25,
+        "original": "parts",
+        "suggested": "v10",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 14,
+        "original": "project_files",
+        "suggested": "v11",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/intelligence_systems/recovery_engine.py",
+        "function": "run_recovery_mission",
+        "line": 11,
+        "original": "project_path",
+        "suggested": "v12",
+        "type": "None"
+      }
+    ],
+    "total": 16
+  }
+]

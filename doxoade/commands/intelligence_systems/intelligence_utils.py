@@ -20,6 +20,21 @@ VALID_EXTS = (
     '.json', '.txt', '.lua',
 )
 
+_PRESERVED_NAMES = {
+    # Loops canônicos
+    'i', 'j', 'k', 'x', 'y', 'z', '_',
+    # Parâmetros especiais
+    'self', 'cls', 'args', 'kwargs', 'ctx',
+    # Dunder
+    '__all__', '__name__', '__file__', '__doc__', '__init__',
+    # Contratos e Libs Comuns (D3)
+    'os', 'sys', 'ast', 'json', 're', 'time', 'pathlib', 'click', 'rich',
+    'Path', 'Console', 'NodeVisitor', 'FunctionDef', 'ClassDef',
+    'VALID_EXTS', 'IO_KEYWORDS', 'IO_MODULES', 'CORE_ROOT',
+    # 🆕 Variáveis de escopo (nonlocal/global)
+    'cleared_count',  # Adicione outras conforme necessário
+}
+
 # Padrões de IO para busca via AST
 IO_KEYWORDS = {
     'open', 'read', 'write', 'load', 'dump', 'print', 'input', 'get', 'post','request'
@@ -275,8 +290,46 @@ def strip_py_docstrings(text: str) -> str:
 
     return text
 
+def clean_visual_noise(code: str) -> str:
+    """
+    Remove ruído visual para economia de tokens (Eixo A).
+    - Remove separadores repetitivos (===, ---, ***, ###)
+    - Remove comentários vazios (#, //, --)
+    - Colapsa múltiplas linhas em branco em uma única.
+    """
+    if not code:
+        return code
+    
+    lines = code.splitlines()
+    cleaned = []
+    blank_count = 0
+    
+    for line in lines:
+        stripped = line.strip()
+        
+        # 1. Remove comentários vazios
+        if stripped in ('#', '//', '/*', '*/', '--'):
+            continue
+            
+        # 2. Remove separadores visuais repetitivos (linhas compostas apenas por =, -, *, #)
+        if re.match(r'^[=\-\*#]{3,}$', stripped):
+            continue
+            
+        # 3. Controla linhas em branco (máximo 1 consecutiva)
+        if not stripped:
+            blank_count += 1
+            if blank_count <= 1:
+                cleaned.append("")
+            continue
+            
+        blank_count = 0
+        cleaned.append(line) # Preserva a indentação original
+        
+    return "\n".join(cleaned)
 
-def minify_code(code: str, filename: str, no_comments: bool, no_spaces: bool, no_docstrings: bool = False, compact_blocks: bool = False, compact_imports: bool = False) -> str:
+def minify_code(code: str, filename: str, no_comments: bool, no_spaces: bool, 
+                no_docstrings: bool = False, compact_blocks: bool = False, 
+                compact_imports: bool = False, clean_noise: bool = False) -> str:
     """
     Pipeline de Minificação PASC-11 (Token Saver).
     Suporta Python, C/C++, JS/TS, HTML, CSS e Assembly (.s).
@@ -300,6 +353,10 @@ def minify_code(code: str, filename: str, no_comments: bool, no_spaces: bool, no
     if compact_blocks and filename.endswith('.py'):
         code = inline_single_statement_blocks(code)
 
+    # 0.6. CAMADA DE LIMPEZA DE RUÍDO VISUAL (-cn)
+    if clean_noise:
+        code = clean_visual_noise(code)
+        
     lines = code.splitlines()
     if not lines: 
         return code
@@ -318,7 +375,7 @@ def minify_code(code: str, filename: str, no_comments: bool, no_spaces: bool, no
             body = [re.sub(r'#.*$', '', line) for line in body]
         elif filename.endswith('.lua'):
             temp_body = '\n'.join(body)
-            temp_body = re.sub(r'--\[\[.*?\]\]', '', temp_body, flags=re.DOTALL)
+            temp_body = re.sub(r'--\[(=*)\[.*?\]\1\]', '', temp_body, flags=re.DOTALL)
             temp_body = re.sub(r'--.*$', '', temp_body, flags=re.MULTILINE)
             body = temp_body.splitlines()
         elif filename.endswith(('.c', '.cpp', '.h', '.hpp', '.js', '.ts', '.jsx', '.tsx')):
@@ -397,6 +454,196 @@ def get_ignore_spec(root: str, extra_patterns: list = None):
     if extra_patterns:
         patterns.extend(extra_patterns)
     return pathspec.PathSpec.from_lines('gitwildmatch', patterns)
+
+class VariableOptimizer(ast.NodeVisitor):
+    """Sonda de variáveis candidatas a renomeação (ProDeNov §1.2.1)."""
+    
+    # Whitelist Hardcoded (D11)
+    _PRESERVED_NAMES = {
+        'i', 'j', 'k', 'x', 'y', 'z', '_',
+        'self', 'cls', 'args', 'kwargs', 'ctx',
+        '__all__', '__name__', '__file__', '__doc__', '__init__',
+        'os', 'sys', 'ast', 'json', 're', 'time', 'pathlib', 'click', 'rich',
+        'Path', 'Console', 'NodeVisitor', 'FunctionDef', 'ClassDef',
+        'VALID_EXTS', 'IO_KEYWORDS', 'IO_MODULES', 'CORE_ROOT',
+    }
+    
+    TYPE_PREFIX = {
+        'str': 's', 'int': 'n', 'float': 'n', 'list': 'lst',
+        'dict': 'd', 'bool': 'b', 'function': 'fn', 'None': 'v',
+    }
+    
+    KEY_MINIFY_MAP = {
+        'file': 'f', 'function': 'fn', 'line': 'ln', 'original': 'orig',
+        'suggested': 'sug', 'type': 't', 'candidates': 'cands', 'total': 'tot',
+        'error': 'err', 'source': 'src', 'path': 'p', 'name': 'n', 'value': 'v',
+        'key': 'k', 'data': 'd', 'result': 'res', 'status': 'st', 'complexity': 'cmp',
+        'god_assignment': 'god', 'debt_tags': 'debt', 'mpot_violations': 'mpot',
+        'prodenov_violations': 'pdv', 'graph_neighbors': 'gn', 'source_minified': 'src_min',
+    }
+    
+    def __init__(self, source_code: str, filename: str, toml_preserves: list = None):
+        self.source = source_code
+        self.filename = filename
+        self.candidates = []
+        self.global_vars = set()
+        
+        # Cópia de instância para evitar contaminação de classe (Correção B4)
+        self.preserved = set(self._PRESERVED_NAMES)
+        if toml_preserves:
+            self.preserved.update(toml_preserves)
+            
+        try:
+            self.tree = ast.parse(source_code)
+            self._collect_globals()
+            self.visit(self.tree)
+        except SyntaxError:
+            self.tree = None
+
+    def _collect_globals(self):
+        """Coleta nomes de módulo (imports, defs, classes, assigns) como contrato."""
+        if not self.tree: return
+        for node in ast.iter_child_nodes(self.tree):
+            if isinstance(node, ast.Assign):
+                for t in node.targets:
+                    for n in ast.walk(t):
+                        if isinstance(n, ast.Name):
+                            self.global_vars.add(n.id)
+            elif isinstance(node, (ast.AnnAssign, ast.AugAssign)):
+                if isinstance(node.target, ast.Name):
+                    self.global_vars.add(node.target.id)
+            elif isinstance(node, (ast.Import, ast.ImportFrom)):
+                for a in node.names:
+                    self.global_vars.add(a.asname or a.name.split('.')[0])
+            elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                self.global_vars.add(node.name)
+        
+        # 🆕 Coleta variáveis nonlocal e global
+        for node in ast.walk(self.tree):
+            if isinstance(node, (ast.Global, ast.Nonlocal)):
+                for name in node.names:
+                    self.global_vars.add(name)
+
+    def _infer_type(self, node) -> str:
+        if isinstance(node, ast.Constant):
+            v = node.value
+            if isinstance(v, bool): return 'bool'
+            if isinstance(v, str): return 'str'
+            if isinstance(v, int): return 'int'
+            if isinstance(v, float): return 'float'
+        if isinstance(node, ast.List): return 'list'
+        if isinstance(node, ast.Dict): return 'dict'
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            if node.func.id in ('str', 'int', 'float', 'list', 'dict', 'bool'):
+                return node.func.id
+        return 'None'
+
+    def _generate_short_name(self, var_name: str, var_type: str, counter: dict) -> str:
+        prefix = self.TYPE_PREFIX.get(var_type, 'v')
+        idx = counter.get(prefix, 0)
+        counter[prefix] = idx + 1
+        return f"{prefix}{idx}"
+
+    def _own_scope(self, node):
+        """Percorre o corpo sem entrar em escopos aninhados (Correção B7)."""
+        stack = list(node.body)
+        while stack:
+            cur = stack.pop()
+            if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+                continue
+            yield cur
+            stack.extend(ast.iter_child_nodes(cur))
+
+    def visit_FunctionDef(self, node):
+        a = node.args
+        params = {x.arg for x in a.args + a.kwonlyargs + a.posonlyargs}
+        if a.vararg: params.add(a.vararg.arg)
+        if a.kwarg: params.add(a.kwarg.arg)
+
+        counter, seen = {}, {}
+        for child in self._own_scope(node):
+            if not isinstance(child, ast.Assign):
+                continue
+            for target in child.targets:
+                if not isinstance(target, ast.Name):
+                    continue
+                name = target.id
+                if (name in self.preserved or name in params or 
+                    name in self.global_vars or name in seen):
+                    continue
+                
+                vtype = self._infer_type(child.value)
+                short = self._generate_short_name(name, vtype, counter)
+                seen[name] = short
+                
+                self.candidates.append({
+                    'file': self.filename, 'function': node.name,
+                    'line': child.lineno, 'original': name,
+                    'suggested': short, 'type': vtype,
+                })
+        self.generic_visit(node)
+
+    visit_AsyncFunctionDef = visit_FunctionDef
+
+    def get_report(self) -> dict:
+        return {
+            'file': self.filename,
+            'candidates': self.candidates,
+            'total': len(self.candidates),
+        }
+
+# 🆕 Função de Minificação de Chaves (D9 — 9.c)
+def minify_dict_keys(obj, key_map: dict, active: bool = True):
+    """Minifica chaves de dicionário recursivamente se ativo."""
+    if not active: return obj
+    if isinstance(obj, dict):
+        return {key_map.get(k, k): minify_dict_keys(v, key_map, active) for k, v in obj.items()}
+    elif isinstance(obj, list):
+        return [minify_dict_keys(item, key_map, active) for item in obj]
+    return obj
+
+def apply_variable_renaming(source_code: str, mapping: dict) -> str:
+    """
+    Aplica renomeação via Regex com proteção de strings e atributos.
+    Preserva 100% da formatação minificada (ao contrário do ast.unparse).
+    """
+    if not mapping:
+        return source_code
+    
+    protected = []
+    
+    # 1. Proteger strings (f-strings, r-strings, triplas, simples, duplas)
+    def save_string(m):
+        protected.append(m.group(0))
+        return f"__STR_{len(protected)-1}__"
+    
+    str_pattern = re.compile(
+        r'(?i)(?:[frb]?"""[\s\S]*?"""|[frb]?\'\'\'[\s\S]*?\'\'\'|'
+        r'[frb]?"(?:\\.|[^"\\])*"|[frb]?\'(?:\\.|[^\'\\])*\')'
+    )
+    code = str_pattern.sub(save_string, source_code)
+    
+    # 2. Proteger atributos de objeto (ex: .path, .append, .get)
+    def save_attr(m):
+        protected.append(m.group(0))
+        return f"__ATTR_{len(protected)-1}__"
+    
+    attr_pattern = re.compile(r'\.([a-zA-Z_]\w*)')
+    code = attr_pattern.sub(save_attr, code)
+    
+    # 3. Aplicar renomeação (ordenado por tamanho decrescente para evitar substituições parciais)
+    sorted_items = sorted(mapping.items(), key=lambda x: len(x[0]), reverse=True)
+    for original, suggested in sorted_items:
+        # \b garante word boundary (não renomeia "data" dentro de "user_data")
+        pattern = r'\b' + re.escape(original) + r'\b'
+        code = re.sub(pattern, suggested, code)
+    
+    # 4. Restaurar protegidos (ordem reversa para não conflitar índices)
+    for i in range(len(protected) - 1, -1, -1):
+        p = protected[i]
+        code = code.replace(f"__STR_{i}__", p).replace(f"__ATTR_{i}__", p)
+    
+    return code
 
 class ChiefInsightVisitor(ast.NodeVisitor):
     def __init__(self, no_docstrings: bool = False):
@@ -845,3 +1092,60 @@ class TXTSemanticAnalyzer:
             "complexity": 1,
             "txt_stats": {"lines": self.lines, "words": self.words}
         }
+
+if __name__ == "__main__":
+    # ==========================================
+    # AUTO-TESTE / VERIFICAÇÃO DIRETA
+    # ==========================================
+    print("[TESTE] Iniciando verificação de intelligence_utils...")
+    
+    # Teste 1: apply_variable_renaming
+    print("\n[TESTE 1] apply_variable_renaming - renomeação básica")
+    test_code = """
+def foo():
+    user_data = "test"
+    config_dict = {"key": "value"}
+    return user_data, config_dict
+"""
+    mapping = {"user_data": "s0", "config_dict": "d0"}
+    result = apply_variable_renaming(test_code, mapping)
+    assert "s0" in result, "user_data não foi renomeado para s0"
+    assert "d0" in result, "config_dict não foi renomeado para d0"
+    assert "user_data" not in result, "user_data ainda existe"
+    assert "config_dict" not in result, "config_dict ainda existe"
+    print("[OK] Teste 1 passou")
+    
+    # Teste 2: Evitar substituição parcial e múltiplas ocorrências
+    print("\n[TESTE 2] apply_variable_renaming - múltiplas ocorrências")
+    test_code2 = """
+def test():
+    data = 1
+    user_data = 2
+    return data, user_data
+"""
+    mapping2 = {"data": "v0", "user_data": "s0"}
+    result2 = apply_variable_renaming(test_code2, mapping2)
+    # data e user_data aparecem 2 vezes cada (atribuição e return)
+    assert result2.count("v0") == 2, f"v0 deveria aparecer 2 vezes, apareceu {result2.count('v0')}"
+    assert result2.count("s0") == 2, f"s0 deveria aparecer 2 vezes, apareceu {result2.count('s0')}"
+    assert "data" not in result2, "data ainda existe"
+    assert "user_data" not in result2, "user_data ainda existe"
+    print("[OK] Teste 2 passou")
+    
+    # Teste 3: VariableOptimizer
+    print("\n[TESTE 3] VariableOptimizer - sonda de candidatos")
+    test_code3 = """
+def test_func():
+    my_var = 10
+    another_var = "hello"
+    return my_var, another_var
+"""
+    optimizer = VariableOptimizer(test_code3, "test.py")
+    report = optimizer.get_report()
+    assert report['total'] == 2, f"Esperado 2 candidatos, got {report['total']}"
+    names = [c['original'] for c in report['candidates']]
+    assert "my_var" in names, "my_var não foi detectado"
+    assert "another_var" in names, "another_var não foi detectado"
+    print("[OK] Teste 3 passou")
+    
+    print("\n[✔] Todos os testes de intelligence_utils passaram!")

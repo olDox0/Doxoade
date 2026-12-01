@@ -20,6 +20,9 @@
 #
 # essential_files = ["meu_arquivo_critico.xyz"]
 #
+
+optval_preserve = ["minha_var_especial", "outro_nome"]
+
 ignore = [
     # === PASTAS ===
     "*./experiments/",
