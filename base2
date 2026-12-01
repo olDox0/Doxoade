@@ -1,0 +1,994 @@
+{
+  "nexus_intelligence_report": {
+    "version": "2026.Chief.v2",
+    "generated_at": "2026-11-29T21:58:25.385966+00:00",
+    "target_project": "doxoade",
+    "token_optimization": "DISABLED",
+    "focus_applied": "NONE",
+    "no_docstrings": false
+  },
+  "god_glossary": {
+    "Zeus": "⚡ Kernel / Orquestrador / Root. Controla permissões e roteamento (CLI, __main__).",
+    "Hera": "🦚 Consistência / Contratos / Estado. Mantém a integridade de dados inter-sistemas.",
+    "Poseidon": "🌊 Streams / I/O / Caos controlável. Lida com I/O de arquivos e redes.",
+    "Hades": "💀 Persistência / Arquivamento. Armazena histórico e logs profundos (banco de dados, cache).",
+    "Atena": "🦉 Estratégia / Arquitetura. Define design patterns e lógica de análise profunda.",
+    "Ares": "⚔️ Força Bruta / Hack. Ofensiva, scripts rígidos e de execução agressiva (segurança, check).",
+    "Apolo": "☀️ Ordem / Código Limpo. Responsável por UI/UX clara no terminal (display, telemetry).",
+    "Ártemis": "🏹 Ferramentas Autônomas. Espírito original do Doxoade, independência e precisão.",
+    "Hefesto": "🔨 Construção / Engenharia. Build systems, compilação C/Cython (Vulcan).",
+    "Hermes": "🪽 Comunicação. APIs, bridges inter-sistemas (integração, middlewares).",
+    "Dionísio": "🍷 Caos Criativo. Prototipagem, laboratórios de experimentação, documentação.",
+    "Rá": "☀️ Loop Principal. Fonte de energia, clock do sistema.",
+    "Osíris": "🌱 Persistência e Renascimento. Snapshots e recovery.",
+    "Ísis": "✨ Integração. Magia de juntar partes quebradas (Middlewares).",
+    "Hórus": "🦅 Observabilidade. O olho que tudo vê (Telemetria, Chronos).",
+    "Ma'at": "⚖️ Ordem e Invariantes. O que nunca pode quebrar (Asserções, auditoria).",
+    "Anúbis": "🐺 Validação e Auditoria. O juiz que decide o que passa ou morre (check, security).",
+    "Thoth": "📖 Linguagem e Lógica. AST Parsers, Inteligência Simbólica.",
+    "Set": "🏜️ Entropia. Falhas esperadas, inputs maliciosos. O sistema maduro espera por Set.",
+    "Vulcan": "🔥 Metalurgia Nativa. Compilação C/Cython de alta performance."
+  },
+  "economic_summary": {
+    "total_files_scanned": 12,
+    "total_files_in_report": 12,
+    "god_distribution_in_report": {
+      "Anúbis": 5,
+      "Dionísio": 2,
+      "Zeus": 2,
+      "Poseidon": 2,
+      "Hades": 1
+    },
+    "average_complexity_in_report": 39.166666666666664,
+    "total_debt_tags_in_report": 0,
+    "total_mpot_violations_in_report": 13
+  },
+  "codebase_map": [
+    {
+      "path": "doxoade/commands/intelligence_systems/blitz_updates.md",
+      "size": 21636,
+      "god_assignment": "Anúbis",
+      "status": "corrupt",
+      "complexity": 0,
+      "truncation_reason": "Unmatched ']'",
+      "mpot_4_violations": 0,
+      "debt_tags": []
+    },
+    {
+      "path": "doxoade/commands/intelligence_systems/graph_builder.py",
+      "size": 9834,
+      "god_assignment": "Dionísio",
+      "status": "stable",
+      "classes": [],
+      "functions": [
+        {
+          "name": "get_module_path",
+          "docstring": "Converte caminho físico (abs ou rel) em caminho de módulo Python."
+        },
+        {
+          "name": "extract_imports",
+          "docstring": "Extrai imports via AST. Retorna set de strings de módulo."
+        },
+        {
+          "name": "build_project_graph",
+          "docstring": "Constrói o mapa de módulos e dependências AST do projeto."
+        },
+        {
+          "name": "build_text_index",
+          "docstring": "Cria um índice reverso de texto para achar dependências 'ocultas'"
+        },
+        {
+          "name": "resolve_import",
+          "docstring": "Tenta resolver uma string de import para um arquivo físico (rel)."
+        },
+        {
+          "name": "get_graph_neighbors",
+          "docstring": "Executa BFS para achar arquivos adjacentes até a profundidade desejada."
+        }
+      ],
+      "complexity": 49,
+      "mpot_4_violations": 1,
+      "debt_tags": []
+    },
+    {
+      "path": "doxoade/commands/intelligence_systems/intelligence.py",
+      "size": 49019,
+      "god_assignment": "Zeus",
+      "status": "stable",
+      "classes": [
+        "IntelligenceGroup"
+      ],
+      "functions": [
+        {
+          "name": "_md_fence",
+          "docstring": "Fence maior que qualquer run de crases do source (evita quebra em .md)."
+        },
+        {
+          "name": "_md_path",
+          "docstring": ""
+        },
+        {
+          "name": "intelligence",
+          "docstring": "Módulo de Inteligência Topológica (v95.6 - Qwen Ready)."
+        },
+        {
+          "name": "_run_dossier_scan",
+          "docstring": ""
+        },
+        {
+          "name": "_save_report",
+          "docstring": ""
+        },
+        {
+          "name": "_calculate_distribution",
+          "docstring": ""
+        },
+        {
+          "name": "_save_md_report",
+          "docstring": ""
+        },
+        {
+          "name": "_save_llm_report",
+          "docstring": "Traduz o JSON arquitetural para um formato XML bem indentado e legível (PASC 11.0)."
+        },
+        {
+          "name": "_run_analyze_coverage",
+          "docstring": "Auditoria de Cobertura: Blacklist, Extensões e Integridade de Parsing (Nexus Scan)."
+        },
+        {
+          "name": "_strip_ansi",
+          "docstring": ""
+        },
+        {
+          "name": "_clean_type",
+          "docstring": ""
+        },
+        {
+          "name": "_extract_examples",
+          "docstring": ""
+        },
+        {
+          "name": "_cmd_to_xml",
+          "docstring": "Converte um comando Click diretamente em XML compacto (sem dict intermediário)."
+        },
+        {
+          "name": "generate_manifest",
+          "docstring": "Gera o manifesto XML compacto e salva automaticamente com blindagem de I/O."
+        },
+        {
+          "name": "parse_args",
+          "docstring": ""
+        },
+        {
+          "name": "_is_self_output",
+          "docstring": ""
+        }
+      ],
+      "complexity": 154,
+      "mpot_4_violations": 5,
+      "debt_tags": []
+    },
+    {
+      "path": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+      "size": 15608,
+      "god_assignment": "Zeus",
+      "status": "stable",
+      "classes": [],
+      "functions": [
+        {
+          "name": "_parse_dossier_md",
+          "docstring": "Parser de dossiê Markdown (formato v97+)."
+        },
+        {
+          "name": "_parse_dossier",
+          "docstring": ""
+        },
+        {
+          "name": "_classify_diff",
+          "docstring": "v1.1 — Classifica as diferenças de um diff unified."
+        },
+        {
+          "name": "_diff_literal",
+          "docstring": "Unified diff entre CDATA cru do XML e conteúdo do arquivo em disco."
+        },
+        {
+          "name": "_render_report",
+          "docstring": ""
+        },
+        {
+          "name": "audit",
+          "docstring": "Compara o CDATA do dossiê XML com o arquivo original no disco."
+        },
+        {
+          "name": "_emit_exit_code",
+          "docstring": "v1.1 — Exit 1 se:"
+        },
+        {
+          "name": "_norm_lines",
+          "docstring": ""
+        }
+      ],
+      "complexity": 60,
+      "mpot_4_violations": 2,
+      "debt_tags": []
+    },
+    {
+      "path": "doxoade/commands/intelligence_systems/intelligence_css.py",
+      "size": 1452,
+      "god_assignment": "Anúbis",
+      "status": "stable",
+      "classes": [
+        "CSSSemanticAnalyzer"
+      ],
+      "functions": [
+        {
+          "name": "__init__",
+          "docstring": ""
+        },
+        {
+          "name": "_parse",
+          "docstring": ""
+        },
+        {
+          "name": "get_summary",
+          "docstring": ""
+        }
+      ],
+      "complexity": 0,
+      "mpot_4_violations": 0,
+      "debt_tags": []
+    },
+    {
+      "path": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+      "size": 12400,
+      "god_assignment": "Dionísio",
+      "status": "stable",
+      "classes": [],
+      "functions": [
+        {
+          "name": "analyze_file_chief",
+          "docstring": "Motor de Scan Nexus v100.1 com suporte a exclusão de docstrings (-nd)."
+        },
+        {
+          "name": "_get_safe_backups",
+          "docstring": "Localiza os backups mais recentes dentro da zona de segurança (Janela Ma'at)."
+        },
+        {
+          "name": "_perform_triple_diff",
+          "docstring": "Compara o código atual com até 3 backups (Protocolo Osíris)."
+        },
+        {
+          "name": "_analyze_layer",
+          "docstring": "Analisa uma única camada de backup contra o código atual."
+        }
+      ],
+      "complexity": 35,
+      "mpot_4_violations": 1,
+      "debt_tags": []
+    },
+    {
+      "path": "doxoade/commands/intelligence_systems/intelligence_js.py",
+      "size": 2261,
+      "god_assignment": "Anúbis",
+      "status": "stable",
+      "classes": [
+        "JSSemanticAnalyzer"
+      ],
+      "functions": [
+        {
+          "name": "__init__",
+          "docstring": ""
+        },
+        {
+          "name": "_parse",
+          "docstring": ""
+        },
+        {
+          "name": "get_summary",
+          "docstring": ""
+        }
+      ],
+      "complexity": 0,
+      "mpot_4_violations": 0,
+      "debt_tags": []
+    },
+    {
+      "path": "doxoade/commands/intelligence_systems/intelligence_lua.py",
+      "size": 2968,
+      "god_assignment": "Anúbis",
+      "status": "stable",
+      "classes": [
+        "LuaSemanticAnalyzer"
+      ],
+      "functions": [
+        {
+          "name": "__init__",
+          "docstring": ""
+        },
+        {
+          "name": "_parse",
+          "docstring": ""
+        },
+        {
+          "name": "get_summary",
+          "docstring": ""
+        }
+      ],
+      "complexity": 1,
+      "mpot_4_violations": 0,
+      "debt_tags": []
+    },
+    {
+      "path": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+      "size": 3213,
+      "god_assignment": "Poseidon",
+      "status": "stable",
+      "classes": [],
+      "functions": [
+        {
+          "name": "_clean_lua",
+          "docstring": ""
+        },
+        {
+          "name": "_has_unclosed_long_bracket",
+          "docstring": "Detecta [[ ou [==[ sem fechamento correspondente (truncamento clássico)."
+        },
+        {
+          "name": "analyze_lua_integrity",
+          "docstring": "Retorna dict compatível com TruncationChecker:"
+        }
+      ],
+      "complexity": 10,
+      "mpot_4_violations": 0,
+      "debt_tags": []
+    },
+    {
+      "path": "doxoade/commands/intelligence_systems/intelligence_truncation.py",
+      "size": 3628,
+      "god_assignment": "Poseidon",
+      "status": "stable",
+      "classes": [
+        "TruncationChecker"
+      ],
+      "functions": [
+        {
+          "name": "verify_dossier_integrity",
+          "docstring": "Verifica se o XML/JSON gerado não foi truncado no disco."
+        },
+        {
+          "name": "check_python",
+          "docstring": ""
+        },
+        {
+          "name": "check_lua",
+          "docstring": ""
+        },
+        {
+          "name": "check_c_cpp",
+          "docstring": ""
+        },
+        {
+          "name": "analyze",
+          "docstring": ""
+        }
+      ],
+      "complexity": 15,
+      "mpot_4_violations": 0,
+      "debt_tags": []
+    },
+    {
+      "path": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+      "size": 45350,
+      "god_assignment": "Hades",
+      "status": "stable",
+      "classes": [
+        "VariableOptimizer",
+        "ChiefInsightVisitor",
+        "SemanticAnalyzer",
+        "NexusThothMapper",
+        "CSemanticAnalyzer",
+        "_HTMLStatsParser",
+        "HTMLSemanticAnalyzer",
+        "TOMLSemanticAnalyzer",
+        "MDSemanticAnalyzer",
+        "AssemblySemanticAnalyzer",
+        "JSONSemanticAnalyzer",
+        "TXTSemanticAnalyzer"
+      ],
+      "functions": [
+        {
+          "name": "compact_python_imports",
+          "docstring": "Concatena declarações consecutivas de 'import' com a mesma indentação em uma linha única."
+        },
+        {
+          "name": "inline_single_statement_blocks",
+          "docstring": "Concatena blocos de instrução única diretamente após ':' na mesma linha."
+        },
+        {
+          "name": "strip_py_docstrings",
+          "docstring": "Remove cirurgicamente docstrings de módulos, classes e funções."
+        },
+        {
+          "name": "minify_code",
+          "docstring": "Pipeline de Minificação PASC-11 (Token Saver)."
+        },
+        {
+          "name": "get_ignore_spec",
+          "docstring": "Carrega especificações de ignorar do intelligence.toml ou defaults. "
+        },
+        {
+          "name": "minify_dict_keys",
+          "docstring": "Minifica chaves de dicionário recursivamente se ativo."
+        },
+        {
+          "name": "apply_variable_renaming",
+          "docstring": "Aplica o mapeamento de renomeação no source code."
+        },
+        {
+          "name": "analyze_document",
+          "docstring": "Extrai dados ricos de documentação (PASC 3.2 / 8.3)."
+        },
+        {
+          "name": "find_debt_tags",
+          "docstring": ""
+        },
+        {
+          "name": "_print_forensic",
+          "docstring": ""
+        },
+        {
+          "name": "get_god_glossary",
+          "docstring": "Retorna o glossário de arquétipos de engenharia (God Assignment)."
+        },
+        {
+          "name": "get_indent",
+          "docstring": ""
+        },
+        {
+          "name": "has_balanced_delimiters",
+          "docstring": ""
+        },
+        {
+          "name": "__init__",
+          "docstring": ""
+        },
+        {
+          "name": "_collect_globals",
+          "docstring": "Coleta nomes de módulo (imports, defs, classes, assigns) como contrato."
+        },
+        {
+          "name": "_infer_type",
+          "docstring": ""
+        },
+        {
+          "name": "_generate_short_name",
+          "docstring": ""
+        },
+        {
+          "name": "_own_scope",
+          "docstring": "Percorre o corpo sem entrar em escopos aninhados (Correção B7)."
+        },
+        {
+          "name": "visit_FunctionDef",
+          "docstring": ""
+        },
+        {
+          "name": "get_report",
+          "docstring": ""
+        },
+        {
+          "name": "__init__",
+          "docstring": ""
+        },
+        {
+          "name": "_detect_io_calls",
+          "docstring": "Rastreia chamadas de IO dentro da função (PASC 8.2)."
+        },
+        {
+          "name": "_analyze_func",
+          "docstring": ""
+        },
+        {
+          "name": "visit_FunctionDef",
+          "docstring": ""
+        },
+        {
+          "name": "visit_AsyncFunctionDef",
+          "docstring": ""
+        },
+        {
+          "name": "visit_ClassDef",
+          "docstring": ""
+        },
+        {
+          "name": "visit_Import",
+          "docstring": ""
+        },
+        {
+          "name": "visit_ImportFrom",
+          "docstring": ""
+        },
+        {
+          "name": "_sort_import",
+          "docstring": "Separa stdlib de externos (PASC 6.1)."
+        },
+        {
+          "name": "__init__",
+          "docstring": ""
+        },
+        {
+          "name": "get_map",
+          "docstring": ""
+        },
+        {
+          "name": "_infer_role",
+          "docstring": ""
+        },
+        {
+          "name": "get_summary",
+          "docstring": "Retorna um mapa simplificado da 'alma' do arquivo."
+        },
+        {
+          "name": "get_docstrings",
+          "docstring": ""
+        },
+        {
+          "name": "identify",
+          "docstring": ""
+        },
+        {
+          "name": "__init__",
+          "docstring": ""
+        },
+        {
+          "name": "_parse",
+          "docstring": ""
+        },
+        {
+          "name": "get_summary",
+          "docstring": "Retorna um mapa simplificado da 'alma' do arquivo C/C++."
+        },
+        {
+          "name": "get_docstrings",
+          "docstring": "Extração simplificada de blocos de comentários."
+        },
+        {
+          "name": "__init__",
+          "docstring": ""
+        },
+        {
+          "name": "handle_starttag",
+          "docstring": ""
+        },
+        {
+          "name": "__init__",
+          "docstring": ""
+        },
+        {
+          "name": "_parse",
+          "docstring": ""
+        },
+        {
+          "name": "get_summary",
+          "docstring": ""
+        },
+        {
+          "name": "__init__",
+          "docstring": ""
+        },
+        {
+          "name": "_parse",
+          "docstring": ""
+        },
+        {
+          "name": "get_summary",
+          "docstring": ""
+        },
+        {
+          "name": "__init__",
+          "docstring": ""
+        },
+        {
+          "name": "_parse",
+          "docstring": ""
+        },
+        {
+          "name": "get_summary",
+          "docstring": ""
+        },
+        {
+          "name": "__init__",
+          "docstring": ""
+        },
+        {
+          "name": "_parse",
+          "docstring": ""
+        },
+        {
+          "name": "get_summary",
+          "docstring": ""
+        },
+        {
+          "name": "__init__",
+          "docstring": ""
+        },
+        {
+          "name": "_parse",
+          "docstring": ""
+        },
+        {
+          "name": "get_summary",
+          "docstring": ""
+        },
+        {
+          "name": "__init__",
+          "docstring": ""
+        },
+        {
+          "name": "_parse",
+          "docstring": ""
+        },
+        {
+          "name": "get_summary",
+          "docstring": ""
+        }
+      ],
+      "complexity": 125,
+      "mpot_4_violations": 3,
+      "debt_tags": []
+    },
+    {
+      "path": "doxoade/commands/intelligence_systems/recovery_engine.py",
+      "size": 4894,
+      "god_assignment": "Anúbis",
+      "status": "stable",
+      "classes": [],
+      "functions": [
+        {
+          "name": "run_recovery_mission",
+          "docstring": "Resgate Lazarus v3.0: Varredura Total e Aproximação Máxima."
+        }
+      ],
+      "complexity": 21,
+      "mpot_4_violations": 1,
+      "debt_tags": []
+    }
+  ],
+  "optval_mapping": {
+    "BLOCK_KEYWORDS": "v14",
+    "COMPOUND_START": "v13",
+    "_OUTPUT_PATTERNS": "v13",
+    "_content": "v1",
+    "_minified": "v7",
+    "_raw": "v8",
+    "_sonda_contrato": "v1",
+    "_src": "v4",
+    "a": "v4",
+    "abs_path": "v2",
+    "after_idx": "v2",
+    "ai_output": "v1",
+    "all_files": "v4",
+    "all_files_raw": "lst2",
+    "all_imports": "v14",
+    "arrow_matches": "v3",
+    "attr": "v0",
+    "attrs": "d0",
+    "b_code": "v3",
+    "b_funcs": "v1",
+    "b_tree": "v2",
+    "backups": "v13",
+    "base": "v12",
+    "before": "v12",
+    "blocks": "v0",
+    "body": "v1",
+    "braces": "v2",
+    "brackets": "v3",
+    "branches": "v0",
+    "c_minif": "v2",
+    "c_real": "v3",
+    "candidates": "lst1",
+    "classes": "v12",
+    "classification": "v1",
+    "clean": "v1",
+    "clean_content": "v0",
+    "clean_name": "v2",
+    "close_levels": "v0",
+    "closed": "v1",
+    "closes": "v2",
+    "cmd": "v5",
+    "cmd_count": "v1",
+    "code": "n0",
+    "collected_from_items": "lst0",
+    "collected_imports": "lst1",
+    "comments": "n1",
+    "comp": "v12",
+    "compared": "n1",
+    "complexity": "v7",
+    "config": "v3",
+    "console": "v23",
+    "content": "v1",
+    "cur": "v0",
+    "curr": "v11",
+    "curr_funcs": "v1",
+    "curr_mod": "v6",
+    "curr_tree": "v2",
+    "current_level": "v3",
+    "d": "s0",
+    "data": "d0",
+    "debt": "v9",
+    "debt_tags": "v8",
+    "desc": "v5",
+    "desc_elem": "v6",
+    "desc_escaped": "v17",
+    "dest": "v1",
+    "diff_lines": "lst0",
+    "diff_report": "lst0",
+    "disk_lines": "v3",
+    "disk_src": "v1",
+    "dist": "d0",
+    "diverged": "n0",
+    "divergences": "v5",
+    "do_count": "v6",
+    "doc": "v8",
+    "doc_div": "v1",
+    "doc_escaped": "v7",
+    "doc_preview": "v0",
+    "docs": "d0",
+    "dom_methods": "s0",
+    "dossier": "v6",
+    "dossier_files": "lst1",
+    "double_quotes": "v0",
+    "eco": "v16",
+    "economic_summary": "d1",
+    "edges": "v9",
+    "edges_abs": "d0",
+    "elem": "v6",
+    "elseif_count": "v7",
+    "end": "v2",
+    "end_count": "v4",
+    "end_pos": "v3",
+    "ends": "v0",
+    "ex_elem": "v3",
+    "examples": "v4",
+    "excluded": "v10",
+    "ext": "v22",
+    "ext_table": "v3",
+    "extra_patterns": "lst3",
+    "f_abs": "v1",
+    "f_abs_l": "v0",
+    "f_lower": "v7",
+    "f_name": "v1",
+    "f_path": "v2",
+    "f_rel": "v3",
+    "fail_table": "v0",
+    "failures": "lst2",
+    "fence": "v4",
+    "fence_match": "v1",
+    "fence_pattern": "v7",
+    "file_deps": "d1",
+    "file_dt": "v3",
+    "file_path": "v6",
+    "file_to_module": "d2",
+    "files": "lst1",
+    "final_name": "v0",
+    "first": "v5",
+    "first_items": "v5",
+    "first_pos": "v3",
+    "fixed": "v4",
+    "flow_control": "v2",
+    "func_count": "v9",
+    "func_matches": "v4",
+    "func_pattern": "s0",
+    "func_patterns": "lst1",
+    "funcs": "v10",
+    "funcs_str": "lst0",
+    "g": "v0",
+    "glossary": "v15",
+    "god": "v13",
+    "god_assignment": "v10",
+    "graph_n": "v7",
+    "has_docs": "v10",
+    "header": "lst0",
+    "header_pattern": "v8",
+    "headers": "lst0",
+    "help_text": "v1",
+    "idx": "v0",
+    "ignore_spec": "v21",
+    "ignored_files": "lst1",
+    "imports": "v2",
+    "imports_esm": "v1",
+    "include_file": "b0",
+    "indent": "v8",
+    "indent_curr": "v5",
+    "indent_nxt": "v4",
+    "index": "v7",
+    "initial_files_rel": "v16",
+    "inlined": "v0",
+    "intel_path": "v6",
+    "intel_patterns": "v2",
+    "io_found": "v0",
+    "is_asm": "v20",
+    "is_block_header": "v9",
+    "is_css": "v24",
+    "is_html": "v25",
+    "is_js": "v23",
+    "is_json": "v19",
+    "is_lua": "v17",
+    "is_md": "v21",
+    "is_python": "v26",
+    "is_simple_stmt": "v3",
+    "is_single_body": "v1",
+    "is_str": "b0",
+    "is_toml": "v22",
+    "is_txt": "v18",
+    "joined_from": "v0",
+    "joined_items": "v9",
+    "k_abs": "v2",
+    "lang": "v5",
+    "last_line": "v0",
+    "latest_matches": "d0",
+    "layer": "v0",
+    "line": "v11",
+    "line_count": "v0",
+    "line_n": "v0",
+    "lines": "lst1",
+    "logic_branches": "v0",
+    "longest": "v0",
+    "m": "v0",
+    "mapping": "v17",
+    "match": "v7",
+    "md_output": "v3",
+    "meta": "v18",
+    "methods": "v0",
+    "mod_name": "v6",
+    "mod_path": "v2",
+    "mod_variants": "v5",
+    "module_dependents": "d0",
+    "module_name": "v1",
+    "module_to_file": "d3",
+    "mpot": "v8",
+    "mpot_violations": "v9",
+    "msg": "v0",
+    "mtime": "v0",
+    "n": "v12",
+    "name": "v9",
+    "names": "lst0",
+    "nav": "v5",
+    "needs_pass": "v1",
+    "neighbors_map": "d1",
+    "new_files_abs": "v0",
+    "new_files_rel": "v1",
+    "new_lines": "lst2",
+    "new_size": "v0",
+    "next_idx": "v8",
+    "next_indent": "v2",
+    "next_level": "v8",
+    "next_line": "v4",
+    "next_match": "v1",
+    "next_stripped": "v3",
+    "note": "v0",
+    "npp_custom": "s0",
+    "npp_dir": "v2",
+    "nxt": "v7",
+    "old_size": "v1",
+    "open_levels": "v1",
+    "opened": "v2",
+    "openers": "v1",
+    "opens": "v3",
+    "optval_mapping": "d0",
+    "optval_output": "v0",
+    "optval_report": "lst0",
+    "orig_name": "v4",
+    "original_interspersed": "v1",
+    "original_params": "v2",
+    "other_div": "v0",
+    "out_path": "v2",
+    "output_abs": "v15",
+    "output_stem": "v14",
+    "p": "v0",
+    "p_abs": "v19",
+    "params": "v3",
+    "parens": "v4",
+    "parts": "v10",
+    "path": "v14",
+    "pattern": "s0",
+    "patterns": "lst0",
+    "payload": "v0",
+    "pkg_key": "v0",
+    "potentials": "lst0",
+    "prefix": "v1",
+    "project_files": "v11",
+    "project_path": "v12",
+    "project_root_path": "v4",
+    "py_div": "v4",
+    "pyproject_path": "v1",
+    "pyproject_patterns": "v0",
+    "raw": "v9",
+    "re_timestamp": "v8",
+    "rel": "v0",
+    "rel_path": "v3",
+    "renamed_src": "v1",
+    "rep": "v3",
+    "repeat_count": "v5",
+    "report": "d0",
+    "report_files": "v6",
+    "report_type": "v11",
+    "requires": "v1",
+    "requires_cjs": "v0",
+    "res": "v9",
+    "reserved": "v1",
+    "result": "v0",
+    "root": "v24",
+    "root_mod": "v0",
+    "safe_god": "v18",
+    "safe_src": "v1",
+    "scan_paths": "v0",
+    "scanned": "v17",
+    "search_locations": "lst0",
+    "search_terms": "v4",
+    "section": "v2",
+    "sem": "v16",
+    "sem_asm": "v6",
+    "sem_c": "v3",
+    "sem_css": "v10",
+    "sem_html": "v11",
+    "sem_js": "v9",
+    "sem_json": "v5",
+    "sem_lua": "v12",
+    "sem_md": "v7",
+    "sem_toml": "v8",
+    "sem_txt": "v4",
+    "short": "v0",
+    "single_quotes": "v1",
+    "sorted_exts": "v2",
+    "sorted_items": "v2",
+    "source_raw": "v0",
+    "spans_to_remove": "lst0",
+    "src": "v2",
+    "src_clean": "v2",
+    "src_elem": "v1",
+    "stack": "lst0",
+    "start": "v3",
+    "start_pos": "v4",
+    "stats": "d1",
+    "status": "v11",
+    "stripped": "v10",
+    "stripped_curr": "v10",
+    "stripped_nxt": "v6",
+    "sub_cmd": "v0",
+    "summarized_report_files": "lst0",
+    "t": "s0",
+    "table": "v4",
+    "target": "v7",
+    "target_abs": "v5",
+    "target_limit": "v9",
+    "target_rel": "v4",
+    "target_terms": "v14",
+    "temp_body": "v2",
+    "text_index": "v11",
+    "then_count": "v8",
+    "toml_preserves": "v5",
+    "top_tags": "d0",
+    "total_complexity": "v5",
+    "total_debt_tags": "v4",
+    "total_graph_edges": "v2",
+    "total_mpot_violations": "v3",
+    "total_processed": "v1",
+    "tree": "v0",
+    "trunc": "v2",
+    "trunc_check": "v27",
+    "unique_files": "v11",
+    "unsupported_exts": "d0",
+    "until_count": "v3",
+    "v": "v0",
+    "val": "v4",
+    "valid_exts": "v20",
+    "visited": "v10",
+    "visitor": "v15",
+    "vtype": "v1",
+    "whitespace": "n2",
+    "xml_bytes": "v4",
+    "xml_lines": "v4",
+    "xml_str": "v3"
+  }
+}

@@ -2,6 +2,7 @@
 # doxoade/commands/intelligence_systems/intelligence.py
 import os
 import re
+import sys
 import json
 import click
 import traceback
@@ -23,10 +24,33 @@ from doxoade.commands.intelligence_systems.intelligence_truncation import verify
 # PASC 10.1: Configuração para permitir flags APÓS os caminhos
 ANSI_ESCAPE = re.compile(r'\x1B(?:[@-Z\\-_]|\[[0-?]*[ -/]*[@-~])')
 CONTEXT_SETTINGS = dict(help_option_names=['-h', '--help'], allow_interspersed_args=True)
-# VALID_EXTS = (
-#     '.py', '.c', '.cpp', '.h', '.hpp', '.html', '.css', '.js', '.jsx', '.ts', '.tsx',
-#     '.pyd', '.so', '.toml', '.md', '.s', '.json', '.txt', '.lua' )
+VALID_EXTS = (
+    '.py', '.c', '.cpp', '.h', '.hpp',
+    '.html', '.css', '.js', '.jsx', '.ts', '.tsx',
+    '.pyd', '.so', '.toml', '.md', '.s', '.asm',
+    '.json', '.txt', '.lua',
+)
 
+MD_LANG = {
+    '.py': 'python', '.lua': 'lua', '.c': 'c', '.h': 'c',
+    '.cpp': 'cpp', '.hpp': 'cpp', '.js': 'javascript', '.jsx': 'jsx',
+    '.ts': 'typescript', '.tsx': 'tsx', '.html': 'html', '.css': 'css',
+    '.json': 'json', '.toml': 'toml', '.md': 'markdown',
+    '.s': 'asm', '.asm': 'asm', '.txt': 'text',
+}
+
+def _md_fence(src: str) -> str:
+    """Fence maior que qualquer run de crases do source (evita quebra em .md)."""
+    longest = max((len(m) for m in re.findall(r'`{3,}', src)), default=0)
+    return '`' * max(3, longest + 1)
+
+def _md_path(output_path: str) -> str:
+    p = Path(output_path)
+    if p.suffix.lower() in ('.json', '.xml'): return str(p.with_suffix('.md'))
+    if p.suffix.lower() == '.md': return str(p)
+    return str(p.with_name(p.name + '.md'))
+
+#print(_md_path("doxly"))  # Deve retornar "doxly.md"
 
 class IntelligenceGroup(click.Group):
     """Grupo Click que resolve o conflito entre `paths` catch-all e subcomandos."""
@@ -55,11 +79,16 @@ class IntelligenceGroup(click.Group):
 @click.option('--no-comments',    '-nc', is_flag=True, help="Remove comentários.")
 @click.option('--no-spaces',      '-ns', is_flag=True, help="Remove linhas em branco (Token Saver).")
 @click.option('--no-docstrings',  '-nd', is_flag=True, help="Exclui docstrings e blocos de comentários do relatório.")
+@click.option('--clean-noise',    '-cn', is_flag=True, help="Remove ruído visual (separadores, comentários vazios, linhas em branco excessivas).")
 @click.option('--compact-blocks', '-cb', is_flag=True, help="Concatena instruções de linha única após ':' (Token/Space Saver).")
 @click.option('--compact-imports','-ci', is_flag=True, help="Concatena declarações consecutivas de 'import' na mesma linha (Token Saver).")
+@click.option('--minify-keys',    '-mk', is_flag=True, help="Minifica chaves do JSON de saída (ex: 'file' -> 'f') para economia extrema de tokens.")
 @click.option('--level',          '-l',  default=None, type=int, help="Profundidade máxima de diretórios a inspecionar (ex: -l 1 apenas raiz, -l 2 raiz + 1 subnível).")  # 👈 NOVA FLAG
 @click.option('--concatenate',    '-c',  is_flag=True, help="Minifica o JSON.")
 @click.option('--ai-export',      '-ai', is_flag=True, help="Gera XML para LLMs.")
+@click.option('--md',             '-md', is_flag=True, help="Gera relatório em Markdown (.md) otimizado para LLMs, coexistindo com --ai-export.")
+@click.option('--opt-val',        '-ov', is_flag=True, help="Gera relatório de variáveis candidatas a renomear (sonda).")
+@click.option('--opt-val-apply',  '-ova', is_flag=True, help="Aplica renomeação de variáveis no source do dossiê (preserva arquivo real).")
 @click.option('--output',         '-o',  default='chief_dossier.json', help="Saída do dossiê.")
 @click.option('--focus',          '-f',  type=click.Choice(['vulcan', 'check', 'economic']))
 @click.option('--exclude',        '-x',  multiple=True, help="Pastas ou arquivos a ignorar.")
@@ -70,7 +99,12 @@ class IntelligenceGroup(click.Group):
 @click.option('--manifest',       '-m',  is_flag=True, help="🦉 [THOTH] Gera o manifesto JSON de comandos para IAs (Tool Use).")
 @click.argument('paths', nargs=-1, type=click.Path(exists=True), default=())
 @click.pass_context
-def intelligence(ctx, docs, source, no_comments, no_spaces, no_docstrings, level, compact_blocks, compact_imports, concatenate, ai_export, output, focus, exclude, ext_exclude, analyze, verbose, manifest, paths, graph):
+def intelligence(
+    ctx, docs, source, no_comments, no_spaces, no_docstrings, level, compact_blocks,
+    compact_imports, concatenate, ai_export, md, opt_val, opt_val_apply, minify_keys, clean_noise,
+    output, focus, exclude, ext_exclude, analyze, verbose, manifest, paths, graph
+):
+
     """Módulo de Inteligência Topológica (v95.6 - Qwen Ready)."""
     _sonda_contrato = ctx.params['graph']
     if analyze:
@@ -85,26 +119,31 @@ def intelligence(ctx, docs, source, no_comments, no_spaces, no_docstrings, level
         scan_paths = paths if paths else ('.',)
         try:
             _run_dossier_scan(
-                scan_paths, output, docs, source,
-                compact_imports, no_comments, no_spaces, no_docstrings, compact_blocks, concatenate, focus, ai_export, ctx, exclude, ext_exclude, graph, level,
+                scan_paths=scan_paths, output=output, include_docs=docs, include_source=source,
+                compact_imports=compact_imports, no_comments=no_comments, no_spaces=no_spaces,
+                no_docstrings=no_docstrings, compact_blocks=compact_blocks, concat=concatenate,
+                focus=focus, ai_export=ai_export, md_export=md, opt_val=opt_val, opt_val_apply=opt_val_apply,
+                minify_keys=minify_keys, clean_noise=clean_noise, ctx=ctx, cli_excludes=exclude,
+                ext_excludes=ext_exclude, graph_depth=graph, level=level,
             )
         except Exception:
-            error_data = traceback.format_exc()
-            activate_protocol(error_data)
-            ctx.exit(_emit_exit_code(report, strict=strict))
-#            ctx.exit(1)
+            activate_protocol(traceback.format_exc())
+            ctx.exit(1)
 
 intelligence.add_command(audit)
 
-def _run_dossier_scan(scan_paths, output, include_docs, include_source, compact_imports, no_comments, no_spaces,
-                      no_docstrings, compact_blocks, concat, focus, ai_export, ctx, cli_excludes,
-                      ext_excludes, graph_depth, level=None):
+def _run_dossier_scan(
+    scan_paths, output, include_docs, include_source, compact_imports,
+    no_comments, no_spaces, no_docstrings, compact_blocks, concat, focus,
+    ai_export, md_export, opt_val, opt_val_apply, minify_keys, clean_noise,
+    ctx, cli_excludes, ext_excludes, graph_depth, level=None
+):
     from doxoade.commands.intelligence_systems.intelligence_engine import analyze_file_chief
     from doxoade.commands.intelligence_systems.intelligence_utils import minify_code, get_ignore_spec 
     
     root = _find_project_root(os.getcwd())
     console = Console()
-    
+
     extra_patterns = list(cli_excludes)
     if ext_excludes:
         for ext in ext_excludes:
@@ -143,7 +182,8 @@ def _run_dossier_scan(scan_paths, output, include_docs, include_source, compact_
         unique_files = []
         for f in dict.fromkeys(all_files_raw):
             rel_path = os.path.relpath(f, root).replace('\\', '/')
-            if not ignore_spec.match_file(rel_path):
+            explicitly_requested = any(os.path.abspath(f) == os.path.abspath(p) for p in scan_paths if os.path.isfile(p))
+            if explicitly_requested or not ignore_spec.match_file(rel_path):
                 unique_files.append(f)
                 
         neighbors_map = {}
@@ -164,6 +204,26 @@ def _run_dossier_scan(scan_paths, output, include_docs, include_source, compact_
                     )
                 unique_files.extend(new_files)
                 unique_files = list(dict.fromkeys(unique_files))
+
+                # 🛡️ Filtro anti-auto-referência (ProDeNov §3.1.7)
+                output_abs = os.path.abspath(output)
+                output_stem = Path(output).stem.lower()
+                _OUTPUT_PATTERNS = (
+                   '_llm.xml', '_llm.md', 'chief_dossier',
+                   'doxoade_manifest', '.doxoade',
+                )
+                def _is_self_output(f_abs: str) -> bool:
+                   f_abs_l = f_abs.lower()
+                   if os.path.abspath(f_abs) == output_abs: return True
+                   if any(f_abs_l.endswith(p) for p in _OUTPUT_PATTERNS): return True
+                   if output_stem and Path(f_abs).stem.lower() == output_stem: return True
+                   return False
+
+                before = len(unique_files)
+                unique_files = [f for f in unique_files if not _is_self_output(f)]
+                excluded = before - len(unique_files)
+                if excluded:
+                   console.print(f"[dim]   🛡 {excluded} arquivo(s) de saída auto-excluído(s) do grafo[/dim]")
             except Exception as e:
                 console.print(f"[bold red]   ⚠ Grafo falhou: {e}[/bold red]")
                 neighbors_map = {}
@@ -191,7 +251,8 @@ def _run_dossier_scan(scan_paths, output, include_docs, include_source, compact_
                                 src, f, no_comments, no_spaces, 
                                 no_docstrings=no_docstrings, 
                                 compact_blocks=compact_blocks,
-                                compact_imports=compact_imports
+                                compact_imports=compact_imports,
+                                clean_noise=clean_noise 
                             )
                             # v6.3 — GUARD 2: se minify zerou, preserva original
                             if _minified and _minified.strip():
@@ -206,10 +267,109 @@ def _run_dossier_scan(scan_paths, output, include_docs, include_source, compact_
                 except Exception:
                     continue
 
-        _save_report(dossier_files, output, root, concat, focus, ai_export, console, graph_depth, include_source, no_docstrings)
+        # ── Sonda Opt-Val (v98 Cap 2) ────────────────────────────
+        optval_mapping = {}
+        if opt_val or opt_val_apply:
+            from doxoade.commands.intelligence_systems.intelligence_utils import VariableOptimizer
 
+            toml_preserves = []
+            intel_path = os.path.join(root, "intelligence.toml")
+            if os.path.exists(intel_path):
+                try:
+                    import toml
+                    toml_preserves = toml.load(intel_path).get("optval_preserve", [])
+                except Exception as e:
+                    console.print(f"[yellow]⚠ intelligence.toml inválido: {e}[/yellow]")
 
-def _save_report(files, output, root, concat, focus, ai_export, console, graph_depth=0, include_source=False, no_docstrings=False):
+            optval_report = []
+            for f in unique_files:
+                if not f.endswith('.py'):
+                    continue
+                try:
+                    with open(f, 'r', encoding='utf-8', errors='ignore') as fh:
+                        _src = fh.read()
+                    rep = VariableOptimizer(
+                        _src, os.path.relpath(f, root).replace('\\', '/'), toml_preserves
+                    ).get_report()
+                except Exception as e:
+                    console.print(f"[dim]   opt-val skip {os.path.basename(f)}: {e}[/dim]")
+                    continue
+                if rep['total']:
+                    optval_report.append(rep)
+                    for c in rep['candidates']:
+                        optval_mapping.setdefault(c['original'], c['suggested'])
+
+            if opt_val:
+                optval_output = (output[:-5] if output.endswith('.json') else output) + '.optval.json'
+                with open(optval_output, 'w', encoding='utf-8', newline='\n') as fh:
+                    json.dump(optval_report, fh, indent=2, ensure_ascii=False)
+                console.print(f"\n[bold cyan]🔍 Relatório Opt-Val: {optval_output}[/bold cyan]")
+                console.print(f"   📊 {sum(r['total'] for r in optval_report)} candidatos em {len(optval_report)} arquivo(s)")
+
+    # ── Aplicação da Renomeação no Dossiê (Cap 2 - Pipeline Corrigido) ────────────
+    if opt_val_apply and optval_mapping and include_source:
+        import py_compile
+        import tempfile
+        from doxoade.commands.intelligence_systems.intelligence_utils import apply_variable_renaming
+        
+        console.print(f"\n[bold yellow]⚡ Aplicando renomeação em {len(optval_mapping)} variáveis...[/bold yellow]")
+        renamed_count = 0
+        fallback_count = 0
+        
+        for dossier_file in dossier_files:
+            if not dossier_file.get('path', '').endswith('.py'):
+                continue
+            
+            # Pega o source JÁ MINIFICADO
+            src = dossier_file.get('source_minified')
+            if not src:
+                continue
+            
+            # Aplica a renomeação preservando a minificação
+            renamed_src = apply_variable_renaming(src, optval_mapping)
+            
+            # 🛡️ Validação com py_compile
+            try:
+                with tempfile.NamedTemporaryFile(mode='w', suffix='.py', delete=False, encoding='utf-8') as tmp:
+                    tmp.write(renamed_src)
+                    tmp_path = tmp.name
+                
+                py_compile.compile(tmp_path, doraise=True)
+                
+                # Se passou, usa o renomeado
+                dossier_file['source_minified'] = renamed_src
+                dossier_file['opt_val_applied'] = True
+                renamed_count += 1
+                
+            except py_compile.PyCompileError:
+                # Plano B: fallback para o source MINIFICADO (não o original!)
+                fallback_count += 1
+            finally:
+                try:
+                    os.unlink(tmp_path)
+                except Exception:
+                    pass
+                    
+        console.print(f"[bold green]✔ Renomeação aplicada: {renamed_count} arquivo(s)[/bold green]")
+        if fallback_count > 0:
+            console.print(f"[yellow]   ⚠ {fallback_count} arquivo(s) com fallback (minificação preservada)[/yellow]")
+            
+        if opt_val:
+            optval_output = (output[:-5] if output.endswith('.json') else output) + '.optval.json'
+            with open(optval_output, 'w', encoding='utf-8', newline='\n') as fh:
+                json.dump(optval_report, fh, indent=2, ensure_ascii=False)
+            console.print(f"\n[bold cyan]🔍 Relatório Opt-Val: {optval_output}[/bold cyan]")
+            console.print(f"   📊 {sum(r['total'] for r in optval_report)} candidatos em {len(optval_report)} arquivo(s)")
+
+    _save_report(
+        dossier_files, output, root, concat, focus, ai_export, md_export,
+        console, graph_depth, include_source, no_docstrings,
+        optval_mapping=optval_mapping, minify_keys=minify_keys,
+    )
+
+def _save_report(files, output, root, concat, focus, ai_export, md_export, console,
+                 graph_depth=0, include_source=False, no_docstrings=False,
+                 optval_mapping=None, minify_keys=False):
     from datetime import datetime, timezone
     
     report_files = []
@@ -303,14 +463,22 @@ def _save_report(files, output, root, concat, focus, ai_export, console, graph_d
         "codebase_map": report_files
     }
     
+    if optval_mapping:
+        report["optval_mapping"] = dict(sorted(optval_mapping.items()))
+    
     if ai_export:
-        ai_output = output.replace('.json', '') + "_llm.xml" if output.endswith('.json') else output + "_llm.xml"
+        ai_output = (output[:-5] if output.endswith('.json') else output) + "_llm.xml"
         _save_llm_report(report, ai_output, console, include_source=include_source, no_docstrings=no_docstrings)
-    else:
-        with open(output, 'w', encoding='utf-8') as f:
-            json.dump(report, f, indent=None if concat else 2, ensure_ascii=False)
+    
+    if md_export:
+        _save_md_report(report, output, console, include_source=include_source, no_docstrings=no_docstrings)
+    
+    if not ai_export and not md_export:
+        from doxoade.commands.intelligence_systems.intelligence_utils import minify_dict_keys, VariableOptimizer
+        payload = minify_dict_keys(report, VariableOptimizer.KEY_MINIFY_MAP, active=minify_keys)
+        with open(output, 'w', encoding='utf-8', newline='\n') as f:
+            json.dump(payload, f, indent=None if concat else 2, ensure_ascii=False)
         console.print(f"\n[bold green]✅ Dossiê NEXUS Gerado: {output}[/bold green]")
-
 
 
 def _calculate_distribution(files):
@@ -319,6 +487,103 @@ def _calculate_distribution(files):
         g = f.get("god_assignment", "Unknown")
         dist[g] = dist.get(g, 0) + 1
     return dist
+
+import tempfile
+import shutil
+
+def _save_md_report(report_data, output_path, console, include_source=False, no_docstrings=False):
+    import sys
+    lines = []
+    meta = None
+    for key in report_data.keys():
+        if key.endswith("intelligence_report"):
+            meta = report_data[key]
+            break
+            
+    lines.append("# 🧠 Doxoade Intelligence Report\n")
+    if meta:
+        lines.append(f"**Target:** `{meta.get('target_project')}`")
+        lines.append(f"**Generated:** {meta.get('generated_at')}")
+        lines.append(f"**Focus:** {meta.get('focus_applied') or 'NONE'}\n")
+    
+    # D10 — Seção de Mapeamento Global
+    mapping = report_data.get("optval_mapping", {})
+    if mapping:
+        lines.append("## 🔤 Variable Mapping (Opt-Val)\n")
+        lines.append("| Original | Suggested |")
+        lines.append("|:---|:---|")
+        for orig, sug in mapping.items():
+            lines.append(f"| `{orig}` | `{sug}` |")
+        lines.append("")
+    
+    eco = report_data.get("economic_summary", {})
+    lines.append("## 📊 Project Summary\n")
+    lines.append(f"- **Files Scanned:** {eco.get('total_files_scanned', 0)}")
+    lines.append(f"- **Files in Report:** {eco.get('total_files_in_report', 0)}")
+    lines.append(f"- **Avg Complexity:** {eco.get('average_complexity_in_report', 0):.2f}")
+    lines.append(f"- **Debt Tags:** {eco.get('total_debt_tags_in_report', 0)}")
+    if "total_graph_edges" in eco:
+        lines.append(f"- **Graph Edges:** {eco.get('total_graph_edges', 0)} (Depth: {eco.get('graph_depth', 0)})")
+    lines.append("")
+    
+    glossary = report_data.get("god_glossary", {})
+    if glossary:
+        lines.append("## 🏛️ God Glossary\n")
+        for god, desc in glossary.items():
+            lines.append(f"- **{god}**: {desc}")
+        lines.append("")
+        
+    lines.append("## 🗺️ Codebase Map\n")
+    for f in report_data.get("codebase_map", []):
+        path = f.get('path', 'unknown')
+        god = f.get('god_assignment', 'Unknown')
+        comp = f.get('complexity', 0)
+        status = f.get('status', 'unknown')
+        
+        lines.append(f"### ⚡ [{god}] `{path}`")
+        lines.append(f"- **Complexity:** {comp} | **Status:** {status}")
+        
+        funcs = f.get('functions', [])
+        if funcs:
+            funcs_str = []
+            for fn in funcs:
+                if isinstance(fn, str): funcs_str.append(fn)
+                elif isinstance(fn, dict): funcs_str.append(str(fn.get('name', 'unknown')))
+                else: funcs_str.append(str(getattr(fn, 'name', fn)))
+            lines.append(f"- **Functions:** {', '.join(funcs_str)}")
+            
+        debt = f.get('debt_tags_count', len(f.get('debt_tags', [])))
+        mpot = f.get('mpot_violations_count', f.get('mpot_4_violations', 0))
+        if debt > 0 or mpot > 0:
+            lines.append(f"- **⚠️ Technical Debt:** {debt} tags, {mpot} ProDeNov violations")
+            
+        graph_n = f.get('graph_neighbors', [])
+        if graph_n:
+            lines.append("- **Graph Neighbors:**")
+            for neighbor in graph_n:
+                lines.append(f"  - `{neighbor}`")
+                
+        src = f.get('source_minified')
+        if src and include_source:
+            lang = MD_LANG.get(Path(path).suffix.lower(), '')
+            fence = _md_fence(src)
+            lines.append(f"\n{fence}{lang}")
+            lines.append(src)
+            lines.append(f"{fence}\n")
+        else:
+            lines.append("")
+            
+    md_output = _md_path(output_path)
+    content = "\n".join(lines)
+    
+    try:
+        with open(md_output, 'w', encoding='utf-8', newline='\n') as f:
+            f.write(content)
+    except Exception as e:
+        console.print(f"[red]✘ Falha ao gerar MD: {e}[/red]")
+        return
+    
+    console.print(f"\n[bold magenta]🤖 Dossiê Markdown Gerado: {md_output}[/bold magenta]")
 
 def _save_llm_report(report_data, output_path, console, include_source=False, no_docstrings=False):
     """Traduz o JSON arquitetural para um formato XML bem indentado e legível (PASC 11.0)."""
@@ -724,3 +989,29 @@ def generate_manifest():
     except OSError as e:
         raise RuntimeError(f"🚨 [ANÚBIS] Falha crítica ao gravar em '{out_path}'. Detalhes: {e}")
 
+if __name__ == "__main__":
+    # ==========================================
+    # AUTO-TESTE / VERIFICAÇÃO DIRETA
+    # ==========================================
+    print("[TESTE] Iniciando verificação de intelligence...")
+    
+    # Teste 1: _md_path
+    print("\n[TESTE 1] _md_path - derivação de caminho")
+    assert _md_path("test.json") == "test.md", "Falha em test.json -> test.md"
+    assert _md_path("test.xml") == "test.md", "Falha em test.xml -> test.md"
+    assert _md_path("test.md") == "test.md", "Falha em test.md -> test.md"
+    assert _md_path("test") == "test.md", "Falha em test -> test.md"
+    print("[OK] Teste 1 passou")
+    
+    # Teste 2: _md_fence
+    print("\n[TESTE 2] _md_fence - fence dinâmico")
+    test_src1 = "code without backticks"
+    fence1 = _md_fence(test_src1)
+    assert fence1 == "```", f"Esperado ```, got {fence1}"
+    
+    test_src2 = "code with ``` inside"
+    fence2 = _md_fence(test_src2)
+    assert len(fence2) == 4, f"Esperado fence de 4 crases, got {len(fence2)}"
+    print("[OK] Teste 2 passou")
+    
+    print("\n[✔] Todos os testes de intelligence passaram!")

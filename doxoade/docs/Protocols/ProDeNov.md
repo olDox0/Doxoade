@@ -78,6 +78,28 @@ if __name__ == "__main__":
     print("[OK] Teste 1 passou")
     ```
       3.1.9.2. Claro que usar pytest ou unitests e bem vindo.
+      3.1.9.3. recomenda-se fortemente um logging dos sistemas, um arquivo de texto que registrar os acontecimento para verificar se esta tudo funcionando. de preferencia por operação para não acumular num arquivo só.
+      3.1.9.4. logging no teste e probe e essemcial, exemplo: ```
+
+[TESTE] Iniciando Sonda de Benchmark de Tokens...
+Target: doxoade/commands/intelligence_systems/
+Output: .doxoade\probe_tokens_output
+Configurações: 4
+Timeout por config: 300s
+
+======================================================================
+▶ 1. Base (Sem flags)
+  Comando: doxoade intelligence "doxoade/commands/intelligence_systems/" --md -s  -o ".doxoade\probe_tokens_output\out_1.md"
+  Timeout: 300s
+======================================================================
+
+[01:49:42] (  2.6s) [01:49:42] Executando intelligence...
+[01:49:42] (  2.7s) 🔍 Doxoade Chief Insight v95.6 (Qwen Ready)
+[01:49:42] (  2.8s) [VULCAN:INTEL]
+[01:49:47] (  7.7s) [intelligence] ✔ Sucesso em 5.125s
+[01:49:47] (  7.7s) [DEBUG] _save_md_report chamado com output_path=.doxoade\probe_tokens_output\out_1.md
+[01:49:47] (  7.7s) [DEBUG] report_data keys: ['nexus_intelligence_report', 'god_glossary', 'economic_summary', 'codebase_map']
+```
 4. Situações reais
   4.1. Caso o prazo não permitir o sistema estiver estavel o suficiente, pode-se não seguir o protocolo
     4.1.1. se o sistema funciona naquele contexto limitado, pode-se cosidera-lo pronto temporariamente até a proxima revisão.
@@ -107,12 +129,205 @@ if __name__ == "__main__":
   6.1.4. previsão do resultado.
   6.1.5. citações devem ser mencionadas no codigo por razões eticas e de responsabilidade com a comunidade dev. então um comentario como: # solução de github.com/fulano/projeto ou """ fix https://site.com/exemplo/123 """
   6.1.6. Dirty - arquivo para colocar comandos para facilitar para outros devs e colaboradores.
+  6.1.7. uso de sistemade de terceiros deve ter esclarecimento e agradecimento do uso do sistema no readme por razoes de etica e formalidade
 7. Preservação e ciencia:
   7.1. Pesquisa em produção deve ser registrada, onde, quando, e o que no minimo para preservar experiencias.
   7.2. Registrar problemas é adequando e desejado.
   7.3. documentar no Docs/Research é o diretorio padrão doxoade.
   7.4. por questão de dinamismo é permitido registrar pesquisa no blitzplan.
+  7.5. problemas de ferramentas internas devem ser registradas em intern_registry.md no docs para resoluçao posterior, inclui UX, e problemas de desenvolvimeto e produçao. o formato pode ser YYYY.MM.DD - CONTEXTO - DESCRIÇAO - evidencias: ''' 
 
+---
+
+2026.12.01 - Dox. Lazarus - deu lock-in na hora de rodar teste de sistema, se não fosse o logging adicionado nunca se saberia o problema. ```
+
+(venv) C:\Users\olDox222\Documents\A20251122\DOSSIER\Altonomo\Projetos_E_Programas\Projeto OADE\doxoade>python tests/probe_tokens.py
+[TESTE] Iniciando Sonda de Benchmark de Tokens...
+
+Target: doxoade/commands/intelligence_systems/     Output: .doxoade\probe_tokens_output
+Configurações: 4                                   Timeout por config: 300s
+
+▶ 1. Base (Sem flags)
+  Comando: doxoade intelligence "doxoade/commands/intelligence_systems/" --md -s  -o ".doxoade\probe_tokens_output\out_1.md"
+  Timeout: 300s
+
+[01:21:30] (  6.2s)
+[01:21:30] (  6.2s)                                            [SYSTEM CRASH DETECTED]
+[01:21:30] (  6.2s)
+[01:21:30] (  6.2s) ______________________________________________________________________________________________________________
+[01:21:30] (  6.2s)                                              [RELATÓRIO SOB ERRO]
+[01:21:30] (  6.2s)
+[01:21:30] (  6.2s)   🆔 ID EVENTO   : C13F6FFF             📅 HORÁRIO : 2026-12-01 01:21:29
+[01:21:30] (  6.2s)   🚀 INVOCAÇÃO   : doxoade              🚪 EXIT CODE : 1
+[01:21:30] (  6.2s)
+[01:21:30] (  6.2s)   ■ CAUSA RAIZ (Necropsia de Sistema):
+[01:21:30] (  6.2s)     STATUS : FALHA_DE_CONTRATO
+[01:21:30] (  6.2s)     LAUDO  : AttributeError: o código assumiu uma garantia que o contrato não oferece (chave/atributo/índice inexistente). 'tuple' object has no attribute 'params'
+[01:21:30] (  6.2s)
+[01:21:30] (  6.2s)   ■ CENA DO CRIME (Triangulação de Código):
+[01:21:30] (  6.2s)     ALVO FONTE  : intelligence.py | COORDENADA: C:\Users\olDox222\Documents\A20251122\DOSSIER\Altonomo\Projetos_E_Programas\Projeto OADE\doxoade\doxoade\commands\intelligence_systems\intelligence.py:152
+[01:21:30] (  6.2s)          150 | ignore_spec = get_ignore_spec(root, extra_patterns=extra_patterns)
+[01:21:30] (  6.2s)          151 |
+[01:21:30] (  6.2s)      >>  152 | with ExecutionLogger('intelligence', root, ctx.params):
+[01:21:30] (  6.2s)          153 | console.print("[bold gold3]🔍 Doxoade Chief Insight v95.6 (Qwen Ready)[/bold gold3]")
+[01:21:30] (  6.2s)          154 | if level and level > 0:
+[01:21:30] (  6.2s)
+[01:21:30] (  6.2s)   ■ CADEIA DE ENVOLVIMENTO (Anatomia da Queda):
+[01:21:30] (  6.3s)     [0] [PY] ↳ intelligence              (intelligence.py:121)
+[01:21:30] (  6.3s)          119 | scan_paths = paths if paths else ('.',)
+[01:21:30] (  6.3s)          120 | try:
+[01:21:30] (  6.3s)      >>  121 | _run_dossier_scan(
+[01:21:30] (  6.3s)          122 | scan_paths, output, docs, source, compact_imports, no_comments, no_spaces,
+[01:21:30] (  6.3s)          123 | no_docstrings, compact_blocks, concatenate, focus, ai_export, md, opt_val,
+[01:21:30] (  6.3s)     [1] [PY] ↳ _run_dossier_scan         (intelligence.py:152)
+[01:21:30] (  6.3s)          150 | ignore_spec = get_ignore_spec(root, extra_patterns=extra_patterns)
+[01:21:30] (  6.3s)          151 |
+[01:21:30] (  6.3s)      >>  152 | with ExecutionLogger('intelligence', root, ctx.params):
+[01:21:30] (  6.3s)          153 | console.print("[bold gold3]🔍 Doxoade Chief Insight v95.6 (Qwen Ready)[/bold gold3]")
+[01:21:30] (  6.3s)          154 | if level and level > 0:
+[01:21:30] (  6.3s)
+[01:21:30] (  6.3s) ______________________________________________________________________________________________________________
+[01:21:30] (  6.3s)                                            [OPÇÕES DE INTERVENÇÃO]
+[01:21:30] (  6.3s)
+[01:21:30] (  6.3s)
+[01:21:30] (  6.3s)   1.  [GIT]  Diff intelligence.py                         2.  [EDIT] Abrir no Doxly (Lite XL) Linha 152
+[01:21:30] (  6.3s)   3.  [INFO] Ver logs brutos                              4.  [DEBUG] Diagnóstico Pipeline
+[01:21:30] (  6.3s)   5.  [IO]    Analisar Dados e Memória                    6.  [CODE]  Console Interativo
+[01:21:30] (  6.3s)   7.  [HORUS] Ver Timeline NSR (Shadow)                   0.  [EXIT] Encerrar sessão
+[01:21:30] (  6.3s)   8.  [FIX]  Dry-Run da Correção (Anúbis)
+[01:21:30] (  6.3s)
+3
+[01:22:18] ( 54.5s)   Sua decisão (ex: 34):
+
+ ``` codigo: ```
+# -*- coding: utf-8 -*-
+import os
+import sys
+import subprocess
+import time
+from pathlib import Path
+from datetime import datetime
+TARGET_DIR = "doxoade/commands/intelligence_systems/"
+OUTPUT_BASE = Path(".doxoade") / "probe_tokens_output"
+OUTPUT_BASE.mkdir(parents=True, exist_ok=True)
+CONFIGS = [
+    ("1. Base (Sem flags)", ""),
+    ("2. Minifica├º├úo Padr├úo", "-nd -ns -nc -cb"),
+    ("3. + Opt-Val Apply", "-nd -ns -nc -cb --opt-val-apply"),
+    ("4. + Minify Keys (ULTIMATE)", "-nd -ns -nc -cb --opt-val-apply --minify-keys"),
+]
+TIMEOUT_SECONDS = 300
+def run_command_with_progress(cmd: str, config_name: str) -> tuple[bool, str]:
+    print(f"\n{'='*70}")
+    print(f"ÔûÂ {config_name}")
+    print(f"  Comando: {cmd}")
+    print(f"  Timeout: {TIMEOUT_SECONDS}s")
+    print(f"{'='*70}\n")
+    start_time = time.time()
+    output_lines = []
+    try:
+        process = subprocess.Popen(
+            cmd,
+            shell=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding='utf-8',
+            errors='replace',
+            bufsize=1
+        )
+        for line in process.stdout:
+            elapsed = time.time() - start_time
+            timestamp = datetime.now().strftime("%H:%M:%S")
+            print(f"[{timestamp}] ({elapsed:5.1f}s) {line.rstrip()}")
+            output_lines.append(line)
+            if elapsed > TIMEOUT_SECONDS:
+                print(f"\n[TIMEOUT] Processo excedeu {TIMEOUT_SECONDS}s. Terminando...")
+                process.terminate()
+                try: process.wait(timeout=5)
+                except subprocess.TimeoutExpired: process.kill()
+                return False, "".join(output_lines)
+        process.wait()
+        elapsed = time.time() - start_time
+        if process.returncode == 0:
+            print(f"\n[OK] Conclu├¡do em {elapsed:.2f}s")
+            return True, "".join(output_lines)
+        else:
+            print(f"\n[ERRO] Processo falhou com c├│digo {process.returncode}")
+            return False, "".join(output_lines)
+    except Exception as e:
+        print(f"\n[EXCE├ç├âO] {type(e).__name__}: {e}")
+        return False, str(e)
+def run_probe():
+    print("[TESTE] Iniciando Sonda de Benchmark de Tokens...\n")
+    print(f"Target: {TARGET_DIR}")
+    print(f"Output: {OUTPUT_BASE}")
+    print(f"Configura├º├Áes: {len(CONFIGS)}")
+    print(f"Timeout por config: {TIMEOUT_SECONDS}s\n")
+    results = []
+    base_size = 0
+    for name, flags in CONFIGS:
+        safe_name = name.split('.')[0].strip().replace(' ', '_').replace('(', '').replace(')', '')
+        output_file = OUTPUT_BASE / f"out_{safe_name}.md"
+        cmd = f'doxoade intelligence "{TARGET_DIR}" --md -s {flags} -o "{output_file}"'
+        success, output = run_command_with_progress(cmd, name)
+        if not success:
+            print(f"  [ERRO] Falha na execu├º├úo da configura├º├úo: {name}")
+            results.append({
+                "name": name,
+                "bytes": 0,
+                "tokens": 0,
+                "savings": 0,
+                "status": "FAILED"
+            })
+            continue
+        if output_file.exists():
+            size_bytes = output_file.stat().st_size
+            est_tokens = size_bytes // 4
+            if "Base" in name: base_size = size_bytes
+            savings = ((base_size - size_bytes) / base_size * 100) if base_size > 0 else 0
+            results.append({
+                "name": name,
+                "bytes": size_bytes,
+                "tokens": est_tokens,
+                "savings": savings,
+                "status": "OK"
+            })
+            print(f"  [OK] {size_bytes:,} bytes (~{est_tokens:,} tokens) | Economia: {savings:.1f}%\n")
+        else:
+            print(f"  [ERRO] Arquivo de sa├¡da n├úo gerado: {output_file}\n")
+            results.append({
+                "name": name,
+                "bytes": 0,
+                "tokens": 0,
+                "savings": 0,
+                "status": "NO_OUTPUT"
+            })
+    print("\n" + "=" * 80)
+    print("­ƒôè RELAT├ôRIO DE ECONOMIA DE TOKENS")
+    print("=" * 80)
+    print(f"{'Configura├º├úo':<35} | {'Status':<10} | {'Bytes':>10} | {'Tokens (est)':>12} | {'Economia':>8}")
+    print("-" * 80)
+    for r in results:
+        status_icon = "Ô£ö" if r["status"] == "OK" else "Ô£ÿ"
+        print(f"{r['name']:<35} | {status_icon} {r['status']:<8} | {r['bytes']:>10,} | {r['tokens']:>12,} | {r['savings']:>7.1f}%")
+    print("=" * 80)
+    report_file = OUTPUT_BASE / "probe_report.json"
+    import json
+    with open(report_file, 'w', encoding='utf-8') as f:
+        json.dump({
+            "timestamp": datetime.now().isoformat(),
+            "target": TARGET_DIR,
+            "timeout": TIMEOUT_SECONDS,
+            "results": results
+        }, f, indent=2, ensure_ascii=False)
+    print(f"\n[INFO] Relat├│rio salvo em: {report_file}")
+if __name__ == "__main__": run_probe()
+ ```
+
+---
+
+'''
 
 ## conceitos
 
@@ -143,6 +358,17 @@ DOXLY: IDE naqual o doxoade adotou para usar em produção do doxoade e de outro
 
 ## Arquiteturas Especiais
  * *STRAP/Correia*: SAP/Strap processing (Streaming, Assyncronous and Pitstop), nome remete a correia de bicicleta naqual consegue se alterar em modos. é uma arquitetura que se baseia em procesamento streaming de forma assincrona que não para, fazendo pitstop naqual é acionada sem atrapalhar o work via sinal 'ready'. cada parte do processo seja indempendente e assincrona, e que já esteja preparado a atuação dos sistemas. ouseja, por exemplo no contexto do thotharchive, tera o worker para extração, sincronização e contrução de indice. a questão do pitstop é basicamente ter um sistema preparado para substituir o worker caso tenha ocorrido algum problema ou parada por alguma razão. os sistemas teria freio(backpressure) ou diminuição do processamento caso alguma parte esteja sobrecarregada. o manusei deve ter delimite para não sobrecarregar a memoria. detalhes de IO de banco de dados devem ter sua ateção ao desenvolver seu sistema, cuidado.
+
+## Utilitarios windows uteis
+
+ * *wherex para encontrar arquivos mais facilmente*:
+``` 
+reg add "HKCU\Software\Microsoft\Command Processor" /v AutoRun /t REG_SZ /d "doskey wherex=for /r $1 %f in ($2) do @if exist \"%f\" echo %f" /f
+:: exemplo pratico:
+wherex "." ggml.h
+wherex "." teste_*.py
+```
+
 
 ## Exemplos reais:
 

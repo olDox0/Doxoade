@@ -1,0 +1,657 @@
+{
+  "nexus_intelligence_report": {
+    "version": "2026.Chief.v2",
+    "generated_at": "2026-11-29T19:26:16.551895+00:00",
+    "target_project": "doxoade",
+    "token_optimization": "DISABLED",
+    "focus_applied": "NONE",
+    "no_docstrings": false
+  },
+  "god_glossary": {
+    "Zeus": "⚡ Kernel / Orquestrador / Root. Controla permissões e roteamento (CLI, __main__).",
+    "Hera": "🦚 Consistência / Contratos / Estado. Mantém a integridade de dados inter-sistemas.",
+    "Poseidon": "🌊 Streams / I/O / Caos controlável. Lida com I/O de arquivos e redes.",
+    "Hades": "💀 Persistência / Arquivamento. Armazena histórico e logs profundos (banco de dados, cache).",
+    "Atena": "🦉 Estratégia / Arquitetura. Define design patterns e lógica de análise profunda.",
+    "Ares": "⚔️ Força Bruta / Hack. Ofensiva, scripts rígidos e de execução agressiva (segurança, check).",
+    "Apolo": "☀️ Ordem / Código Limpo. Responsável por UI/UX clara no terminal (display, telemetry).",
+    "Ártemis": "🏹 Ferramentas Autônomas. Espírito original do Doxoade, independência e precisão.",
+    "Hefesto": "🔨 Construção / Engenharia. Build systems, compilação C/Cython (Vulcan).",
+    "Hermes": "🪽 Comunicação. APIs, bridges inter-sistemas (integração, middlewares).",
+    "Dionísio": "🍷 Caos Criativo. Prototipagem, laboratórios de experimentação, documentação.",
+    "Rá": "☀️ Loop Principal. Fonte de energia, clock do sistema.",
+    "Osíris": "🌱 Persistência e Renascimento. Snapshots e recovery.",
+    "Ísis": "✨ Integração. Magia de juntar partes quebradas (Middlewares).",
+    "Hórus": "🦅 Observabilidade. O olho que tudo vê (Telemetria, Chronos).",
+    "Ma'at": "⚖️ Ordem e Invariantes. O que nunca pode quebrar (Asserções, auditoria).",
+    "Anúbis": "🐺 Validação e Auditoria. O juiz que decide o que passa ou morre (check, security).",
+    "Thoth": "📖 Linguagem e Lógica. AST Parsers, Inteligência Simbólica.",
+    "Set": "🏜️ Entropia. Falhas esperadas, inputs maliciosos. O sistema maduro espera por Set.",
+    "Vulcan": "🔥 Metalurgia Nativa. Compilação C/Cython de alta performance."
+  },
+  "economic_summary": {
+    "total_files_scanned": 12,
+    "total_files_in_report": 12,
+    "god_distribution_in_report": {
+      "Anúbis": 5,
+      "Dionísio": 2,
+      "Zeus": 2,
+      "Poseidon": 2,
+      "Hades": 1
+    },
+    "average_complexity_in_report": 38.5,
+    "total_debt_tags_in_report": 0,
+    "total_mpot_violations_in_report": 13
+  },
+  "codebase_map": [
+    {
+      "p": "doxoade/commands/intelligence_systems/blitz_updates.md",
+      "size": 21636,
+      "god": "Anúbis",
+      "st": "corrupt",
+      "cmp": 0,
+      "truncation_reason": "Unmatched ']'",
+      "mpot_4_violations": 0,
+      "debt": []
+    },
+    {
+      "p": "doxoade/commands/intelligence_systems/graph_builder.py",
+      "size": 9834,
+      "god": "Dionísio",
+      "st": "stable",
+      "classes": [],
+      "functions": [
+        {
+          "n": "get_module_path",
+          "docstring": "Converte caminho físico (abs ou rel) em caminho de módulo Python."
+        },
+        {
+          "n": "extract_imports",
+          "docstring": "Extrai imports via AST. Retorna set de strings de módulo."
+        },
+        {
+          "n": "build_project_graph",
+          "docstring": "Constrói o mapa de módulos e dependências AST do projeto."
+        },
+        {
+          "n": "build_text_index",
+          "docstring": "Cria um índice reverso de texto para achar dependências 'ocultas'"
+        },
+        {
+          "n": "resolve_import",
+          "docstring": "Tenta resolver uma string de import para um arquivo físico (rel)."
+        },
+        {
+          "n": "get_graph_neighbors",
+          "docstring": "Executa BFS para achar arquivos adjacentes até a profundidade desejada."
+        }
+      ],
+      "cmp": 49,
+      "mpot_4_violations": 1,
+      "debt": []
+    },
+    {
+      "p": "doxoade/commands/intelligence_systems/intelligence.py",
+      "size": 45476,
+      "god": "Zeus",
+      "st": "stable",
+      "classes": [
+        "IntelligenceGroup"
+      ],
+      "functions": [
+        {
+          "n": "_md_fence",
+          "docstring": "Fence maior que qualquer run de crases do source (evita quebra em .md)."
+        },
+        {
+          "n": "_md_path",
+          "docstring": ""
+        },
+        {
+          "n": "intelligence",
+          "docstring": "Módulo de Inteligência Topológica (v95.6 - Qwen Ready)."
+        },
+        {
+          "n": "_run_dossier_scan",
+          "docstring": ""
+        },
+        {
+          "n": "_save_report",
+          "docstring": ""
+        },
+        {
+          "n": "_calculate_distribution",
+          "docstring": ""
+        },
+        {
+          "n": "_save_md_report",
+          "docstring": ""
+        },
+        {
+          "n": "_save_llm_report",
+          "docstring": "Traduz o JSON arquitetural para um formato XML bem indentado e legível (PASC 11.0)."
+        },
+        {
+          "n": "_run_analyze_coverage",
+          "docstring": "Auditoria de Cobertura: Blacklist, Extensões e Integridade de Parsing (Nexus Scan)."
+        },
+        {
+          "n": "_strip_ansi",
+          "docstring": ""
+        },
+        {
+          "n": "_clean_type",
+          "docstring": ""
+        },
+        {
+          "n": "_extract_examples",
+          "docstring": ""
+        },
+        {
+          "n": "_cmd_to_xml",
+          "docstring": "Converte um comando Click diretamente em XML compacto (sem dict intermediário)."
+        },
+        {
+          "n": "generate_manifest",
+          "docstring": "Gera o manifesto XML compacto e salva automaticamente com blindagem de I/O."
+        },
+        {
+          "n": "parse_args",
+          "docstring": ""
+        },
+        {
+          "n": "_is_self_output",
+          "docstring": ""
+        }
+      ],
+      "cmp": 145,
+      "mpot_4_violations": 5,
+      "debt": []
+    },
+    {
+      "p": "doxoade/commands/intelligence_systems/intelligence_audit.py",
+      "size": 15608,
+      "god": "Zeus",
+      "st": "stable",
+      "classes": [],
+      "functions": [
+        {
+          "n": "_parse_dossier_md",
+          "docstring": "Parser de dossiê Markdown (formato v97+)."
+        },
+        {
+          "n": "_parse_dossier",
+          "docstring": ""
+        },
+        {
+          "n": "_classify_diff",
+          "docstring": "v1.1 — Classifica as diferenças de um diff unified."
+        },
+        {
+          "n": "_diff_literal",
+          "docstring": "Unified diff entre CDATA cru do XML e conteúdo do arquivo em disco."
+        },
+        {
+          "n": "_render_report",
+          "docstring": ""
+        },
+        {
+          "n": "audit",
+          "docstring": "Compara o CDATA do dossiê XML com o arquivo original no disco."
+        },
+        {
+          "n": "_emit_exit_code",
+          "docstring": "v1.1 — Exit 1 se:"
+        },
+        {
+          "n": "_norm_lines",
+          "docstring": ""
+        }
+      ],
+      "cmp": 60,
+      "mpot_4_violations": 2,
+      "debt": []
+    },
+    {
+      "p": "doxoade/commands/intelligence_systems/intelligence_css.py",
+      "size": 1452,
+      "god": "Anúbis",
+      "st": "stable",
+      "classes": [
+        "CSSSemanticAnalyzer"
+      ],
+      "functions": [
+        {
+          "n": "__init__",
+          "docstring": ""
+        },
+        {
+          "n": "_parse",
+          "docstring": ""
+        },
+        {
+          "n": "get_summary",
+          "docstring": ""
+        }
+      ],
+      "cmp": 0,
+      "mpot_4_violations": 0,
+      "debt": []
+    },
+    {
+      "p": "doxoade/commands/intelligence_systems/intelligence_engine.py",
+      "size": 12400,
+      "god": "Dionísio",
+      "st": "stable",
+      "classes": [],
+      "functions": [
+        {
+          "n": "analyze_file_chief",
+          "docstring": "Motor de Scan Nexus v100.1 com suporte a exclusão de docstrings (-nd)."
+        },
+        {
+          "n": "_get_safe_backups",
+          "docstring": "Localiza os backups mais recentes dentro da zona de segurança (Janela Ma'at)."
+        },
+        {
+          "n": "_perform_triple_diff",
+          "docstring": "Compara o código atual com até 3 backups (Protocolo Osíris)."
+        },
+        {
+          "n": "_analyze_layer",
+          "docstring": "Analisa uma única camada de backup contra o código atual."
+        }
+      ],
+      "cmp": 35,
+      "mpot_4_violations": 1,
+      "debt": []
+    },
+    {
+      "p": "doxoade/commands/intelligence_systems/intelligence_js.py",
+      "size": 2261,
+      "god": "Anúbis",
+      "st": "stable",
+      "classes": [
+        "JSSemanticAnalyzer"
+      ],
+      "functions": [
+        {
+          "n": "__init__",
+          "docstring": ""
+        },
+        {
+          "n": "_parse",
+          "docstring": ""
+        },
+        {
+          "n": "get_summary",
+          "docstring": ""
+        }
+      ],
+      "cmp": 0,
+      "mpot_4_violations": 0,
+      "debt": []
+    },
+    {
+      "p": "doxoade/commands/intelligence_systems/intelligence_lua.py",
+      "size": 2968,
+      "god": "Anúbis",
+      "st": "stable",
+      "classes": [
+        "LuaSemanticAnalyzer"
+      ],
+      "functions": [
+        {
+          "n": "__init__",
+          "docstring": ""
+        },
+        {
+          "n": "_parse",
+          "docstring": ""
+        },
+        {
+          "n": "get_summary",
+          "docstring": ""
+        }
+      ],
+      "cmp": 1,
+      "mpot_4_violations": 0,
+      "debt": []
+    },
+    {
+      "p": "doxoade/commands/intelligence_systems/intelligence_lua_truncation.py",
+      "size": 3213,
+      "god": "Poseidon",
+      "st": "stable",
+      "classes": [],
+      "functions": [
+        {
+          "n": "_clean_lua",
+          "docstring": ""
+        },
+        {
+          "n": "_has_unclosed_long_bracket",
+          "docstring": "Detecta [[ ou [==[ sem fechamento correspondente (truncamento clássico)."
+        },
+        {
+          "n": "analyze_lua_integrity",
+          "docstring": "Retorna dict compatível com TruncationChecker:"
+        }
+      ],
+      "cmp": 10,
+      "mpot_4_violations": 0,
+      "debt": []
+    },
+    {
+      "p": "doxoade/commands/intelligence_systems/intelligence_truncation.py",
+      "size": 3628,
+      "god": "Poseidon",
+      "st": "stable",
+      "classes": [
+        "TruncationChecker"
+      ],
+      "functions": [
+        {
+          "n": "verify_dossier_integrity",
+          "docstring": "Verifica se o XML/JSON gerado não foi truncado no disco."
+        },
+        {
+          "n": "check_python",
+          "docstring": ""
+        },
+        {
+          "n": "check_lua",
+          "docstring": ""
+        },
+        {
+          "n": "check_c_cpp",
+          "docstring": ""
+        },
+        {
+          "n": "analyze",
+          "docstring": ""
+        }
+      ],
+      "cmp": 15,
+      "mpot_4_violations": 0,
+      "debt": []
+    },
+    {
+      "p": "doxoade/commands/intelligence_systems/intelligence_utils.py",
+      "size": 44125,
+      "god": "Hades",
+      "st": "stable",
+      "classes": [
+        "VariableOptimizer",
+        "ChiefInsightVisitor",
+        "SemanticAnalyzer",
+        "NexusThothMapper",
+        "CSemanticAnalyzer",
+        "_HTMLStatsParser",
+        "HTMLSemanticAnalyzer",
+        "TOMLSemanticAnalyzer",
+        "MDSemanticAnalyzer",
+        "AssemblySemanticAnalyzer",
+        "JSONSemanticAnalyzer",
+        "TXTSemanticAnalyzer"
+      ],
+      "functions": [
+        {
+          "n": "compact_python_imports",
+          "docstring": "Concatena declarações consecutivas de 'import' com a mesma indentação em uma linha única."
+        },
+        {
+          "n": "inline_single_statement_blocks",
+          "docstring": "Concatena blocos de instrução única diretamente após ':' na mesma linha."
+        },
+        {
+          "n": "strip_py_docstrings",
+          "docstring": "Remove cirurgicamente docstrings de módulos, classes e funções."
+        },
+        {
+          "n": "minify_code",
+          "docstring": "Pipeline de Minificação PASC-11 (Token Saver)."
+        },
+        {
+          "n": "get_ignore_spec",
+          "docstring": "Carrega especificações de ignorar do intelligence.toml ou defaults. "
+        },
+        {
+          "n": "minify_dict_keys",
+          "docstring": "Minifica chaves de dicionário recursivamente se ativo."
+        },
+        {
+          "n": "analyze_document",
+          "docstring": "Extrai dados ricos de documentação (PASC 3.2 / 8.3)."
+        },
+        {
+          "n": "find_debt_tags",
+          "docstring": ""
+        },
+        {
+          "n": "_print_forensic",
+          "docstring": ""
+        },
+        {
+          "n": "get_god_glossary",
+          "docstring": "Retorna o glossário de arquétipos de engenharia (God Assignment)."
+        },
+        {
+          "n": "get_indent",
+          "docstring": ""
+        },
+        {
+          "n": "has_balanced_delimiters",
+          "docstring": ""
+        },
+        {
+          "n": "__init__",
+          "docstring": ""
+        },
+        {
+          "n": "_collect_globals",
+          "docstring": "B8: nomes de módulo (imports, defs, classes, assigns) são contrato."
+        },
+        {
+          "n": "_infer_type",
+          "docstring": ""
+        },
+        {
+          "n": "_own_scope",
+          "docstring": "B7: percorre o corpo sem entrar em escopos aninhados."
+        },
+        {
+          "n": "visit_FunctionDef",
+          "docstring": ""
+        },
+        {
+          "n": "_generate_short_name",
+          "docstring": "Gera nome curto baseado no tipo (D2 — 2.c)."
+        },
+        {
+          "n": "visit_FunctionDef",
+          "docstring": "Visita funções e coleta variáveis locais."
+        },
+        {
+          "n": "get_report",
+          "docstring": "Retorna relatório de candidatos."
+        },
+        {
+          "n": "__init__",
+          "docstring": ""
+        },
+        {
+          "n": "_detect_io_calls",
+          "docstring": "Rastreia chamadas de IO dentro da função (PASC 8.2)."
+        },
+        {
+          "n": "_analyze_func",
+          "docstring": ""
+        },
+        {
+          "n": "visit_FunctionDef",
+          "docstring": ""
+        },
+        {
+          "n": "visit_AsyncFunctionDef",
+          "docstring": ""
+        },
+        {
+          "n": "visit_ClassDef",
+          "docstring": ""
+        },
+        {
+          "n": "visit_Import",
+          "docstring": ""
+        },
+        {
+          "n": "visit_ImportFrom",
+          "docstring": ""
+        },
+        {
+          "n": "_sort_import",
+          "docstring": "Separa stdlib de externos (PASC 6.1)."
+        },
+        {
+          "n": "__init__",
+          "docstring": ""
+        },
+        {
+          "n": "get_map",
+          "docstring": ""
+        },
+        {
+          "n": "_infer_role",
+          "docstring": ""
+        },
+        {
+          "n": "get_summary",
+          "docstring": "Retorna um mapa simplificado da 'alma' do arquivo."
+        },
+        {
+          "n": "get_docstrings",
+          "docstring": ""
+        },
+        {
+          "n": "identify",
+          "docstring": ""
+        },
+        {
+          "n": "__init__",
+          "docstring": ""
+        },
+        {
+          "n": "_parse",
+          "docstring": ""
+        },
+        {
+          "n": "get_summary",
+          "docstring": "Retorna um mapa simplificado da 'alma' do arquivo C/C++."
+        },
+        {
+          "n": "get_docstrings",
+          "docstring": "Extração simplificada de blocos de comentários."
+        },
+        {
+          "n": "__init__",
+          "docstring": ""
+        },
+        {
+          "n": "handle_starttag",
+          "docstring": ""
+        },
+        {
+          "n": "__init__",
+          "docstring": ""
+        },
+        {
+          "n": "_parse",
+          "docstring": ""
+        },
+        {
+          "n": "get_summary",
+          "docstring": ""
+        },
+        {
+          "n": "__init__",
+          "docstring": ""
+        },
+        {
+          "n": "_parse",
+          "docstring": ""
+        },
+        {
+          "n": "get_summary",
+          "docstring": ""
+        },
+        {
+          "n": "__init__",
+          "docstring": ""
+        },
+        {
+          "n": "_parse",
+          "docstring": ""
+        },
+        {
+          "n": "get_summary",
+          "docstring": ""
+        },
+        {
+          "n": "__init__",
+          "docstring": ""
+        },
+        {
+          "n": "_parse",
+          "docstring": ""
+        },
+        {
+          "n": "get_summary",
+          "docstring": ""
+        },
+        {
+          "n": "__init__",
+          "docstring": ""
+        },
+        {
+          "n": "_parse",
+          "docstring": ""
+        },
+        {
+          "n": "get_summary",
+          "docstring": ""
+        },
+        {
+          "n": "__init__",
+          "docstring": ""
+        },
+        {
+          "n": "_parse",
+          "docstring": ""
+        },
+        {
+          "n": "get_summary",
+          "docstring": ""
+        }
+      ],
+      "cmp": 126,
+      "mpot_4_violations": 3,
+      "debt": []
+    },
+    {
+      "p": "doxoade/commands/intelligence_systems/recovery_engine.py",
+      "size": 4894,
+      "god": "Anúbis",
+      "st": "stable",
+      "classes": [],
+      "functions": [
+        {
+          "n": "run_recovery_mission",
+          "docstring": "Resgate Lazarus v3.0: Varredura Total e Aproximação Máxima."
+        }
+      ],
+      "cmp": 21,
+      "mpot_4_violations": 1,
+      "debt": []
+    }
+  ]
+}

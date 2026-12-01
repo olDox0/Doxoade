@@ -24,6 +24,39 @@ import xml.etree.ElementTree as ET
 from doxoade.tools.doxcolors import Fore, Style
 from doxoade.tools.filesystem import _find_project_root
 
+def _parse_dossier_md(md_path: str) -> Dict:
+    """Parser de dossiê Markdown (formato v97+)."""
+    with open(md_path, "r", encoding="utf-8", errors="replace") as fh:
+        raw = fh.read()
+    
+    if "# 🧠 Doxoade Intelligence Report" not in raw:
+        raise click.ClickException(f"'{md_path}' não parece um dossiê Markdown.")
+    
+    files = []
+    # Regex: ### ⚡ [God] `path/to/file.py`
+    header_pattern = re.compile(r'^###\s+⚡\s+\[([^\]]+)\]\s+`([^`]+)`', re.MULTILINE)
+    # Regex: fenced code block (````python ... ````)
+    fence_pattern = re.compile(r'^(`{3,})(\w*)\n(.*?)^\1$', re.MULTILINE | re.DOTALL)
+    
+    headers = list(header_pattern.finditer(raw))
+    
+    for i, header_match in enumerate(headers):
+        god = header_match.group(1)
+        path = header_match.group(2)
+        
+        # Extrai source entre este header e o próximo (ou fim do arquivo)
+        start_pos = header_match.end()
+        end_pos = headers[i + 1].start() if i + 1 < len(headers) else len(raw)
+        section = raw[start_pos:end_pos]
+        
+        # Busca fenced code block nesta seção
+        fence_match = fence_pattern.search(section)
+        source_raw = fence_match.group(3) if fence_match else None
+        
+        files.append({"path": path, "source_raw": source_raw, "god": god})
+    
+    return {"files": files}
+
 def _parse_dossier(xml_path: str) -> Dict:
     with open(xml_path, "r", encoding="utf-8", errors="replace") as fh:
         raw = fh.read()
@@ -271,7 +304,13 @@ def audit(xml_path, file_path, context, only_diff, summary, filter_mode, strict)
     root = _find_project_root(os.getcwd())
     click.echo(Fore.CYAN + Style.BRIGHT + f'--- [AUDIT] {xml_path} vs disco ---')
 
-    dossier = _parse_dossier(xml_path)
+    # 🆕 Dispatch por extensão
+    if xml_path.endswith('.md'):
+        dossier = _parse_dossier_md(xml_path)
+    else:
+        dossier = _parse_dossier(xml_path)
+
+#    dossier = _parse_dossier(xml_path)
 
     target_rel = None
     if file_path:
