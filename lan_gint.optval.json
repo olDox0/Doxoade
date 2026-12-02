@@ -1,0 +1,3222 @@
+[
+  {
+    "file": "doxoade/commands/lan_git/cli_lan_git.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "resolve_project_path",
+        "line": 36,
+        "original": "abs_p",
+        "suggested": "abs",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "_fuzzy_clean_name",
+        "line": 48,
+        "original": "clean",
+        "suggested": "cle",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_list",
+        "line": 68,
+        "original": "projects",
+        "suggested": "pro",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_share",
+        "line": 161,
+        "original": "timestamp_str",
+        "suggested": "tim",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_share",
+        "line": 160,
+        "original": "last_shadow_commit",
+        "suggested": "las",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_share",
+        "line": 156,
+        "original": "new_manifest",
+        "suggested": "new",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_share",
+        "line": 134,
+        "original": "header_color",
+        "suggested": "hea",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_share",
+        "line": 133,
+        "original": "mode_title",
+        "suggested": "mod",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_share",
+        "line": 130,
+        "original": "beacon_thread",
+        "suggested": "bea",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_share",
+        "line": 129,
+        "original": "beacon",
+        "suggested": "bea0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_share",
+        "line": 126,
+        "original": "portal_server",
+        "suggested": "por",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_share",
+        "line": 124,
+        "original": "portal_password",
+        "suggested": "por0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_share",
+        "line": 118,
+        "original": "daemon_server",
+        "suggested": "dae",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_share",
+        "line": 113,
+        "original": "manifest",
+        "suggested": "man",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_share",
+        "line": 111,
+        "original": "host_ip",
+        "suggested": "hos",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_share",
+        "line": 105,
+        "original": "primary_iface",
+        "suggested": "pri",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_share",
+        "line": 104,
+        "original": "abs_path",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_share",
+        "line": 97,
+        "original": "target_query",
+        "suggested": "tgt",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_web",
+        "line": 237,
+        "original": "stop_signal",
+        "suggested": "sto",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_web",
+        "line": 221,
+        "original": "repo_name",
+        "suggested": "nam",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_web",
+        "line": 210,
+        "original": "portal",
+        "suggested": "por",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_web",
+        "line": 203,
+        "original": "is_open_clone",
+        "suggested": "ope",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_web",
+        "line": 200,
+        "original": "host_ip",
+        "suggested": "hos",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_web",
+        "line": 194,
+        "original": "primary_iface",
+        "suggested": "pri",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_web",
+        "line": 193,
+        "original": "abs_path",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_web",
+        "line": 186,
+        "original": "target_query",
+        "suggested": "tgt",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_discover",
+        "line": 276,
+        "original": "live_flag",
+        "suggested": "flg",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_discover",
+        "line": 275,
+        "original": "dirty_flag",
+        "suggested": "flg0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_discover",
+        "line": 265,
+        "original": "peers",
+        "suggested": "pee",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 473,
+        "original": "git_dir",
+        "suggested": "git",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 437,
+        "original": "remote_ref",
+        "suggested": "rem",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 436,
+        "original": "sync_branch",
+        "suggested": "syn",
+        "type": "str"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 408,
+        "original": "original_branch",
+        "suggested": "ori",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 362,
+        "original": "total_changes",
+        "suggested": "tot",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 355,
+        "original": "parts",
+        "suggested": "par",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 340,
+        "original": "refspec",
+        "suggested": "spc",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 331,
+        "original": "color_mode",
+        "suggested": "col",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 330,
+        "original": "label_mode",
+        "suggested": "lab",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 327,
+        "original": "http_url",
+        "suggested": "htt",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 326,
+        "original": "encoded_repo_name",
+        "suggested": "nam",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 323,
+        "original": "target_branch",
+        "suggested": "tgt",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 322,
+        "original": "is_dry_run",
+        "suggested": "dry",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 311,
+        "original": "selected_manifest",
+        "suggested": "sel",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 302,
+        "original": "manifests",
+        "suggested": "man",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 300,
+        "original": "norm_local",
+        "suggested": "nor",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 299,
+        "original": "local_name",
+        "suggested": "nam0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_pull",
+        "line": 298,
+        "original": "abs_path",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_repair",
+        "line": 506,
+        "original": "current_branch",
+        "suggested": "cur",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_repair",
+        "line": 495,
+        "original": "git_dir",
+        "suggested": "git",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_repair",
+        "line": 489,
+        "original": "abs_path",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_doctor",
+        "line": 563,
+        "original": "has_blocked_ports",
+        "suggested": "blo",
+        "type": "bool"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_doctor",
+        "line": 549,
+        "original": "ports_to_test",
+        "suggested": "por",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_doctor",
+        "line": 541,
+        "original": "interfaces",
+        "suggested": "int",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_doctor",
+        "line": 531,
+        "original": "git_bin",
+        "suggested": "git",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_clone",
+        "line": 688,
+        "original": "proc",
+        "suggested": "pro",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_clone",
+        "line": 686,
+        "original": "clone_cmd",
+        "suggested": "clo",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_clone",
+        "line": 672,
+        "original": "clone_url",
+        "suggested": "clo0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_clone",
+        "line": 671,
+        "original": "port",
+        "suggested": "por",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_clone",
+        "line": 664,
+        "original": "abs_dest",
+        "suggested": "abs",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_clone",
+        "line": 663,
+        "original": "final_dest",
+        "suggested": "fin",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_clone",
+        "line": 660,
+        "original": "repo_name",
+        "suggested": "nam",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_clone",
+        "line": 659,
+        "original": "target_ip",
+        "suggested": "tgt",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_clone",
+        "line": 641,
+        "original": "target_manifest",
+        "suggested": "tgt0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_clone",
+        "line": 634,
+        "original": "clean_remote",
+        "suggested": "cle",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_clone",
+        "line": 632,
+        "original": "clean_target",
+        "suggested": "tgt1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_clone",
+        "line": 628,
+        "original": "peers",
+        "suggested": "pee",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_clone",
+        "line": 612,
+        "original": "target_dest",
+        "suggested": "tgt2",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_clone",
+        "line": 610,
+        "original": "project_query",
+        "suggested": "pro0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_clone",
+        "line": 604,
+        "original": "curr_dir_name",
+        "suggested": "nam0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_service",
+        "line": 747,
+        "original": "proc",
+        "suggested": "pro",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_service",
+        "line": 745,
+        "original": "flags",
+        "suggested": "flg",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_service",
+        "line": 737,
+        "original": "target_py",
+        "suggested": "tgt",
+        "type": "str"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_service",
+        "line": 736,
+        "original": "pyw_exe",
+        "suggested": "pyw",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_service",
+        "line": 735,
+        "original": "py_exe",
+        "suggested": "py",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_service",
+        "line": 730,
+        "original": "engine",
+        "suggested": "eng",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_stop",
+        "line": 774,
+        "original": "stopped",
+        "suggested": "sto",
+        "type": "bool"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_stop",
+        "line": 763,
+        "original": "pid_file",
+        "suggested": "fil",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_stop",
+        "line": 762,
+        "original": "home",
+        "suggested": "hom",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_status",
+        "line": 815,
+        "original": "lines",
+        "suggested": "lin",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_status",
+        "line": 803,
+        "original": "status_color",
+        "suggested": "sta",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_status",
+        "line": 802,
+        "original": "status",
+        "suggested": "sta0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_status",
+        "line": 801,
+        "original": "state",
+        "suggested": "sta1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_status",
+        "line": 789,
+        "original": "log_file",
+        "suggested": "fil",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_status",
+        "line": 788,
+        "original": "state_file",
+        "suggested": "fil0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_status",
+        "line": 787,
+        "original": "doxoade_dir",
+        "suggested": "dox",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_status",
+        "line": 786,
+        "original": "home",
+        "suggested": "hom",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_doctor",
+        "line": 894,
+        "original": "result",
+        "suggested": "res",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_doctor",
+        "line": 887,
+        "original": "status",
+        "suggested": "sta",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_doctor",
+        "line": 884,
+        "original": "latency",
+        "suggested": "lat",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_doctor",
+        "line": 879,
+        "original": "report",
+        "suggested": "rpt",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_doctor",
+        "line": 866,
+        "original": "guard",
+        "suggested": "gua",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_note_doctor",
+        "line": 865,
+        "original": "engine",
+        "suggested": "eng",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_network_status",
+        "line": 924,
+        "original": "udp_icon",
+        "suggested": "udp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_network_status",
+        "line": 923,
+        "original": "tcp_icon",
+        "suggested": "tcp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_network_status",
+        "line": 922,
+        "original": "udp_color",
+        "suggested": "udp0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_network_status",
+        "line": 921,
+        "original": "tcp_color",
+        "suggested": "tcp0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_network_status",
+        "line": 911,
+        "original": "ports",
+        "suggested": "por",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/cli_lan_git.py",
+        "function": "cmd_network_status",
+        "line": 910,
+        "original": "status",
+        "suggested": "sta",
+        "type": "None"
+      }
+    ],
+    "total": 98
+  },
+  {
+    "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "verify_sync_integrity",
+        "line": 34,
+        "original": "remote_tree_hash",
+        "suggested": "rem",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "verify_sync_integrity",
+        "line": 33,
+        "original": "local_tree_hash",
+        "suggested": "loc",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "_run_git_forensic",
+        "line": 75,
+        "original": "stderr",
+        "suggested": "std",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "_run_git_forensic",
+        "line": 74,
+        "original": "stdout",
+        "suggested": "std0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "_run_git_forensic",
+        "line": 62,
+        "original": "cmd_str",
+        "suggested": "cmd",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "_run_git_forensic",
+        "line": 61,
+        "original": "full_cmd",
+        "suggested": "ful",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "_run_git_forensic",
+        "line": 57,
+        "original": "err_msg",
+        "suggested": "err",
+        "type": "str"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "_run_git_forensic",
+        "line": 55,
+        "original": "git_bin",
+        "suggested": "git",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "_configure_remote",
+        "line": 107,
+        "original": "remote_list",
+        "suggested": "lst",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "_configure_remote",
+        "line": 95,
+        "original": "git_dir",
+        "suggested": "git",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "pull_from_peer",
+        "line": 162,
+        "original": "daemon_url",
+        "suggested": "dae",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "pull_from_peer",
+        "line": 155,
+        "original": "http_url",
+        "suggested": "htt",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "pull_from_peer",
+        "line": 152,
+        "original": "encoded_repo_name",
+        "suggested": "nam",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "pull_from_peer",
+        "line": 149,
+        "original": "has_no_head",
+        "suggested": "no",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "pull_from_peer",
+        "line": 137,
+        "original": "bypass_safety",
+        "suggested": "byp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "pull_from_peer",
+        "line": 125,
+        "original": "target_branch",
+        "suggested": "tgt",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "_pull_via_standard_remote",
+        "line": 184,
+        "original": "current_branch",
+        "suggested": "cur",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "_pull_via_standard_remote",
+        "line": 175,
+        "original": "stashed",
+        "suggested": "sta",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/git_sync_engine.py",
+        "function": "_pull_via_bundle",
+        "line": 227,
+        "original": "tmp_bundle_file",
+        "suggested": "fil",
+        "type": "None"
+      }
+    ],
+    "total": 19
+  },
+  {
+    "file": "doxoade/commands/lan_git/client_lan_git/lan_git_comparator.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/lan_git_comparator.py",
+        "function": "check_local_dirty",
+        "line": 53,
+        "original": "status_code",
+        "suggested": "sta",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/client_lan_git/lan_git_comparator.py",
+        "function": "evaluate_sync",
+        "line": 67,
+        "original": "git_dir",
+        "suggested": "git",
+        "type": "None"
+      }
+    ],
+    "total": 2
+  },
+  {
+    "file": "doxoade/commands/lan_git/discovery_lan_git/beacon_lan_git.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/beacon_lan_git.py",
+        "function": "start",
+        "line": 64,
+        "original": "device_label",
+        "suggested": "dev",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/beacon_lan_git.py",
+        "function": "start",
+        "line": 60,
+        "original": "timestamp_str",
+        "suggested": "tim",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/beacon_lan_git.py",
+        "function": "start",
+        "line": 54,
+        "original": "response_bytes",
+        "suggested": "rsp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/beacon_lan_git.py",
+        "function": "start",
+        "line": 44,
+        "original": "ready",
+        "suggested": "rea",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/beacon_lan_git.py",
+        "function": "discover_peers",
+        "line": 119,
+        "original": "manifest",
+        "suggested": "man",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/beacon_lan_git.py",
+        "function": "discover_peers",
+        "line": 114,
+        "original": "seen_hosts",
+        "suggested": "see",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/beacon_lan_git.py",
+        "function": "discover_peers",
+        "line": 112,
+        "original": "start_time",
+        "suggested": "sta",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/beacon_lan_git.py",
+        "function": "discover_peers",
+        "line": 101,
+        "original": "bcast_ip",
+        "suggested": "bca",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/beacon_lan_git.py",
+        "function": "discover_peers",
+        "line": 95,
+        "original": "sock",
+        "suggested": "soc",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/beacon_lan_git.py",
+        "function": "discover_peers",
+        "line": 91,
+        "original": "interfaces",
+        "suggested": "int",
+        "type": "None"
+      }
+    ],
+    "total": 10
+  },
+  {
+    "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "from_bytes",
+        "line": 43,
+        "original": "payload",
+        "suggested": "pay",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "_run_git",
+        "line": 73,
+        "original": "merged_env",
+        "suggested": "mer",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "_forge_shadow_commit",
+        "line": 109,
+        "original": "parent_arg",
+        "suggested": "par",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "_forge_shadow_commit",
+        "line": 94,
+        "original": "temp_index",
+        "suggested": "tmp_idx",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "extract",
+        "line": 177,
+        "original": "notes_hash",
+        "suggested": "not",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "extract",
+        "line": 174,
+        "original": "notes_file",
+        "suggested": "fil",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "extract",
+        "line": 171,
+        "original": "hostname",
+        "suggested": "nam",
+        "type": "str"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "extract",
+        "line": 165,
+        "original": "tree_hash",
+        "suggested": "tre",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "extract",
+        "line": 163,
+        "original": "target_branch",
+        "suggested": "tgt",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "extract",
+        "line": 162,
+        "original": "target_commit",
+        "suggested": "tgt0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "extract",
+        "line": 160,
+        "original": "commit_msg",
+        "suggested": "com",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "extract",
+        "line": 156,
+        "original": "shadow_hash",
+        "suggested": "sha",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "extract",
+        "line": 150,
+        "original": "current_sig",
+        "suggested": "cur",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "extract",
+        "line": 141,
+        "original": "branch",
+        "suggested": "bra",
+        "type": "str"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "extract",
+        "line": 137,
+        "original": "head_commit",
+        "suggested": "hea",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "extract",
+        "line": 133,
+        "original": "is_dirty",
+        "suggested": "dir",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "extract",
+        "line": 132,
+        "original": "dirty_lines",
+        "suggested": "dir0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/manifest_lan_git.py",
+        "function": "extract",
+        "line": 131,
+        "original": "raw_status",
+        "suggested": "sta",
+        "type": "None"
+      }
+    ],
+    "total": 18
+  },
+  {
+    "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "_normalize_name",
+        "line": 27,
+        "original": "clean",
+        "suggested": "cle",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "validate_silo_integrity",
+        "line": 42,
+        "original": "has_project_file",
+        "suggested": "fil",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "validate_silo_integrity",
+        "line": 39,
+        "original": "git_dir",
+        "suggested": "git",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "resolve_project_path",
+        "line": 109,
+        "original": "chosen_project",
+        "suggested": "cho",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "resolve_project_path",
+        "line": 92,
+        "original": "item_str",
+        "suggested": "itm",
+        "type": "str"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "resolve_project_path",
+        "line": 91,
+        "original": "norm_item",
+        "suggested": "itm0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "resolve_project_path",
+        "line": 85,
+        "original": "seen_paths",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "resolve_project_path",
+        "line": 82,
+        "original": "curr",
+        "suggested": "cur",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "resolve_project_path",
+        "line": 76,
+        "original": "search_roots",
+        "suggested": "sea",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "resolve_project_path",
+        "line": 75,
+        "original": "start_dir",
+        "suggested": "sta",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "resolve_project_path",
+        "line": 71,
+        "original": "norm_query",
+        "suggested": "nor",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "resolve_project_path",
+        "line": 66,
+        "original": "abs_path",
+        "suggested": "pth0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "resolve_project_path",
+        "line": 62,
+        "original": "query",
+        "suggested": "que",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "resolve_project_path",
+        "line": 58,
+        "original": "abs_start",
+        "suggested": "abs",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "list_available_projects",
+        "line": 135,
+        "original": "git_dir",
+        "suggested": "git",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "list_available_projects",
+        "line": 132,
+        "original": "item_str",
+        "suggested": "itm",
+        "type": "str"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "list_available_projects",
+        "line": 126,
+        "original": "seen_paths",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "list_available_projects",
+        "line": 125,
+        "original": "projects",
+        "suggested": "pro",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "list_available_projects",
+        "line": 122,
+        "original": "curr",
+        "suggested": "cur",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "list_available_projects",
+        "line": 117,
+        "original": "search_roots",
+        "suggested": "sea",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "list_available_projects",
+        "line": 116,
+        "original": "start_dir",
+        "suggested": "sta",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "_get_git_info",
+        "line": 161,
+        "original": "commit",
+        "suggested": "com",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/project_resolver_lan_git.py",
+        "function": "_get_git_info",
+        "line": 158,
+        "original": "branch",
+        "suggested": "bra",
+        "type": "None"
+      }
+    ],
+    "total": 23
+  },
+  {
+    "file": "doxoade/commands/lan_git/discovery_lan_git/scanner_lan_git.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/scanner_lan_git.py",
+        "function": "scan_subnet",
+        "line": 50,
+        "original": "futures",
+        "suggested": "fut",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/scanner_lan_git.py",
+        "function": "scan_subnet",
+        "line": 44,
+        "original": "network",
+        "suggested": "net",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/scanner_lan_git.py",
+        "function": "scan_subnet",
+        "line": 41,
+        "original": "netmask",
+        "suggested": "net0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/discovery_lan_git/scanner_lan_git.py",
+        "function": "scan_subnet",
+        "line": 36,
+        "original": "primary",
+        "suggested": "pri",
+        "type": "None"
+      }
+    ],
+    "total": 4
+  },
+  {
+    "file": "doxoade/commands/lan_git/network_lan_git/git_firewall_guard.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/git_firewall_guard.py",
+        "function": "test_port_availability",
+        "line": 37,
+        "original": "sock_type",
+        "suggested": "soc",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/git_firewall_guard.py",
+        "function": "generate_firewall_rules",
+        "line": 55,
+        "original": "ps_script",
+        "suggested": "ps",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/git_firewall_guard.py",
+        "function": "generate_firewall_rules",
+        "line": 53,
+        "original": "port_udp",
+        "suggested": "por",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/git_firewall_guard.py",
+        "function": "generate_firewall_rules",
+        "line": 52,
+        "original": "ports_tcp",
+        "suggested": "por0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/git_firewall_guard.py",
+        "function": "request_honest_elevation",
+        "line": 72,
+        "original": "ps_commands",
+        "suggested": "cmd",
+        "type": "None"
+      }
+    ],
+    "total": 5
+  },
+  {
+    "file": "doxoade/commands/lan_git/network_lan_git/honest_elevation_lan_git.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/honest_elevation_lan_git.py",
+        "function": "execute_powershell_elevated",
+        "line": 35,
+        "original": "params",
+        "suggested": "par",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/honest_elevation_lan_git.py",
+        "function": "apply_firewall_rules_with_consent",
+        "line": 65,
+        "original": "ps_script",
+        "suggested": "ps",
+        "type": "None"
+      }
+    ],
+    "total": 2
+  },
+  {
+    "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "get_active_interfaces",
+        "line": 56,
+        "original": "interfaces",
+        "suggested": "int",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "_get_via_psutil",
+        "line": 79,
+        "original": "broadcast",
+        "suggested": "bro",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "_get_via_psutil",
+        "line": 76,
+        "original": "netmask",
+        "suggested": "net",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "_get_via_psutil",
+        "line": 64,
+        "original": "addrs",
+        "suggested": "add",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "_get_via_psutil",
+        "line": 63,
+        "original": "stats",
+        "suggested": "sta",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "_get_via_psutil",
+        "line": 62,
+        "original": "valid",
+        "suggested": "val",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "_get_via_win32_api",
+        "line": 100,
+        "original": "broadcast",
+        "suggested": "bro",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "_get_via_win32_api",
+        "line": 97,
+        "original": "ip_list",
+        "suggested": "lst",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "_get_via_win32_api",
+        "line": 96,
+        "original": "hostname",
+        "suggested": "nam",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "_get_via_win32_api",
+        "line": 94,
+        "original": "iphlpapi",
+        "suggested": "iph",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "_get_via_win32_api",
+        "line": 92,
+        "original": "valid",
+        "suggested": "val",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "_get_via_socket_fallback",
+        "line": 117,
+        "original": "primary_ip",
+        "suggested": "pri",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "_get_via_socket_fallback",
+        "line": 113,
+        "original": "valid",
+        "suggested": "val",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "_is_valid_lan_ip",
+        "line": 137,
+        "original": "ip_obj",
+        "suggested": "ip",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "_calculate_broadcast",
+        "line": 147,
+        "original": "network",
+        "suggested": "net",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/interfaces_lan_git.py",
+        "function": "get_primary_interface",
+        "line": 155,
+        "original": "interfaces",
+        "suggested": "int",
+        "type": "None"
+      }
+    ],
+    "total": 16
+  },
+  {
+    "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "generate_powershell_script",
+        "line": 82,
+        "original": "ps_script",
+        "suggested": "ps",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "generate_powershell_script",
+        "line": 69,
+        "original": "quoted_rules",
+        "suggested": "quo",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "generate_powershell_script",
+        "line": 64,
+        "original": "legacy_rules",
+        "suggested": "leg",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "generate_powershell_script",
+        "line": 62,
+        "original": "udp_ports",
+        "suggested": "udp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "generate_powershell_script",
+        "line": 61,
+        "original": "tcp_ports",
+        "suggested": "tcp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "generate_netsh_commands",
+        "line": 103,
+        "original": "udp_ports",
+        "suggested": "udp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "generate_netsh_commands",
+        "line": 102,
+        "original": "tcp_ports",
+        "suggested": "tcp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "check_rules_status",
+        "line": 143,
+        "original": "res_udp",
+        "suggested": "res0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "check_rules_status",
+        "line": 136,
+        "original": "res_tcp",
+        "suggested": "res1",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "check_rules_status",
+        "line": 121,
+        "original": "status",
+        "suggested": "sta",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "apply_firewall_rules",
+        "line": 233,
+        "original": "params",
+        "suggested": "par",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "apply_firewall_rules",
+        "line": 231,
+        "original": "ps_file",
+        "suggested": "fil",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "apply_firewall_rules",
+        "line": 226,
+        "original": "batch_content",
+        "suggested": "ctn",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "apply_firewall_rules",
+        "line": 225,
+        "original": "batch_file",
+        "suggested": "fil0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "apply_firewall_rules",
+        "line": 190,
+        "original": "temp_dir",
+        "suggested": "tmp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "apply_firewall_rules",
+        "line": 187,
+        "original": "script",
+        "suggested": "scr",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "apply_firewall_rules",
+        "line": 184,
+        "original": "cmds",
+        "suggested": "cmd",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "remove_firewall_rules",
+        "line": 262,
+        "original": "params",
+        "suggested": "par",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "remove_firewall_rules",
+        "line": 260,
+        "original": "batch_content",
+        "suggested": "ctn",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "remove_firewall_rules",
+        "line": 259,
+        "original": "batch_file",
+        "suggested": "fil",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "remove_firewall_rules",
+        "line": 251,
+        "original": "temp_dir",
+        "suggested": "tmp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/network_lan_git/unified_elevation.py",
+        "function": "remove_firewall_rules",
+        "line": 248,
+        "original": "script",
+        "suggested": "scr",
+        "type": "None"
+      }
+    ],
+    "total": 22
+  },
+  {
+    "file": "doxoade/commands/lan_git/note_mesh/mesh_debug_logger.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_debug_logger.py",
+        "function": "event",
+        "line": 30,
+        "original": "entry",
+        "suggested": "ent",
+        "type": "dict"
+      }
+    ],
+    "total": 1
+  },
+  {
+    "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "do_GET",
+        "line": 62,
+        "original": "body",
+        "suggested": "bod",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "do_GET",
+        "line": 59,
+        "original": "target_file",
+        "suggested": "tgt_fil",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "do_GET",
+        "line": 42,
+        "original": "clean_rel",
+        "suggested": "cle",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "do_GET",
+        "line": 41,
+        "original": "rel_path",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "do_GET",
+        "line": 38,
+        "original": "parsed",
+        "suggested": "par",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "do_POST",
+        "line": 130,
+        "original": "target_dest",
+        "suggested": "tgt",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "do_POST",
+        "line": 102,
+        "original": "new_hash",
+        "suggested": "new",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "do_POST",
+        "line": 97,
+        "original": "computed_hmac",
+        "suggested": "com",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "do_POST",
+        "line": 90,
+        "original": "clean_rel",
+        "suggested": "cle",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "do_POST",
+        "line": 89,
+        "original": "note_rel_path",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "do_POST",
+        "line": 88,
+        "original": "received_hmac",
+        "suggested": "rec",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "do_POST",
+        "line": 87,
+        "original": "body",
+        "suggested": "bod",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "do_POST",
+        "line": 82,
+        "original": "content_length",
+        "suggested": "ctn_len",
+        "type": "int"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "__init__",
+        "line": 179,
+        "original": "cached_peer",
+        "suggested": "cac",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_resolve_real_project_root",
+        "line": 214,
+        "original": "p_found",
+        "suggested": "p",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_resolve_real_project_root",
+        "line": 213,
+        "original": "found",
+        "suggested": "fou",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_resolve_real_project_root",
+        "line": 204,
+        "original": "line",
+        "suggested": "lin",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_resolve_real_project_root",
+        "line": 201,
+        "original": "last_proj",
+        "suggested": "las",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "log",
+        "line": 260,
+        "original": "line",
+        "suggested": "lin",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_load_or_create_key",
+        "line": 287,
+        "original": "default_key",
+        "suggested": "def",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_get_current_notes_hash",
+        "line": 301,
+        "original": "combined",
+        "suggested": "com",
+        "type": "str"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_load_cached_peer",
+        "line": 315,
+        "original": "data",
+        "suggested": "dat",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_update_state_file",
+        "line": 324,
+        "original": "state",
+        "suggested": "sta",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_beacon_loop",
+        "line": 404,
+        "original": "local_hash",
+        "suggested": "loc",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_beacon_loop",
+        "line": 395,
+        "original": "peer_hash",
+        "suggested": "pee",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_beacon_loop",
+        "line": 394,
+        "original": "peer_name",
+        "suggested": "nam",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_beacon_loop",
+        "line": 393,
+        "original": "peer_ip",
+        "suggested": "pee0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_beacon_loop",
+        "line": 391,
+        "original": "manifest",
+        "suggested": "man",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_beacon_loop",
+        "line": 380,
+        "original": "last_bcast",
+        "suggested": "las",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_beacon_loop",
+        "line": 378,
+        "original": "last_notes_hash",
+        "suggested": "las0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_beacon_loop",
+        "line": 372,
+        "original": "subnet_bcast",
+        "suggested": "sub",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_beacon_loop",
+        "line": 371,
+        "original": "parts",
+        "suggested": "par",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_beacon_loop",
+        "line": 370,
+        "original": "data",
+        "suggested": "dat",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_beacon_loop",
+        "line": 357,
+        "original": "current_hash",
+        "suggested": "cur",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_beacon_loop",
+        "line": 341,
+        "original": "sock",
+        "suggested": "soc",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_fetch_from_peer",
+        "line": 445,
+        "original": "target_dest",
+        "suggested": "tgt",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_fetch_from_peer",
+        "line": 432,
+        "original": "body",
+        "suggested": "bod",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_http_server_loop",
+        "line": 462,
+        "original": "server",
+        "suggested": "ser",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_file_watcher_loop",
+        "line": 495,
+        "original": "current_hash",
+        "suggested": "cur",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_file_watcher_loop",
+        "line": 491,
+        "original": "last_mtime",
+        "suggested": "las",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_file_watcher_loop",
+        "line": 490,
+        "original": "current_mtime",
+        "suggested": "cur0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "_file_watcher_loop",
+        "line": 477,
+        "original": "watch_targets",
+        "suggested": "tgt",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "start",
+        "line": 523,
+        "original": "threads",
+        "suggested": "thr",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_engine.py",
+        "function": "start",
+        "line": 511,
+        "original": "test_sock",
+        "suggested": "tes",
+        "type": "None"
+      }
+    ],
+    "total": 44
+  },
+  {
+    "file": "doxoade/commands/lan_git/note_mesh/mesh_firewall_guard.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_firewall_guard.py",
+        "function": "_log",
+        "line": 37,
+        "original": "line",
+        "suggested": "lin",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_firewall_guard.py",
+        "function": "test_outbound_connect",
+        "line": 55,
+        "original": "elapsed",
+        "suggested": "ela",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_firewall_guard.py",
+        "function": "test_outbound_connect",
+        "line": 49,
+        "original": "result",
+        "suggested": "res",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_firewall_guard.py",
+        "function": "request_firewall_permission",
+        "line": 107,
+        "original": "temp_ps",
+        "suggested": "tmp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_firewall_guard.py",
+        "function": "request_firewall_permission",
+        "line": 83,
+        "original": "ps_script",
+        "suggested": "ps",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_firewall_guard.py",
+        "function": "request_firewall_permission",
+        "line": 80,
+        "original": "expire_at",
+        "suggested": "exp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_firewall_guard.py",
+        "function": "request_firewall_permission",
+        "line": 75,
+        "original": "result",
+        "suggested": "res0",
+        "type": "dict"
+      },
+      {
+        "file": "doxoade/commands/lan_git/note_mesh/mesh_firewall_guard.py",
+        "function": "run_full_diagnostic",
+        "line": 128,
+        "original": "report",
+        "suggested": "rpt",
+        "type": "dict"
+      }
+    ],
+    "total": 8
+  },
+  {
+    "file": "doxoade/commands/lan_git/transport_lan_git/fastpack_builder_lan_git.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/fastpack_builder_lan_git.py",
+        "function": "get_cache_signature",
+        "line": 158,
+        "original": "fpath",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/fastpack_builder_lan_git.py",
+        "function": "get_cache_signature",
+        "line": 137,
+        "original": "sig_data",
+        "suggested": "dat",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/fastpack_builder_lan_git.py",
+        "function": "get_or_build_fastpack_path",
+        "line": 176,
+        "original": "cached_file",
+        "suggested": "fil",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/fastpack_builder_lan_git.py",
+        "function": "get_or_build_fastpack_path",
+        "line": 172,
+        "original": "cache_dir",
+        "suggested": "cac",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/fastpack_builder_lan_git.py",
+        "function": "_build_fresh_zipapp",
+        "line": 236,
+        "original": "full_whl",
+        "suggested": "ful",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/fastpack_builder_lan_git.py",
+        "function": "_build_fresh_zipapp",
+        "line": 230,
+        "original": "rel_path",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/fastpack_builder_lan_git.py",
+        "function": "_build_fresh_zipapp",
+        "line": 229,
+        "original": "full_path",
+        "suggested": "pth0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/fastpack_builder_lan_git.py",
+        "function": "_build_fresh_zipapp",
+        "line": 202,
+        "original": "wheelhouse_tmp",
+        "suggested": "whe",
+        "type": "None"
+      }
+    ],
+    "total": 8
+  },
+  {
+    "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+        "function": "serve_bundle",
+        "line": 59,
+        "original": "header",
+        "suggested": "hea",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+        "function": "serve_bundle",
+        "line": 50,
+        "original": "server_sock",
+        "suggested": "ser",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+        "function": "serve_bundle",
+        "line": 48,
+        "original": "data_len",
+        "suggested": "dat",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+        "function": "serve_bundle",
+        "line": 47,
+        "original": "sha256_hash",
+        "suggested": "sha",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+        "function": "serve_bundle",
+        "line": 45,
+        "original": "bundle_data",
+        "suggested": "dat0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+        "function": "serve_bundle",
+        "line": 38,
+        "original": "tmp_bundle",
+        "suggested": "tmp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+        "function": "receive_bundle",
+        "line": 110,
+        "original": "calculated_sha",
+        "suggested": "cal",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+        "function": "receive_bundle",
+        "line": 100,
+        "original": "chunk",
+        "suggested": "chu",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+        "function": "receive_bundle",
+        "line": 98,
+        "original": "received_data",
+        "suggested": "dat",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+        "function": "receive_bundle",
+        "line": 95,
+        "original": "expected_sha",
+        "suggested": "exp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+        "function": "receive_bundle",
+        "line": 94,
+        "original": "expected_len",
+        "suggested": "exp0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+        "function": "receive_bundle",
+        "line": 93,
+        "original": "magic_len",
+        "suggested": "mag",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+        "function": "receive_bundle",
+        "line": 88,
+        "original": "header",
+        "suggested": "hea",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+        "function": "receive_bundle",
+        "line": 87,
+        "original": "header_size",
+        "suggested": "hea0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_bundle_stream.py",
+        "function": "receive_bundle",
+        "line": 82,
+        "original": "sock",
+        "suggested": "soc",
+        "type": "None"
+      }
+    ],
+    "total": 15
+  },
+  {
+    "file": "doxoade/commands/lan_git/transport_lan_git/git_daemon_server.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_daemon_server.py",
+        "function": "_sanitize_environment",
+        "line": 25,
+        "original": "git_dir",
+        "suggested": "git",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_daemon_server.py",
+        "function": "start",
+        "line": 40,
+        "original": "repo_path_posix",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_daemon_server.py",
+        "function": "start",
+        "line": 39,
+        "original": "base_dir_posix",
+        "suggested": "bas",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_daemon_server.py",
+        "function": "start",
+        "line": 32,
+        "original": "export_marker",
+        "suggested": "exp",
+        "type": "None"
+      }
+    ],
+    "total": 4
+  },
+  {
+    "file": "doxoade/commands/lan_git/transport_lan_git/git_http_server.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_http_server.py",
+        "function": "do_POST",
+        "line": 36,
+        "original": "parsed",
+        "suggested": "par",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_http_server.py",
+        "function": "_handle_git_backend",
+        "line": 91,
+        "original": "err_msg",
+        "suggested": "err",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_http_server.py",
+        "function": "_handle_git_backend",
+        "line": 80,
+        "original": "body_input",
+        "suggested": "inp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_http_server.py",
+        "function": "_handle_git_backend",
+        "line": 78,
+        "original": "length",
+        "suggested": "len",
+        "type": "int"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_http_server.py",
+        "function": "_handle_git_backend",
+        "line": 59,
+        "original": "timestamp_str",
+        "suggested": "tim",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_http_server.py",
+        "function": "_handle_git_backend",
+        "line": 53,
+        "original": "clean_path",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_http_server.py",
+        "function": "_handle_git_backend",
+        "line": 52,
+        "original": "unquoted_path",
+        "suggested": "pth0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_http_server.py",
+        "function": "_handle_git_backend",
+        "line": 49,
+        "original": "parsed",
+        "suggested": "par",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_http_server.py",
+        "function": "_handle_git_backend",
+        "line": 48,
+        "original": "device_label",
+        "suggested": "dev",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/transport_lan_git/git_http_server.py",
+        "function": "_handle_git_backend",
+        "line": 47,
+        "original": "client_ip",
+        "suggested": "cli",
+        "type": "None"
+      }
+    ],
+    "total": 10
+  },
+  {
+    "file": "doxoade/commands/lan_git/web_lan_git/auth_session_lan_git.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/auth_session_lan_git.py",
+        "function": "verify_password",
+        "line": 29,
+        "original": "input_hash",
+        "suggested": "inp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/auth_session_lan_git.py",
+        "function": "check_rate_limit",
+        "line": 39,
+        "original": "remaining",
+        "suggested": "rem",
+        "type": "int"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/auth_session_lan_git.py",
+        "function": "check_rate_limit",
+        "line": 37,
+        "original": "fails",
+        "suggested": "fai",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/auth_session_lan_git.py",
+        "function": "record_failed_attempt",
+        "line": 48,
+        "original": "fail_count",
+        "suggested": "cnt",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/auth_session_lan_git.py",
+        "function": "create_session",
+        "line": 57,
+        "original": "token",
+        "suggested": "tok",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/auth_session_lan_git.py",
+        "function": "validate_basic_auth",
+        "line": 75,
+        "original": "decoded",
+        "suggested": "dec",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/auth_session_lan_git.py",
+        "function": "validate_basic_auth",
+        "line": 74,
+        "original": "encoded",
+        "suggested": "enc",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/auth_session_lan_git.py",
+        "function": "validate_host_header",
+        "line": 90,
+        "original": "allowed_clean",
+        "suggested": "all",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/auth_session_lan_git.py",
+        "function": "validate_host_header",
+        "line": 89,
+        "original": "host_clean",
+        "suggested": "hos",
+        "type": "None"
+      }
+    ],
+    "total": 9
+  },
+  {
+    "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "generate_report",
+        "line": 74,
+        "original": "lines",
+        "suggested": "lin",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "generate_report",
+        "line": 72,
+        "original": "sse_avg",
+        "suggested": "sse",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "generate_report",
+        "line": 68,
+        "original": "total_bytes",
+        "suggested": "tot",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "generate_report",
+        "line": 66,
+        "original": "durations_sorted",
+        "suggested": "dur",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "generate_report",
+        "line": 65,
+        "original": "max_lat",
+        "suggested": "max",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "generate_report",
+        "line": 64,
+        "original": "min_lat",
+        "suggested": "min",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "generate_report",
+        "line": 63,
+        "original": "avg_lat",
+        "suggested": "avg",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "generate_report",
+        "line": 62,
+        "original": "durations",
+        "suggested": "dur0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "update_content",
+        "line": 132,
+        "original": "broadcast_ms",
+        "suggested": "bro",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "update_content",
+        "line": 131,
+        "original": "t_broadcast_end",
+        "suggested": "t",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "update_content",
+        "line": 124,
+        "original": "payload",
+        "suggested": "pay",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "update_content",
+        "line": 123,
+        "original": "t_broadcast_start",
+        "suggested": "t0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "update_content",
+        "line": 120,
+        "original": "listeners_snapshot",
+        "suggested": "lst",
+        "type": "list"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "update_content",
+        "line": 119,
+        "original": "current_rev",
+        "suggested": "cur",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "register_listener",
+        "line": 153,
+        "original": "payload",
+        "suggested": "pay",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "log_message",
+        "line": 174,
+        "original": "client_ip",
+        "suggested": "cli",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "_get_session_token_from_cookie",
+        "line": 194,
+        "original": "cookie_header",
+        "suggested": "coo",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "_is_authenticated",
+        "line": 210,
+        "original": "auth_header",
+        "suggested": "aut",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "_is_authenticated",
+        "line": 206,
+        "original": "client_ip",
+        "suggested": "cli",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "_is_authenticated",
+        "line": 205,
+        "original": "token",
+        "suggested": "tok",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "handle_one_request",
+        "line": 253,
+        "original": "duration_ms",
+        "suggested": "dur",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "handle_one_request",
+        "line": 252,
+        "original": "t_end",
+        "suggested": "t",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "handle_one_request",
+        "line": 247,
+        "original": "method",
+        "suggested": "mtd",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "handle_one_request",
+        "line": 245,
+        "original": "t_start",
+        "suggested": "t0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "handle_one_request",
+        "line": 239,
+        "original": "mname",
+        "suggested": "nam",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "handle_one_request",
+        "line": 230,
+        "original": "client_ip",
+        "suggested": "cli",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "_handle_git_backend",
+        "line": 297,
+        "original": "body_input",
+        "suggested": "inp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "_handle_git_backend",
+        "line": 295,
+        "original": "length",
+        "suggested": "len",
+        "type": "int"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "_handle_git_backend",
+        "line": 277,
+        "original": "clean_path",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "_handle_git_backend",
+        "line": 269,
+        "original": "unquoted_path",
+        "suggested": "pth0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "_handle_git_backend",
+        "line": 268,
+        "original": "parsed",
+        "suggested": "par",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_GET",
+        "line": 501,
+        "original": "token",
+        "suggested": "tok",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_GET",
+        "line": 483,
+        "original": "bundle_data",
+        "suggested": "dat",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_GET",
+        "line": 479,
+        "original": "tmp_path",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_GET",
+        "line": 450,
+        "original": "filename",
+        "suggested": "fil_nam",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_GET",
+        "line": 449,
+        "original": "file_size",
+        "suggested": "fil",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_GET",
+        "line": 425,
+        "original": "client_rev",
+        "suggested": "cli",
+        "type": "int"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_GET",
+        "line": 424,
+        "original": "query_params",
+        "suggested": "que",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_GET",
+        "line": 390,
+        "original": "html",
+        "suggested": "htm",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_GET",
+        "line": 373,
+        "original": "manifest",
+        "suggested": "man",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_GET",
+        "line": 370,
+        "original": "repo_name",
+        "suggested": "nam",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_GET",
+        "line": 359,
+        "original": "is_note_api",
+        "suggested": "not",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_GET",
+        "line": 358,
+        "original": "is_local_lan",
+        "suggested": "loc",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_GET",
+        "line": 332,
+        "original": "parsed",
+        "suggested": "par",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_GET",
+        "line": 323,
+        "original": "host_header",
+        "suggested": "hos",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_GET",
+        "line": 322,
+        "original": "client_ip",
+        "suggested": "cli0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_POST",
+        "line": 579,
+        "original": "new_rev",
+        "suggested": "new",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_POST",
+        "line": 577,
+        "original": "content",
+        "suggested": "ctn",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_POST",
+        "line": 576,
+        "original": "length",
+        "suggested": "len",
+        "type": "int"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_POST",
+        "line": 569,
+        "original": "is_local_lan",
+        "suggested": "loc",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_POST",
+        "line": 557,
+        "original": "html",
+        "suggested": "htm",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_POST",
+        "line": 555,
+        "original": "attempts_left",
+        "suggested": "tmp",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_POST",
+        "line": 554,
+        "original": "fail_num",
+        "suggested": "fai",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_POST",
+        "line": 546,
+        "original": "token",
+        "suggested": "tok",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_POST",
+        "line": 542,
+        "original": "password",
+        "suggested": "pas",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_POST",
+        "line": 541,
+        "original": "params",
+        "suggested": "par",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_POST",
+        "line": 540,
+        "original": "body",
+        "suggested": "bod",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_POST",
+        "line": 521,
+        "original": "client_ip",
+        "suggested": "cli",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_POST",
+        "line": 520,
+        "original": "path",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/portal_server_lan_git.py",
+        "function": "do_POST",
+        "line": 519,
+        "original": "parsed",
+        "suggested": "par0",
+        "type": "None"
+      }
+    ],
+    "total": 60
+  },
+  {
+    "file": "doxoade/commands/lan_git/web_lan_git/sanitizer_stream_lan_git.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/sanitizer_stream_lan_git.py",
+        "function": "is_safe_path",
+        "line": 42,
+        "original": "dir_parts",
+        "suggested": "dir",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/sanitizer_stream_lan_git.py",
+        "function": "is_safe_path",
+        "line": 41,
+        "original": "rel_dir",
+        "suggested": "rel",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/sanitizer_stream_lan_git.py",
+        "function": "build_sanitized_zip_buffer",
+        "line": 76,
+        "original": "rel_path",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/sanitizer_stream_lan_git.py",
+        "function": "build_sanitized_zip_buffer",
+        "line": 75,
+        "original": "full_path",
+        "suggested": "pth0",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/sanitizer_stream_lan_git.py",
+        "function": "build_sanitized_zip_buffer",
+        "line": 66,
+        "original": "buffer",
+        "suggested": "buf",
+        "type": "None"
+      }
+    ],
+    "total": 5
+  },
+  {
+    "file": "doxoade/commands/lan_git/web_lan_git/ui_templates_lan_git.py",
+    "candidates": [
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/ui_templates_lan_git.py",
+        "function": "render_login_page",
+        "line": 72,
+        "original": "disabled_attr",
+        "suggested": "dis",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/ui_templates_lan_git.py",
+        "function": "render_login_page",
+        "line": 68,
+        "original": "error_html",
+        "suggested": "err",
+        "type": "None"
+      },
+      {
+        "file": "doxoade/commands/lan_git/web_lan_git/ui_templates_lan_git.py",
+        "function": "render_notepad",
+        "line": 170,
+        "original": "template",
+        "suggested": "tmp",
+        "type": "str"
+      }
+    ],
+    "total": 3
+  }
+]

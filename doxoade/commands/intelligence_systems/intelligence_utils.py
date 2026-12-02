@@ -31,8 +31,15 @@ _PRESERVED_NAMES = {
     'os', 'sys', 'ast', 'json', 're', 'time', 'pathlib', 'click', 'rich',
     'Path', 'Console', 'NodeVisitor', 'FunctionDef', 'ClassDef',
     'VALID_EXTS', 'IO_KEYWORDS', 'IO_MODULES', 'CORE_ROOT',
-    # 🆕 Variáveis de escopo (nonlocal/global)
-    'cleared_count',  # Adicione outras conforme necessário
+    # Builtins Python (proteção contra shadowing)
+    'print', 'len', 'range', 'str', 'int', 'float', 'bool', 'list', 'dict', 'set', 'tuple',
+    'open', 'input', 'type', 'isinstance', 'hasattr', 'getattr', 'setattr', 'delattr',
+    'True', 'False', 'None', 'Exception', 'ValueError', 'TypeError', 'KeyError', 'IndexError',
+    # Variáveis de escopo
+    'cleared_count',
+    # Nomes comuns em loops/compreensões
+    'item', 'value', 'key', 'index', 'count', 'total', 'result', 'temp', 'tmp',
+    'data', 'info', 'config', 'options', 'params', 'args_list', 'kwargs_dict',
 }
 
 # Padrões de IO para busca via AST
@@ -481,24 +488,85 @@ class VariableOptimizer(ast.NodeVisitor):
         'god_assignment': 'god', 'debt_tags': 'debt', 'mpot_violations': 'mpot',
         'prodenov_violations': 'pdv', 'graph_neighbors': 'gn', 'source_minified': 'src_min',
     }
+
+    # Dicionário de abreviações semânticas
+    SEMANTIC_ABBREVIATIONS = {
+        'active': 'act', 'argument': 'arg', 'average': 'avg', 'begin': 'bgn',
+        'boolean': 'bol', 'branch': 'brn', 'buffer': 'buf', 'callback': 'cbk',
+        'commit': 'cmt', 'component': 'cmp', 'config': 'cfg', 'conflict': 'cfl',
+        'connection': 'conn', 'constant': 'cst', 'controller': 'ctl', 'count': 'cnt',
+        'current': 'cur', 'database': 'db', 'destination': 'dst', 'disabled': 'dsb',
+        'dynamic': 'dyn', 'element': 'elm', 'enabled': 'enb', 'end': 'end', 'error': 'err',
+        'failure': 'fail', 'finish': 'fin', 'first': 'fst', 'function': 'fn',
+        'global': 'glb', 'handler': 'hnd', 'height': 'hgt', 'hidden': 'hdn',
+        'inactive': 'ina', 'index': 'idx', 'info': 'inf', 'input': 'inp', 'integer': 'int',
+        'iterator': 'itr', 'last': 'lst', 'length': 'len', 'local': 'lcl', 'manager': 'mgr',
+        'maximum': 'max', 'merge': 'mrg', 'message': 'msg', 'minimum': 'min', 'next': 'nxt',
+        'number': 'num', 'output': 'out', 'parameter': 'prm', 'patch': 'ptch',
+        'previous': 'prv', 'private': 'prv', 'public': 'pub', 'query': 'qry', 'queue': 'que',
+        'release': 'rel', 'request': 'req', 'response': 'rsp', 'result': 'res',
+        'revision': 'rev', 'service': 'svc', 'source': 'src', 'stack': 'stk', 'start': 'stt',
+        'state': 'ste', 'static': 'sta', 'status': 'sts', 'string': 'str', 'success': 'suc',
+        'target': 'tgt', 'temp': 'tmp', 'total': 'tot', 'transaction': 'txn', 'user': 'usr',
+        'variable': 'var', 'version': 'ver', 'visible': 'vis', 'warning': 'wrn',
+        'width': 'wid',
+    }
+
+    _TYPE_PATTERN_ABBREVS = {'dat', 'dic', 'lst', 'arr', 'obj', 'var', 'str', 'num', 'bol'}
     
-    def __init__(self, source_code: str, filename: str, toml_preserves: list = None):
+    def __init__(self, source_code: str, filename: str, toml_preserves: list = None, semantic: bool = False):
         self.source = source_code
         self.filename = filename
         self.candidates = []
         self.global_vars = set()
+        self.semantic = semantic  # 🆕 EIXO B
         
-        # Cópia de instância para evitar contaminação de classe (Correção B4)
         self.preserved = set(self._PRESERVED_NAMES)
         if toml_preserves:
             self.preserved.update(toml_preserves)
-            
+        
         try:
             self.tree = ast.parse(source_code)
             self._collect_globals()
             self.visit(self.tree)
         except SyntaxError:
             self.tree = None
+
+    _NOISE_SUFFIXES = frozenset({
+        # containers / type-hints que NÃO agregam semântica ao nome:
+        'data', 'dict', 'list', 'obj', 'arr', 'items',
+        'values', 'entries', 'elements', 'tuple', 'set', 'map',
+        # plurais "vazios":
+        'info',  # se você já tem 'information' → 'inf', senão remova
+    })
+
+    def _suggest_semantic(self, name: str) -> str | None:
+        # 1) match direto (ex.: nomes que já estão no dicionário como um todo)
+        if name in self.SEMANTIC_ABBREVIATIONS:
+            return self.SEMANTIC_ABBREVIATIONS[name]
+
+        tokens = name.split('_')
+
+        # 2) separa tokens "conteúdo" de tokens "ruído" (dropáveis)
+        noise = getattr(self, '_NOISE_SUFFIXES', set())  # ver Patch 1.C
+        kept = [t for t in tokens if t and t not in noise]
+
+        # 3) se nenhum token "conteúdo" sobrar, cai no clássico (v0)
+        if not kept:
+            return None
+
+        # 4) TODOS os tokens "conteúdo" precisam ter abreviação —
+        #    se algum não tiver, não compõe (evita `err` órfão)
+        if not all(t in self.SEMANTIC_ABBREVIATIONS for t in kept):
+            return None
+
+        candidate = '_'.join(self.SEMANTIC_ABBREVIATIONS[t] for t in kept)
+
+        # 5) filtro no-op: só aceita se economizar bytes
+        if len(candidate) >= len(name):
+            return None
+
+        return candidate
 
     def _collect_globals(self):
         """Coleta nomes de módulo (imports, defs, classes, assigns) como contrato."""
@@ -544,6 +612,41 @@ class VariableOptimizer(ast.NodeVisitor):
         counter[prefix] = idx + 1
         return f"{prefix}{idx}"
 
+    # def _generate_semantic_name(self, var_name: str, var_type: str, used_names: set) -> str:
+    #     """
+    #     Gera nome curto (3 letras) baseado em padrões semânticos.
+    #     Se não houver padrão, usa truncamento inteligente.
+    #     """
+    #     lower_name = var_name.lower()
+        
+    #     # 1. Verifica se contém algum padrão conhecido
+    #     for pattern, abbrev in self.SEMANTIC_ABBREVIATIONS.items():
+    #         if pattern in lower_name:
+    #             if abbrev not in used_names:
+    #                 return abbrev
+    #             # Se já usado, tenta com sufixo numérico
+    #             for i in range(1, 100):
+    #                 alt = f"{abbrev}{i}"
+    #                 if alt not in used_names:
+    #                     return alt
+        
+    #     # 2. Fallback: truncamento inteligente (primeiras 3 letras)
+    #     clean = re.sub(r'^(get_|set_|is_|has_|to_|from_)', '', lower_name)
+    #     base = clean[:3] if len(clean) >= 3 else clean
+        
+    #     if not base.isidentifier():
+    #         base = 'var'
+        
+    #     if base not in used_names:
+    #         return base
+        
+    #     for i in range(1, 100):
+    #         alt = f"{base}{i}"
+    #         if alt not in used_names:
+    #             return alt
+        
+    #     return 'v0'
+
     def _own_scope(self, node):
         """Percorre o corpo sem entrar em escopos aninhados (Correção B7)."""
         stack = list(node.body)
@@ -573,9 +676,30 @@ class VariableOptimizer(ast.NodeVisitor):
                     continue
                 
                 vtype = self._infer_type(child.value)
-                short = self._generate_short_name(name, vtype, counter)
+                # 🆕 EIXO B: modo semântico vs modo compacto
+                if self.semantic:
+                    suggested = self._suggest_semantic(name)
+                    if suggested is None:
+                        # Sem composição válida em modo semântico: NÃO renomeia.
+                        # (o fallback clássico `v0`/`n0` perde a semântica inteira)
+                        continue
+                    used = set(seen.values()) | self.global_vars | self.preserved
+                    # Desambiguação: usr, usr1, usr2...
+                    short = suggested
+                    if short in used:
+                        for _i in range(1, 100):
+                            alt = f"{suggested}{_i}"
+                            if alt not in used:
+                                short = alt
+                                break
+                else:
+                    short = self._generate_short_name(name, vtype, counter)
+
+                # 🆕 GUARD (Eixo B): só emite candidato se houver economia real.
+                if len(short) >= len(name):
+                    continue
+
                 seen[name] = short
-                
                 self.candidates.append({
                     'file': self.filename, 'function': node.name,
                     'line': child.lineno, 'original': name,
@@ -603,45 +727,53 @@ def minify_dict_keys(obj, key_map: dict, active: bool = True):
     return obj
 
 def apply_variable_renaming(source_code: str, mapping: dict) -> str:
-    """
-    Aplica renomeação via Regex com proteção de strings e atributos.
-    Preserva 100% da formatação minificada (ao contrário do ast.unparse).
-    """
     if not mapping:
+        return source_code
+    
+    # 🆕 Coletar todos os nomes de parâmetros via AST (proteção)
+    param_names = set()
+    try:
+        tree = ast.parse(source_code)
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                for arg in node.args.args + node.args.kwonlyargs + node.args.posonlyargs:
+                    param_names.add(arg.arg)
+                if node.args.vararg: param_names.add(node.args.vararg.arg)
+                if node.args.kwarg: param_names.add(node.args.kwarg.arg)
+            elif isinstance(node, ast.Lambda):
+                for arg in node.args.args:
+                    param_names.add(arg.arg)
+    except SyntaxError:
+        pass
+    
+    # Filtrar mapping: remover nomes que são parâmetros
+    safe_mapping = {k: v for k, v in mapping.items() if k not in param_names}
+    if not safe_mapping:
         return source_code
     
     protected = []
     
-    # 1. Proteger strings (f-strings, r-strings, triplas, simples, duplas)
-    def save_string(m):
+    def save(m):
         protected.append(m.group(0))
-        return f"__STR_{len(protected)-1}__"
+        return f"__P{len(protected)-1}__"
     
-    str_pattern = re.compile(
-        r'(?i)(?:[frb]?"""[\s\S]*?"""|[frb]?\'\'\'[\s\S]*?\'\'\'|'
-        r'[frb]?"(?:\\.|[^"\\])*"|[frb]?\'(?:\\.|[^\'\\])*\')'
+    # 1. Proteger strings
+    code = re.sub(
+        r'(?i)(?:[frb]?"""[\s\S]*?"""|[frb]?\'\'\'[\s\S]*?\'\'\'|[frb]?"(?:\\.|[^"\\])*"|[frb]?\'(?:\\.|[^\'\\])*\')',
+        save, source_code
     )
-    code = str_pattern.sub(save_string, source_code)
     
-    # 2. Proteger atributos de objeto (ex: .path, .append, .get)
-    def save_attr(m):
-        protected.append(m.group(0))
-        return f"__ATTR_{len(protected)-1}__"
+    # 2. Proteger atributos
+    code = re.sub(r'\.[a-zA-Z_]\w*', save, code)
     
-    attr_pattern = re.compile(r'\.([a-zA-Z_]\w*)')
-    code = attr_pattern.sub(save_attr, code)
-    
-    # 3. Aplicar renomeação (ordenado por tamanho decrescente para evitar substituições parciais)
-    sorted_items = sorted(mapping.items(), key=lambda x: len(x[0]), reverse=True)
+    # 3. Aplicar renomeação (só com safe_mapping)
+    sorted_items = sorted(safe_mapping.items(), key=lambda x: len(x[0]), reverse=True)
     for original, suggested in sorted_items:
-        # \b garante word boundary (não renomeia "data" dentro de "user_data")
-        pattern = r'\b' + re.escape(original) + r'\b'
-        code = re.sub(pattern, suggested, code)
+        code = re.sub(r'\b' + re.escape(original) + r'\b', suggested, code)
     
-    # 4. Restaurar protegidos (ordem reversa para não conflitar índices)
+    # 4. Restaurar
     for i in range(len(protected) - 1, -1, -1):
-        p = protected[i]
-        code = code.replace(f"__STR_{i}__", p).replace(f"__ATTR_{i}__", p)
+        code = code.replace(f"__P{i}__", protected[i])
     
     return code
 
@@ -1147,5 +1279,57 @@ def test_func():
     assert "my_var" in names, "my_var não foi detectado"
     assert "another_var" in names, "another_var não foi detectado"
     print("[OK] Teste 3 passou")
+
+    # Teste 4: VariableOptimizer — Modo Semântico (EIXO B)
+    print("\n[TESTE 4] VariableOptimizer - naming semântico")
+    test_code4 = """
+def process():
+    user_data = "john"
+    config_dict = {"key": 1}
+    error_message = "fail"
+    return user_data, config_dict, error_message
+"""
+    optimizer_sem = VariableOptimizer(test_code4, "test.py", semantic=True)
+    report_sem = optimizer_sem.get_report()
+    suggestions = {c['original']: c['suggested'] for c in report_sem['candidates']}
+    
+    assert suggestions.get('user_data') == 'usr', f"user_data → {suggestions.get('user_data')}, esperado 'usr'"
+    assert suggestions.get('config_dict') == 'cfg', f"config_dict → {suggestions.get('config_dict')}, esperado 'cfg'"
+    assert suggestions.get('error_message') == 'err_msg', f"error_message → {suggestions.get('error_message')}, esperado 'err_msg'"
+    print("[OK] Teste 4 passou")
+
+    # Teste 5: Filtro de no-op — variáveis curtas não devem gerar candidato
+    print("\n[TESTE 5] VariableOptimizer - filtro de renomeações sem economia")
+    test_code5 = """
+def f():
+    rel = 1
+    nav = 2
+    return rel + nav
+"""
+    opt5 = VariableOptimizer(test_code5, "t.py", semantic=True)
+    rep5 = opt5.get_report()
+    assert rep5['total'] == 0, f"Esperado 0 candidatos (no-ops filtrados), got {rep5['total']}"
+    print("[OK] Teste 5 passou")
+
+    print("\n[TESTE 4b] VariableOptimizer - composição multi-token (regressão)")
+    multi_src = "\n".join([
+        "def f():",
+        "    user_config = 1",
+        "    error_message = 2",
+        "    error_handling = 3",   # DEVE cair no clássico (não compor parcial)
+        "    x_data = 4",           # DEVE cair no clássico (nada a compor)
+        "    total_count = 5",
+        "    current_index = 6",
+    ])
+    opt = VariableOptimizer(multi_src, "t.py", [], semantic=True).get_report()
+    suggestions = {c["original"]: c["suggested"] for c in opt["candidates"]}
+
+    assert suggestions.get("user_config")   == "usr_cfg",  f"user_config → {suggestions.get('user_config')}"
+    assert suggestions.get("error_message") == "err_msg",  f"error_message → {suggestions.get('error_message')}"
+    assert suggestions.get("error_handling") is None,     f"error_handling deveria ser None (fallback clássico), veio {suggestions.get('error_handling')}"
+    assert suggestions.get("x_data")        is None,      f"x_data deveria ser None, veio {suggestions.get('x_data')}"
+    assert suggestions.get("total_count")   == "tot_cnt",  f"total_count → {suggestions.get('total_count')}"
+    assert suggestions.get("current_index") == "cur_idx",  f"current_index → {suggestions.get('current_index')}"
+    print("[OK] Teste 4b passou")
     
     print("\n[✔] Todos os testes de intelligence_utils passaram!")

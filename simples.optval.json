@@ -1,0 +1,128 @@
+[
+  {
+    "file": "tests/diff_optval.py",
+    "candidates": [
+      {
+        "file": "tests/diff_optval.py",
+        "function": "parse_md_blocks",
+        "line": 16,
+        "original": "start",
+        "suggested": "sta",
+        "type": "None"
+      },
+      {
+        "file": "tests/diff_optval.py",
+        "function": "parse_md_blocks",
+        "line": 15,
+        "original": "path",
+        "suggested": "pth",
+        "type": "None"
+      },
+      {
+        "file": "tests/diff_optval.py",
+        "function": "parse_md_blocks",
+        "line": 13,
+        "original": "result",
+        "suggested": "res",
+        "type": "dict"
+      },
+      {
+        "file": "tests/diff_optval.py",
+        "function": "parse_md_blocks",
+        "line": 12,
+        "original": "headers",
+        "suggested": "hea",
+        "type": "list"
+      },
+      {
+        "file": "tests/diff_optval.py",
+        "function": "parse_md_blocks",
+        "line": 11,
+        "original": "fence_re",
+        "suggested": "fen",
+        "type": "None"
+      },
+      {
+        "file": "tests/diff_optval.py",
+        "function": "parse_md_blocks",
+        "line": 10,
+        "original": "header_re",
+        "suggested": "hea0",
+        "type": "None"
+      },
+      {
+        "file": "tests/diff_optval.py",
+        "function": "parse_md_blocks",
+        "line": 9,
+        "original": "text",
+        "suggested": "tex",
+        "type": "None"
+      },
+      {
+        "file": "tests/diff_optval.py",
+        "function": "main",
+        "line": 62,
+        "original": "diff",
+        "suggested": "dif",
+        "type": "None"
+      },
+      {
+        "file": "tests/diff_optval.py",
+        "function": "main",
+        "line": 58,
+        "original": "target",
+        "suggested": "tgt",
+        "type": "None"
+      },
+      {
+        "file": "tests/diff_optval.py",
+        "function": "main",
+        "line": 51,
+        "original": "flag",
+        "suggested": "flg",
+        "type": "None"
+      },
+      {
+        "file": "tests/diff_optval.py",
+        "function": "main",
+        "line": 49,
+        "original": "delta",
+        "suggested": "del",
+        "type": "None"
+      },
+      {
+        "file": "tests/diff_optval.py",
+        "function": "main",
+        "line": 45,
+        "original": "total_a",
+        "suggested": "tot",
+        "type": "int"
+      },
+      {
+        "file": "tests/diff_optval.py",
+        "function": "main",
+        "line": 45,
+        "original": "total_b",
+        "suggested": "tot0",
+        "type": "int"
+      },
+      {
+        "file": "tests/diff_optval.py",
+        "function": "main",
+        "line": 36,
+        "original": "common",
+        "suggested": "com",
+        "type": "None"
+      },
+      {
+        "file": "tests/diff_optval.py",
+        "function": "main",
+        "line": 31,
+        "original": "path_filter",
+        "suggested": "pth",
+        "type": "None"
+      }
+    ],
+    "total": 15
+  }
+]
