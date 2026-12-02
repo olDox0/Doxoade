@@ -74,39 +74,43 @@ class IntelligenceGroup(click.Group):
         return super().parse_args(ctx, args)
 
 @click.group('intelligence', cls=IntelligenceGroup, invoke_without_command=True, context_settings=CONTEXT_SETTINGS)
-@click.option('--docs',           '-d',  is_flag=True, help="Extrai docstrings.")
-@click.option('--source',         '-s',  is_flag=True, help="Inclui código fonte.")
-@click.option('--no-comments',    '-nc', is_flag=True, help="Remove comentários.")
-@click.option('--no-spaces',      '-ns', is_flag=True, help="Remove linhas em branco (Token Saver).")
-@click.option('--no-docstrings',  '-nd', is_flag=True, help="Exclui docstrings e blocos de comentários do relatório.")
-@click.option('--clean-noise',    '-cn', is_flag=True, help="Remove ruído visual (separadores, comentários vazios, linhas em branco excessivas).")
-@click.option('--compact-blocks', '-cb', is_flag=True, help="Concatena instruções de linha única após ':' (Token/Space Saver).")
-@click.option('--compact-imports','-ci', is_flag=True, help="Concatena declarações consecutivas de 'import' na mesma linha (Token Saver).")
-@click.option('--minify-keys',    '-mk', is_flag=True, help="Minifica chaves do JSON de saída (ex: 'file' -> 'f') para economia extrema de tokens.")
-@click.option('--level',          '-l',  default=None, type=int, help="Profundidade máxima de diretórios a inspecionar (ex: -l 1 apenas raiz, -l 2 raiz + 1 subnível).")  # 👈 NOVA FLAG
-@click.option('--concatenate',    '-c',  is_flag=True, help="Minifica o JSON.")
-@click.option('--ai-export',      '-ai', is_flag=True, help="Gera XML para LLMs.")
-@click.option('--md',             '-md', is_flag=True, help="Gera relatório em Markdown (.md) otimizado para LLMs, coexistindo com --ai-export.")
-@click.option('--opt-val',        '-ov', is_flag=True, help="Gera relatório de variáveis candidatas a renomear (sonda).")
-@click.option('--opt-val-apply',  '-ova', is_flag=True, help="Aplica renomeação de variáveis no source do dossiê (preserva arquivo real).")
-@click.option('--output',         '-o',  default='chief_dossier.json', help="Saída do dossiê.")
-@click.option('--focus',          '-f',  type=click.Choice(['vulcan', 'check', 'economic']))
-@click.option('--exclude',        '-x',  multiple=True, help="Pastas ou arquivos a ignorar.")
-@click.option('--ext-exclude',    '-xe', multiple=True, help="Extensões específicas a ignorar.")
-@click.option('--analyze',        '-a',  is_flag=True, help="Auditoria de Cobertura.")
-@click.option('--verbose',        '-v',  is_flag=True, help="Modo verboso.")
-@click.option('--graph',          '-g',  is_flag=False, flag_value=1, default=0, type=int, help="Inclui arquivos relacionados (grafo de dependências). Nível de profundidade (padrão 1).")
-@click.option('--manifest',       '-m',  is_flag=True, help="🦉 [THOTH] Gera o manifesto JSON de comandos para IAs (Tool Use).")
+@click.option('--docs',            '-d',  is_flag=True, help="Extrai docstrings.")
+@click.option('--source',          '-s',  is_flag=True, help="Inclui código fonte.")
+@click.option('--no-comments',     '-nc', is_flag=True, help="Remove comentários.")
+@click.option('--no-spaces',       '-ns', is_flag=True, help="Remove linhas em branco (Token Saver).")
+@click.option('--no-docstrings',   '-nd', is_flag=True, help="Exclui docstrings e blocos de comentários do relatório.")
+@click.option('--clean-noise',     '-cn', is_flag=True, help="Remove ruído visual (separadores, comentários vazios, linhas em branco excessivas).")
+@click.option('--compact-blocks',  '-cb', is_flag=True, help="Concatena instruções de linha única após ':' (Token/Space Saver).")
+@click.option('--compact-imports', '-ci', is_flag=True, help="Concatena declarações consecutivas de 'import' na mesma linha (Token Saver).")
+@click.option('--opt-val-semantic','-ovs', is_flag=True, help="Usa nomes semânticos de 3 letras (usr, cfg) em vez de v0, s0.")
+@click.option('--minify-keys',     '-mk', is_flag=True, help="Minifica chaves do JSON de saída (ex: 'file' -> 'f') para economia extrema de tokens.")
+@click.option('--level',           '-l',  default=None, type=int, help="Profundidade máxima de diretórios a inspecionar (ex: -l 1 apenas raiz, -l 2 raiz + 1 subnível).")  # 👈 NOVA FLAG
+@click.option('--concatenate',     '-c',  is_flag=True, help="Minifica o JSON.")
+@click.option('--ai-export',       '-ai', is_flag=True, help="Gera XML para LLMs.")
+@click.option('--md',              '-md', is_flag=True, help="Gera relatório em Markdown (.md) otimizado para LLMs, coexistindo com --ai-export.")
+@click.option('--opt-val',         '-ov', is_flag=True, help="Gera relatório de variáveis candidatas a renomear (sonda).")
+@click.option('--opt-val-apply',   '-ova', is_flag=True, help="Aplica renomeação de variáveis no source do dossiê (preserva arquivo real).")
+@click.option('--output',          '-o',  default='chief_dossier.json', help="Saída do dossiê.")
+@click.option('--focus',           '-f',  type=click.Choice(['vulcan', 'check', 'economic']))
+@click.option('--exclude',         '-x',  multiple=True, help="Pastas ou arquivos a ignorar.")
+@click.option('--ext-exclude',     '-xe', multiple=True, help="Extensões específicas a ignorar.")
+@click.option('--analyze',         '-a',  is_flag=True, help="Auditoria de Cobertura.")
+@click.option('--verbose',         '-v',  is_flag=True, help="Modo verboso.")
+@click.option('--graph',           '-g',  is_flag=False, flag_value=1, default=0, type=int, help="Inclui arquivos relacionados (grafo de dependências). Nível de profundidade (padrão 1).")
+@click.option('--manifest',        '-m',  is_flag=True, help="🦉 [THOTH] Gera o manifesto JSON de comandos para IAs (Tool Use).")
 @click.argument('paths', nargs=-1, type=click.Path(exists=True), default=())
 @click.pass_context
 def intelligence(
     ctx, docs, source, no_comments, no_spaces, no_docstrings, level, compact_blocks,
-    compact_imports, concatenate, ai_export, md, opt_val, opt_val_apply, minify_keys, clean_noise,
-    output, focus, exclude, ext_exclude, analyze, verbose, manifest, paths, graph
+    compact_imports, concatenate, ai_export, md, opt_val, opt_val_apply, opt_val_semantic, 
+    minify_keys, clean_noise, output, focus, exclude, ext_exclude, analyze, verbose, 
+    manifest, paths, graph
 ):
 
     """Módulo de Inteligência Topológica (v95.6 - Qwen Ready)."""
     _sonda_contrato = ctx.params['graph']
+    if opt_val_semantic: opt_val = True
+        
     if analyze:
         _run_analyze_coverage(paths, exclude, verbose, ext_exclude, level=level)
         return
@@ -114,6 +118,7 @@ def intelligence(
     if manifest:
         generate_manifest()
         return
+
 
     if ctx.invoked_subcommand is None:
         scan_paths = paths if paths else ('.',)
@@ -123,8 +128,8 @@ def intelligence(
                 compact_imports=compact_imports, no_comments=no_comments, no_spaces=no_spaces,
                 no_docstrings=no_docstrings, compact_blocks=compact_blocks, concat=concatenate,
                 focus=focus, ai_export=ai_export, md_export=md, opt_val=opt_val, opt_val_apply=opt_val_apply,
-                minify_keys=minify_keys, clean_noise=clean_noise, ctx=ctx, cli_excludes=exclude,
-                ext_excludes=ext_exclude, graph_depth=graph, level=level,
+                opt_val_semantic=opt_val_semantic, minify_keys=minify_keys, clean_noise=clean_noise,
+                ctx=ctx, cli_excludes=exclude, ext_excludes=ext_exclude, graph_depth=graph, level=level,
             )
         except Exception:
             activate_protocol(traceback.format_exc())
@@ -135,7 +140,7 @@ intelligence.add_command(audit)
 def _run_dossier_scan(
     scan_paths, output, include_docs, include_source, compact_imports,
     no_comments, no_spaces, no_docstrings, compact_blocks, concat, focus,
-    ai_export, md_export, opt_val, opt_val_apply, minify_keys, clean_noise,
+    ai_export, md_export, opt_val, opt_val_apply, opt_val_semantic, minify_keys, clean_noise,
     ctx, cli_excludes, ext_excludes, graph_depth, level=None
 ):
     from doxoade.commands.intelligence_systems.intelligence_engine import analyze_file_chief
@@ -289,7 +294,8 @@ def _run_dossier_scan(
                     with open(f, 'r', encoding='utf-8', errors='ignore') as fh:
                         _src = fh.read()
                     rep = VariableOptimizer(
-                        _src, os.path.relpath(f, root).replace('\\', '/'), toml_preserves
+                        _src, os.path.relpath(f, root).replace('\\', '/'), toml_preserves,
+                        semantic=opt_val_semantic  # 🆕 EIXO B
                     ).get_report()
                 except Exception as e:
                     console.print(f"[dim]   opt-val skip {os.path.basename(f)}: {e}[/dim]")
@@ -307,6 +313,8 @@ def _run_dossier_scan(
                 console.print(f"   📊 {sum(r['total'] for r in optval_report)} candidatos em {len(optval_report)} arquivo(s)")
 
     # ── Aplicação da Renomeação no Dossiê (Cap 2 - Pipeline Corrigido) ────────────
+    if opt_val_semantic:
+        opt_val = True
     if opt_val_apply and optval_mapping and include_source:
         import py_compile
         import tempfile
@@ -365,11 +373,12 @@ def _run_dossier_scan(
         dossier_files, output, root, concat, focus, ai_export, md_export,
         console, graph_depth, include_source, no_docstrings,
         optval_mapping=optval_mapping, minify_keys=minify_keys,
+        suppress_mapping=opt_val_semantic,   # ← 🆕 D16.a
     )
 
 def _save_report(files, output, root, concat, focus, ai_export, md_export, console,
                  graph_depth=0, include_source=False, no_docstrings=False,
-                 optval_mapping=None, minify_keys=False):
+                 optval_mapping=None, minify_keys=False, suppress_mapping=False):
     from datetime import datetime, timezone
     
     report_files = []
@@ -463,7 +472,7 @@ def _save_report(files, output, root, concat, focus, ai_export, md_export, conso
         "codebase_map": report_files
     }
     
-    if optval_mapping:
+    if optval_mapping and not suppress_mapping:
         report["optval_mapping"] = dict(sorted(optval_mapping.items()))
     
     if ai_export:
