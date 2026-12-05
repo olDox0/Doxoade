@@ -1,37 +1,59 @@
 # doxoade/commands/vitality_sys/storage.py
-"""DRAFT — Persistência criptografada; sem SQL e sem resolução de caminhos."""
+"""DRAFT — Persistência cifrada; sem SQL e sem UI."""
 from collections.abc import Sequence
-from doxoade.commands.vitality_sys.crypto import EnvelopeCrypto
+from datetime import date, datetime
+
+from doxoade.commands.vitality_sys.crypto import EnvelopeCrypto, IndexDeriver
 from doxoade.commands.vitality_sys.models import (
-    CheckIn, CheckInSession, VitalityContext,
+    CheckIn, CheckInSession, CheckInStatus, VitalityContext,
 )
 from doxoade.commands.vitality_sys.repository import VitalityRepository
 
 
 class VitalityStorage:
-    """Coordenar serialização, cifra e repositório."""
-    def __init__(self, repository: VitalityRepository, crypto: EnvelopeCrypto) -> None:
-        """Receber dependências explícitas para testes isolados."""
+    """Coordenar índices HMAC, serialização, cifra e repositório."""
+    def __init__(
+        self, repository: VitalityRepository,
+        crypto: EnvelopeCrypto, indexer: IndexDeriver,
+    ) -> None:
+        """Receber dependências explícitas para composição e testes."""
+        raise NotImplementedError("DRAFT: Fase 2")
+
+    def get_daily_status(
+        self, context: VitalityContext, local_date: date, now: datetime
+    ) -> CheckInStatus | None:
+        """Expirar leases vencidos e consultar estado pelo slot_index opaco."""
+        raise NotImplementedError("DRAFT: Fase 2")
+
+    def reserve_daily_slot(
+        self, context: VitalityContext, local_date: date,
+        lease_expires_at: datetime,
+    ) -> str | None:
+        """Criar reserva atômica; retornar token aleatório somente à camada serviço."""
         raise NotImplementedError("DRAFT: Fase 2")
 
     def save_completed_checkin(
         self, context: VitalityContext, session: CheckInSession, record: CheckIn
     ) -> None:
-        """Cifrar e finalizar reserva + registro em uma transação do repositório."""
+        """Obter DEK ativa, cifrar payload e gravar + concluir atomicamente."""
         raise NotImplementedError("DRAFT: Fase 2")
 
     def mark_skipped(self, context: VitalityContext, session: CheckInSession) -> None:
-        """Finalizar reserva como skipped sem criar valores de saúde."""
+        """Concluir como skipped, sem criar valores numéricos."""
         raise NotImplementedError("DRAFT: Fase 2")
 
-    def release_session(self, session: CheckInSession) -> None:
-        """Liberar reserva em cancelamento/erro antes da conclusão."""
+    def release_session(self, context: VitalityContext, session: CheckInSession) -> None:
+        """Liberar lease em cancelamento; não criar evento de pulo."""
         raise NotImplementedError("DRAFT: Fase 2")
 
     def load_checkins(self, context: VitalityContext) -> Sequence[CheckIn]:
-        """Recuperar e autenticar registros para uso autorizado em memória."""
+        """Autenticar e recuperar registros em memória após autorização."""
+        raise NotImplementedError("DRAFT: Fase 2")
+
+    def rotate_context_data_key(self, context: VitalityContext) -> int:
+        """Criar nova geração de DEK e preservar as anteriores para leitura."""
         raise NotImplementedError("DRAFT: Fase 2")
 
     def delete_context(self, context: VitalityContext) -> None:
-        """Executar exclusão explícita e documentada do contexto."""
+        """Excluir registros, slots e envelopes do contexto explicitamente."""
         raise NotImplementedError("DRAFT: Fase 2")

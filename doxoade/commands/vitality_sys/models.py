@@ -6,6 +6,7 @@ from enum import StrEnum
 
 
 class CheckInStatus(StrEnum):
+    """Estado persistido do ciclo diário."""
     PENDING = "pending"
     COMPLETED = "completed"
     SKIPPED = "skipped"
@@ -16,51 +17,77 @@ class CheckInSource(StrEnum):
     IDE = "ide"
 
 
+class VitalityIndicator(StrEnum):
+    MOOD = "mood"
+    ENERGY = "energy"
+
+
 @dataclass(frozen=True, slots=True)
 class VitalityContext:
-    """Identidade e finalidade de um espaço isolado de registros."""
+    """Identidade lógica de um espaço isolado; não é chave de armazenamento."""
     context_id: str
     purpose: str
 
 
 @dataclass(frozen=True, slots=True)
 class VitalitySettings:
-    """Preferências do check-in; nunca contém respostas pessoais."""
+    """Preferências sem respostas pessoais."""
     enabled: bool
     daily_time: str
     timezone_name: str
     grace_period_minutes: int
+    reservation_ttl_seconds: int
 
 
 @dataclass(frozen=True, slots=True)
 class QuestionnaireAnswers:
-    """Respostas voluntárias do desenvolvedor."""
+    """Respostas voluntárias; humor e energia são obrigatórios."""
     mood: int
     energy: int
     daily_note: str | None = None
 
 
+class QuestionnaireAction(StrEnum):
+    SUBMIT = "submit"
+    SKIP = "skip"
+    CANCEL = "cancel"
+
+
+@dataclass(frozen=True, slots=True)
+class QuestionnaireResult:
+    """Resultado inequívoco da interação do questionário."""
+    action: QuestionnaireAction
+    answers: QuestionnaireAnswers | None = None
+
+
 @dataclass(frozen=True, slots=True)
 class CheckInDecision:
-    """Resultado puro da avaliação temporal do scheduler."""
+    """Decisão temporal; window_closes_at é limite de elegibilidade."""
     due: bool
     reason: str
     local_date: date
-    expires_at: datetime | None = None
+    window_closes_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)
 class CheckInSession:
-    """Reserva temporária para impedir prompts concorrentes."""
+    """Reserva transitória; lease_expires_at controla concorrência, não elegibilidade."""
     reservation_token: str
     context_id: str
     local_date: date
-    expires_at: datetime
+    lease_expires_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class CheckInStartResult:
+    """Resultado da tentativa de iniciar o check-in."""
+    decision: CheckInDecision
+    session: CheckInSession | None
 
 
 @dataclass(frozen=True, slots=True)
 class CheckIn:
-    """Registro lógico; conteúdo deve ser cifrado antes da persistência."""
+    """Registro lógico; payload pessoal é cifrado antes de persistir."""
     record_id: str
     context_id: str
     timestamp_utc: datetime
@@ -73,7 +100,7 @@ class CheckIn:
 
 @dataclass(frozen=True, slots=True)
 class DailyVitality:
-    """Valores autorizados e descriptografados para análise em memória."""
+    """Valores autorizados e descriptografados em memória."""
     local_date: date
     mood: int
     energy: int
@@ -81,17 +108,27 @@ class DailyVitality:
 
 @dataclass(frozen=True, slots=True)
 class HeatmapCell:
-    """None representa ausência de resposta, nunca valor zero."""
+    """None significa ausência de resposta; 0 é um valor válido."""
     day: date
     value: int | None
 
 
 @dataclass(frozen=True, slots=True)
+class TrendPoint:
+    """Ponto temporal agregado com eixo explícito."""
+    period_start: date
+    mood_mean: float | None
+    energy_mean: float | None
+    response_count: int
+
+
+@dataclass(frozen=True, slots=True)
 class VitalityStatistics:
-    """Estatísticas descritivas de um período."""
+    """Estatísticas descritivas, nunca diagnóstico."""
     response_count: int
     skipped_count: int
     missing_count: int
+    paired_response_count: int
     mood_mean: float | None
     energy_mean: float | None
     mood_energy_correlation: float | None
@@ -99,9 +136,10 @@ class VitalityStatistics:
 
 @dataclass(frozen=True, slots=True)
 class VitalityPanelSnapshot:
-    """DTO mínimo para apresentação pela IDE."""
+    """DTO de apresentação; não contém chaves nem payload criptográfico."""
     context_id: str
     period_label: str
     mood_cells: tuple[HeatmapCell, ...]
     energy_cells: tuple[HeatmapCell, ...]
+    trend: tuple[TrendPoint, ...]
     statistics: VitalityStatistics

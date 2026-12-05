@@ -1,8 +1,8 @@
 # doxoade/commands/vitality_sys/repository.py
-"""DRAFT — Único módulo autorizado a executar SQL/SQLite.
+"""DRAFT — Único módulo autorizado a executar SQL/SQLite do Vitality.
 
-Persistir envelopes cifrados e metadados mínimos. A reserva do check-in é
-temporária; conclusão/pulo e gravação do envelope devem ser transacionais.
+Persistir envelopes cifrados e metadados mínimos. A reserva tem lease
+independente da janela diária de elegibilidade.
 """
 import sqlite3
 from pathlib import Path
@@ -13,50 +13,75 @@ from doxoade.commands.vitality_sys.models import CheckInStatus
 
 class VitalityRepository(Protocol):
     """Contrato independente do backend físico."""
-    def get_daily_status(self, context_key: str, day_key: str) -> CheckInStatus | None:
-        """Ler estado usando identificadores opacos/HMAC, não data em claro."""
+
+    def expire_stale_reservations(self, now_utc: str) -> int:
+        """Expirar leases pendentes vencidos, sem marcar check-in como concluído."""
         ...
 
-    def reserve_daily_slot(
-        self, context_key: str, day_key: str, expires_at_utc: str
-    ) -> str | None:
-        """Criar reserva atômica; retornar token ou None se já reivindicado."""
+    def get_slot_status(self, slot_index: str) -> CheckInStatus | None:
+        """Obter estado usando índice opaco HMAC."""
         ...
 
-    def commit_completed_checkin(
-        self, context_key: str, day_key: str, reservation_token: str,
-        record_id: str, encrypted_envelope: bytes,
+    def reserve_slot(self, slot_index: str, lease_expires_at_utc: str) -> str | None:
+        """Reservar atomicamente; retornar token aleatório ou None."""
+        ...
+
+    def commit_completed(
+        self, slot_index: str, reservation_token_hash: bytes,
+        record_id: str, context_index: str, key_version: int,
+        encrypted_payload: bytes,
     ) -> None:
-        """Gravar envelope e marcar completed na mesma transação."""
+        """Inserir payload e marcar completed na mesma transação."""
         ...
 
-    def commit_skipped(
-        self, context_key: str, day_key: str, reservation_token: str
+    def commit_skipped(self, slot_index: str, reservation_token_hash: bytes) -> None:
+        """Marcar skipped e finalizar reserva atomicamente."""
+        ...
+
+    def release_reservation(
+        self, slot_index: str, reservation_token_hash: bytes
     ) -> None:
-        """Marcar skipped e finalizar a reserva atomicamente."""
+        """Liberar somente a reserva correspondente."""
         ...
 
-    def release_reservation(self, reservation_token: str) -> None:
-        """Liberar reserva quando usuário cancela ou falha antes de concluir."""
+    def put_key_envelope(
+        self, context_index: str, key_version: int, envelope: bytes,
+        *, activate: bool,
+    ) -> None:
+        """Persistir envelope e opcionalmente marcar geração ativa."""
         ...
 
-    def list_encrypted_records(self, context_key: str) -> list[tuple[str, bytes]]:
-        """Listar envelopes do contexto sem interpretar payload."""
+    def get_key_envelope(
+        self, context_index: str, key_version: int
+    ) -> bytes | None:
+        """Recuperar envelope cifrado de uma DEK."""
+        ...
+
+    def get_active_key_envelope(
+        self, context_index: str
+    ) -> tuple[int, bytes] | None:
+        """Retornar versão ativa e envelope correspondente."""
+        ...
+
+    def list_encrypted_records(
+        self, context_index: str
+    ) -> list[tuple[str, int, bytes]]:
+        """Listar id, versão da chave e payload cifrado."""
+        ...
+
+    def delete_context(self, context_index: str) -> None:
+        """Remover slots, registros e envelopes de um contexto."""
         ...
 
 
 class SQLiteVitalityRepository:
-    """Schema, migrações, transações e expiração de reservas SQLite."""
+    """Schema, índices, migrações e transações SQLite."""
     def __init__(self, database_path: Path) -> None:
         """Receber caminho resolvido pelo composition root."""
         raise NotImplementedError("DRAFT: Fase 2")
 
     def initialize_schema(self) -> None:
-        """Aplicar schema versionado e migrações transacionais."""
-        raise NotImplementedError("DRAFT: Fase 2")
-
-    def expire_stale_reservations(self, now_utc: str) -> int:
-        """Expirar reservas abandonadas sem marcar check-in como respondido."""
+        """Criar schema versionado para slots, records e key envelopes."""
         raise NotImplementedError("DRAFT: Fase 2")
 
     def transaction(self):
