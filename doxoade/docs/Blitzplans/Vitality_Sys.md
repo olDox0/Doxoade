@@ -1,10 +1,10 @@
 # Blitz — Doxoade Vitality System
 
-**Caminho do módulo:** `doxoade/commands/vitality_sys/`  
-**Documento:** `doxoade/docs/Blitzplans/Vitality_Sys.md`  
-**Branch de trabalho:** `feature/vitality-sys`  
-**Base inicial:** `main` — commit `bace342317bb1221ea20d153a172999a6015d5d9`  
-**Estado:** Revisão R1 incorporada — validação local de sintaxe/diff pendente; implementação funcional ainda não iniciada.  
+**Caminho do módulo:** `doxoade/commands/vitality_sys/`
+**Documento:** `doxoade/docs/Blitzplans/Vitality_Sys.md`
+**Branch de trabalho:** `feature/vitality-sys`
+**Base inicial:** `main` — commit `bace342317bb1221ea20d153a172999a6015d5d9`
+**Estado:** Revisão R1 incorporada — validação local de sintaxe/diff pendente; implementação funcional ainda não iniciada.
 **Protocolo de desenvolvimento:** `doxoade/docs/Protocols/ProDeNov.md`
 
 ---
