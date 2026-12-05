@@ -1,0 +1,523 @@
+# Blitz — Doxoade Vitality System
+
+**Caminho do módulo:** `doxoade/commands/vitality_sys/`  
+**Documento:** `doxoade/docs/Blitzplans/Vitality_Sys.md`  
+**Branch de trabalho:** `feature/vitality-sys`  
+**Base inicial:** `main` — commit `bace342317bb1221ea20d153a172999a6015d5d9`  
+**Estado:** Planejamento aprovado; implementação ainda não iniciada.  
+**Protocolo de desenvolvimento:** `doxoade/docs/Protocols/ProDeNov.md`
+
+---
+
+## 1. Objetivo
+
+Desenvolver o **Doxoade Vitality System (`vitality_sys`)**, um subsistema opcional de acompanhamento periódico do bem-estar do desenvolvedor.
+
+O sistema coleta respostas voluntárias, armazena os registros de forma protegida, produz análises históricas e disponibiliza os resultados pelo CLI e pela IDE Lite XL/Frameless.
+
+O Vitality deve funcionar como serviço independente. CLI e IDE serão adaptadores de interface: nenhum deles deverá implementar regras próprias de agendamento, criptografia, persistência ou análise.
+
+O nome `health` não será reutilizado: o Doxoade já possui `doxoade health`, comando destinado à auditoria da qualidade do código.
+
+## 2. Escopo funcional aprovado
+
+### 2.1 Questionário inicial
+
+O check-in diário terá três campos:
+
+| Campo | Tipo | Regra |
+|---|---|---|
+| Humor | Inteiro | Escala de 0 a 10 |
+| Energia | Inteiro | Escala de 0 a 10 |
+| Nota do dia | Texto livre | Opcional |
+
+A escala será consistente: 0 representa o nível mínimo e 10 o máximo do indicador. A interface deve explicar a escala sem sugerir que exista uma interpretação clínica universal.
+
+Regras de interação:
+
+- O desenvolvedor pode responder ou pular o check-in.
+- A nota do dia pode permanecer vazia.
+- Humor e energia devem ser validados no intervalo de 0 a 10.
+- Nenhuma resposta é obrigatória para continuar usando o Doxoade.
+- Pular não será convertido em nota zero.
+- Ausência de registro não será interpretada como resposta negativa.
+- Uma submissão diária deve ser única por contexto, mesmo que CLI e IDE estejam abertos ao mesmo tempo.
+- A origem da interação (`cli` ou `ide`) poderá ser registrada como metadado protegido.
+
+No primeiro ciclo, o questionário será diário. A configuração de horário deverá ser explícita; o módulo não deve começar a interromper o desenvolvedor antes de existir uma configuração válida.
+
+### 2.2 Agendamento
+
+O scheduler verificará o horário configurado quando o CLI ou a IDE iniciar/ficar disponível. O MVP não terá daemon próprio e não prometerá despertar o Doxoade quando ele estiver fechado.
+
+Política inicial:
+
+1. Usar o fuso horário local configurado/detectado.
+2. Verificar se o horário diário já foi atingido.
+3. Permitir uma janela de tolerância configurável para check-in atrasado.
+4. Consultar o estado do dia antes de apresentar o questionário.
+5. Permitir somente uma resposta concluída ou uma ação de pular por dia e contexto.
+6. Se a janela de tolerância expirar, não acumular perguntas antigas; o próximo check-in será no próximo ciclo.
+7. Tratar mudanças de fuso horário e horário de verão sem duplicar registros.
+8. Usar uma operação atômica para impedir que CLI e IDE reivindiquem simultaneamente o mesmo check-in.
+
+A configuração deverá contemplar, no mínimo: módulo habilitado, horário diário, fuso horário e tolerância. O valor padrão de horário permanece configurável pelo usuário; não será inventado no código.
+
+### 2.3 Comportamento não intrusivo
+
+O gancho de inicialização não poderá bloquear o uso normal do Doxoade.
+
+Não apresentar o questionário em situações como:
+
+- `--help`, `--version`, autocompletion e comandos de diagnóstico de inicialização;
+- execução sem terminal interativo, entrada redirecionada ou saída automatizada;
+- ambiente de CI/automação;
+- execução explicitamente não interativa;
+- comandos do próprio grupo `vitality-sys`, evitando prompts recursivos.
+
+Falhas do Vitality devem ser registradas sem interromper o comando principal do Doxoade. O usuário poderá desabilitar o check-in sem desinstalar o módulo.
+
+## 3. Arquitetura e limites de responsabilidade
+
+O núcleo será independente das interfaces. A estrutura inicial proposta é:
+
+```text
+doxoade/commands/vitality_sys/
+├── __init__.py
+├── cli.py
+├── models.py
+├── config.py
+├── scheduler.py
+├── questionnaire.py
+├── service.py
+├── crypto.py
+├── storage.py
+├── repository.py
+├── analytics.py
+└── renderer.py
+```
+
+Responsabilidades:
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `__init__.py` | API pública mínima do pacote |
+| `cli.py` | Grupo Click e comandos `vitality-sys` |
+| `models.py` | Modelos, enums e validações de domínio |
+| `config.py` | Leitura, validação e persistência das preferências |
+| `scheduler.py` | Cálculo de vencimento, tolerância e idempotência |
+| `questionnaire.py` | Fluxo de perguntas e validação das respostas |
+| `service.py` | Orquestração entre scheduler, questionário, storage e analytics |
+| `crypto.py` | Interfaces criptográficas, envelope encryption e gestão de chaves |
+| `storage.py` | Serialização, criptografia e operações de alto nível sobre registros |
+| `repository.py` | Único ponto de acesso SQL/SQLite, schema e transações |
+| `analytics.py` | Agregações e estatísticas dos registros autorizados |
+| `renderer.py` | Renderização textual dos indicadores e heatmaps |
+
+A separação de SQL em `repository.py` segue o ProDeNov: os outros módulos não devem abrir conexões nem executar SQL diretamente. Os módulos de UI também não terão acesso direto ao banco.
+
+Cada arquivo deverá permanecer focado e, conforme o ProDeNov, abaixo do limite de 50 KB. Dividir um módulo somente quando a responsabilidade ou o tamanho justificarem.
+
+### 3.1 Fluxo de dados
+
+```text
+CLI / IDE
+    │
+    ▼
+Interface Adapter
+    │
+    ▼
+Vitality Service
+    ├── Scheduler
+    ├── Questionnaire
+    ├── Storage
+    │     ├── Crypto
+    │     └── Repository
+    └── Analytics
+            │
+            ▼
+        Renderer / DTO
+```
+
+As interfaces recebem modelos/DTOs controlados pelo serviço. Nenhuma camada deverá compartilhar conexão SQLite, chave criptográfica ou objeto interno de armazenamento com a outra.
+
+## 4. Contratos de dados
+
+### 4.1 Registro conceitual
+
+O modelo lógico deverá comportar:
+
+| Campo | Finalidade |
+|---|---|
+| `record_id` | Identificador aleatório do registro |
+| `timestamp_utc` | Instante da resposta |
+| `local_date` | Data local usada para a regra diária |
+| `timezone` | Fuso considerado no check-in |
+| `mood` | Humor de 0 a 10 |
+| `energy` | Energia de 0 a 10 |
+| `daily_note` | Nota opcional |
+| `source` | CLI ou IDE |
+| `context_id` | Contexto ao qual o registro pertence |
+| `schema_version` | Versão do formato |
+
+Esses campos descrevem o modelo lógico. Dados pessoais e temporais deverão ser criptografados antes da persistência. A estrutura física do banco deverá manter o mínimo de metadados em claro.
+
+### 4.2 Estado do check-in
+
+O sistema deverá diferenciar:
+
+- concluído: existem respostas válidas;
+- pulado: o desenvolvedor escolheu não responder;
+- pendente/em andamento: estado transitório, com expiração segura;
+- ausente: nenhum registro dentro da janela — inferido pela ausência, nunca convertido em zero.
+
+Pular não gera um registro de humor/energia. O estado de pulo pode ser contabilizado separadamente, sem registrar conteúdo que o desenvolvedor não forneceu.
+
+### 4.3 Idempotência e concorrência
+
+A chave lógica de unicidade será o contexto + data local. A estratégia física deverá evitar expor a data de check-in em texto claro: avaliar identificador determinístico derivado por HMAC com chave de índice protegida.
+
+As operações de reivindicação e conclusão devem ser transacionais. Uma segunda interface deverá receber o estado atual (já concluído, pulado ou em andamento) e não abrir um segundo questionário concorrente.
+
+## 5. Criptografia e proteção dos dados
+
+### 5.1 Algoritmo pós-quântico
+
+A intenção original de usar Kyber será implementada usando o padrão **ML-KEM**, formalizado pelo NIST no FIPS 203. A proposta inicial é ML-KEM-768.
+
+ML-KEM é um mecanismo de encapsulamento de chaves (KEM), não um algoritmo de criptografia de registros. Portanto, não será usado diretamente para cifrar notas ou linhas SQLite.
+
+Antes de congelar a implementação, a Fase 2 deverá revisar o estado atual das erratas do FIPS 203 e testar a conformidade do backend escolhido. O próprio NIST publicou uma nota sobre uma questão identificada para correção futura; a implementação deverá seguir a publicação e suas atualizações vigentes, não uma cópia antiga do Kyber.
+
+### 5.2 Envelope encryption proposto
+
+1. Gerar uma chave de dados aleatória (DEK) por contexto e geração de chave.
+2. Criar/guardar um par ML-KEM-768 para o contexto.
+3. Encapsular um segredo para a chave pública ML-KEM.
+4. Derivar uma chave de proteção (KEK) por KDF aprovada, com contexto e versão vinculados.
+5. Proteger a DEK com AEAD.
+6. Usar a DEK para criptografar cada payload com nonce único.
+7. Validar autenticação/integridade antes de entregar dados ao serviço.
+
+A escolha concreta de AEAD e do backend de KDF será fechada na Fase 2, com base em implementação mantida, disponibilidade multiplataforma, vetores de teste, licença e dependências. AES-256-GCM ou ChaCha20-Poly1305 são candidatos; não implementar criptografia própria.
+
+O cabeçalho criptográfico deverá guardar versão do formato, identificadores de algoritmo, salt/nonce, encapsulamento ML-KEM, material de chave envolvido e demais campos necessários à recuperação. Dados autenticados associados (AAD) deverão vincular versão do schema, contexto e identificador do registro.
+
+### 5.3 Custódia de chaves
+
+A chave privada ML-KEM não poderá ficar em texto claro ao lado do banco. Criar uma abstração de key provider para permitir integração com armazenamento seguro do sistema operacional e, quando necessário, proteção por segredo fornecido pelo usuário com KDF resistente a ataques de força bruta.
+
+A implementação deverá falhar de forma explícita quando não puder proteger a chave privada; nunca fazer fallback silencioso para armazenamento em texto claro.
+
+Planejar rotação de chaves, backup/recuperação e migração de formato desde a primeira versão do envelope. Testar perda de chave, arquivo corrompido, chave incompatível, nonce inválido e autenticação falha.
+
+### 5.4 Limites de segurança
+
+Criptografia local em repouso não protege os dados enquanto o usuário está logado e o processo está desbloqueado, nem compensa comprometimento do sistema operacional, malware ou captura de memória.
+
+ML-KEM não autentica a identidade de uma pessoa nem substitui autorização de acesso. Compartilhamento remoto, sincronização multiusuário, assinatura digital e ingestão centralizada ficam fora do MVP e exigirão protocolo específico.
+
+Não gravar humor, energia, nota, chaves, segredo compartilhado ou payload descriptografado em logs, mensagens de erro, telemetria ou arquivos temporários sem proteção.
+
+## 6. Armazenamento e contextos
+
+### 6.1 Persistência
+
+Usar SQLite como backend inicial, encapsulado exclusivamente por `repository.py`. O banco será separado da telemetria do Timeline e não reutilizará `command_history` ou `events`.
+
+O caminho físico será resolvido pelo mecanismo global de diretórios do Doxoade, com um espaço dedicado ao Vitality. Não fixar caminho dependente de Windows; manter compatibilidade Windows/Linux.
+
+A configuração de agendamento não deverá conter respostas ou notas pessoais. Backups de dados devem permanecer criptografados. Exportação descriptografada será uma ação explícita, com aviso e destino escolhido pelo usuário.
+
+### 6.2 Isolamento de contextos
+
+O modelo deverá suportar contextos identificados, mas o MVP terá somente o contexto pessoal local ativado por padrão.
+
+Contextos adicionais (por exemplo, contextos de produção) precisarão de:
+
+- identificador e finalidade próprios;
+- conjunto de chaves independente;
+- permissão explícita e indicação clara de qual contexto está ativo;
+- política própria de acesso, retenção e exportação;
+- proibição de compartilhar automaticamente dados pessoais entre contextos.
+
+A existência de suporte técnico a contextos não autoriza coleta ou reutilização de dados para avaliação de produtividade, seleção ou monitoramento de terceiros. Qualquer uso em ambiente de produção exigirá análise jurídica, de finalidade e de acesso compatível com dados pessoais sensíveis.
+
+## 7. Análise e visualização
+
+A camada de análise será independente do Timeline, mas poderá seguir seu padrão arquitetural de modelo + agregação + renderer.
+
+Referências existentes:
+
+- `doxoade/commands/timeline_systems/tml_engine/activity_heatmap.py`
+- `doxoade/commands/timeline_systems/tml_display/heatmap_renderer.py`
+- `doxoade/commands/timeline_systems/tml_data/`
+
+Reutilizar conceitos visuais e padrões de composição; não reutilizar queries, agregadores ou tabelas de telemetria.
+
+### 7.1 Heatmaps
+
+Apresentar duas matrizes alinhadas:
+
+- **Humor:** paleta vermelha, escala 0–10.
+- **Energia:** paleta amarela, escala 0–10.
+
+A apresentação deverá diferenciar dia sem resposta de resposta zero. A legenda precisa explicitar as faixas de valor. O renderer textual deverá funcionar sem depender da IDE.
+
+### 7.2 Estatísticas iniciais
+
+- média de humor por período;
+- média de energia por período;
+- quantidade de respostas;
+- taxa de check-ins concluídos;
+- quantidade de check-ins pulados;
+- dias sem resposta;
+- evolução semanal/mensal;
+- distribuição dos valores;
+- correlação descritiva entre humor e energia, somente quando houver amostra suficiente e sempre sem inferir causalidade.
+
+O usuário poderá selecionar um dia para consultar a nota, que só será descriptografada para a consulta autorizada. Estatísticas nunca devem apresentar ausência como zero.
+
+O Vitality é um instrumento de autorregistro e visualização pessoal. Não fornece diagnóstico médico, prognóstico ou recomendação clínica.
+
+## 8. Interfaces e integração
+
+### 8.1 CLI
+
+Novo grupo Click:
+
+```text
+doxoade vitality-sys
+doxoade vitality-sys status
+doxoade vitality-sys settings
+doxoade vitality-sys timeline
+doxoade vitality-sys heatmap
+doxoade vitality-sys export
+```
+
+O grupo deverá ser registrado no mapa lazy de `doxoade/cli.py`, sem alterar ou substituir `doxoade health`.
+
+O comando principal abre o check-in quando apropriado; os subcomandos fornecem configuração, estado, consulta e exportação. A sintaxe final será validada na implementação para manter consistência com Click e com o roteador existente.
+
+### 8.2 Inicialização do CLI
+
+Ponto de integração previsto: `doxoade/__main__.py`.
+
+Adicionar um hook pequeno, tolerante a falhas e sem import pesado no caminho normal. Ele delegará ao serviço e respeitará os filtros de interatividade descritos na Seção 2.3.
+
+Não adicionar lógica de negócio, SQL ou criptografia diretamente em `__main__.py`. Não aumentar o tempo de boot perceptivelmente. O hook deverá ser medido e poderá ser desabilitado por configuração.
+
+### 8.3 IDE / Frameless
+
+Arquivo-base identificado:
+
+`doxoade/commands/lite_xl_systems/template/13d_frameless_hud.lua`
+
+Adicionar botão **Health/Vitality** com tooltip e ação para abrir o painel. O clique deverá acionar o mecanismo de integração de comandos já utilizado pelo Frameless.
+
+A camada Lua será somente interface. Ela não abrirá SQLite, não carregará chaves e não implementará regras de análise. Os dados virão do serviço Python por uma interface/DTO controlada.
+
+O mecanismo de instalação/atualização do template e o comando efetivamente registrado pelo Lite XL deverão ser confirmados antes de alterar o arquivo, evitando divergência entre template do repositório e configuração instalada.
+
+### 8.4 Empacotamento
+
+O `pyproject.toml` usa lista explícita de pacotes. Ao criar `doxoade.commands.vitality_sys`, verificar e atualizar a lista `tool.setuptools.packages` para incluir o novo pacote. Validar instalação editable e build do pacote.
+
+## 9. Fases de implementação
+
+Cada fase deverá terminar com testes e evidências antes de iniciar a próxima. Plano B deverá ser mantido para dependências externas e integrações de plataforma.
+
+### Fase 0 — Preparação e isolamento
+
+**Objetivo:** garantir que o trabalho não afete o `main`.
+
+- Criar/usar branch `feature/vitality-sys` derivada de `main`.
+- Registrar este Blitz.
+- Confirmar estado do working tree local antes de qualquer operação Git local.
+- Mapear contratos reais de CLI, boot, Timeline e instalação do Frameless.
+- Definir matriz de plataformas para o MVP.
+
+**Saída:** planejamento versionado e mapa de integração.
+
+### Fase 1 — Modelos, configuração e contratos
+
+**Objetivo:** estabilizar o domínio antes da persistência.
+
+- Implementar modelos e enums.
+- Definir serialização/versionamento lógico.
+- Implementar configuração de horário e fuso.
+- Definir regras de idempotência, tolerância, pulo e ausência.
+- Criar testes puros de validação e scheduler, sem banco ou criptografia.
+
+**Saída:** modelos testados e contratos de serviço documentados.
+
+### Fase 2 — Criptografia e persistência
+
+**Objetivo:** comprovar proteção real antes de armazenar dados pessoais.
+
+- Revisar erratas e orientação atual do FIPS 203.
+- Avaliar backends ML-KEM-768 disponíveis nas plataformas do MVP.
+- Criar PoC com vetores de teste oficiais/confiáveis.
+- Comparar dependências, licença, manutenção, binários e custo de instalação.
+- Implementar envelope encryption e key provider.
+- Implementar `repository.py` e `storage.py`.
+- Testar integridade, concorrência, recuperação, rotação e falhas de chave.
+
+**Plano B:** se um backend Python não atender as plataformas, avaliar biblioteca nativa mantida por meio de binding controlado. Não reduzir silenciosamente a proteção nem criar implementação criptográfica própria. A Fase 2 não será considerada concluída sem uma estratégia de chave privada segura.
+
+**Saída:** persistência criptografada validada em ambiente de teste.
+
+### Fase 3 — Questionnaire e scheduler
+
+**Objetivo:** fechar o ciclo funcional do check-in.
+
+- Implementar as perguntas e validação.
+- Implementar salvar, pular e cancelar.
+- Implementar janela de tolerância e timezone.
+- Implementar reivindicação transacional do check-in.
+- Testar concorrência CLI/IDE e reinício durante o questionário.
+
+**Saída:** check-in local funcional, ainda sem integração automática de boot/IDE.
+
+### Fase 4 — Integração CLI e boot
+
+**Objetivo:** tornar a coleta acessível pelo Doxoade.
+
+- Criar grupo Click `vitality-sys`.
+- Registrar o grupo no mapa lazy de `doxoade/cli.py`.
+- Adicionar hook restrito no `doxoade/__main__.py`.
+- Implementar comandos de status e configuração.
+- Testar `--help`, comandos não interativos, CI, entrada redirecionada e falhas do subsistema.
+- Medir impacto no tempo de boot.
+
+**Saída:** fluxo CLI integrado sem regressão nos comandos existentes.
+
+### Fase 5 — Analytics e renderização CLI
+
+**Objetivo:** permitir consultar o histórico protegido.
+
+- Implementar agregações de humor e energia.
+- Construir modelos de heatmap independentes do Timeline.
+- Criar renderer Rich/textual com paletas distintas.
+- Implementar consultas por período e detalhe de dia.
+- Testar dias sem resposta, zero válido, anos bissextos, mudança de fuso e amostras pequenas.
+
+**Saída:** histórico e heatmaps utilizáveis pelo terminal.
+
+### Fase 6 — Integração IDE
+
+**Objetivo:** disponibilizar coleta e visualização pelo Frameless.
+
+- Confirmar o mecanismo de implantação do template Lua.
+- Adicionar botão, tooltip e comando de abertura.
+- Implementar adaptador Python/IDE para o mesmo serviço.
+- Exibir check-in e painel de histórico sem acesso direto ao banco.
+- Testar coexistência com CLI e proteção contra prompt duplicado.
+
+**Saída:** CLI e IDE compartilhando o mesmo núcleo e estado.
+
+### Fase 7 — Revisão de segurança e regressão
+
+**Objetivo:** validar o sistema completo.
+
+- Testar autenticação AEAD e corrupção de payload.
+- Testar perda, recuperação e rotação de chaves.
+- Auditar logs, arquivos temporários e exportações.
+- Verificar isolamento de contextos.
+- Rodar testes de regressão de CLI, boot, Timeline e Lite XL.
+- Validar empacotamento e instalação.
+- Revisar documentação e comportamento de desativação.
+
+**Saída:** relatório de testes, riscos conhecidos e checklist de release.
+
+### Fase 8 — Merge e integração
+
+**Objetivo:** integrar somente o que foi validado.
+
+- Atualizar a branch com o `main` mais recente.
+- Resolver conflitos sem descartar trabalho alheio.
+- Executar a suíte final na branch.
+- Revisar o diff completo e arquivos gerados.
+- Abrir PR ou executar merge acordado para `main`.
+- Confirmar que o `main` mantém o comportamento original de `doxoade health`.
+
+**Saída:** Vitality integrado, com histórico Git preservado.
+
+## 10. Testes e critérios de aceitação
+
+### Testes de domínio
+
+- Rejeitar humor/energia fora de 0–10 e valores não inteiros.
+- Aceitar nota vazia e preservar nota Unicode/multilinha.
+- Distinguir zero, ausência e pulo.
+- Não gerar dois check-ins para o mesmo contexto/data local.
+- Respeitar horário, tolerância e fuso.
+
+### Testes de persistência e criptografia
+
+- Nenhum valor de humor, energia ou nota em texto claro no banco.
+- Nenhuma chave privada em texto claro ao lado do banco.
+- Descriptografia correta com chave válida.
+- Falha fechada com chave errada, nonce inválido ou payload adulterado.
+- Backup criptografado recuperável com o procedimento documentado.
+- Rotação e migração de formato testadas.
+- SQL restrito a `repository.py`.
+
+### Testes de integração
+
+- CLI e IDE compartilham a mesma regra de check-in.
+- CLI e IDE não duplicam o questionário.
+- O boot segue funcionando se o Vitality falhar.
+- `doxoade health` continua apontando para a auditoria de código.
+- Comandos de ajuda, CI e execução não interativa não apresentam perguntas.
+- Heatmaps diferenciam dia sem resposta de valor zero.
+- O botão do Frameless aciona o serviço correto.
+- Instalação do pacote inclui o subpacote novo.
+
+### Critério geral de conclusão
+
+O módulo somente estará pronto para merge quando as fases 1–7 estiverem validadas, os riscos criptográficos estiverem documentados, os testes de regressão passarem e o diff não contiver alterações alheias ao Vitality.
+
+## 11. Segurança, privacidade e governança
+
+Os registros são dados pessoais sensíveis quando relacionados à saúde. O padrão será local, privado e voluntário.
+
+- Coletar somente os campos aprovados.
+- Não enviar dados automaticamente à rede.
+- Não adicionar respostas à telemetria convencional do Doxoade.
+- Não reutilizar respostas para avaliação de produtividade.
+- Manter contexto pessoal separado de contextos de produção.
+- Permitir desativar a coleta e excluir/exportar dados de forma explícita.
+- Documentar retenção, backup, recuperação e exclusão.
+- Antes de habilitar uso organizacional/produção, definir finalidade, base legal, transparência, controle de acesso e retenção conforme a LGPD.
+
+O Vitality é ferramenta de autorregistro, não sistema médico ou diagnóstico clínico.
+
+## 12. Pontos para confirmação durante a implementação
+
+Estas decisões não bloqueiam o planejamento, mas deverão ser fechadas antes da fase correspondente:
+
+1. Horário padrão inicial do check-in; preferir configuração explícita em vez de impor um horário.
+2. Duração da janela de tolerância.
+3. Backend criptográfico final e key provider por plataforma.
+4. Caminho definitivo do diretório de dados, usando o resolvedor global do Doxoade.
+5. Protocolo concreto de comunicação entre Lite XL e o serviço Python.
+6. Política de retenção e procedimento de recuperação/backup.
+7. Se contextos de produção serão habilitados após o MVP ou permanecerão apenas como extensão documentada.
+
+## 13. Referências internas e normativas
+
+- Protocolo de desenvolvimento: `doxoade/docs/Protocols/ProDeNov.md`.
+- CLI lazy router: `doxoade/cli.py`.
+- Inicialização do Doxoade: `doxoade/__main__.py`.
+- Timeline engine: `doxoade/commands/timeline_systems/tml_engine/activity_heatmap.py`.
+- Timeline renderer: `doxoade/commands/timeline_systems/tml_display/heatmap_renderer.py`.
+- Frameless HUD template: `doxoade/commands/lite_xl_systems/template/13d_frameless_hud.lua`.
+- Empacotamento: `pyproject.toml`.
+- NIST FIPS 203 — ML-KEM: https://csrc.nist.gov/pubs/fips/203/final
+- NIST SP 800-227 — Recommendations for Key-Encapsulation Mechanisms: https://csrc.nist.gov/pubs/sp/800/227/final
+- LGPD — Lei nº 13.709/2018, especialmente arts. 5º e 11: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
+
+---
+
+**Estado de execução:** somente este Blitz deve ser adicionado nesta etapa. Nenhum módulo funcional, dependência criptográfica, configuração de runtime ou hook de inicialização deve ser implementado até a aprovação do início da Fase 1/2.
