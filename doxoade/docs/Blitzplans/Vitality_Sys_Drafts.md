@@ -53,23 +53,35 @@ sequenceDiagram
     participant UI as Questionnaire Port
     participant Store as Storage/Crypto
 
-    Entry->>Service: evaluate_prompt(context, now)
+    Entry->>Service: begin_checkin(context, now)
     Service->>Scheduler: evaluate_checkin(...)
     Scheduler-->>Service: due / not due
+    Service->>Repo: get_daily_status(...)
+    Repo-->>Service: status / none
     Service->>Repo: reserve_daily_slot(...)
-    Repo-->>Service: reservation result
-    Service-->>Entry: prompt allowed / already handled
-    Entry->>UI: collect answers or skip
-    UI-->>Entry: answers / skip
-    Entry->>Service: submit / skip
-    Service->>Store: save protected record
-    Store->>Repo: persist encrypted envelope
+    Repo-->>Service: reservation token / none
+    Service-->>Entry: session / already handled
+    Entry->>UI: collect answers / skip / cancel
+    UI-->>Entry: answers / skip / cancel
+    alt Resposta
+        Entry->>Service: submit_checkin(session, answers)
+        Service->>Store: encrypt + finalize
+        Store->>Repo: envelope + completed
+    else Pular
+        Entry->>Service: skip_checkin(session)
+        Service->>Repo: mark skipped
+    else Cancelar
+        Entry->>Service: cancel_checkin(session)
+        Service->>Repo: release reservation
+    end
+    Note over Repo: Finalização transacional; reservas abandonadas expiram
 ```
 
-A sequência é conceitual. Na implementação, a reserva diária deverá ser
-transacional e nenhuma resposta poderá ser gravada antes de passar pela camada
-criptográfica. O detalhe final de aquisição/finalização do slot será fechado
-nas Fases 1–2.
+A sequência é conceitual. A reserva deve expirar para evitar sessões presas
+após crash/fechamento. Cancelar libera a reserva; pular finaliza como skipped;
+responder grava o envelope cifrado e marca completed na mesma transação. A data
+local e o contexto usados na unicidade devem ser representados por chaves opacas
+derivadas com HMAC, não por valores sensíveis em claro.
 
 ## 4. Fluxo de consulta
 
@@ -99,7 +111,7 @@ payload descriptografado em logs, cache persistente ou telemetria.
 | `scheduler.py` | Calcular janela e próximo horário | Daemon, UI, banco |
 | `questionnaire.py` | Validar e coordenar perguntas por Protocol | Importar Click/Lite XL |
 | `crypto.py` | KEM, AEAD, KDF e key-provider abstraídos | Criptografia própria |
-| `repository.py` | SQLite, schema, transações e índices opacos | Descriptografar ou renderizar |
+| `repository.py` | SQLite, schema, transações, reserva/expiração e índices opacos | Descriptografar ou renderizar |
 | `storage.py` | Serializar/cifrar/recuperar | SQL ou UI |
 | `analytics.py` | Agregações e tendências descritivas | SQL, chaves ou diagnóstico |
 | `renderer.py` | Heatmap Rich/textual | Persistência ou regras de domínio |

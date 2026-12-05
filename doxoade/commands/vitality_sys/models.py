@@ -41,6 +41,24 @@ class QuestionnaireAnswers:
 
 
 @dataclass(frozen=True, slots=True)
+class CheckInDecision:
+    """Resultado puro da avaliação temporal do scheduler."""
+    due: bool
+    reason: str
+    local_date: date
+    expires_at: datetime | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class CheckInSession:
+    """Reserva temporária para impedir prompts concorrentes."""
+    reservation_token: str
+    context_id: str
+    local_date: date
+    expires_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
 class CheckIn:
     """Registro lógico; conteúdo deve ser cifrado antes da persistência."""
     record_id: str
@@ -51,15 +69,6 @@ class CheckIn:
     answers: QuestionnaireAnswers
     source: CheckInSource
     schema_version: int
-
-
-@dataclass(frozen=True, slots=True)
-class CheckInDecision:
-    """Resultado puro da avaliação do scheduler."""
-    due: bool
-    reason: str
-    local_date: date
-    expires_at: datetime | None = None
 
 
 @dataclass(frozen=True, slots=True)
