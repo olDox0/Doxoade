@@ -4,7 +4,7 @@
 **Documento:** `doxoade/docs/Blitzplans/Vitality_Sys.md`  
 **Branch de trabalho:** `feature/vitality-sys`  
 **Base inicial:** `main` — commit `bace342317bb1221ea20d153a172999a6015d5d9`  
-**Estado:** Fase 0 ampliada — rascunhos arquiteturais preparados; implementação funcional ainda não iniciada.  
+**Estado:** Revisão R1 incorporada — validação local de sintaxe/diff pendente; implementação funcional ainda não iniciada.  
 **Protocolo de desenvolvimento:** `doxoade/docs/Protocols/ProDeNov.md`
 
 ---
@@ -15,7 +15,7 @@ Desenvolver o **Doxoade Vitality System (`vitality_sys`)**, um subsistema opcion
 
 O sistema coleta respostas voluntárias, armazena os registros de forma protegida, produz análises históricas e disponibiliza os resultados pelo CLI e pela IDE Lite XL/Frameless.
 
-O Vitality deve funcionar como serviço independente. CLI e IDE serão adaptadores de interface: nenhum deles deverá implementar regras próprias de agendamento, criptografia, persistência ou análise.
+O Vitality deve funcionar como serviço independente. No MVP, o Frameless será um launcher para os mesmos comandos CLI; uma interface nativa bidirecional fica como extensão posterior, pois o IPC atual é de acionamento e não define resposta estruturada.
 
 O nome `health` não será reutilizado: o Doxoade já possui `doxoade health`, comando destinado à auditoria da qualidade do código.
 
@@ -311,15 +311,44 @@ Não adicionar lógica de negócio, SQL ou criptografia diretamente em `__main__
 
 ### 8.3 IDE / Frameless
 
-Arquivo-base identificado:
+Arquivos e mecanismos existentes confirmados:
 
-`doxoade/commands/lite_xl_systems/template/13d_frameless_hud.lua`
+- `doxoade/commands/lite_xl_systems/template/13d_frameless_hud.lua`: registra
+  ações no `command.add` e possui `_run_async` para lançar comandos Doxoade.
+- `doxoade/commands/lite_xl_systems/template/01_ipc_dispatcher.lua`: monitora
+  `.ipc_queue` e encaminha linhas `doxoade:...` ao dispatcher Lua.
+- `doxoade/commands/lite_xl_systems/lite_xl_process.py`: possui envio de eventos
+  para a instância Lite XL por meio da fila IPC existente.
 
-Adicionar botão **Health/Vitality** com tooltip e ação para abrir o painel. O clique deverá acionar o mecanismo de integração de comandos já utilizado pelo Frameless.
+O mecanismo existente permite acionar comandos, mas não fornece por si só uma
+resposta estruturada bidirecional entre Lua e Python.
 
-A camada Lua será somente interface. Ela não abrirá SQLite, não carregará chaves e não implementará regras de análise. Os dados virão do serviço Python por uma interface/DTO controlada.
+**MVP aprovado para desenho:** adicionar botão **Health/Vitality** no Frameless.
+O botão utilizará o dispatcher existente e o launcher para chamar os comandos
+`doxoade vitality-sys checkin --source=ide`, `timeline` e `heatmap`. Assim,
+CLI e IDE reutilizam o mesmo serviço, renderer e regras de segurança. O destino
+da saída (console, terminal ou painel disponível) será validado por uma PoC
+na Fase 6.
 
-O mecanismo de instalação/atualização do template e o comando efetivamente registrado pelo Lite XL deverão ser confirmados antes de alterar o arquivo, evitando divergência entre template do repositório e configuração instalada.
+A camada Lua será somente interface. Ela não abrirá SQLite, não carregará chaves
+e não manipulará respostas. O processo CLI iniciado pelo botão deverá executar
+o ciclo completo de check-in dentro de um único processo Python; nenhum token
+de reserva, DEK ou payload pessoal atravessa a fila IPC.
+
+**Agendamento enquanto a IDE permanece aberta:** a Fase 6 deverá projetar um
+gatilho periódico leve no ciclo de vida do Lite XL, sem daemon Python dedicado
+e sem subprocesso por frame. O mecanismo exato (poll de baixo custo, sinal
+auxiliar ou uso controlado do IPC) será validado antes de implementar. O
+scheduler Python continuará sendo a autoridade final para vencimento e
+idempotência.
+
+Um painel nativo totalmente bidirecional fica como extensão posterior.
+`ide_adapter.py` é um placeholder opcional para esse futuro; não é dependência
+do primeiro launcher Frameless. Se implementado, tokens de reserva permanecerão
+no processo Python e nunca serão serializados para Lua.
+
+O mecanismo de instalação/atualização do template e o comando efetivamente
+registrado pelo Lite XL deverão ser confirmados antes de alterar o arquivo.
 
 ### 8.4 Empacotamento
 
@@ -481,18 +510,17 @@ A Fase 2 não será concluída sem estratégia de chave privada segura.
 
 ### Fase 6 — Integração IDE
 
-**Objetivo:** disponibilizar coleta e visualização pelo Frameless.
+**Objetivo:** disponibilizar check-in e consultas a partir do Frameless.
 
 - Confirmar o mecanismo de implantação do template Lua.
-- Adicionar botão, tooltip e comando de abertura.
-- Implementar adaptador Python/IDE para o mesmo serviço.
-- Definir transporte após inspecionar o mecanismo real do Doxly.
-- Manter token de reserva no Python e expor somente handle opaco à IDE.
-- Adicionar polling leve no event loop enquanto a IDE estiver aberta.
-- Exibir check-in e painel sem acesso direto ao banco.
-- Testar coexistência com CLI, expiração de handles e prompt duplicado.
+- Adicionar botão, tooltip e ações que chamam o CLI compartilhado.
+- Validar destino de saída de `_run_async` e fallback de terminal por plataforma.
+- Projetar gatilho periódico leve enquanto a IDE estiver aberta, sem daemon.
+- Não transmitir tokens, chaves ou respostas pelo IPC existente.
+- Testar coexistência com CLI, concorrência, polling e prompts duplicados.
+- Deixar painel nativo bidirecional como extensão, não como gate do MVP.
 
-**Saída:** CLI e IDE compartilhando o mesmo núcleo e estado.
+**Saída:** botão Health funcional e reutilizando os comandos/serviços do CLI.
 
 ### Fase 7 — Revisão de segurança e regressão
 
@@ -594,6 +622,8 @@ Estas decisões não bloqueiam o planejamento, mas deverão ser fechadas antes d
 - Timeline renderer: `doxoade/commands/timeline_systems/tml_display/heatmap_renderer.py`.
 - Vitality architecture sketch: `doxoade/docs/Blitzplans/Vitality_Sys_Drafts.md`.
 - Frameless HUD template: `doxoade/commands/lite_xl_systems/template/13d_frameless_hud.lua`.
+- Lite XL IPC dispatcher: `doxoade/commands/lite_xl_systems/template/01_ipc_dispatcher.lua`.
+- Lite XL process/IPC helper: `doxoade/commands/lite_xl_systems/lite_xl_process.py`.
 - Empacotamento: `pyproject.toml`.
 - NIST FIPS 203 — ML-KEM: https://csrc.nist.gov/pubs/fips/203/final
 - NIST SP 800-227 — Recommendations for Key-Encapsulation Mechanisms: https://csrc.nist.gov/pubs/sp/800/227/final
@@ -659,10 +689,13 @@ Python separado.
 ### R1.6 — Estado da revisão
 
 - Estrutura e contratos dos placeholders atualizados.
-- Fluxo de check-in manual incluído no CLI.
-- Ciclo de vida de sessão completo no adaptador IDE.
+- Fluxo de check-in manual incluído no CLI, com origem CLI/IDE distinguível.
+- Integração Frameless baseada em launcher CLI foi identificada.
+- IPC existente foi classificado como acionamento, sem resposta estruturada definida.
+- `ide_adapter.py` permanece opcional para futura interface nativa.
 - Plano criptográfico detalhado e condicionado à revisão atual do NIST.
-- Fase 0 permanece em revisão final; nenhuma implementação funcional iniciada.
+- Revisão R1 incorporada; validação local de sintaxe/diff ainda pendente.
+- Nenhuma implementação funcional iniciada.
 
 
 ---
