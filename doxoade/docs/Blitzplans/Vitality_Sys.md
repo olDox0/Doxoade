@@ -446,6 +446,24 @@ Arquivos previstos: `__init__.py`, `models.py`, `config.py`, `scheduler.py`, `qu
 
 **Objetivo:** comprovar proteção real antes de armazenar dados pessoais.
 
+#### 2.0 — Pré-investigação de backend (05/12/2026)
+
+Pesquisa documental realizada antes da PoC:
+
+- A página oficial do NIST para FIPS 203 ainda exibe a planning note de 17/11/2025 sobre uma questão a corrigir em futura revisão e aponta a planilha "Errata (potential updates)". O conteúdo detalhado da planilha ainda precisa ser inspecionado antes de congelar parâmetros/backend. Não presumir que a nota, isoladamente, invalide ML-KEM.
+  Referência: https://csrc.nist.gov/pubs/fips/203/final
+- O NIST SP 800-227 foi finalizado em 18/09/2025 e fornece recomendações para uso de KEM, pós-processamento do segredo, confirmação de chave e gerenciamento/eliminação de material intermediário.
+  Referência: https://csrc.nist.gov/pubs/sp/800/227/final
+- OpenSSL 3.5 documenta suporte nativo a ML-KEM-512, ML-KEM-768 e ML-KEM-1024 nos providers default e FIPS. É candidato prioritário para PoC via interface EVP/C shim estreito; a disponibilidade real depende da versão de libcrypto instalada e deve ser verificada em Windows e Linux. A existência do provider FIPS não deve ser confundida com certificação da instalação inteira.
+  Referências: https://docs.openssl.org/3.5/man7/EVP_KEM-ML-KEM/ e https://docs.openssl.org/3.5/man7/EVP_PKEY-ML-KEM/
+- A versão mais recente encontrada de liboqs-python é 0.16.0.2, publicada em 28/10/2026. Ela corrige validação ausente de tamanhos de chaves/ciphertexts que poderia permitir recuperação do segredo compartilhado ML-KEM com chave pública curta. A versão 0.16.0.1 também corrigiu execução de comandos via shell no instalador automático.
+  Referência: https://github.com/open-quantum-safe/liboqs-python/releases
+- O próprio projeto Open Quantum Safe caracteriza liboqs/liboqs-python como ferramentas de prototipagem/avaliação e não recomenda tratá-las como uma escolha automática para produção. Portanto, liboqs-python poderá ser comparador de PoC, sempre em versão fixa e sem instalação/build automático em runtime, mas não será presumido como backend final.
+  Referência: https://github.com/open-quantum-safe/liboqs-python#limitations-and-security
+
+**Decisão provisória:** comparar OpenSSL 3.5 e liboqs-python 0.16.0.2 em PoC isolada. Nenhum backend foi aprovado para persistência real. A PoC deve verificar disponibilidade de ML-KEM-768, vetores de teste, interoperabilidade KeyGen/Encaps/Decaps, tratamento de tamanhos inválidos, dependências nativas, licença, instalação offline e comportamento multiplataforma.
+
+
 - Revisar erratas e orientação atual do FIPS 203 na data da implementação.
   A página oficial do NIST registra uma nota de planejamento de 17/11/2025
   sobre uma questão que será corrigida em atualização futura; a errata vigente
