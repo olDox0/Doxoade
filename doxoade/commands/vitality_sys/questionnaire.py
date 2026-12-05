@@ -1,9 +1,11 @@
 # doxoade/commands/vitality_sys/questionnaire.py
-"""DRAFT — Contrato do questionário; independente de Click e Lite XL."""
+"""Contrato e validação do questionário; sem Click, Lite XL, I/O ou armazenamento."""
 from typing import Protocol
 
 from doxoade.commands.vitality_sys.models import (
-    QuestionnaireAction, QuestionnaireAnswers, QuestionnaireResult,
+    QuestionnaireAction,
+    QuestionnaireAnswers,
+    QuestionnaireResult,
 )
 
 
@@ -23,10 +25,20 @@ class QuestionnairePort(Protocol):
 
 
 def validate_answers(answers: QuestionnaireAnswers) -> QuestionnaireAnswers:
-    """Validar humor/energia 0–10 e normalizar nota opcional."""
-    raise NotImplementedError("DRAFT: Fase 1")
+    """Validar escala e normalizar nota vazia para None, preservando Unicode."""
+    if not isinstance(answers, QuestionnaireAnswers):
+        raise TypeError("answers deve ser QuestionnaireAnswers")
+    note = answers.daily_note
+    normalized_note = note.strip() if note is not None else None
+    if normalized_note == "":
+        normalized_note = None
+    return QuestionnaireAnswers(
+        mood=answers.mood,
+        energy=answers.energy,
+        daily_note=normalized_note,
+    )
 
 
 def collect_result(port: QuestionnairePort) -> QuestionnaireResult:
-    """Coletar respostas ou ação explícita de pular/cancelar."""
+    """Coletar SUBMIT/SKIP/CANCEL; implementação de UI pertence à Fase 3."""
     raise NotImplementedError("DRAFT: Fase 3")
