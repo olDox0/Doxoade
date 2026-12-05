@@ -105,9 +105,7 @@ def decode_checkin(payload: bytes | bytearray | memoryview | str) -> CheckIn:
             raise ValueError("datas devem ser strings")
         timestamp = datetime.fromisoformat(timestamp_text)
         local_day = date.fromisoformat(local_date_text)
-        source = document["source"]
-        if source not in (CheckInSource.CLI, CheckInSource.IDE):
-            raise ValueError("origem inválida")
+        source = CheckInSource(document["source"])
         answers = QuestionnaireAnswers(
             mood=raw_answers["mood"],
             energy=raw_answers["energy"],

@@ -1,6 +1,7 @@
 # doxoade/commands/vitality_sys/models.py
 """Modelos e invariantes do domínio Vitality; sem I/O, SQL ou criptografia."""
 from dataclasses import dataclass, field
+from enum import StrEnum
 from datetime import date, datetime, timedelta
 import re
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
@@ -44,19 +45,19 @@ def _require_timezone(name: str, value: object) -> None:
         raise ValueError(f"{name} deve ser um identificador IANA válido") from exc
 
 
-class CheckInStatus(str):
+class CheckInStatus(StrEnum):
     """Estados lógicos do slot diário."""
     PENDING = "pending"
     COMPLETED = "completed"
     SKIPPED = "skipped"
 
 
-class CheckInSource(str):
+class CheckInSource(StrEnum):
     CLI = "cli"
     IDE = "ide"
 
 
-class VitalityIndicator(str):
+class VitalityIndicator(StrEnum):
     MOOD = "mood"
     ENERGY = "energy"
 
@@ -111,7 +112,7 @@ class QuestionnaireAnswers:
             raise ValueError("daily_note deve ser texto ou None")
 
 
-class QuestionnaireAction(str):
+class QuestionnaireAction(StrEnum):
     SUBMIT = "submit"
     SKIP = "skip"
     CANCEL = "cancel"
@@ -120,12 +121,12 @@ class QuestionnaireAction(str):
 @dataclass(frozen=True, slots=True)
 class QuestionnaireResult:
     """SUBMIT exige respostas; SKIP/CANCEL não carregam respostas."""
-    action: str
+    action: QuestionnaireAction
     answers: QuestionnaireAnswers | None = None
 
     def __post_init__(self) -> None:
-        if self.action not in (QuestionnaireAction.SUBMIT, QuestionnaireAction.SKIP, QuestionnaireAction.CANCEL):
-            raise ValueError("action deve ser SUBMIT, SKIP ou CANCEL")
+        if not isinstance(self.action, QuestionnaireAction):
+            raise ValueError("action deve ser QuestionnaireAction")
         if self.action == QuestionnaireAction.SUBMIT and self.answers is None:
             raise ValueError("SUBMIT exige answers")
         if self.action != QuestionnaireAction.SUBMIT and self.answers is not None:
@@ -195,7 +196,7 @@ class CheckIn:
     local_date: date
     timezone_name: str
     answers: QuestionnaireAnswers
-    source: str
+    source: CheckInSource
     schema_version: int = _PAYLOAD_SCHEMA_VERSION
 
     def __post_init__(self) -> None:
@@ -209,8 +210,8 @@ class CheckIn:
         _require_timezone("timezone_name", self.timezone_name)
         if not isinstance(self.answers, QuestionnaireAnswers):
             raise ValueError("answers deve ser QuestionnaireAnswers")
-        if self.source not in (CheckInSource.CLI, CheckInSource.IDE):
-            raise ValueError("source deve ser cli ou ide")
+        if not isinstance(self.source, CheckInSource):
+            raise ValueError("source deve ser CheckInSource")
         if type(self.schema_version) is not int or self.schema_version < 1:
             raise ValueError("schema_version deve ser inteiro positivo")
 
@@ -307,6 +308,8 @@ class VitalityPanelSnapshot:
     def __post_init__(self) -> None:
         _require_text("context_id", self.context_id)
         _require_text("period_label", self.period_label)
+        if not isinstance(self.mood_cells, tuple) or not isinstance(self.energy_cells, tuple):
+            raise ValueError("mood_cells e energy_cells devem ser tuplas")
         if not all(isinstance(cell, HeatmapCell) for cell in self.mood_cells + self.energy_cells):
             raise ValueError("heatmap deve conter HeatmapCell")
         if not all(isinstance(point, TrendPoint) for point in self.trend):
