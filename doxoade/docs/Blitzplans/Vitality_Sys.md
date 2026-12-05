@@ -4,7 +4,7 @@
 **Documento:** `doxoade/docs/Blitzplans/Vitality_Sys.md`  
 **Branch de trabalho:** `feature/vitality-sys`  
 **Base inicial:** `main` — commit `bace342317bb1221ea20d153a172999a6015d5d9`  
-**Estado:** Planejamento aprovado; implementação ainda não iniciada.  
+**Estado:** Fase 0 ampliada — rascunhos arquiteturais preparados; implementação funcional ainda não iniciada.  
 **Protocolo de desenvolvimento:** `doxoade/docs/Protocols/ProDeNov.md`
 
 ---
@@ -113,6 +113,8 @@ Responsabilidades:
 | `repository.py` | Único ponto de acesso SQL/SQLite, schema e transações |
 | `analytics.py` | Agregações e estatísticas dos registros autorizados |
 | `renderer.py` | Renderização textual dos indicadores e heatmaps |
+| `ide_adapter.py` | API/DTO controlada para integração com Lite XL/Frameless |
+| `tests/README.md` | Matriz inicial de testes por componente |
 
 A separação de SQL em `repository.py` segue o ProDeNov: os outros módulos não devem abrir conexões nem executar SQL diretamente. Os módulos de UI também não terão acesso direto ao banco.
 
@@ -327,17 +329,52 @@ O `pyproject.toml` usa lista explícita de pacotes. Ao criar `doxoade.commands.v
 
 Cada fase deverá terminar com testes e evidências antes de iniciar a próxima. Plano B deverá ser mantido para dependências externas e integrações de plataforma.
 
-### Fase 0 — Preparação e isolamento
+### Fase 0 — Preparação, isolamento e rascunhos
 
-**Objetivo:** garantir que o trabalho não afete o `main`.
+**Objetivo:** garantir o isolamento do desenvolvimento e desenhar a estrutura antes de implementar comportamento.
+
+#### 0.1 — Preparação do ambiente
 
 - Criar/usar branch `feature/vitality-sys` derivada de `main`.
-- Registrar este Blitz.
+- Registrar este Blitz e o mapa arquitetural.
 - Confirmar estado do working tree local antes de qualquer operação Git local.
-- Mapear contratos reais de CLI, boot, Timeline e instalação do Frameless.
-- Definir matriz de plataformas para o MVP.
+- Mapear contratos reais de CLI, boot, Timeline, resolvedor de diretórios, empacotamento e instalação do Frameless.
+- Definir matriz de plataformas do MVP e registrar restrições conhecidas.
 
-**Saída:** planejamento versionado e mapa de integração.
+#### 0.2 — Rascunho geral do sistema
+
+- Desenhar a vista de componentes e os fluxos de check-in e consulta.
+- Identificar fronteiras: adaptadores, serviço, domínio, scheduler, criptografia, storage, repository, analytics e renderer.
+- Definir fluxo de dados, confiança, autorização e pontos em que dados ficam descriptografados apenas em memória.
+- Mapear contratos entre CLI, IDE e serviço comum.
+- Relacionar dependências e integração com componentes existentes sem pressupor APIs ainda não verificadas.
+
+#### 0.3 — Placeholders dos componentes (ProDeNov §2)
+
+Preparar os arquivos-base dentro de `doxoade/commands/vitality_sys/`. Cada arquivo deverá conter:
+1. comentário com caminho relativo;
+2. docstring com objetivo, escopo e limitações;
+3. imports planejados, sem introduzir dependências novas desnecessárias;
+4. assinaturas e docstrings das funções/classes;
+5. fluxo previsto e dependências entre componentes;
+6. boundaries/concerns explícitos.
+
+Os placeholders serão identificados como **DRAFT** e poderão usar `NotImplementedError` para impedir que sejam confundidos com funcionalidades prontas. Não implementar SQL, criptografia, coleta, agendamento ou renderização nesta etapa.
+
+Arquivos previstos: `__init__.py`, `models.py`, `config.py`, `scheduler.py`, `questionnaire.py`, `crypto.py`, `repository.py`, `storage.py`, `analytics.py`, `renderer.py`, `service.py`, `cli.py` e `ide_adapter.py`, além da matriz de testes em `tests/README.md`.
+
+#### 0.4 — Revisão dos rascunhos
+
+- Conferir que os contratos e fluxos concordam com o Blitz principal.
+- Confirmar que apenas `repository.py` importa SQLite.
+- Confirmar que CLI e IDE não possuem lógica duplicada.
+- Conferir que nenhum módulo de UI acessa chaves, payloads cifrados ou SQL diretamente.
+- Rodar compilação sintática e revisão de diff; isso valida somente a estrutura, não o funcionamento.
+- Registrar questões abertas para a fase correspondente.
+
+**Plano B:** se uma integração existente ainda não estiver clara, manter a interface como Protocol/DTO e adiar a implementação do adaptador concreto. Não inventar API ou alterar arquivos de boot/IDE durante o rascunho.
+
+**Saída:** Blitz atualizado, mapa visual e placeholders sintaticamente válidos, sem comportamento funcional.
 
 ### Fase 1 — Modelos, configuração e contratos
 
@@ -512,6 +549,7 @@ Estas decisões não bloqueiam o planejamento, mas deverão ser fechadas antes d
 - Inicialização do Doxoade: `doxoade/__main__.py`.
 - Timeline engine: `doxoade/commands/timeline_systems/tml_engine/activity_heatmap.py`.
 - Timeline renderer: `doxoade/commands/timeline_systems/tml_display/heatmap_renderer.py`.
+- Vitality architecture sketch: `doxoade/docs/Blitzplans/Vitality_Sys_Drafts.md`.
 - Frameless HUD template: `doxoade/commands/lite_xl_systems/template/13d_frameless_hud.lua`.
 - Empacotamento: `pyproject.toml`.
 - NIST FIPS 203 — ML-KEM: https://csrc.nist.gov/pubs/fips/203/final
@@ -520,4 +558,4 @@ Estas decisões não bloqueiam o planejamento, mas deverão ser fechadas antes d
 
 ---
 
-**Estado de execução:** somente este Blitz deve ser adicionado nesta etapa. Nenhum módulo funcional, dependência criptográfica, configuração de runtime ou hook de inicialização deve ser implementado até a aprovação do início da Fase 1/2.
+**Estado de execução:** a Fase 0 autoriza somente documentação e placeholders arquiteturais marcados como DRAFT. Nenhum comportamento funcional, dependência criptográfica, configuração de runtime, alteração do boot, registro CLI ou integração Lua deve ser implementado até a aprovação da fase correspondente. Os rascunhos não representam código pronto para uso.
