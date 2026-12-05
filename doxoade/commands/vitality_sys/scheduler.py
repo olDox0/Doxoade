@@ -83,10 +83,8 @@ def evaluate_checkin(
     _require_aware(now)
     if not isinstance(settings, VitalitySettings):
         raise TypeError("settings deve ser VitalitySettings")
-    if existing_status is not None and existing_status not in (
-        CheckInStatus.PENDING, CheckInStatus.COMPLETED, CheckInStatus.SKIPPED
-    ):
-        raise ValueError("existing_status inválido")
+    if existing_status is not None and not isinstance(existing_status, CheckInStatus):
+        raise ValueError("existing_status deve ser CheckInStatus")
 
     if not settings.enabled:
         return CheckInDecision(False, "disabled", None)
