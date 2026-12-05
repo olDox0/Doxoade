@@ -4,7 +4,7 @@
 **Documento:** `doxoade/docs/Blitzplans/Vitality_Sys.md`
 **Branch de trabalho:** `feature/vitality-sys`
 **Base inicial:** `main` — commit `bace342317bb1221ea20d153a172999a6015d5d9`
-**Estado:** Fase 0 concluída; implementação da Fase 1 registrada na branch para validação local.
+**Estado:** Fases 0 e 1 concluídas; Fase 1 validada no Windows em 05/12/2026 (20 testes unitários aprovados).
 **Protocolo de desenvolvimento:** `doxoade/docs/Protocols/ProDeNov.md`
 
 ---
@@ -701,9 +701,9 @@ Python separado.
 - `ide_adapter.py` permanece opcional para futura interface nativa.
 - Plano criptográfico detalhado e condicionado à revisão atual do NIST.
 - Revisão R1 incorporada e Fase 0 validada localmente em 05/12/2026.
-- Fase 1 implementada na branch; aguarda execução dos testes no ambiente local.
+- Fase 1 validada em Windows em 05/12/2026: compileall, 20 testes unitários e diff --check aprovados; working tree limpo.
 
 
 ---
 
-**Estado de execução:** Fase 0 encerrada. A Fase 1 implementa apenas domínio, preferências, codec JSON e cálculo temporal puro. Criptografia/persistência permanecem fora desta fase; CLI, startup, boot e integração Lua continuam como DRAFT. Não tratar os demais placeholders como funcionalidades prontas.
+**Estado de execução:** Fases 0 e 1 encerradas. A Fase 1 implementa domínio, preferências versionadas, codec JSON e cálculo temporal puro; validação local concluída em Windows em 05/12/2026 com 20 testes aprovados, compilação sintática e diff limpo. Criptografia/persistência pertencem à Fase 2; CLI, startup, boot e integração Lua continuam como DRAFT. Não tratar os demais placeholders como funcionalidades prontas.
