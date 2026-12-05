@@ -167,6 +167,23 @@ class SchedulerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate_checkin(datetime(2026, 5, 1, 9, 30), self.make_settings(), None)
 
+    def test_string_status_is_rejected(self):
+        with self.assertRaises(ValueError):
+            evaluate_checkin(
+                datetime(2026, 5, 1, 9, 30, tzinfo=UTC),
+                self.make_settings(),
+                "completed",
+            )
+
+    def test_disabled_settings_never_offer_checkin(self):
+        result = evaluate_checkin(
+            datetime(2026, 5, 1, 12, 0, tzinfo=UTC),
+            VitalitySettings(),
+            None,
+        )
+        self.assertFalse(result.due)
+        self.assertEqual(result.reason, "disabled")
+
 
 class PayloadCodecTests(unittest.TestCase):
     def build_checkin(self):
