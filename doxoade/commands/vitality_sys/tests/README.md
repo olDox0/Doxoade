@@ -1,23 +1,29 @@
-# DRAFT — Matriz de testes do Vitality System
+# Vitality System — Matriz de testes
 
-Os testes serão implementados por fase. Usar somente fixtures sintéticas e
-chaves descartáveis; nunca inserir dados pessoais reais em testes.
+Testes implementados na Fase 1 usam somente dados sintéticos, sem SQLite,
+criptografia, chaves reais ou dados pessoais.
 
-| Área | Cobertura planejada |
+Executar na raiz do repositório:
+
+```cmd
+python -m unittest doxoade.commands.vitality_sys.tests.test_phase1 -v
+```
+
+| Área | Cobertura |
 |---|---|
-| Models | Tipos, limites 0–10, campos opcionais e estados |
-| Config | Defaults, entradas inválidas, timezone |
-| Scheduler | Janela de elegibilidade, lease de reserva, virada do dia, DST |
-| Questionnaire | Responder, nota vazia, pular, cancelar |
-| Crypto | KeyGen/Encaps/Decaps, KDF, envelopes, AEAD e adulteração |
-| KeyProvider | Chave privada protegida, ausência de backend e recuperação |
-| Repository | Reserva atômica, token hash, expiração, transação e migração |
-| Storage | HMAC de índices, cifra antes da gravação e leitura autenticada |
-| Service | Início/resposta/pulo/cancelamento e idempotência |
-| Analytics | Dias ausentes, zero válido, série temporal e amostras pequenas |
-| CLI | Lazy loading, checkin manual, help, não interativo, regressão health |
-| Startup | Filtros de argv, CI, stdin e falha isolada |
-| IDE | Polling, handle opaco, TTL, transporte e coexistência com CLI |
+| Models | Escala 0–10, bool rejeitado como inteiro, estados e token fora de repr |
+| Questionnaire | Nota vazia, Unicode e texto multilinha |
+| Config | Defaults desabilitados, round-trip JSON, schema desconhecido e timezone inválido |
+| Scheduler | Janela semiaberta, status terminal/pending, próximo horário, DST gap/fold e datetime naive |
+| Payload codec | JSON UTF-8, round-trip, versão incompatível e chaves duplicadas |
+| Crypto | KeyGen/Encaps/Decaps, KDF, envelopes, AEAD e adulteração — Fase 2 |
+| Repository | Reserva atômica, token hash, expiração, transação e migração — Fase 2 |
+| Storage | HMAC de índices, cifra antes da gravação e leitura autenticada — Fase 2 |
+| Service | Início/resposta/pulo/cancelamento e idempotência — Fase 3 |
+| Analytics | Dias ausentes, zero válido, série temporal e amostras pequenas — Fase 5 |
+| CLI / Startup | Lazy loading, check-in manual, help, não interativo e regressão health — Fase 4 |
+| IDE | Launcher, polling, TTL, transporte e coexistência com CLI — Fase 6 |
 
-Os arquivos de teste não devem conter dados pessoais reais. Usar fixtures
-sintéticas e chaves descartáveis específicas para teste.
+A correlação humor/energia somente será apresentada com pelo menos cinco pares
+de respostas e será descrita como associação exploratória, sem inferência
+causal, significância estatística ou interpretação clínica.

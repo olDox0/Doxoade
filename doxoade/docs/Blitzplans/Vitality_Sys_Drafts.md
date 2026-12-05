@@ -182,7 +182,8 @@ detalhes do dia será uma ação separada e explícita.
 
 | Arquivo | Limite principal |
 |---|---|
-| `models.py` | Tipos, estados, decisões e DTOs; sem I/O |
+| `models.py` | Tipos, estados, invariantes e DTOs; sem I/O |
+| `payload_codec.py` | JSON UTF-8 versionado para CheckIn; sem pickle, I/O ou cifra |
 | `config.py` | Preferências; sem dados pessoais |
 | `scheduler.py` | Timezone/janela/lease; sem banco ou UI |
 | `questionnaire.py` | SUBMIT/SKIP/CANCEL e validação |
@@ -206,7 +207,7 @@ detalhes do dia será uma ação separada e explícita.
 4. O mecanismo IPC de arquivo deve ganhar uma resposta estruturada ou basta lançar comandos?
 5. Qual é o fallback equivalente ao helper Windows `start ... cmd /c` em Linux?
 
-## 9. Critério de aprovação da Fase 0
+## 9. Contratos definidos na Fase 1\n\n- Preferências em `~/.doxoade/vitality/settings.json`, com override opcional por `DOXOADE_CONFIG_HOME`; não gravar configuração dentro do projeto.\n- JSON de configuração com `schema_version=1`; arquivo ausente retorna defaults desabilitados, versão desconhecida ou conteúdo inválido falha fechado.\n- Defaults: módulo desabilitado, horário/fuso não configurados, tolerância de 60 minutos e lease de 300 segundos; ambos são ajustáveis.\n- `zoneinfo.ZoneInfo` usa identificadores IANA; `tzdata` é dependência para plataformas sem base IANA nativa, especialmente Windows.\n- Horário DST ambíguo escolhe `fold=0`; horário inexistente avança pelo tamanho do gap. A janela é semiaberta `[início, fechamento)` e a tolerância é duração real medida em UTC.\n- Alterar fuso não reescreve payloads históricos; o novo fuso vale para avaliações futuras.\n- Payload CheckIn é JSON UTF-8 determinístico, schema 1, chaves estritas e sem pickle.\n- Correlação descritiva exige ao menos cinco pares e não implica causalidade ou diagnóstico.\n\n## 10. Critério de aprovação da Fase 0
 
 - Placeholders e Blitz concordam com os contratos.
 - SQLite aparece somente em `repository.py`.

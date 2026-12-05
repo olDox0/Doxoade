@@ -4,7 +4,7 @@
 **Documento:** `doxoade/docs/Blitzplans/Vitality_Sys.md`
 **Branch de trabalho:** `feature/vitality-sys`
 **Base inicial:** `main` — commit `bace342317bb1221ea20d153a172999a6015d5d9`
-**Estado:** Revisão R1 incorporada — validação local de sintaxe/diff pendente; implementação funcional ainda não iniciada.
+**Estado:** Fase 0 concluída; implementação da Fase 1 registrada na branch para validação local.
 **Protocolo de desenvolvimento:** `doxoade/docs/Protocols/ProDeNov.md`
 
 ---
@@ -424,17 +424,23 @@ Arquivos previstos: `__init__.py`, `models.py`, `config.py`, `scheduler.py`, `qu
 
 - Implementar modelos/enums incluindo `CheckInStartResult`, `CheckInSession`,
   `QuestionnaireAction` e pontos de tendência com data/período.
-- Definir serialização/versionamento lógico do payload (sem pickle).
+- Definir serialização/versionamento lógico do payload (JSON UTF-8 estrito, sem pickle).
 - Implementar configuração de horário, timezone e TTL do lease.
 - Formalizar `window_closes_at` (elegibilidade) separadamente de
   `lease_expires_at` (reserva concorrente).
-- Definir política de timezone/DST: horário ambíguo, inexistente e mudança de
-  fuso durante período de check-in.
+- Política DST: horário ambíguo usa a primeira ocorrência (fold=0); horário inexistente avança pelo tamanho do gap.
+- Janela semiaberta [horário configurado, fechamento), com tolerância medida como duração real em UTC.
+- Mudança de fuso não reescreve registros anteriores; a data local futura segue o fuso configurado no momento da avaliação.
 - Formalizar transições pending → completed/skipped ou release/cancel.
-- Criar testes puros de validação e scheduler, sem banco ou criptografia.
+- Persistir preferências em JSON versionado fora do projeto, em ~/.doxoade/vitality/settings.json; aceitar DOXOADE_CONFIG_HOME como override.
+- Manter o sistema desabilitado por padrão enquanto horário e fuso não forem configurados.
+- Adotar defaults operacionais de 60 minutos para tolerância e 300 segundos para lease, ambos configuráveis.
+- Incluir payload_codec.py com JSON UTF-8 determinístico, schema explícito e rejeição de versões/campos inválidos; sem pickle.
+- Criar testes puros de validação, configuração, codec e scheduler, sem banco ou criptografia.
+- Exigir pelo menos cinco pares para expor correlação humor/energia, sem inferência clínica ou causal.
 - Definir os limites da estatística de correlação para amostras pequenas.
 
-**Saída:** modelos testados e contratos de serviço documentados.
+**Saída:** modelos, configuração, codec e scheduler testados; contratos de domínio documentados. A reserva atômica e os leases persistidos continuam sendo responsabilidade das Fases 2–3.
 
 ### Fase 2 — Criptografia e persistência
 
@@ -694,10 +700,10 @@ Python separado.
 - IPC existente foi classificado como acionamento, sem resposta estruturada definida.
 - `ide_adapter.py` permanece opcional para futura interface nativa.
 - Plano criptográfico detalhado e condicionado à revisão atual do NIST.
-- Revisão R1 incorporada; validação local de sintaxe/diff ainda pendente.
-- Nenhuma implementação funcional iniciada.
+- Revisão R1 incorporada e Fase 0 validada localmente em 05/12/2026.
+- Fase 1 implementada na branch; aguarda execução dos testes no ambiente local.
 
 
 ---
 
-**Estado de execução:** a Fase 0 autoriza somente documentação e placeholders arquiteturais marcados como DRAFT. Nenhum comportamento funcional, dependência criptográfica, configuração de runtime, alteração do boot, registro CLI ou integração Lua deve ser implementado até a aprovação da fase correspondente. Os rascunhos não representam código pronto para uso.
+**Estado de execução:** Fase 0 encerrada. A Fase 1 implementa apenas domínio, preferências, codec JSON e cálculo temporal puro. Criptografia/persistência permanecem fora desta fase; CLI, startup, boot e integração Lua continuam como DRAFT. Não tratar os demais placeholders como funcionalidades prontas.
