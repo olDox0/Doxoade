@@ -12,8 +12,15 @@ def vitality_sys_group() -> None:
 
 
 @vitality_sys_group.command("checkin")
-def checkin_command() -> None:
-    """Iniciar check-in manual, respeitando o estado diário."""
+@click.option(
+    "--source",
+    type=click.Choice(["cli", "ide"]),
+    default="cli",
+    hidden=True,
+    help="Origem interna do acionamento.",
+)
+def checkin_command(source: str) -> None:
+    """Iniciar check-in manual ou acionado pelo Frameless."""
     raise NotImplementedError("DRAFT: Fase 4")
 
 

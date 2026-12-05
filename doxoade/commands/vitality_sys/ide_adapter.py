@@ -1,42 +1,33 @@
 # doxoade/commands/vitality_sys/ide_adapter.py
-"""DRAFT — Adaptador controlado para Lite XL/Frameless; sem SQL/chaves.
+"""DRAFT — Optional future adapter for a native Frameless panel.
 
-Tokens de reserva permanecem no processo Python. A IDE recebe somente um handle
-opaco e temporário; nunca recebe token de reserva ou material criptográfico.
+Not required by the first IDE integration. The current Frameless can invoke
+shared Doxoade CLI commands through its command dispatcher and async launcher.
+If a bidirectional/native panel is implemented later, session tokens and crypto
+material must remain inside one long-lived Python process and never cross Lua IPC.
 """
 from datetime import datetime
 from doxoade.commands.vitality_sys.models import (
-    CheckInSession, QuestionnaireAnswers, VitalityContext,
-    VitalityPanelSnapshot,
+    QuestionnaireAnswers, VitalityContext, VitalityPanelSnapshot,
 )
+from doxoade.commands.vitality_sys.questionnaire import QuestionnairePort
 from doxoade.commands.vitality_sys.service import VitalityService
 
 
 class VitalityIDEAdapter:
-    """Expor ciclo completo e manter mapa efêmero handle -> CheckInSession."""
+    """Future in-process adapter; no transport or process lifecycle is assumed."""
     def __init__(self, service: VitalityService) -> None:
-        """Receber serviço comum e criar mapa de sessões apenas em memória."""
-        raise NotImplementedError("DRAFT: Fase 6")
+        """Receive the same service used by CLI."""
+        raise NotImplementedError("DRAFT: optional native panel")
 
-    def poll_checkin(self, context: VitalityContext, now: datetime) -> str | None:
-        """Verificar vencimento; retornar handle opaco, nunca token de reserva."""
-        raise NotImplementedError("DRAFT: Fase 6")
+    def run_checkin(
+        self, context: VitalityContext, port: QuestionnairePort, now: datetime
+    ) -> bool:
+        """Run the complete begin/submit/skip/cancel flow in one Python process."""
+        raise NotImplementedError("DRAFT: optional native panel")
 
-    def submit_checkin(
-        self, context: VitalityContext, handle: str,
-        answers: QuestionnaireAnswers, now: datetime,
-    ) -> None:
-        """Resolver handle local e enviar resposta com origem IDE."""
-        raise NotImplementedError("DRAFT: Fase 6")
-
-    def skip_checkin(self, context: VitalityContext, handle: str) -> None:
-        """Finalizar reserva como skipped."""
-        raise NotImplementedError("DRAFT: Fase 6")
-
-    def cancel_checkin(self, context: VitalityContext, handle: str) -> None:
-        """Liberar reserva e invalidar handle."""
-        raise NotImplementedError("DRAFT: Fase 6")
-
-    def get_panel_snapshot(self, context: VitalityContext, year: int) -> VitalityPanelSnapshot:
-        """Retornar DTO de apresentação sem compartilhar banco ou chaves."""
-        raise NotImplementedError("DRAFT: Fase 6")
+    def get_panel_snapshot(
+        self, context: VitalityContext, year: int
+    ) -> VitalityPanelSnapshot:
+        """Return a DTO without exposing database handles or cryptographic keys."""
+        raise NotImplementedError("DRAFT: optional native panel")
