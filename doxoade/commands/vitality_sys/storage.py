@@ -2,7 +2,9 @@
 """DRAFT — Persistência criptografada; sem SQL e sem resolução de caminhos."""
 from collections.abc import Sequence
 from doxoade.commands.vitality_sys.crypto import EnvelopeCrypto
-from doxoade.commands.vitality_sys.models import CheckIn, VitalityContext
+from doxoade.commands.vitality_sys.models import (
+    CheckIn, CheckInSession, VitalityContext,
+)
 from doxoade.commands.vitality_sys.repository import VitalityRepository
 
 
@@ -12,8 +14,18 @@ class VitalityStorage:
         """Receber dependências explícitas para testes isolados."""
         raise NotImplementedError("DRAFT: Fase 2")
 
-    def save_checkin(self, context: VitalityContext, record: CheckIn) -> None:
-        """Serializar/cifrar antes de persistir."""
+    def save_completed_checkin(
+        self, context: VitalityContext, session: CheckInSession, record: CheckIn
+    ) -> None:
+        """Cifrar e finalizar reserva + registro em uma transação do repositório."""
+        raise NotImplementedError("DRAFT: Fase 2")
+
+    def mark_skipped(self, context: VitalityContext, session: CheckInSession) -> None:
+        """Finalizar reserva como skipped sem criar valores de saúde."""
+        raise NotImplementedError("DRAFT: Fase 2")
+
+    def release_session(self, session: CheckInSession) -> None:
+        """Liberar reserva em cancelamento/erro antes da conclusão."""
         raise NotImplementedError("DRAFT: Fase 2")
 
     def load_checkins(self, context: VitalityContext) -> Sequence[CheckIn]:
