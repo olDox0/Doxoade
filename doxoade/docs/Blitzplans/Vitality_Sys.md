@@ -374,17 +374,36 @@ Arquivos previstos: `__init__.py`, `models.py`, `config.py`, `scheduler.py`, `qu
 
 **Plano B:** se uma integração existente ainda não estiver clara, manter a interface como Protocol/DTO e adiar a implementação do adaptador concreto. Não inventar API ou alterar arquivos de boot/IDE durante o rascunho.
 
-**Saída:** Blitz atualizado, mapa visual e placeholders sintaticamente válidos, sem comportamento funcional.
+**Saída:** Blitz atualizado, mapa visual e placeholders estruturalmente revisados, sem comportamento funcional.
+
+#### 0.5 — Revisão arquitetural R1
+
+- Diferenciar janela diária de elegibilidade e lease de reserva concorrente.
+- Definir que KEM protege uma DEK por geração/contexto; AEAD protege cada payload.
+- Completar o contrato de KeyGen, custódia de chave privada e chave de índice.
+- Tornar a composição de dependências explícita por `factory.py`.
+- Isolar a política de prompt automático em `startup.py`.
+- Completar os fluxos de iniciar, responder, pular e cancelar em CLI/IDE.
+- Definir polling leve da IDE enquanto permanecer aberta.
+- Revisar assinaturas, DTOs, diagramas e testes previstos.
+
+**Estado:** revisão R1 incorporada nos rascunhos. A Fase 0 somente será encerrada após conferência local dos placeholders e aprovação do mapa atualizado.
 
 ### Fase 1 — Modelos, configuração e contratos
 
 **Objetivo:** estabilizar o domínio antes da persistência.
 
-- Implementar modelos e enums.
-- Definir serialização/versionamento lógico.
-- Implementar configuração de horário e fuso.
-- Definir regras de idempotência, tolerância, pulo e ausência.
+- Implementar modelos/enums incluindo `CheckInStartResult`, `CheckInSession`,
+  `QuestionnaireAction` e pontos de tendência com data/período.
+- Definir serialização/versionamento lógico do payload (sem pickle).
+- Implementar configuração de horário, timezone e TTL do lease.
+- Formalizar `window_closes_at` (elegibilidade) separadamente de
+  `lease_expires_at` (reserva concorrente).
+- Definir política de timezone/DST: horário ambíguo, inexistente e mudança de
+  fuso durante período de check-in.
+- Formalizar transições pending → completed/skipped ou release/cancel.
 - Criar testes puros de validação e scheduler, sem banco ou criptografia.
+- Definir os limites da estatística de correlação para amostras pequenas.
 
 **Saída:** modelos testados e contratos de serviço documentados.
 
@@ -392,15 +411,31 @@ Arquivos previstos: `__init__.py`, `models.py`, `config.py`, `scheduler.py`, `qu
 
 **Objetivo:** comprovar proteção real antes de armazenar dados pessoais.
 
-- Revisar erratas e orientação atual do FIPS 203.
+- Revisar erratas e orientação atual do FIPS 203 na data da implementação.
+  A página oficial do NIST registra uma nota de planejamento de 17/11/2025
+  sobre uma questão que será corrigida em atualização futura; a errata vigente
+  precisa ser consultada antes de congelar o backend.
+- Usar NIST SP 800-227 (final, 18/09/2025) como orientação de uso seguro de KEM.
 - Avaliar backends ML-KEM-768 disponíveis nas plataformas do MVP.
-- Criar PoC com vetores de teste oficiais/confiáveis.
-- Comparar dependências, licença, manutenção, binários e custo de instalação.
-- Implementar envelope encryption e key provider.
-- Implementar `repository.py` e `storage.py`.
+- Criar PoC com vetores de teste oficiais/confiáveis e verificar KeyGen,
+  Encaps/Decaps e comportamento de falha.
+- Comparar dependências, licença, manutenção, binários, interoperabilidade e
+  custo de instalação.
+- Implementar key provider com geração/custódia segura de par ML-KEM por
+  contexto e chave de índice HMAC independente.
+- Implementar envelope de DEK por contexto/geração; KEM não deverá ser
+  executado a cada registro.
+- Implementar KDF com domínio/contexto/versionamento e AEAD para DEK/payload.
+- Definir nonce, AAD, formato versionado, rotação e recuperação.
+- Implementar `repository.py` e `storage.py` com slots, records e key envelopes.
 - Testar integridade, concorrência, recuperação, rotação e falhas de chave.
 
-**Plano B:** se um backend Python não atender as plataformas, avaliar biblioteca nativa mantida por meio de binding controlado. Não reduzir silenciosamente a proteção nem criar implementação criptográfica própria. A Fase 2 não será considerada concluída sem uma estratégia de chave privada segura.
+**Plano B:** se um backend Python não atender as plataformas, avaliar biblioteca
+nativa mantida por meio de binding controlado. Se ML-KEM ou custódia segura não
+estiverem disponíveis na plataforma-alvo, manter o módulo desabilitado nessa
+plataforma ou adiar a Fase 2; não usar armazenamento em texto claro, não trocar
+silenciosamente por criptografia clássica e não criar implementação própria.
+A Fase 2 não será concluída sem estratégia de chave privada segura.
 
 **Saída:** persistência criptografada validada em ambiente de teste.
 
@@ -410,9 +445,10 @@ Arquivos previstos: `__init__.py`, `models.py`, `config.py`, `scheduler.py`, `qu
 
 - Implementar as perguntas e validação.
 - Implementar salvar, pular e cancelar.
-- Implementar janela de tolerância e timezone.
-- Implementar reivindicação transacional do check-in.
-- Testar concorrência CLI/IDE e reinício durante o questionário.
+- Implementar janela de elegibilidade e timezone.
+- Implementar lease separado com TTL para concorrência.
+- Implementar iniciar, responder, pular e cancelar; cancelamento libera lease.
+- Testar CLI/IDE concorrentes, cancelamento, crash, expiração e reinício.
 
 **Saída:** check-in local funcional, ainda sem integração automática de boot/IDE.
 
@@ -422,8 +458,10 @@ Arquivos previstos: `__init__.py`, `models.py`, `config.py`, `scheduler.py`, `qu
 
 - Criar grupo Click `vitality-sys`.
 - Registrar o grupo no mapa lazy de `doxoade/cli.py`.
-- Adicionar hook restrito no `doxoade/__main__.py`.
-- Implementar comandos de status e configuração.
+- Criar composição de dependências em `factory.py`.
+- Implementar filtro/fluxo de startup em `startup.py`.
+- Adicionar chamada mínima de `startup.py` em `doxoade/__main__.py`.
+- Implementar `vitality-sys checkin`, status e settings.
 - Testar `--help`, comandos não interativos, CI, entrada redirecionada e falhas do subsistema.
 - Medir impacto no tempo de boot.
 
@@ -448,8 +486,11 @@ Arquivos previstos: `__init__.py`, `models.py`, `config.py`, `scheduler.py`, `qu
 - Confirmar o mecanismo de implantação do template Lua.
 - Adicionar botão, tooltip e comando de abertura.
 - Implementar adaptador Python/IDE para o mesmo serviço.
-- Exibir check-in e painel de histórico sem acesso direto ao banco.
-- Testar coexistência com CLI e proteção contra prompt duplicado.
+- Definir transporte após inspecionar o mecanismo real do Doxly.
+- Manter token de reserva no Python e expor somente handle opaco à IDE.
+- Adicionar polling leve no event loop enquanto a IDE estiver aberta.
+- Exibir check-in e painel sem acesso direto ao banco.
+- Testar coexistência com CLI, expiração de handles e prompt duplicado.
 
 **Saída:** CLI e IDE compartilhando o mesmo núcleo e estado.
 
@@ -457,8 +498,9 @@ Arquivos previstos: `__init__.py`, `models.py`, `config.py`, `scheduler.py`, `qu
 
 **Objetivo:** validar o sistema completo.
 
-- Testar autenticação AEAD e corrupção de payload.
-- Testar perda, recuperação e rotação de chaves.
+- Testar KeyGen/Encaps/Decaps e vetores de ML-KEM.
+- Testar autenticação AEAD, corrupção de payload, nonce e AAD.
+- Testar perda, recuperação, rotação e backup de chave/contexto.
 - Auditar logs, arquivos temporários e exportações.
 - Verificar isolamento de contextos.
 - Rodar testes de regressão de CLI, boot, Timeline e Lite XL.
@@ -534,13 +576,14 @@ O Vitality é ferramenta de autorregistro, não sistema médico ou diagnóstico 
 
 Estas decisões não bloqueiam o planejamento, mas deverão ser fechadas antes da fase correspondente:
 
-1. Horário padrão inicial do check-in; preferir configuração explícita em vez de impor um horário.
-2. Duração da janela de tolerância.
-3. Backend criptográfico final e key provider por plataforma.
-4. Caminho definitivo do diretório de dados, usando o resolvedor global do Doxoade.
-5. Protocolo concreto de comunicação entre Lite XL e o serviço Python.
-6. Política de retenção e procedimento de recuperação/backup.
-7. Se contextos de produção serão habilitados após o MVP ou permanecerão apenas como extensão documentada.
+1. Política concreta para horários locais ambíguos/inexistentes e mudança de fuso.
+2. Duração configurável da janela de elegibilidade e TTL padrão do lease.
+3. Backend ML-KEM, KDF, AEAD e KeyProvider por plataforma, após revisão de erratas.
+4. Resolvedor global definitivo do diretório de dados.
+5. Transporte real entre Lite XL e Python e forma de manter handles apenas no lado Python.
+6. Política de retenção, backup, recuperação e exclusão criptográfica.
+7. Se contextos de produção permanecerão apenas como extensão posterior ao MVP.
+8. Política de amostra mínima e apresentação da correlação humor/energia.
 
 ## 13. Referências internas e normativas
 
@@ -555,6 +598,72 @@ Estas decisões não bloqueiam o planejamento, mas deverão ser fechadas antes d
 - NIST FIPS 203 — ML-KEM: https://csrc.nist.gov/pubs/fips/203/final
 - NIST SP 800-227 — Recommendations for Key-Encapsulation Mechanisms: https://csrc.nist.gov/pubs/sp/800/227/final
 - LGPD — Lei nº 13.709/2018, especialmente arts. 5º e 11: https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm
+
+
+## 14. Revisão arquitetural R1 — decisões e correções
+
+Esta revisão foi realizada após a primeira versão dos placeholders da Fase 0.
+Os contratos foram atualizados para reduzir ambiguidades antes do início da
+implementação funcional.
+
+### R1.1 — Janela diária versus reserva de sessão
+
+A janela de elegibilidade é calculada pelo horário configurado e pela tolerância.
+O lease é uma trava curta contra duas interfaces simultâneas e deve expirar
+independentemente. Cancelar libera o lease; pular finaliza o dia como skipped;
+responder persiste o payload e conclui o slot atomicamente.
+
+### R1.2 — Envelope criptográfico e gerenciamento de chaves
+
+A arquitetura passa a separar:
+- par ML-KEM do contexto, com chave privada sob KeyProvider;
+- DEK aleatória por contexto/geração;
+- ciphertext KEM + KDF + AEAD para envolver a DEK;
+- AEAD com nonce único para cada payload;
+- chave HMAC de índice independente das chaves de cifragem.
+
+O envelope de DEK é persistido separadamente dos registros. A rotação cria nova
+geração, preservando as gerações antigas enquanto houver payloads dependentes.
+
+**Gate de segurança:** o FIPS 203 continua sendo a especificação ML-KEM, mas a
+página oficial do NIST contém uma nota de planejamento de 17/11/2025 indicando
+uma questão que será corrigida em futura atualização. A Fase 2 deverá consultar
+a planilha de erratas e as orientações vigentes antes de aprovar backend ou
+parâmetros. O NIST SP 800-227 final (18/09/2025) será referência adicional para
+uso de KEMs. Não congelar implementação baseada somente em uma cópia antiga
+da especificação.
+
+### R1.3 — Persistência e metadados
+
+O banco manterá tabelas conceituais para slots, payloads cifrados e envelopes
+de DEK. Datas, notas, humor e energia permanecem dentro dos payloads cifrados.
+Índices HMAC evitam armazenar contexto/data em texto claro, mas não eliminam
+todo vazamento de padrão: igualdade de índices, frequência e expiração de lease
+continuam sendo metadados observáveis.
+
+### R1.4 — Composition root e startup
+
+`factory.py` será o ponto único de composição de dependências. `startup.py`
+conterá as regras de elegibilidade do prompt automático e será chamado de forma
+mínima por `doxoade/__main__.py`. Imports criptográficos e acesso ao banco
+permanecem lazy.
+
+### R1.5 — Contrato da IDE
+
+A IDE não receberá tokens de reserva, DEKs, chaves privadas ou conexão SQLite.
+O adaptador Python manterá tokens e sessões em memória, expondo apenas handles
+temporários. O transporte será escolhido após inspeção do mecanismo atual do
+Doxly. Enquanto Lite XL estiver aberto, deverá existir polling leve, sem daemon
+Python separado.
+
+### R1.6 — Estado da revisão
+
+- Estrutura e contratos dos placeholders atualizados.
+- Fluxo de check-in manual incluído no CLI.
+- Ciclo de vida de sessão completo no adaptador IDE.
+- Plano criptográfico detalhado e condicionado à revisão atual do NIST.
+- Fase 0 permanece em revisão final; nenhuma implementação funcional iniciada.
+
 
 ---
 

@@ -1,143 +1,212 @@
-# Vitality System — Rascunho Arquitetural
+# Vitality System — Rascunho Arquitetural (Revisão R1)
 
-**Estado:** DRAFT — referência visual da Fase 0.  
+**Estado:** DRAFT — mapa revisto após inspeção de contratos.  
 **Branch:** `feature/vitality-sys`  
 **Blitz principal:** `Vitality_Sys.md`
 
-Este documento mostra a composição dos sistemas antes da implementação. Os
-arquivos em `doxoade/commands/vitality_sys/` são placeholders com contratos e
-assinaturas; não constituem uma versão funcional.
+Os arquivos em `doxoade/commands/vitality_sys/` são placeholders de arquitetura,
+não uma implementação funcional.
 
-## 1. Vista geral
+## 1. Vista de componentes
 
 ```mermaid
 flowchart TD
     CLI["Doxoade CLI"] --> CLIAdapter["cli.py"]
     IDE["Lite XL / Frameless"] --> IDEAdapter["ide_adapter.py"]
-    BOOT["doxoade/__main__.py"] --> Service["service.py"]
-    CLIAdapter --> Service
-    IDEAdapter --> Service
+    MAIN["doxoade/__main__.py"] --> Startup["startup.py"]
+    CLIAdapter --> Factory["factory.py"]
+    IDEAdapter --> Factory
+    Startup --> Factory
+    Factory --> Service["service.py"]
     Service --> Scheduler["scheduler.py"]
     Service --> Questionnaire["questionnaire.py"]
     Service --> Storage["storage.py"]
     Service --> Analytics["analytics.py"]
     Storage --> Crypto["crypto.py"]
-    Storage --> Repository["repository.py"]
+    Storage --> Repo["repository.py"]
     Analytics --> Renderer["renderer.py"]
-    Renderer --> CLI
     Analytics --> IDEAdapter
 ```
 
-## 2. Fronteiras e invariantes
+## 2. Limites e invariantes
 
-- `service.py` é a fronteira dos casos de uso.
-- `cli.py` e `ide_adapter.py` são adaptadores; não possuem regras de domínio.
-- `scheduler.py` calcula vencimento; não inicia daemon nem coleta respostas.
-- `questionnaire.py` define validação/porta de interação; não importa UI concreta.
-- `storage.py` coordena cifra e repositório; não conhece SQL.
-- `repository.py` é o único arquivo autorizado a importar `sqlite3`.
-- `crypto.py` define contratos; o backend concreto será escolhido na Fase 2.
-- `analytics.py` recebe valores já autorizados em memória; não lê banco nem chaves.
-- `renderer.py` apresenta modelos; não calcula estatísticas nem acessa notas por conta própria.
-- O hook de `__main__.py` apenas solicita ao serviço uma verificação não intrusiva.
-- O botão Health no Frameless aciona o adaptador IDE; Lua não acessa banco ou chaves.
+- `factory.py` é o composition root e constrói a árvore de dependências.
+- `startup.py` contém somente elegibilidade e fluxo do prompt automático.
+- `__main__.py` recebe um hook pequeno; não contém lógica de domínio.
+- `cli.py` e `ide_adapter.py` são adaptadores do mesmo serviço.
+- `scheduler.py` calcula elegibilidade; não inicia daemon nem apresenta UI.
+- `questionnaire.py` define resultado SUBMIT/SKIP/CANCEL; não importa Click/Lite XL.
+- `service.py` orquestra casos de uso e não conhece transporte de IDE.
+- `storage.py` deriva índices opacos e coordena cifra/repositório; não conhece SQL.
+- `repository.py` é o único módulo autorizado a importar `sqlite3`.
+- `crypto.py` fornece KEM/KDF/AEAD, envelope de DEK e índices HMAC.
+- `analytics.py` processa apenas registros autorizados e descriptografados em memória.
+- `renderer.py` apresenta modelos; não lê banco, chaves ou notas diretamente.
+- Tokens de reserva permanecem em Python; a IDE recebe somente handle temporário.
+- Nenhum dado pessoal vai para telemetria, logs ou cache persistente em claro.
 
 ## 3. Fluxo de check-in
 
 ```mermaid
 sequenceDiagram
-    participant Entry as CLI/IDE/Boot
+    participant Entry as CLI / IDE / Startup
+    participant Factory as Factory
     participant Service as VitalityService
     participant Scheduler as Scheduler
-    participant Repo as Repository
+    participant Storage as VitalityStorage
+    participant Repo as SQLite Repository
     participant UI as Questionnaire Port
-    participant Store as Storage/Crypto
 
+    Entry->>Factory: build_vitality_service()
+    Factory-->>Entry: service
     Entry->>Service: begin_checkin(context, now)
-    Service->>Scheduler: evaluate_checkin(...)
-    Scheduler-->>Service: due / not due
-    Service->>Repo: get_daily_status(...)
-    Repo-->>Service: status / none
-    Service->>Repo: reserve_daily_slot(...)
-    Repo-->>Service: reservation token / none
-    Service-->>Entry: session / already handled
-    Entry->>UI: collect answers / skip / cancel
-    UI-->>Entry: answers / skip / cancel
-    alt Resposta
+    Service->>Scheduler: local_date + evaluate window
+    Scheduler-->>Service: due / not due + window_closes_at
+    Service->>Storage: get_daily_status(context, local_date, now)
+    Storage->>Repo: expire leases + get slot status(HMAC)
+    Repo-->>Storage: status / none
+    Service->>Storage: reserve_daily_slot(context, date, lease_expiry)
+    Storage->>Repo: reserve slot atomically
+    Repo-->>Storage: random reservation token / none
+    Storage-->>Service: reservation token
+    Service-->>Entry: CheckInStartResult(session)
+    Entry->>UI: collect submit / skip / cancel
+    alt Submit
+        UI-->>Entry: validated answers
         Entry->>Service: submit_checkin(session, answers)
-        Service->>Store: encrypt + finalize
-        Store->>Repo: envelope + completed
-    else Pular
+        Service->>Storage: save_completed_checkin(...)
+        Storage->>Storage: serialize + AEAD with active DEK
+        Storage->>Repo: insert encrypted payload + completed
+    else Skip
         Entry->>Service: skip_checkin(session)
-        Service->>Repo: mark skipped
-    else Cancelar
+        Service->>Repo: mark skipped atomically
+    else Cancel
         Entry->>Service: cancel_checkin(session)
-        Service->>Repo: release reservation
+        Service->>Repo: release lease
     end
-    Note over Repo: Finalização transacional; reservas abandonadas expiram
 ```
 
-A sequência é conceitual. A reserva deve expirar para evitar sessões presas
-após crash/fechamento. Cancelar libera a reserva; pular finaliza como skipped;
-responder grava o envelope cifrado e marca completed na mesma transação. A data
-local e o contexto usados na unicidade devem ser representados por chaves opacas
-derivadas com HMAC, não por valores sensíveis em claro.
+**Duas expirações distintas:**
 
-## 4. Fluxo de consulta
+- `window_closes_at`: fim da janela de elegibilidade definida pelo horário e tolerância.
+- `lease_expires_at`: validade curta da reserva concorrente. Uma sessão abandonada
+  expira e pode ser reivindicada novamente enquanto a janela ainda estiver aberta.
+
+Pular fecha o slot como `skipped`; cancelar apenas libera a reserva; responder
+grava payload cifrado e conclui o slot na mesma transação.
+
+## 4. Arquitetura criptográfica
+
+```mermaid
+flowchart TD
+    KEM["ML-KEM keypair por contexto"] --> KE["Encaps(context public key)"]
+    KE --> SS["Shared secret"]
+    SS --> KDF["KDF + salt + domain separation"]
+    KDF --> KEK["KEK"]
+    DEK["Random DEK por contexto/key generation"] --> WRAP["AEAD wrap DEK"]
+    KEK --> WRAP
+    WRAP --> KeyEnvelope["Key envelope versionado"]
+    DEK --> RecordAEAD["AEAD + nonce único por registro"]
+    RecordAEAD --> Ciphertext["Encrypted record payload"]
+    KeyEnvelope --> Repo["Repository"]
+    Ciphertext --> Repo
+    KP["KeyProvider: private key + index key"] --> KEM
+    KP --> IDX["HMAC index derivation"]
+    IDX --> Repo
+```
+
+O KEM é executado ao criar/rotacionar a DEK, não em cada registro. A chave
+privada ML-KEM fica sob o KeyProvider. A DEK é protegida pelo segredo KEM
+derivado via KDF; os payloads são cifrados com AEAD.
+
+O SQLite recebe somente:
+- `checkin_slots`: slot_index HMAC, estado, hash de token e expiração do lease;
+- `records`: record_id aleatório, context_index HMAC, versão da DEK, payload cifrado;
+- `key_envelopes`: context_index HMAC, versão da DEK e envelope cifrado.
+
+Datas, humor, energia, nota e context_id permanecem dentro do payload protegido.
+Índices determinísticos reduzem exposição direta, mas ainda revelam igualdade e
+padrões de acesso. Expiração do lease é metadado operacional em UTC.
+
+## 5. Fluxo de consulta
 
 ```mermaid
 flowchart TD
     Request["CLI heatmap / IDE Health"] --> Service["VitalityService"]
     Service --> Storage["VitalityStorage"]
     Storage --> Repo["SQLite Repository"]
-    Repo --> Envelope["Encrypted envelopes"]
-    Envelope --> Storage
-    Storage --> Crypto["Authenticate + decrypt"]
+    Repo --> Envelopes["Encrypted records + key envelopes"]
+    Envelopes --> Storage
+    Storage --> Crypto["Unwrap DEK + authenticate/decrypt"]
     Crypto --> Values["Authorized in-memory records"]
     Values --> Analytics["analytics.py"]
-    Analytics --> DTO["Heatmap + statistics DTO"]
-    DTO --> Renderer["renderer.py / IDE panel"]
+    Analytics --> Snapshot["Heatmap + TrendPoint + statistics DTO"]
+    Snapshot --> CLI["renderer.py / CLI"]
+    Snapshot --> IDE["IDE panel"]
 ```
 
-A consulta só entrega registros após autenticação criptográfica. Não registrar
-payload descriptografado em logs, cache persistente ou telemetria.
+A análise ocorre somente após autenticação e autorização. Notas não são enviadas
+ao renderer de heatmap; o detalhe diário é uma ação separada e explícita.
 
-## 5. Placeholders por arquivo
+## 6. Integrações do host
 
-| Arquivo | Contrato previsto | Não deve fazer |
-|---|---|---|
-| `models.py` | Objetos e enums do domínio | I/O, SQL, UI |
-| `config.py` | Ler/salvar preferências | Guardar notas/respostas |
-| `scheduler.py` | Calcular janela e próximo horário | Daemon, UI, banco |
-| `questionnaire.py` | Validar e coordenar perguntas por Protocol | Importar Click/Lite XL |
-| `crypto.py` | KEM, AEAD, KDF e key-provider abstraídos | Criptografia própria |
-| `repository.py` | SQLite, schema, transações, reserva/expiração e índices opacos | Descriptografar ou renderizar |
-| `storage.py` | Serializar/cifrar/recuperar | SQL ou UI |
-| `analytics.py` | Agregações e tendências descritivas | SQL, chaves ou diagnóstico |
-| `renderer.py` | Heatmap Rich/textual | Persistência ou regras de domínio |
-| `service.py` | Orquestração e casos de uso | Acoplar-se a CLI/IDE concreta |
-| `cli.py` | Comandos Click | SQL, criptografia ou scheduler próprio |
-| `ide_adapter.py` | DTO/operações controladas para IDE | IPC não validado, SQL ou chaves |
-| `tests/README.md` | Matriz de testes | Dados de saúde reais |
+### CLI / boot
+- Registrar `vitality-sys` no mapa lazy de `doxoade/cli.py`.
+- Fornecer `vitality-sys checkin` para execução manual.
+- `doxoade/__main__.py` chama `startup.py` somente como hook mínimo.
+- Filtrar help/version, CI, autocompletion, stdin não interativo e comandos do
+  próprio Vitality.
+- Imports e abertura do banco ficam adiados até o check-in ser elegível.
 
-## 6. Contratos ainda em aberto
+### IDE / Frameless
+- O botão aciona `ide_adapter.py`.
+- O adaptador Python mantém a sessão/token de reserva em memória.
+- Lua recebe somente identificador/handle opaco e temporário.
+- Lite XL precisa consultar o scheduler por polling leve enquanto estiver aberto,
+  sem daemon Python independente e sem bloquear a UI.
+- Transporte IPC/processo ainda depende da inspeção do Doxly existente.
 
-1. Formato de configuração e resolvedor canônico de diretórios.
-2. Backend ML-KEM-768, AEAD, KDF e armazenamento seguro de chaves.
-3. Representação física do envelope e índice HMAC para idempotência.
-4. Modelo de transação para estados pending/completed/skipped.
-5. Protocolo de comunicação real entre Lite XL e Python.
-6. Paletas/legenda e dimensões finais do heatmap.
-7. Política explícita de retenção, exportação, backup e exclusão.
+## 7. Placeholders e contratos
 
-## 7. Critério de saída da Fase 0
+| Arquivo | Limite principal |
+|---|---|
+| `models.py` | Tipos, estados, decisões e DTOs; sem I/O |
+| `config.py` | Preferências; sem dados pessoais |
+| `scheduler.py` | Timezone/janela; sem banco ou UI |
+| `questionnaire.py` | SUBMIT/SKIP/CANCEL e validação |
+| `service.py` | Casos de uso; não conhece UI/SQL |
+| `factory.py` | Construção de dependências |
+| `startup.py` | Gate do prompt automático |
+| `crypto.py` | KeyGen/KEM/KDF/AEAD/DEK/HMAC |
+| `repository.py` | SQL/SQLite, slots, records e key envelopes |
+| `storage.py` | Serialização, índices e coordenação criptográfica |
+| `analytics.py` | Séries, heatmaps e estatística descritiva |
+| `renderer.py` | Apresentação CLI |
+| `cli.py` | Comandos Click |
+| `ide_adapter.py` | Handles, polling e DTOs para Lite XL |
+| `tests/README.md` | Matriz de testes |
 
-- Todos os arquivos-base têm caminho, docstring, imports planejados e assinaturas.
-- Limites entre UI, domínio, storage, repository e crypto estão claros.
+## 8. Questões que continuam abertas
+
+1. Backend ML-KEM e situação atual das erratas FIPS 203.
+2. KDF/AEAD finais e KeyProvider disponível em cada plataforma do MVP.
+3. Forma de backup/recuperação da chave privada e rotação de DEK.
+4. Política DST para horários inexistentes/ambíguos.
+5. Transporte existente entre Lite XL e Python.
+6. Resolvedor de diretórios e formato de configuração canônicos.
+7. Política de retenção e exportação.
+8. Tamanho mínimo de amostra para correlação descritiva.
+
+## 9. Critério de aprovação da Fase 0
+
+- Os placeholders correspondem a esta arquitetura.
+- O Blitz principal descreve os mesmos fluxos e fronteiras.
 - SQLite aparece somente em `repository.py`.
-- O mapa visual e o Blitz concordam com os placeholders.
-- Placeholders são identificados como DRAFT e não executam lógica funcional.
-- Nenhuma dependência criptográfica ou mudança no boot/CLI/Lua foi introduzida.
-- A estrutura passa por compilação sintática sem afirmar que o módulo funciona.
+- O ciclo de reserva, cancelamento, pulo e conclusão está definido.
+- O token de reserva não atravessa a fronteira IDE/Lua.
+- A composição de dependências e o gate de startup estão separados.
+- Todos os métodos continuam marcados como DRAFT; não existe funcionalidade
+  parcialmente implementada.
+- Revisão local de sintaxe e diff ainda deverá ser realizada antes de iniciar
+  a Fase 1.
 
-Após a revisão dos rascunhos, a Fase 1 implementará modelos, configuração e scheduler.

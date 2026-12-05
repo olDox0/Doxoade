@@ -1,13 +1,19 @@
 # doxoade/commands/vitality_sys/cli.py
 """DRAFT — Adaptador Click; não substitui o comando existente doxoade health."""
 import click
-from doxoade.commands.vitality_sys.service import VitalityService
+
+from doxoade.commands.vitality_sys.factory import build_vitality_service
 
 
 @click.group(name="vitality-sys")
-@click.pass_context
-def vitality_sys_group(ctx: click.Context) -> None:
-    """Check-in voluntário e histórico de humor/energia."""
+def vitality_sys_group() -> None:
+    """Check-in voluntário e histórico pessoal de humor/energia."""
+    raise NotImplementedError("DRAFT: Fase 4")
+
+
+@vitality_sys_group.command("checkin")
+def checkin_command() -> None:
+    """Iniciar check-in manual, respeitando o estado diário."""
     raise NotImplementedError("DRAFT: Fase 4")
 
 
