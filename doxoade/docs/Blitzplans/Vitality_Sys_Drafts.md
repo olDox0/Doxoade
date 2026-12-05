@@ -1,7 +1,7 @@
 # Vitality System — Rascunho Arquitetural (Revisão R1)
 
-**Estado:** DRAFT — mapa revisto após inspeção de contratos e integração Lite XL.  
-**Branch:** `feature/vitality-sys`  
+**Estado:** DRAFT — mapa revisto após inspeção de contratos e integração Lite XL.
+**Branch:** `feature/vitality-sys`
 **Blitz principal:** `Vitality_Sys.md`
 
 Os arquivos em `doxoade/commands/vitality_sys/` são placeholders arquiteturais,
