@@ -725,3 +725,34 @@ Python separado.
 ---
 
 **Estado de execução:** Fases 0 e 1 encerradas. A Fase 1 implementa domínio, preferências versionadas, codec JSON e cálculo temporal puro; validação local concluída em Windows em 05/12/2026 com 20 testes aprovados, compilação sintática e diff limpo. Criptografia/persistência pertencem à Fase 2; CLI, startup, boot e integração Lua continuam como DRAFT. Não tratar os demais placeholders como funcionalidades prontas.
+
+
+## 15. Investigação de recuperação — protocolo de verificação (07/12/2026)
+
+A PoC integrada de recuperação ainda não passou no gate. Os ensaios mostram
+que a captura via SecureString consegue receber texto sintético completo e que
+uma revisão do transporte removeu a falha explícita de BOM/ASCII; contudo, a
+execução mais recente terminou em `Recovery-key checksum mismatch`. Isso não
+prova, isoladamente, que o checksum esteja errado: geração, cópia, normalização,
+decodificação, checksum e transporte ainda precisam ser comparados por vetores
+independentes.
+
+Foi criada a branch isolada
+`test/vitality-recovery-verification`, derivada desta branch de funcionalidade.
+Ela contém:
+
+- `doxoade/commands/vitality_sys/tests/RECOVERY_VERIFICATION.md`: RIT por
+  camadas, matriz de falhas, critérios de aprovação e regras de segurança;
+- `doxoade/commands/vitality_sys/tests/probe_recovery_transport.py`: verificador
+  sintético de transporte, que espera exatamente 58 bytes ASCII A e não revela
+  o conteúdo recebido.
+
+O verificador não valida chaves reais e não implementa recuperação. Primeiro
+deve ser aprovado o transporte sintético sem BOM, NUL ou terminador de linha.
+Depois devem ser testados isoladamente normalização, decodificação Base32 e
+checksum com vetores fixos independentes. Somente então executar restore e
+verify integrados.
+
+**Bloqueio:** não alterar a implementação criptográfica nem aprovar recuperação
+até obter o código-fonte completo atual do gerador/normalizador/checksum e
+vetores reproduzíveis. Nenhum segredo real deve ser enviado ao chat, Git ou logs.
