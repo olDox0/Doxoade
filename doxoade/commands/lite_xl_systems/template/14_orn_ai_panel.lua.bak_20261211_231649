@@ -1,0 +1,493 @@
+-- doxoade/commands/lite_xl_systems/template/14_orn_ai_panel.lua
+--[[
+🤖 ORN AI PANEL — Camada 1 (Protótipo com transporte MOCK)
+Atalho Alt+I registrado no 100_keymap_manager.lua (autoridade única).
+Padrões: guard único, estado global rawset, shadow guard, execução
+não-bloqueante. Estrutura copiada do 19d_bottom_shelf_hub.lua.
+]]
+local core      = require "core"
+local command   = require "core.command"
+local keymap    = require "core.keymap"
+local style     = require "core.style"
+local RootView  = require "core.rootview"
+local rencache  = rawget(_G, "rencache") or (pcall(require, "core.rencache") and require("core.rencache") or nil)
+local native_renderer = rawget(_G, "renderer") or (pcall(require, "renderer") and require("renderer") or nil)
+
+if rawget(_G, "_DOXOADE_ORN_PANEL_LOADED") then return end
+rawset(_G, "_DOXOADE_ORN_PANEL_LOADED", true)
+
+-- ── Renderizadores seguros (mesmo padrão do HUD/Shelf) ──────────────────────
+local function draw_rect_safe(x, y, w, h, c)
+  if type(c) ~= "table" or not c[1] then c = { 128, 128, 128, 255 } end
+  if not c[4] then c[4] = 255 end
+  if rencache and rencache.draw_rect then rencache.draw_rect(x, y, w, h, c)
+  elseif native_renderer and native_renderer.draw_rect then native_renderer.draw_rect(x, y, w, h, c) end
+end
+local function draw_text_safe(font, text, x, y, c)
+  if not font or not text or text == "" then return end
+  if type(c) ~= "table" or not c[1] then c = { 255, 255, 255, 255 } end
+  if not c[4] then c[4] = 255 end
+  if rencache and rencache.draw_text then rencache.draw_text(font, text, x, y, c)
+  elseif native_renderer and native_renderer.draw_text then native_renderer.draw_text(font, text, x, y, c) end
+end
+
+-- ── Estado global ────────────────────────────────────────────────────────────
+local OrnPanel = {
+  visible       = false,
+  _focused      = false,
+  thinking      = false,
+  messages      = {},      -- { role="user"|"assistant"|"context", text=str }
+  input_text    = "",
+  input_cursor  = 1,
+  context_sel   = nil,     -- seleção capturada no Alt+I
+  scroll_y      = 0,
+  hovered_close = false,
+  card_rect     = nil,
+  input_rect    = nil,
+  close_rect    = nil,
+}
+rawset(_G, "_DOXOADE_ORN_STATE", OrnPanel)
+
+-- ── Transporte MOCK (Camada 1). Camada 2 troca apenas este bloco. ───────────
+local OrnTransport = { mode = "mock", _sync = false }
+
+-- Síncrona — usada apenas pelo self-test.
+function OrnTransport.mock_call(prompt)
+  return "[MOCK] ORN recebeu (" .. #prompt .. " chars)"
+end
+
+-- Assíncrona — caminho real do painel. Nunca bloqueia o loop gráfico.
+function OrnTransport.request(prompt, on_done)
+  if OrnTransport._sync then
+    on_done(OrnTransport.mock_call(prompt))
+    return
+  end
+  core.add_thread(function()
+    coroutine.yield(0.3)  -- simula latência
+    on_done(OrnTransport.mock_call(prompt))
+  end)
+end
+
+-- ── Helpers ──────────────────────────────────────────────────────────────────
+local function capture_selection()
+  local doc = core.active_view and core.active_view.doc
+  if doc and doc.has_selection and doc:has_selection() then
+    local l1, c1, l2, c2 = doc:get_selection(true)
+    local ok, text = pcall(function() return doc:get_text(l1, c1, l2, c2) end)
+    if ok and text and #text > 0 then return text end
+  end
+  return nil
+end
+
+local function orn_panel_is_focused()
+  return OrnPanel.visible == true and OrnPanel._focused == true
+end
+
+local function _shadow_guard() return rawget(_G, "_DOXOADE_SHADOW_MODE") end
+
+local function wrap_text(font, text, max_w)
+  local lines, cur = {}, ""
+  for raw_line in (text .. "\n"):gmatch("(.-)\n") do
+    cur = ""
+    for word in (raw_line .. " "):gmatch("(%S*)%s") do
+      local test = cur == "" and word or cur .. " " .. word
+      if font:get_width(test) > max_w and cur ~= "" then
+        table.insert(lines, cur)
+        cur = word
+      else
+        cur = test
+      end
+    end
+    table.insert(lines, cur)
+  end
+  return lines
+end
+
+-- ── Ações principais ─────────────────────────────────────────────────────────
+local function open_panel()
+  OrnPanel.visible = true
+  OrnPanel._focused = true
+  local sel = capture_selection()
+  if sel and #sel <= 8000 then
+    OrnPanel.context_sel = sel
+    table.insert(OrnPanel.messages, { role = "context", text = sel })
+    core.log("🤖 [ORN] Seleção capturada como contexto (%d chars).", #sel)
+  end
+  core.redraw = true
+end
+
+local function toggle_panel()
+  if _shadow_guard() then return end
+  if OrnPanel.visible then
+    OrnPanel.visible = false
+    OrnPanel._focused = false
+  else
+    open_panel()
+  end
+  core.redraw = true
+end
+
+local function submit()
+  if OrnPanel.thinking then return end
+  local text = OrnPanel.input_text
+  if text == "" then return end
+  OrnPanel.input_text = ""
+  OrnPanel.input_cursor = 1
+  table.insert(OrnPanel.messages, { role = "user", text = text })
+  OrnPanel.thinking = true
+  core.redraw = true
+  local full = text
+  if OrnPanel.context_sel then
+    full = "[CONTEXTO]\n" .. OrnPanel.context_sel .. "\n\n[PERGUNTA]\n" .. text
+  end
+  OrnTransport.request(full, function(response)
+    table.insert(OrnPanel.messages, { role = "assistant", text = response })
+    OrnPanel.thinking = false
+    OrnPanel.context_sel = nil   -- contexto é de uso único
+    core.redraw = true
+  end)
+end
+
+-- ── Desenho ──────────────────────────────────────────────────────────────────
+local ROW_H = 22
+local ROLE_COLORS = {
+  user      = { 147, 197, 253, 255 },
+  assistant = { 110, 231, 183, 255 },
+  context   = { 180, 160, 120, 255 },
+}
+local ROLE_LABELS = { user = "VOCÊ", assistant = "ORN", context = "SELEÇÃO" }
+
+local function draw_panel()
+  if not OrnPanel.visible then return end
+  local font = style.font
+  local sw, sh = core.root_view.size.x, core.root_view.size.y
+  local w = math.min(sw - 24, math.max(520, math.floor(sw * 0.55)))
+  local h = math.min(sh - 24, math.max(400, math.floor(sh * 0.70)))
+  local x = math.floor((sw - w) / 2)
+  local y = math.floor((sh - h) / 2)
+  OrnPanel.card_rect = { x = x, y = y, w = w, h = h }
+
+  -- moldura
+  draw_rect_safe(x - 2, y - 2, w + 4, h + 4, { 35, 35, 35, 255 })
+  draw_rect_safe(x, y, w, h, { 12, 12, 14, 255 })
+  draw_rect_safe(x, y, w, 2, { 56, 189, 248, 255 })
+  draw_rect_safe(x, y + 2, w, 28, { 18, 18, 22, 255 })
+
+  -- header
+  draw_text_safe(font, "🤖 ORN AI", x + 10, y + 8, { 56, 189, 248, 255 })
+  local status = OrnPanel.thinking and "pensando..." or ("transporte: " .. OrnTransport.mode)
+  draw_text_safe(font, status, x + 100, y + 8, { 120, 120, 130, 255 })
+  local cx = x + w - 30
+  if OrnPanel.hovered_close then draw_rect_safe(cx, y + 4, 24, 22, { 220, 38, 38, 255 }) end
+  draw_text_safe(font, "[X]", cx + 3, y + 8, { 200, 200, 200, 255 })
+  OrnPanel.close_rect = { x = cx, y = y + 4, w = 24, h = 22 }
+
+  -- área de mensagens (com clip + scroll)
+  local msg_y = y + 32
+  local msg_h = h - 32 - 34
+  local msg_rect = { x = x + 2, y = msg_y, w = w - 4, h = msg_h }
+  core.push_clip_rect(msg_rect.x, msg_rect.y, msg_rect.w, msg_rect.h)
+  local line_h = (tonumber(font:get_height()) or 14) + 3
+  local cy = msg_y + 4 - OrnPanel.scroll_y
+  for _, m in ipairs(OrnPanel.messages) do
+    local col = ROLE_COLORS[m.role] or { 220, 220, 220, 255 }
+    draw_text_safe(font, "[" .. (ROLE_LABELS[m.role] or m.role) .. "]", x + 12, cy, col)
+    cy = cy + line_h
+    for _, line in ipairs(wrap_text(font, m.text, w - 40)) do
+      if cy > msg_y - line_h and cy < msg_y + msg_h then
+        draw_text_safe(font, line, x + 22, cy, { 210, 210, 215, 255 })
+      end
+      cy = cy + line_h
+    end
+    cy = cy + 4
+  end
+  if OrnPanel.thinking then
+    draw_text_safe(font, "…", x + 12, cy, { 56, 189, 248, 255 })
+  end
+  OrnPanel._content_h = math.max(msg_h, cy + OrnPanel.scroll_y - msg_y)
+  core.pop_clip_rect()
+
+  -- input bar
+  local iy = y + h - 32
+  OrnPanel.input_rect = { x = x + 1, y = iy, w = w - 2, h = 31 }
+  draw_rect_safe(x + 1, iy, w - 2, 31, { 16, 16, 20, 255 })
+  draw_rect_safe(x + 1, iy, w - 2, 1, OrnPanel._focused and { 56, 189, 248, 255 } or { 45, 45, 50, 255 })
+  draw_text_safe(font, "> " .. OrnPanel.input_text, x + 12, iy + 8, { 255, 255, 255, 255 })
+  local before = OrnPanel.input_text:sub(1, OrnPanel.input_cursor - 1)
+  local cur_x = x + 12 + font:get_width("> " .. before)
+  draw_rect_safe(cur_x, iy + 7, 2, 18, { 56, 189, 248, 255 })
+end
+
+-- ── Hooks (padrão ShelfHub: encadear sempre) ─────────────────────────────────
+local orig_rootview_draw = RootView.draw
+function RootView:draw(...)
+  orig_rootview_draw(self, ...)
+  pcall(draw_panel)
+end
+
+local orig_on_mouse_moved = RootView.on_mouse_moved
+function RootView:on_mouse_moved(mx, my, ...)
+  if OrnPanel.visible then
+    OrnPanel.hovered_close = false
+    local r = OrnPanel.close_rect
+    if r and mx >= r.x and mx <= r.x + r.w and my >= r.y and my <= r.y + r.h then
+      OrnPanel.hovered_close = true
+    end
+    local c = OrnPanel.card_rect
+    if c and mx >= c.x and mx <= c.x + c.w and my >= c.y and my <= c.y + c.h then
+      core.redraw = true
+      return true  -- mouse dentro do card: não vaza para o editor
+    end
+  end
+  return orig_on_mouse_moved(self, mx, my, ...)
+end
+
+local orig_on_mouse_pressed = RootView.on_mouse_pressed
+function RootView:on_mouse_pressed(button, mx, my, clicks)
+  if OrnPanel.visible then
+    local r = OrnPanel.close_rect
+    if r and mx >= r.x and mx <= r.x + r.w and my >= r.y and my <= r.y + r.h then
+      OrnPanel.visible, OrnPanel._focused = false, false
+      core.redraw = true
+      return true
+    end
+    local c = OrnPanel.card_rect
+    if c and mx >= c.x and mx <= c.x + c.w and my >= c.y and my <= c.y + c.h then
+      OrnPanel._focused = true
+      core.redraw = true
+      return true
+    end
+    -- clique fora: fecha (padrão ShelfHub — previsível)
+    OrnPanel.visible, OrnPanel._focused = false, false
+    core.redraw = true
+  end
+  return orig_on_mouse_pressed(self, button, mx, my, clicks)
+end
+
+local orig_on_mouse_wheel = RootView.on_mouse_wheel
+function RootView:on_mouse_wheel(delta, ...)
+  if OrnPanel.visible then
+    local c = OrnPanel.card_rect
+    local my = self.mouse and self.mouse.y or 0
+    local mx = self.mouse and self.mouse.x or 0
+    if c and mx >= c.x and mx <= c.x + c.w and my >= c.y and my <= c.y + c.h then
+      local max_scroll = math.max(0, (OrnPanel._content_h or 0) - c.h + 60)
+      OrnPanel.scroll_y = math.max(0, math.min(max_scroll, OrnPanel.scroll_y - delta * 30))
+      core.redraw = true
+      return true
+    end
+  end
+  return orig_on_mouse_wheel(self, delta, ...)
+end
+
+-- caracteres vão para o input quando o painel está focado
+local orig_on_text_input = RootView.on_text_input
+function RootView:on_text_input(text)
+  if orn_panel_is_focused() then
+    if not text or text == "" or text:find("^[%z\1-\31\127]$") then return true end
+    local t = OrnPanel.input_text
+    local c = OrnPanel.input_cursor
+    OrnPanel.input_text = t:sub(1, c - 1) .. text .. t:sub(c)
+    OrnPanel.input_cursor = c + #text
+    core.redraw = true
+    return true
+  end
+  return orig_on_text_input(self, text)
+end
+
+-- ── Comandos globais ─────────────────────────────────────────────────────────
+command.add(nil, {
+  ["doxoade:toggle-orn-panel"] = function() toggle_panel() end,
+  ["doxoade:orn-self-test"] = function()
+    local pass, fail = 0, 0
+    local function check(name, ok)
+      if ok then pass = pass + 1 else fail = fail + 1 end
+      core.log("[ORN-ST] %s %s", ok and "✓" or "✗", name)
+    end
+    check("guard carregado",     rawget(_G, "_DOXOADE_ORN_PANEL_LOADED") == true)
+    check("estado global",       type(rawget(_G, "_DOXOADE_ORN_STATE")) == "table")
+    check("mock_call presente",  type(OrnTransport.mock_call) == "function")
+    check("request presente",    type(OrnTransport.request) == "function")
+    local r = OrnTransport.mock_call("ping")
+    check("roundtrip mock",      type(r) == "string" and r:find("MOCK") ~= nil)
+    check("captura de seleção",  type(capture_selection) == "function")
+    if fail == 0 then
+      core.log("✅ [ORN-ST] Self-test passou (%d checks).", pass)
+    else
+      core.log("❌ [ORN-ST] Self-test: %d falha(s) em %d checks.", fail, pass + fail)
+    end
+  end,
+})
+
+-- ── Comandos gateados por foco (teclas de digitação — desvio documentado) ───
+command.add(orn_panel_is_focused, {
+  ["orn-panel:paste"] = function()
+    local _sys = rawget(_G, "system")
+    local clip = (_sys and _sys.get_clipboard) and _sys.get_clipboard() or nil
+    if clip and clip ~= "" then
+      clip = clip:gsub("[\r\n]+", " ")  -- input é single-line; multiline via seleção+Alt+I
+      local c = OrnPanel.input_cursor
+      OrnPanel.input_text = OrnPanel.input_text:sub(1, c - 1) .. clip .. OrnPanel.input_text:sub(c)
+      OrnPanel.input_cursor = c + #clip
+      core.redraw = true
+    end
+    return true
+  end,
+  ["orn-panel:submit"]    = function() submit() return true end,
+  ["orn-panel:close"]     = function() OrnPanel.visible, OrnPanel._focused = false, false core.redraw = true return true end,
+  ["orn-panel:backspace"] = function()
+    if OrnPanel.input_cursor > 1 then
+      OrnPanel.input_text = OrnPanel.input_text:sub(1, OrnPanel.input_cursor - 2)
+                          .. OrnPanel.input_text:sub(OrnPanel.input_cursor)
+      OrnPanel.input_cursor = OrnPanel.input_cursor - 1
+      core.redraw = true
+    end
+    return true
+  end,
+  ["orn-panel:clear"]     = function()
+    OrnPanel.messages, OrnPanel.context_sel, OrnPanel.scroll_y = {}, nil, 0
+    core.redraw = true
+    return true
+  end,
+})
+
+-- Keymap local APENAS para teclas de controle do painel (gateadas pelo
+-- predicate acima). Alt+I global permanece no 100_keymap_manager.lua.
+keymap.add {
+  ["return"]    = "orn-panel:submit",
+  ["ctrl+v"]    = "orn-panel:paste",
+  ["backspace"] = "orn-panel:backspace",
+  ["escape"]    = "orn-panel:close",
+}
+
+-- ── Testes embutidos V1 — rodam DENTRO do editor, sem vazar estado ──────
+-- Paleta: doxoade:orn-run-tests | headless: doxoade doxly orn-test --embedded
+-- Contrato: ~/.doxoade/diagnostics/orn_selftest.json
+local function _orn_write_test_contract(results)
+  if _shadow_guard() then return false end
+  return pcall(function()
+    local home = os.getenv("USERPROFILE") or os.getenv("HOME") or "."
+    local sep = PATHSEP or "/"
+    local path = home .. sep .. ".doxoade" .. sep .. "diagnostics" .. sep .. "orn_selftest.json"
+    local items = {}
+    for _, it in ipairs(results.items) do
+      table.insert(items, string.format('{"name":"%s","ok":%s}',
+        it.name:gsub('"', "'"), it.ok and "true" or "false"))
+    end
+    local f = io.open(path, "w")
+    if f then
+      f:write(string.format('{"ts":%d,"pass":%d,"fail":%d,"items":[%s]}',
+        os.time(), results.pass, results.fail, table.concat(items, ",")))
+      f:close()
+    end
+  end)
+end
+
+local function orn_run_embedded_tests()
+  local results = { pass = 0, fail = 0, items = {} }
+  local function check(name, ok)
+    ok = (ok == true)
+    if ok then results.pass = results.pass + 1 else results.fail = results.fail + 1 end
+    table.insert(results.items, { name = name, ok = ok })
+    if not ok then core.log("[ORN-TEST] ✗ FAIL: " .. name) end
+  end
+  local s = OrnPanel
+  local saved = {
+    visible = s.visible, focused = s._focused, thinking = s.thinking,
+    input = s.input_text, cursor = s.input_cursor,
+    sel = s.context_sel, scroll = s.scroll_y, msgs = s.messages,
+  }
+  local sh_saved = rawget(_G, "_DOXOADE_SHADOW_MODE")  -- shadow-safe: restaura
+  s.messages, s.context_sel, s.scroll_y = {}, nil, 0
+  s.visible, s._focused, s.thinking = false, false, false
+  s.input_text, s.input_cursor = "", 1
+
+  OrnTransport._sync = true
+  toggle_panel(); check("toggle abre", s.visible == true)
+  check("abre focado", s._focused == true)
+  toggle_panel(); check("toggle fecha", s.visible == false)
+  rawset(_G, "_DOXOADE_SHADOW_MODE", true)
+  toggle_panel(); check("shadow bloqueia toggle", s.visible == false)
+  rawset(_G, "_DOXOADE_SHADOW_MODE", sh_saved)
+  s.input_text = ""; submit(); check("submit vazio no-op", #s.messages == 0)
+  s.input_text = "ping embutido"; s.input_cursor = #s.input_text + 1; submit()
+  check("user registrada", #s.messages >= 1 and s.messages[1].role == "user")
+  check("assistant mock síncrona", #s.messages >= 2 and s.messages[2].role == "assistant")
+  check("input limpo", s.input_text == "")
+  check("thinking limpo", s.thinking == false)
+  check("mock_call ok", type(OrnTransport.mock_call("x")) == "string")
+
+  OrnTransport._sync = false
+  s.visible, s._focused, s.thinking = saved.visible, saved.focused, saved.thinking
+  s.input_text, s.input_cursor = saved.input, saved.cursor
+  s.context_sel, s.scroll_y, s.messages = saved.sel, saved.scroll, saved.msgs
+  _orn_write_test_contract(results)
+  return results
+end
+
+command.add(nil, {
+  ["doxoade:orn-run-tests"] = function()
+    local r = orn_run_embedded_tests()
+    core.log(string.format("🤖 [ORN-TEST] Suíte embutida: %d PASS / %d FAIL", r.pass, r.fail))
+  end,
+})
+
+-- ── Consumo de teclas ANTES da tabela de keymap (V3) ────────────────────
+-- Por quê: bindings em lista executam o comando do core (doc:newline etc.)
+-- ANTES do comando gateado retornar falso — o doc já foi modificado.
+-- Interceptar em keymap.on_key_pressed / core.on_text_input resolve na raiz.
+local _orig_kmap_press = keymap.on_key_pressed
+if _orig_kmap_press then
+  keymap.on_key_pressed = function(k, ...)
+    if orn_panel_is_focused() then
+      if k == "return" or k == "kp_enter" then
+        submit(); return true
+      end
+      if k == "escape" then
+        OrnPanel.visible, OrnPanel._focused = false, false
+        core.redraw = true
+        return true
+      end
+      if k == "backspace" then
+        if OrnPanel.input_cursor > 1 then
+          OrnPanel.input_text = OrnPanel.input_text:sub(1, OrnPanel.input_cursor - 2)
+                              .. OrnPanel.input_text:sub(OrnPanel.input_cursor)
+          OrnPanel.input_cursor = OrnPanel.input_cursor - 1
+          core.redraw = true
+        end
+        return true
+      end
+      if k == "v" and keymap.modkeys and (keymap.modkeys["ctrl"] or keymap.modkeys["control"]) then
+        local _sys = rawget(_G, "system")
+        local clip = (_sys and _sys.get_clipboard) and _sys.get_clipboard() or nil
+        if clip and clip ~= "" then
+          clip = clip:gsub("[\r\n]+", " ")
+          local c = OrnPanel.input_cursor
+          OrnPanel.input_text = OrnPanel.input_text:sub(1, c - 1) .. clip .. OrnPanel.input_text:sub(c)
+          OrnPanel.input_cursor = c + #clip
+          core.redraw = true
+        end
+        return true
+      end
+    end
+    return _orig_kmap_press(k, ...)
+  end
+end
+
+local _orig_core_text_input = core.on_text_input
+if _orig_core_text_input then
+  core.on_text_input = function(text, ...)
+    if orn_panel_is_focused() then
+      if not text or text == "" or text:find("^[%z\1-\31\127]$") then return true end
+      local c = OrnPanel.input_cursor
+      OrnPanel.input_text = OrnPanel.input_text:sub(1, c - 1) .. text .. OrnPanel.input_text:sub(c)
+      OrnPanel.input_cursor = c + #text
+      core.redraw = true
+      return true
+    end
+    return _orig_core_text_input(text, ...)
+  end
+end
+
+if core.log then core.log("🤖 [ORN] Painel IA carregado (Camada 1 — transporte mock).") end
+return OrnPanel
