@@ -9,82 +9,71 @@ import json
 import logging
 import traceback
 
+
 class HermesRouter:
-    """
-    Roteador de mensagens JS <-> Python.
-    Uso:
-        win = BenzaitenWindow("App", mode="web")
-        router = HermesRouter(win)
-        router.register_action("minha_acao", minha_funcao_python)
-    """
     def __init__(self, window):
         self.window = window
         self._handlers = {}
-        
-        # Conecta o callback nativo da DLL C ao nosso router
+        self._observers = []
         self.window.on_message(self._handle_raw_message)
         logging.info("[HERMES] Router inicializado e escutando __dx_send__.")
 
     def register_action(self, action_name: str, handler: callable):
-        """Registra uma função Python para responder a uma ação do JS."""
         self._handlers[action_name] = handler
         logging.info(f"[HERMES] Ação '{action_name}' registrada.")
 
+    def observe(self, fn):
+        """Observador de mensagens brutas (debug/telemetria).
+        NÃO toca em window.on_message — o dono do callback é o Router."""
+        self._observers.append(fn)
+        return fn
+
     def _handle_raw_message(self, raw_msg):
-        """
-        Callback cru vindo da DLL C (webview_bind).
-        Roda na thread da UI. Parseia o JSON e despacha.
-        """
         try:
-            #  CORREÇÃO: A mensagem pode vir como string OU bytes
             if isinstance(raw_msg, bytes):
-                msg_str = raw_msg.decode('utf-8')
+                msg_str = raw_msg.decode("utf-8")
             elif isinstance(raw_msg, str):
                 msg_str = raw_msg
             else:
-                # Fallback: converte qualquer coisa para string
                 msg_str = str(raw_msg)
-            
-            # Remove aspas extras se houver (JSON dentro de string)
             msg_str = msg_str.strip('"').strip("'")
-            
             request = json.loads(msg_str)
         except Exception as e:
             logging.error(f"[HERMES] Falha ao parsear mensagem JS: {e} | Raw: {raw_msg}")
             return
 
+        for ob in self._observers:
+            try:
+                ob(msg_str)
+            except Exception as e:
+                logging.error(f"[HERMES] Observador falhou: {e}")
+
         req_id = request.get("id", "unknown")
         action = request.get("action")
         payload = request.get("payload", {})
+        logging.info(f"[HERMES] <- JS->PY id={req_id} action={action}")
 
         if action not in self._handlers:
+            logging.warning(f"[HERMES] Ação desconhecida: {action}")
             self._send_response(req_id, "error", {"message": f"Ação desconhecida: {action}"})
             return
-
-        # Executa o handler Python
         try:
-            result = self._handlers[action](payload)
-            self._send_response(req_id, "success", result or {})
+            res = self._handlers[action](payload)
+            self._send_response(req_id, "success", res or {})
         except Exception as e:
             tb = traceback.format_exc()
             logging.error(f"[HERMES] Erro no handler '{action}': {tb}")
             self._send_response(req_id, "error", {"message": str(e)})
 
-
-    def _send_response(self, req_id: str, status: str, payload: dict):
-        """Empacota a resposta e injeta no JavaScript via eval_js."""
-        response = {
-            "id": req_id,
-            "status": status,
-            "payload": payload
-        }
-        
-        # Serializa para JSON
+    def _send_response(self, req_id: str, sts: str, payload: dict):
+        response = {"id": req_id, "status": sts, "payload": payload}
         json_str = json.dumps(response, ensure_ascii=False)
-        
-        # Escapa aspas para injeção segura na string JS
-        safe_json = json_str.replace("\\", "\\\\").replace("'", "\\'").replace("\n", "\\n")
-        
-        # Injeta no JS chamando a função global __dx_receive__
+        safe_json = (json_str.replace("\\", "\\\\").replace("'", "\\'")
+                     .replace("\n", "\\n").replace("\r", "\\r"))
         js_code = f"window.__dx_receive__('{safe_json}');"
-        self.window.eval_js(js_code)
+        logging.info(f"[HERMES] -> PY->JS id={req_id} status={sts} len={len(js_code)}")
+        try:
+            self.window.eval_js(js_code)
+            logging.debug(f"[HERMES] eval_js ok id={req_id}")
+        except Exception as e:
+            logging.error(f"[HERMES] eval_js FALHOU id={req_id}: {e}", exc_info=True)
