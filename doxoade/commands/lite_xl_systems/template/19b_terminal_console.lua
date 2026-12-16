@@ -431,22 +431,20 @@ function TerminalEngine:tick()
   end
 
   -- 🔧 FALLBACK: se ConPTY não estiver disponível, abre terminal externo
-  if self._handshake_done and not self._client.connected then
-      -- Lê o status do daemon
+  if self._handshake_done and not self._client.is_connected then
       local status_file = (self._client.ipc_dir or "") .. PATHSEP .. "pty_status.json"
       local f = io.open(status_file, "r")
       if f then
           local content = f:read("*a")
           f:close()
-          if content:find('"fallback_suggested"%s*:%s*"terminal_external"') then
+          if content:find('"fallback_suggested"%s*:%s*"terminal_external"') and not self._external_fallback_spawned then
+              self._external_fallback_spawned = true  -- UX Guard V3: 1x, sem auto-spawn
               if core.log then
-                  core.log("🖥️  [PTY] Fallback para terminal externo (ConPTY indisponível)")
+                  core.log("🖥️  [PTY] Fallback sugerido — use [> Externo] no shelf (sem auto-spawn).")
               end
-              -- Abre Windows Terminal / cmd elevado na pasta do projeto
-              local cwd = self:get_cwd() or "."
-              local cmd = string.format('start "Doxoade Terminal" cmd.exe /k "cd /d "%s""', cwd)
-              pcall(system.exec, cmd)
-              self._handshake_done = true  -- evita repetir
+              self._fallback_mode = true
+              self._fallback_reason = "ConPTY indisponível — terminal externo somente sob demanda."
+              core.redraw = true
           end
       end
   end

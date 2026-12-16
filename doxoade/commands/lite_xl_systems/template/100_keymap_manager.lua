@@ -32,6 +32,7 @@ end)
 -- 2. Tabela Mestre Canônica (Zero Conflitos)
 local SOVEREIGN_KEYMAP = {
   -- ── Split & Layout (Flip & Painéis) ────────────────────────────────────────
+  ["alt+i"]              = "doxoade:toggle-orn-panel",
   ["ctrl+l"]              = "doxoade:toggle-split-orientation",
   ["ctrl+shift+l"]        = "doxoade:swap-split-panels",
   ["ctrl+alt+d"]          = "doxoade:move-tab-to-opposite-panel",

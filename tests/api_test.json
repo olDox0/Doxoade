@@ -1,0 +1,9 @@
+{
+  "contracts": [
+    {
+      "id": "os-system-ban",
+      "function": "os.system",
+      "rules": { "forbidden_params": {} }
+    }
+  ]
+}
