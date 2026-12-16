@@ -2878,3 +2878,37 @@ def cmd_audio_chime():
     play([(523.25, 0.07, 0.14), (659.25, 0.10, 0.12)])
     click.echo(f"{Fore.GREEN}✔ Chime enviado à fila.{Fore.RESET}")
 
+
+
+# ═══════════════════════════════════════════════════════════════
+# 🤖 ORN PANEL — SUÍTE DE TESTES (estrutura + sintaxe + lógica Lua)
+# ═══════════════════════════════════════════════════════════════
+@lite_xl_group.command("orn-test", help="🤖 Suíte de testes do painel ORN (estrutura + sintaxe + lógica).")
+@click.option("--embedded", "-e", is_flag=True,
+              help="Inclui Shadow Audit headless (executa doxoade:orn-run-tests).")
+def cmd_orn_test(embedded):
+    import subprocess as _sp
+    t_dir = LiteXLEngine.get_template_dir()
+    click.echo(f"\n{Fore.CYAN}{Style.BRIGHT}🤖 ORN PANEL TEST SUITE{Style.RESET_ALL}")
+    rc = 0
+    for script in ("test_orn_panel_structure.py", "test_orn_panel_lua.py"):
+        p = t_dir / script
+        if not p.exists():
+            click.echo(f"  {Fore.RED}✗ ausente: {p}{Style.RESET_ALL}")
+            rc = 1
+            continue
+        r = _sp.run([sys.executable, str(p)], capture_output=True, text=True)
+        click.echo(r.stdout)
+        if r.returncode != 0:
+            if r.stderr:
+                click.echo(r.stderr)
+            rc = 1
+    if embedded:
+        shadow = LiteXLEngine.run_shadow_audit()
+        crashed = shadow.get("commands_crashed", 0)
+        click.echo(f"  Shadow: {shadow.get('commands_passed', 0)}/"
+                   f"{shadow.get('commands_count', 0)} comandos OK, {crashed} crashes")
+        if crashed or shadow.get("status") == "FAIL":
+            rc = 1
+    click.echo(f"\n{'✅ ORN TEST SUITE OK' if rc == 0 else '❌ FALHAS NA SUÍTE'}")
+    sys.exit(rc)

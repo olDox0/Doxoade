@@ -18,6 +18,7 @@ dependencies = [
     "radon>=6.0.0",
     "rich>=13.0.0",
     "toml>=0.10.2",
+    "tzdata>=2024.1",
     "setuptools>=61.0",
     # 🛑 Condicional de plataforma: evita tentar compilar fonte pura no Android
     "psutil>=5.9.0; platform_system != 'Android'",

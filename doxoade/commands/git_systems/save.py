@@ -339,6 +339,7 @@ def save(ctx, message, local, archives, remove_commit, branch_target, merge_targ
         # ═══════════════════════════════════════════════════════════════════════════════
         # 🐺 [ANÚBIS] SENSOR DE PRÉ-COMMIT — Guardião contra marcadores de merge
         # ═══════════════════════════════════════════════════════════════════════════════
+        from pathlib import Path
         if not force_save:
             console.print("[bold cyan]🐺 [ANÚBIS] Escaneando working tree em busca de conflitos...[/bold cyan]")
             merge_findings = scan_merge_markers(Path(git_root))  # ✅ Agora git_root existe!
