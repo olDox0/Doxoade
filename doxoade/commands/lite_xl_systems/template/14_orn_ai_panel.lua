@@ -181,7 +181,7 @@ local function draw_panel()
 
   -- header
   draw_text_safe(font, "🤖 ORN AI", x + 10, y + 8, { 56, 189, 248, 255 })
-  local status = OrnPanel.thinking and "pensando..." or ("transporte: " .. OrnTransport.mode)
+  local status = OrnPanel.thinking and "pensando..." or ((OrnTransport.chip and OrnTransport.chip()) or ("transporte: " .. OrnTransport.mode))
   draw_text_safe(font, status, x + 100, y + 8, { 120, 120, 130, 255 })
   local cx = x + w - 30
   if OrnPanel.hovered_close then draw_rect_safe(cx, y + 4, 24, 22, { 220, 38, 38, 255 }) end
@@ -510,9 +510,25 @@ do
     local bridge  = raw:match('"bridge"%s*:%s*"([^"]+)"')
     local workdir = raw:match('"workdir"%s*:%s*"([^"]+)"')
     local orn     = raw:match('"orn"%s*:%s*"([^"]+)"')
+    -- Modo RELAY (Camada 3): o ORN roda em OUTRO nó; consulta via `sysutils doxnet orn-ask`.
+    local mode    = raw:match('"mode"%s*:%s*"([^"]+)"')
+    if mode == "relay" then
+      local function unesc(v) return v and (v:gsub("\\\\", "\\")) or nil end  -- JSON \\ -> \
+      local host    = raw:match('"host_codename"%s*:%s*"([^"]+)"')
+      local host_ip = raw:match('"host_ip"%s*:%s*"([^"]+)"')
+      local sysutils = unesc(raw:match('"sysutils"%s*:%s*"([^"]+)"'))
+      if host and sysutils then
+        OrnTransport._cfg = { mode = "relay", host_codename = host, host_ip = host_ip,
+                              sysutils = sysutils, workdir = unesc(workdir) }
+        return OrnTransport._cfg
+      end
+      OrnTransport._cfg_err = "contrato relay incompleto: faltam host_codename e/ou sysutils em orn_panel.json"
+      OrnTransport._cfg = false
+      return nil
+    end
     if python and bridge then
       local direct  = raw:find('"direct"%s*:%s*true') ~= nil
-    OrnTransport._cfg = { python = python, bridge = bridge, workdir = workdir, orn = orn, direct = direct }
+      OrnTransport._cfg = { python = python, bridge = bridge, workdir = workdir, orn = orn, direct = direct }
       return OrnTransport._cfg
     end
     OrnTransport._cfg = false
@@ -605,7 +621,7 @@ do
             pcall(os.remove, resp); pcall(os.remove, req)
             OrnTransport._busy = false
             if raw:sub(1, 6) == "ERROR:" then
-              if on_done then on_done(nil, raw:sub(8)) end
+              if on_done then on_done(nil, (raw:gsub("^ERROR:%s*", ""))) end
             else
               if on_done then on_done(raw, nil) end
             end
@@ -618,7 +634,121 @@ do
       if on_done then on_done(nil, "timeout 180s") end
     end)
   end
-  OrnTransport.mode = "server"
+  -- ── Camada 3: modo RELAY (ORN em outro nó, via doxcom) ───────────────────
+  -- Política informa-e-para (blitzplan_orn_relay D5): qualquer erro nomeado -> ❌ na
+  -- conversa, estado "stopped", ZERO retry. Rearme só explícito: doxoade:orn-rearm.
+  local RELAY_TIMEOUT_S = 120          -- repassado ao orn-ask (--timeout)
+  local RELAY_POLL_EXTRA_S = 30        -- folga: spawn + discovery + escrita do resp
+  local relay = { state = "ready", last_error = nil, seq = 0 }
+  OrnTransport.relay = relay
+  local function _relay_cfg()
+    local c = _cfg()
+    if c and c.mode == "relay" then return c end
+    return nil
+  end
+  local function _relay_stop(code, msg)
+    relay.state, relay.last_error = "stopped", { code = code, msg = msg }
+  end
+  local _base_request, _base_check, _base_start = OrnTransport.request, OrnTransport.check_status, OrnTransport.start_server
+
+  function OrnTransport.check_status(force)
+    if _relay_cfg() then OrnTransport.status = "online"; return OrnTransport.status end  -- nunca "offline": evita start_server
+    return _base_check(force)
+  end
+  function OrnTransport.start_server()
+    local rc = _relay_cfg()
+    if rc then
+      core.log("🤖 [ORN] modo relay: o ORN roda no host '" .. rc.host_codename .. "'; nada a iniciar aqui.")
+      return
+    end
+    if OrnTransport._cfg_err then core.log("⚠️ [ORN] " .. OrnTransport._cfg_err); return end
+    return _base_start()
+  end
+  function OrnTransport.rearm()
+    relay.state, relay.last_error = "ready", nil
+    core.log("🤖 [ORN] relay rearmado.")
+    core.redraw = true
+  end
+  function OrnTransport.chip()
+    local rc = _relay_cfg()
+    if not rc then return nil end
+    if relay.state == "stopped" then
+      return "relay→" .. rc.host_codename .. " PARADO (" .. tostring((relay.last_error or {}).code or "?") .. ")"
+    end
+    return "relay→" .. rc.host_codename .. (relay.state == "online" and " ON" or "")
+  end
+  function OrnTransport.request(prompt, max_tokens, on_done)
+    local cfg = _relay_cfg()
+    if OrnTransport._sync or (not cfg and not OrnTransport._cfg_err) then
+      return _base_request(prompt, max_tokens, on_done)
+    end
+    local function fail(code, msg)
+      OrnTransport._busy = false
+      _relay_stop(code, msg)
+      if on_done then on_done(nil, code .. ": " .. msg) end
+    end
+    if not cfg then                                   -- contrato relay incompleto
+      if on_done then on_done(nil, OrnTransport._cfg_err) end
+      return
+    end
+    if relay.state == "stopped" then                  -- informa-e-para: sem retry
+      local e = relay.last_error or {}
+      if on_done then
+        on_done(nil, string.format("relay parado (%s: %s) — rearme com doxoade:orn-rearm",
+          tostring(e.code or "?"), tostring(e.msg or "")))
+      end
+      return
+    end
+    if OrnTransport._busy then
+      if on_done then on_done(nil, "requisição anterior em andamento") end
+      return
+    end
+    local dir, sep = _ipc_dir(), (PATHSEP or "/")
+    relay.seq = relay.seq + 1
+    local tag  = tostring(os.time()) .. "_" .. tostring(relay.seq)
+    local req  = dir .. sep .. "relay_req_"  .. tag .. ".txt"
+    local resp = dir .. sep .. "relay_resp_" .. tag .. ".txt"
+    local f = io.open(req, "w")
+    if not f then return fail("IPC_FAIL", "não foi possível escrever " .. req .. " (rode: sysutils doxnet provision)") end
+    f:write(prompt); f:close()
+    OrnTransport._busy = true
+    local cmd = _prefix(cfg) .. string.format(
+      '"%s" doxnet orn-ask "%s" --req "%s" --resp "%s" --tokens %d --timeout %d',
+      cfg.sysutils, cfg.host_codename, req, resp, tonumber(max_tokens) or 256, RELAY_TIMEOUT_S)
+    if cfg.host_ip and cfg.host_ip ~= "" then cmd = cmd .. string.format(' --host-ip "%s"', cfg.host_ip) end
+    _spawn(cmd)
+    core.add_thread(function()
+      local deadline = os.clock() + RELAY_TIMEOUT_S + RELAY_POLL_EXTRA_S
+      while os.clock() < deadline do
+        coroutine.yield(0.25)
+        local rf = io.open(resp, "r")
+        if rf then
+          local raw = rf:read("*a") or ""; rf:close()
+          if raw ~= "" then            -- orn-ask grava de forma atômica: não vem pela metade
+            pcall(os.remove, resp); pcall(os.remove, req)
+            OrnTransport._busy = false
+            if raw:sub(1, 6) == "ERROR:" then
+              local code, msg = raw:match("^ERROR:%s*([%u_]+):%s*(.*)$")
+              if not code then code, msg = "UNKNOWN", (raw:gsub("^ERROR:%s*", "")) end
+              _relay_stop(code, msg)
+              if on_done then on_done(nil, code .. ": " .. msg) end
+            else
+              relay.state, relay.last_error = "online", nil
+              if on_done then on_done(raw, nil) end
+            end
+            return
+          end
+        end
+      end
+      pcall(os.remove, resp); pcall(os.remove, req)
+      fail("TIMEOUT", "orn-ask não respondeu em " .. (RELAY_TIMEOUT_S + RELAY_POLL_EXTRA_S) .. "s")
+    end)
+  end
+  command.add(nil, {
+    ["doxoade:orn-rearm"] = function() OrnTransport.rearm() end,
+  })
+
+  OrnTransport.mode = (_relay_cfg() and "relay") or "server"
   local _orig_open = open_panel
   open_panel = function() _orig_open(); OrnTransport.check_status(true) end
   local _orig_submit = submit
