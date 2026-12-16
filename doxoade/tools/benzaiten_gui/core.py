@@ -151,8 +151,12 @@ class BenzaitenWindow:
         return fn
 
     def on_message(self, fn):
-        """Decorador: fn(msg: str) chamado quando JS executa window.__dx_send__("msg")."""
-        self._on_message_fn = fn
+        if self._on_message_fn is None:
+            self._on_message_fn = fn
+        elif isinstance(self._on_message_fn, list):
+            self._on_message_fn.append(fn)
+        else:
+            self._on_message_fn = [self._on_message_fn, fn]
         return fn
 
     def on_click(self, fn):
@@ -203,13 +207,16 @@ class BenzaitenWindow:
 
             # Registra message callback
             if self._on_message_fn and _fn_msg:
-                fn = self._on_message_fn
+                target = self._on_message_fn
                 def _msg_wrapper(raw: bytes):
-                    try:
-                        fn(raw.decode("utf-8") if raw else "")
-                    except Exception as e:
-                        import logging
-                        logging.error(f"[BENZAITEN] Erro no callback de mensagem: {e}")
+                    text = raw.decode("utf-8") if raw else ""
+                    fns = target if isinstance(target, list) else [target]
+                    for f in fns:
+                        try:
+                            f(text)
+                        except Exception as e:
+                            import logging
+                            logging.error(f"[BENZAITEN] Erro no callback de mensagem: {e}")
                 cb2 = MSG_CALLBACK(_msg_wrapper)
                 self._msg_cb_ref = cb2
                 _fn_msg(cb2)

@@ -114,14 +114,32 @@ def run_sysutils_gui(verbose: bool = False):
     router.register_action("sysutils:android_status", handle_android_status)
     router.register_action("hermes_log", handle_hermes_log)
 
+    # Debug/telemetria via OBSERVADOR do Router (nunca window.on_message)
+    @router.observe
+    def _log_raw(raw):
+        log.debug(f"[JS→PY] {raw[:200]}")
+
+    # Self-test F1: round-trip real JS→PY→JS
+    ack = threading.Event()
+    def _selftest_ack(payload):
+        ack.set()
+        return {"ack": True}
+    router.register_action("sysutils:selftest_ack", _selftest_ack)
+
     def on_ready():
         log.info(f"Navegando para: {url}")
         window.navigate(url)
-        time.sleep(0.6)
-        # self-test: injeta resposta falsa e espera o JS ecoar via hermes_log
-        probe = "window.__dx_receive__('{\"id\":\"__probe__\",\"status\":\"success\",\"payload\":{\"probe\":true}}');"
-        log.info("[HERMES] self-test da ponte: enviando __dx_receive__")
+        time.sleep(0.8)
+        probe = ("window.__dx__ && window.__dx__.call('sysutils:ping',{probe:1})"
+                 ".then(function(r){ return window.__dx__.call('sysutils:selftest_ack',{ping:r}); })"
+                 ".catch(function(e){ console.error('[SELFTEST] falha JS: '+e); });")
         window.eval_js(probe)
+        if ack.wait(5):
+            log.info("[SELFTEST] PASS — round-trip JS→PY→JS OK")
+            print("[SELFTEST] PASS — ponte local bidirecional OK")
+        else:
+            log.error("[SELFTEST] FAIL — sem ack em 5s")
+            print("[SELFTEST] FAIL — ver .doxoade/websys/sysutils_gui/sysutils_gui.log")
 
     window.on_ready(on_ready)
 
