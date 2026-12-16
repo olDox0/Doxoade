@@ -46,6 +46,7 @@ REF_METADATA_FILE = '.doxoade_ref.json'
 
 CACHE_DIR_NAME = '.doxoade/cache/git_search'
 
+# removido exclude porque os teste sao relevantes em producao
 _EXCLUDE_CONTRACT_PATTERNS = (
     'tests/', 'test_', 'conftest.py',
     'docs/examples/', 'docs/guide/',
@@ -1039,9 +1040,9 @@ def _render_remote_contracts(
     if path_filter:
         prefix = path_filter.rstrip('/') + '/'
         py_files = [p for p in py_files if p.startswith(prefix) or p == path_filter]
-    if exclude_tests:
-        py_files = [p for p in py_files
-                    if not any(pat in p for pat in _EXCLUDE_CONTRACT_PATTERNS)]
+    # if exclude_tests:
+    #     py_files = [p for p in py_files
+    #                 if not any(pat in p for pat in _EXCLUDE_CONTRACT_PATTERNS)]
 
     if not py_files:
         click.echo(Fore.YELLOW + '⚠ Nenhum arquivo .py encontrado.' + Style.RESET_ALL)
