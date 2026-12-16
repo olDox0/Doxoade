@@ -1,0 +1,150 @@
+diff --git a/doxoade/commands/intelligence_systems/intelligence.py b/doxoade/commands/intelligence_systems/intelligence.py
+index 37778a2..c56ca0a 100644
+--- a/doxoade/commands/intelligence_systems/intelligence.py
++++ b/doxoade/commands/intelligence_systems/intelligence.py
+@@ -319,55 +319,99 @@ def _run_dossier_scan(
+         import py_compile
+         import tempfile
+         from doxoade.commands.intelligence_systems.intelligence_utils import apply_variable_renaming
+-        
+-        console.print(f"\n[bold yellow]⚡ Aplicando renomeação em {len(optval_mapping)} variáveis...[/bold yellow]")
++
++        # ── perf guard: mapeamento global pode ser gigante em projeto grande.
++        # 6191 variáveis × 696 arquivos = ~4.3M substituições regex + 696 py_compile.
++        # Filtramos por arquivo: só aplica o que o arquivo contém.
++        # Cai para ~20-40 padrões/arquivo → ~150x mais rápido.
++        MAX_APPLY_VARS = int(os.environ.get("DOXOADE_MAX_APPLY_VARS", "50000"))
++        if len(optval_mapping) > MAX_APPLY_VARS:
++            console.print(
++                f"[bold red]⚠ optval_mapping tem {len(optval_mapping)} variáveis "
++                f"(> DOXOADE_MAX_APPLY_VARS={MAX_APPLY_VARS}). "
++                f"Apply desativado; relatório mantido.[/bold red]"
++            )
++            opt_val_apply = False
++
+         renamed_count = 0
+         fallback_count = 0
+-        
+-        for dossier_file in dossier_files:
+-            if not dossier_file.get('path', '').endswith('.py'):
+-                continue
+-            
+-            # Pega o source JÁ MINIFICADO
+-            src = dossier_file.get('source_minified')
+-            if not src:
+-                continue
+-            
+-            # Aplica a renomeação preservando a minificação
+-            renamed_src = apply_variable_renaming(src, optval_mapping)
+-            
+-            # 🛡️ Validação com py_compile
+-            try:
+-                with tempfile.NamedTemporaryFile(mode='w', suffix='.py', delete=False, encoding='utf-8') as tmp:
+-                    tmp.write(renamed_src)
+-                    tmp_path = tmp.name
+-                
+-                py_compile.compile(tmp_path, doraise=True)
+-                
+-                # Se passou, usa o renomeado
+-                dossier_file['source_minified'] = renamed_src
+-                dossier_file['opt_val_applied'] = True
+-                renamed_count += 1
+-                
+-            except py_compile.PyCompileError:
+-                # Plano B: fallback para o source MINIFICADO (não o original!)
+-                fallback_count += 1
+-            finally:
++        skipped_count = 0
++
++        if opt_val_apply:
++            console.print(
++                f"\n[bold yellow]⚡ Aplicando renomeação em "
++                f"{len(optval_mapping)} variáveis ({len(dossier_files)} arquivo(s))...[/bold yellow]"
++            )
++            mapping_items = list(optval_mapping.items())
++
++            iterator = (
++                click.progressbar(dossier_files, label='[RENAME]')
++                if len(dossier_files) > 20 else dossier_files
++            )
++            for dossier_file in iterator:
++                if not dossier_file.get('path', '').endswith('.py'):
++                    skipped_count += 1
++                    continue
++
++                src = dossier_file.get('source_minified')
++                if not src:
++                    skipped_count += 1
++                    continue
++
++                # ── perf: só aplica variáveis que REALMENTE aparecem neste arquivo.
++                # Evita rodar 6191 regex em cada um dos 696 arquivos.
++                local_mapping = {k: v for k, v in mapping_items if k in src}
++                if not local_mapping:
++                    skipped_count += 1
++                    continue
++
+                 try:
+-                    os.unlink(tmp_path)
+-                except Exception:
+-                    pass
+-                    
+-        console.print(f"[bold green]✔ Renomeação aplicada: {renamed_count} arquivo(s)[/bold green]")
+-        if fallback_count > 0:
+-            console.print(f"[yellow]   ⚠ {fallback_count} arquivo(s) com fallback (minificação preservada)[/yellow]")
+-            
+-        if opt_val:
+-            optval_output = (output[:-5] if output.endswith('.json') else output) + '.optval.json'
+-            with open(optval_output, 'w', encoding='utf-8', newline='\n') as fh:
+-                json.dump(optval_report, fh, indent=2, ensure_ascii=False)
+-            console.print(f"\n[bold cyan]🔍 Relatório Opt-Val: {optval_output}[/bold cyan]")
+-            console.print(f"   📊 {sum(r['total'] for r in optval_report)} candidatos em {len(optval_report)} arquivo(s)")
++                    renamed_src = apply_variable_renaming(src, local_mapping)
++                except Exception as exc:
++                    console.print(
++                        f"[dim yellow]   ⚠ apply falhou em {dossier_file.get('path')}: {exc}[/dim yellow]"
++                    )
++                    fallback_count += 1
++                    continue
++
++                tmp_path = None
++                try:
++                    with tempfile.NamedTemporaryFile(
++                        mode='w', suffix='.py', delete=False, encoding='utf-8'
++                    ) as tmp:
++                        tmp.write(renamed_src)
++                        tmp_path = tmp.name
++                    py_compile.compile(tmp_path, doraise=True)
++                    dossier_file['source_minified'] = renamed_src
++                    dossier_file['opt_val_applied'] = True
++                    renamed_count += 1
++                except py_compile.PyCompileError:
++                    fallback_count += 1
++                except MemoryError:
++                    console.print(
++                        f"[bold red]   ✘ Memória esgotada em "
++                        f"{dossier_file.get('path')} — abortando apply[/bold red]"
++                    )
++                    break
++                finally:
++                    if tmp_path:
++                        try:
++                            os.unlink(tmp_path)
++                        except OSError:
++                            pass
++
++            console.print(f"[bold green]✔ Renomeação aplicada: {renamed_count} arquivo(s)[/bold green]")
++            if fallback_count:
++                console.print(f"[yellow]   ⚠ {fallback_count} arquivo(s) com fallback (minificação preservada)[/yellow]")
++            if skipped_count:
++                console.print(f"[dim]   ○ {skipped_count} arquivo(s) ignorado(s) (sem candidatos locais)[/dim]")
++
++    if opt_val:
++        optval_output = (output[:-5] if output.endswith('.json') else output) + '.optval.json'
++        with open(optval_output, 'w', encoding='utf-8', newline='\n') as fh:
++            json.dump(optval_report, fh, indent=2, ensure_ascii=False)
++        console.print(f"\n[bold cyan]🔍 Relatório Opt-Val: {optval_output}[/bold cyan]")
++        console.print(f"   📊 {sum(r['total'] for r in optval_report)} candidatos em {len(optval_report)} arquivo(s)")
+ 
+     _save_report(
+         dossier_files, output, root, concat, focus, ai_export, md_export,

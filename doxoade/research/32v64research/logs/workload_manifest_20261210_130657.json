@@ -1,0 +1,23 @@
+{
+  "cpu_bound": {
+    "64": {
+      "bin": "C:\\Users\\olDox222\\Documents\\A20251122\\DOSSIER\\Altonomo\\Projetos_E_Programas\\Projeto OADE\\doxoade\\doxoade\\research\\32v64research\\bin\\cpu_bound_64.exe",
+      "checksum": "0x1a08d1bea7a49916"
+    },
+    "valido": false
+  },
+  "mem_bound": {
+    "64": {
+      "bin": "C:\\Users\\olDox222\\Documents\\A20251122\\DOSSIER\\Altonomo\\Projetos_E_Programas\\Projeto OADE\\doxoade\\doxoade\\research\\32v64research\\bin\\mem_bound_64.exe",
+      "checksum": "0x2841fee97b065821"
+    },
+    "valido": false
+  },
+  "ptr_heavy": {
+    "64": {
+      "bin": "C:\\Users\\olDox222\\Documents\\A20251122\\DOSSIER\\Altonomo\\Projetos_E_Programas\\Projeto OADE\\doxoade\\doxoade\\research\\32v64research\\bin\\ptr_heavy_64.exe",
+      "checksum": "0xcaecbca2be924963"
+    },
+    "valido": false
+  }
+}
