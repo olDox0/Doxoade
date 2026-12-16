@@ -1,0 +1,192 @@
+[
+  {
+    "repo_name": "build-nanogpt",
+    "file_count": 3,
+    "total_lines": 780,
+    "dependencies": {},
+    "imports_classified": {
+      "stdlib": [
+        "argparse",
+        "dataclasses",
+        "inspect",
+        "json",
+        "math",
+        "os",
+        "time"
+      ],
+      "third_party": [
+        "datasets",
+        "hellaswag",
+        "multiprocessing",
+        "numpy",
+        "requests",
+        "tiktoken",
+        "torch",
+        "tqdm",
+        "transformers"
+      ],
+      "local": []
+    },
+    "adaptability_score": 100
+  },
+  {
+    "repo_name": "micrograd",
+    "file_count": 5,
+    "total_lines": 243,
+    "dependencies": {},
+    "imports_classified": {
+      "stdlib": [
+        "random"
+      ],
+      "third_party": [
+        "micrograd",
+        "setuptools",
+        "torch"
+      ],
+      "local": []
+    },
+    "adaptability_score": 100
+  },
+  {
+    "repo_name": "ML-From-Scratch",
+    "file_count": 82,
+    "total_lines": 6904,
+    "dependencies": {
+      "matplotlib": "matplotlib",
+      "numpy": "numpy",
+      "sklearn": "sklearn",
+      "pandas": "pandas",
+      "cvxopt": "cvxopt",
+      "scipy": "scipy",
+      "progressbar33": "progressbar33",
+      "terminaltables": "terminaltables",
+      "gym": "gym",
+      "git+": "git+"
+    },
+    "imports_classified": {
+      "stdlib": [
+        "codecs",
+        "collections",
+        "copy",
+        "itertools",
+        "logging",
+        "math",
+        "os",
+        "random",
+        "string",
+        "sys"
+      ],
+      "third_party": [
+        "__future__",
+        "cvxopt",
+        "gym",
+        "matplotlib",
+        "mlfromscratch",
+        "mpl_toolkits",
+        "numpy",
+        "pandas",
+        "progressbar",
+        "scipy",
+        "setuptools",
+        "sklearn",
+        "terminaltables"
+      ],
+      "local": [
+        ""
+      ]
+    },
+    "adaptability_score": 70
+  },
+  {
+    "repo_name": "nanoGPT",
+    "file_count": 15,
+    "total_lines": 1220,
+    "dependencies": {},
+    "imports_classified": {
+      "stdlib": [
+        "ast",
+        "contextlib",
+        "dataclasses",
+        "inspect",
+        "math",
+        "os",
+        "pickle",
+        "sys",
+        "time"
+      ],
+      "third_party": [
+        "datasets",
+        "model",
+        "numpy",
+        "requests",
+        "tiktoken",
+        "torch",
+        "tqdm",
+        "transformers",
+        "wandb"
+      ],
+      "local": []
+    },
+    "adaptability_score": 100
+  },
+  {
+    "repo_name": "numpy-ml",
+    "file_count": 98,
+    "total_lines": 33195,
+    "dependencies": {
+      "numpy": "numpy",
+      "scipy": "scipy"
+    },
+    "imports_classified": {
+      "stdlib": [
+        "abc",
+        "ast",
+        "codecs",
+        "collections",
+        "copy",
+        "functools",
+        "hashlib",
+        "heapq",
+        "inspect",
+        "itertools",
+        "json",
+        "math",
+        "numbers",
+        "os",
+        "re",
+        "sys",
+        "tempfile",
+        "textwrap",
+        "time",
+        "warnings"
+      ],
+      "third_party": [
+        "gym",
+        "hmmlearn",
+        "huffman",
+        "ipdb",
+        "librosa",
+        "matplotlib",
+        "networkx",
+        "nltk",
+        "numpy",
+        "numpy_ml",
+        "pandas",
+        "posterior",
+        "scipy",
+        "seaborn",
+        "setuptools",
+        "sklearn",
+        "statsmodels",
+        "tensorflow",
+        "that",
+        "the",
+        "torch"
+      ],
+      "local": [
+        ""
+      ]
+    },
+    "adaptability_score": 76
+  }
+]
