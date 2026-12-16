@@ -1,0 +1,1747 @@
+{
+  "version": "2.0",
+  "generated_at": "2026-12-15T12:26:47.182883+00:00",
+  "project_root": "C:/Users/olDox222/Documents/A20251122/DOSSIER/Altonomo/Projetos_E_Programas/Projeto OADE/doxoade",
+  "metadata": {
+    "semantic_mode": true,
+    "files_analyzed": 62
+  },
+  "mappings": {
+    "GRID_H": "grd_h",
+    "GRID_W": "grd_w",
+    "X_class": "x_cls",
+    "actual": "act",
+    "avg_path": "avg_pth",
+    "best_model": "best_mdl",
+    "best_threshold": "best_thr",
+    "cache": "cch",
+    "cat_name": "cat_nm",
+    "category": "cat",
+    "category_map": "cat",
+    "centroid_shift": "centroid_sft",
+    "child": "chd",
+    "clean_line": "cln_ln",
+    "color": "clr",
+    "command_counts": "cmd_counts",
+    "command_errors": "cmd_errors",
+    "content": "cnt",
+    "context": "ctx1",
+    "correct": "cor",
+    "count": "cnt",
+    "cov_matrix": "cov_mtx",
+    "critical_count": "crt_cnt",
+    "critical_keywords": "crt_keywords",
+    "critical_weeks": "crt_weeks",
+    "current": "cur",
+    "current_log_odds": "cur_log_odds",
+    "current_prediction": "cur_prediction",
+    "data": "dat",
+    "diff": "dff",
+    "error": "err",
+    "error_hours": "err_hours",
+    "error_rate": "err_rate",
+    "error_rates": "err_rates",
+    "frame": "frm",
+    "frame_buffer": "frm_buf",
+    "frame_data": "frm",
+    "grid": "grd",
+    "header": "hdr",
+    "idx_in_full": "idx_in_ful",
+    "incidents_count": "incidents_cnt",
+    "input_size": "inp_sz",
+    "is_correct": "is_cor",
+    "is_first_draw": "is_fst_draw",
+    "item": "itm",
+    "label": "lbl",
+    "label_map": "lbl",
+    "label_str": "lbl_str",
+    "layer": "lyr",
+    "layer_sizes": "lyr_sizes",
+    "layer_total": "lyr_tot",
+    "left_child": "lft_chd",
+    "left_mask": "lft_mask",
+    "left_mse": "lft_mse",
+    "line": "ln",
+    "line_norm": "ln_norm",
+    "linear_output": "linear_out",
+    "manifest": "mnf",
+    "matrix": "mtx",
+    "messages_clean": "messages_cln",
+    "model": "mdl",
+    "model_best": "mdl_best",
+    "model_gd": "mdl_gd",
+    "model_no_intercept": "mdl_no_intercept",
+    "model_normal": "mdl_normal",
+    "most_common": "most_cmn",
+    "n_total": "n_tot",
+    "offset": "ofs",
+    "output": "out",
+    "parent_gini": "par_gini",
+    "parent_mse": "par_mse",
+    "point_list": "pt",
+    "pred_class": "pred_cls",
+    "prob_class_0": "prob_cls_0",
+    "prob_class_1": "prob_cls_1",
+    "project": "prj",
+    "project_data": "prj1",
+    "query": "qry",
+    "query_clean": "qry_cln",
+    "queue": "que",
+    "report_file": "rpt_fl",
+    "result": "res",
+    "result_engine": "res_engine",
+    "result_nn": "res_nn",
+    "result_node": "res_nd",
+    "results_by_threshold": "results_by_thr",
+    "right_child": "rgt_chd",
+    "right_mask": "rgt_mask",
+    "right_mse": "rgt_mse",
+    "safe_line": "sfe_ln",
+    "sample_size": "sample_sz",
+    "sequence": "seq",
+    "solutions_count": "solutions_cnt",
+    "solutions_with_content": "solutions_with_cnt",
+    "source_match": "src_match",
+    "start_time": "str_time",
+    "status": "sts",
+    "step": "stp",
+    "step_params": "stp_params",
+    "t_start": "t_str",
+    "term_width": "term_wid",
+    "tfidf_matrix": "tfidf_mtx",
+    "threshold": "thr",
+    "top3_valid": "top3_vld",
+    "total": "tot",
+    "total_ctx": "tot_ctx",
+    "total_params": "tot_params",
+    "total_terms": "tot_terms",
+    "total_var": "tot_var",
+    "total_variance": "tot_variance",
+    "tree": "tr",
+    "tree_acc": "tr_acc",
+    "tree_pred": "tr_pred",
+    "tree_preds": "tr_preds",
+    "tree_time": "tr_time",
+    "unique": "unq",
+    "unique_classes": "unq_classes",
+    "unique_labels": "unq_labels",
+    "unique_values": "unq",
+    "update": "upd",
+    "valid_cats": "vld_cats",
+    "valid_idx": "vld_idx",
+    "weighted_child_gini": "weighted_chd_gini",
+    "weighted_child_mse": "weighted_chd_mse",
+    "with_diff": "with_dff",
+    "y_class": "y_cls",
+    "y_pred_class": "y_pred_cls",
+    "y_true": "y_tru"
+  },
+  "usage_index": {
+    "color": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/benchmark_final.py",
+        "function": "benchmark_classification",
+        "line": 112
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/benchmark_final.py",
+        "function": "benchmark_regression",
+        "line": 193
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/decision_tree_cli.py",
+        "function": "compare",
+        "line": 287
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/kmeans_cli.py",
+        "function": "visualize",
+        "line": 211
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/pca_cli.py",
+        "function": "visualize",
+        "line": 196
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/pca_cli.py",
+        "function": "components",
+        "line": 279
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/pipeline_cli.py",
+        "function": "compare",
+        "line": 274
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/random_forest_cli.py",
+        "function": "compare",
+        "line": 224
+      },
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "update",
+        "line": 293
+      }
+    ],
+    "status": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/benchmark_final.py",
+        "function": "benchmark_classification",
+        "line": 110
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/benchmark_final.py",
+        "function": "benchmark_regression",
+        "line": 191
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/micrograd_cli.py",
+        "function": "train_xor",
+        "line": 263
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/compare_paths_ab.py",
+        "function": "compare_paths",
+        "line": 48
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_hybrid_classifier.py",
+        "function": "test_hybrid",
+        "line": 283
+      }
+    ],
+    "model": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/benchmark_final.py",
+        "function": "benchmark_classification",
+        "line": 86
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/benchmark_final.py",
+        "function": "benchmark_regression",
+        "line": 174
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/decision_tree_cli.py",
+        "function": "compare",
+        "line": 279
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/linear_regression_cli.py",
+        "function": "demo",
+        "line": 113
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/logreg_cli.py",
+        "function": "test_binary",
+        "line": 58
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/logreg_cli.py",
+        "function": "inspect",
+        "line": 101
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/logreg_cli.py",
+        "function": "coefficients",
+        "line": 166
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/logreg_cli.py",
+        "function": "compare_mlp",
+        "line": 224
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/mlp_cli.py",
+        "function": "inspect",
+        "line": 44
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/mlp_cli.py",
+        "function": "forward_test",
+        "line": 110
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/naive_bayes_cli.py",
+        "function": "demo",
+        "line": 117
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/random_forest_cli.py",
+        "function": "compare",
+        "line": 217
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/naive_bayes.py",
+        "function": "test_naive_bayes",
+        "line": 192
+      },
+      {
+        "file": "doxoade/research/machine_learning/mlp_cli.py",
+        "function": "inspect",
+        "line": 33
+      },
+      {
+        "file": "doxoade/research/machine_learning/mlp_cli.py",
+        "function": "forward_test",
+        "line": 98
+      }
+    ],
+    "report_file": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/clones_cli.py",
+        "function": "summary",
+        "line": 67
+      }
+    ],
+    "label_str": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/dbscan_cli.py",
+        "function": "demo",
+        "line": 163
+      }
+    ],
+    "label": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/dbscan_cli.py",
+        "function": "demo",
+        "line": 162
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/micrograd_cli.py",
+        "function": "_print_graph",
+        "line": 199
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/metrics.py",
+        "function": "silhouette_score",
+        "line": 60
+      }
+    ],
+    "count": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/dbscan_cli.py",
+        "function": "demo",
+        "line": 154
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/pipeline_cli.py",
+        "function": "test_pca_kmeans",
+        "line": 207
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_category_classifier.py",
+        "function": "run_experiment",
+        "line": 104
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "analyze_patterns",
+        "line": 234
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_severity_classifier.py",
+        "function": "run_experiment",
+        "line": 130
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_temporal_analysis.py",
+        "function": "analyze_weekly_patterns",
+        "line": 119
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_temporal_analysis.py",
+        "function": "analyze_monthly_patterns",
+        "line": 143
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_temporal_analysis.py",
+        "function": "analyze_trends",
+        "line": 225
+      },
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "_animate",
+        "line": 349
+      }
+    ],
+    "result": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/decision_tree_cli.py",
+        "function": "self_test",
+        "line": 41
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/random_forest_cli.py",
+        "function": "self_test",
+        "line": 38
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/compare_paths_ab.py",
+        "function": "compare_paths",
+        "line": 37
+      },
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "gradient_text",
+        "line": 173
+      }
+    ],
+    "tree": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/decision_tree_cli.py",
+        "function": "test_xor",
+        "line": 81
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/decision_tree_cli.py",
+        "function": "test_linear",
+        "line": 128
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/decision_tree_cli.py",
+        "function": "test_regression",
+        "line": 169
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/decision_tree_cli.py",
+        "function": "inspect",
+        "line": 201
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/random_forest_cli.py",
+        "function": "test_classification",
+        "line": 96
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py",
+        "function": "fit",
+        "line": 71
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py",
+        "function": "predict",
+        "line": 110
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py",
+        "function": "fit",
+        "line": 229
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py",
+        "function": "predict_proba",
+        "line": 268
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/random_forest.py",
+        "function": "fit",
+        "line": 98
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/random_forest.py",
+        "function": "fit",
+        "line": 196
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_timeline_anomalies.py",
+        "function": "fit",
+        "line": 208
+      }
+    ],
+    "unique_labels": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/kmeans_cli.py",
+        "function": "test_clusters",
+        "line": 74
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/perceptron.py",
+        "function": "fit",
+        "line": 47
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/perceptron.py",
+        "function": "score",
+        "line": 112
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/svm.py",
+        "function": "fit",
+        "line": 81
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/svm.py",
+        "function": "score",
+        "line": 204
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/metrics.py",
+        "function": "silhouette_score",
+        "line": 46
+      }
+    ],
+    "line": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/kmeans_cli.py",
+        "function": "visualize",
+        "line": 225
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/pca_cli.py",
+        "function": "visualize",
+        "line": 208
+      },
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "play_animation",
+        "line": 214
+      }
+    ],
+    "grid": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/kmeans_cli.py",
+        "function": "visualize",
+        "line": 194
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/pca_cli.py",
+        "function": "visualize",
+        "line": 180
+      }
+    ],
+    "GRID_H": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/kmeans_cli.py",
+        "function": "visualize",
+        "line": 187
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/pca_cli.py",
+        "function": "visualize",
+        "line": 174
+      }
+    ],
+    "GRID_W": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/kmeans_cli.py",
+        "function": "visualize",
+        "line": 186
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/pca_cli.py",
+        "function": "visualize",
+        "line": 173
+      }
+    ],
+    "point_list": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/kmeans_cli.py",
+        "function": "predict",
+        "line": 251
+      }
+    ],
+    "y_true": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/linear_regression_cli.py",
+        "function": "demo",
+        "line": 100
+      }
+    ],
+    "step": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/logreg_cli.py",
+        "function": "test_binary",
+        "line": 72
+      },
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "_animate",
+        "line": 380
+      }
+    ],
+    "total": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/logreg_cli.py",
+        "function": "coefficients",
+        "line": 189
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/lda.py",
+        "function": "explained_variance_ratio",
+        "line": 203
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/metrics.py",
+        "function": "inertia",
+        "line": 38
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/analyze_lexicon_quality.py",
+        "function": "analyze",
+        "line": 27
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/diagnose_snippets.py",
+        "function": "diagnose",
+        "line": 36
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_contextual_errors.py",
+        "function": "analyze_errors_by_command_month",
+        "line": 85
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "evaluate_model",
+        "line": 168
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "baseline_marginal",
+        "line": 183
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_temporal_analysis.py",
+        "function": "analyze_error_patterns",
+        "line": 179
+      }
+    ],
+    "result_nn": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/micrograd_cli.py",
+        "function": "self_test",
+        "line": 50
+      }
+    ],
+    "result_engine": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/micrograd_cli.py",
+        "function": "self_test",
+        "line": 40
+      }
+    ],
+    "result_node": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/micrograd_cli.py",
+        "function": "trace",
+        "line": 158
+      }
+    ],
+    "child": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/micrograd_cli.py",
+        "function": "_print_graph",
+        "line": 202
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/micrograd/engine.py",
+        "function": "build_topo",
+        "line": 134
+      }
+    ],
+    "correct": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/micrograd_cli.py",
+        "function": "train_xor",
+        "line": 278
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_hybrid_classifier.py",
+        "function": "test_hybrid",
+        "line": 280
+      }
+    ],
+    "pred_class": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/micrograd_cli.py",
+        "function": "train_xor",
+        "line": 277
+      }
+    ],
+    "total_params": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/mlp_cli.py",
+        "function": "inspect",
+        "line": 54
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/simple_mlp_cli.py",
+        "function": "inspect",
+        "line": 120
+      },
+      {
+        "file": "doxoade/research/machine_learning/mlp_cli.py",
+        "function": "inspect",
+        "line": 43
+      }
+    ],
+    "layer_total": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/mlp_cli.py",
+        "function": "inspect",
+        "line": 53
+      },
+      {
+        "file": "doxoade/research/machine_learning/mlp_cli.py",
+        "function": "inspect",
+        "line": 42
+      }
+    ],
+    "layer_sizes": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/mlp_cli.py",
+        "function": "inspect",
+        "line": 43
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/mlp_cli.py",
+        "function": "forward_test",
+        "line": 109
+      },
+      {
+        "file": "doxoade/research/machine_learning/mlp_cli.py",
+        "function": "inspect",
+        "line": 32
+      },
+      {
+        "file": "doxoade/research/machine_learning/mlp_cli.py",
+        "function": "forward_test",
+        "line": 97
+      }
+    ],
+    "output": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/mlp_cli.py",
+        "function": "forward_test",
+        "line": 118
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/multilayer_perceptron.py",
+        "function": "train",
+        "line": 85
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/multilayer_perceptron.py",
+        "function": "predict",
+        "line": 95
+      },
+      {
+        "file": "doxoade/research/machine_learning/mlp_cli.py",
+        "function": "forward_test",
+        "line": 106
+      }
+    ],
+    "input_size": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/mlp_cli.py",
+        "function": "forward_test",
+        "line": 112
+      },
+      {
+        "file": "doxoade/research/machine_learning/mlp_cli.py",
+        "function": "forward_test",
+        "line": 100
+      }
+    ],
+    "error": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/pca_cli.py",
+        "function": "test_reduction",
+        "line": 73
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/logistic_regression.py",
+        "function": "fit",
+        "line": 117
+      }
+    ],
+    "total_var": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/pca_cli.py",
+        "function": "test_reduction",
+        "line": 68
+      }
+    ],
+    "header": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/pca_cli.py",
+        "function": "components",
+        "line": 264
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "run_experiment",
+        "line": 302
+      }
+    ],
+    "tree_time": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/random_forest_cli.py",
+        "function": "test_classification",
+        "line": 100
+      }
+    ],
+    "tree_acc": [
+      {
+        "file": "doxoade/research/machine_learning/ml_cmd/random_forest_cli.py",
+        "function": "test_classification",
+        "line": 99
+      }
+    ],
+    "current": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/dbscan.py",
+        "function": "fit",
+        "line": 98
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "_make_context_key",
+        "line": 99
+      },
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "decode_effect",
+        "line": 185
+      }
+    ],
+    "queue": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/dbscan.py",
+        "function": "fit",
+        "line": 96
+      }
+    ],
+    "n_total": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/dbscan.py",
+        "function": "score",
+        "line": 151
+      }
+    ],
+    "weighted_child_gini": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "information_gain",
+        "line": 75
+      }
+    ],
+    "parent_gini": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "information_gain",
+        "line": 69
+      }
+    ],
+    "weighted_child_mse": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "mse_reduction",
+        "line": 96
+      }
+    ],
+    "right_mse": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "mse_reduction",
+        "line": 94
+      }
+    ],
+    "left_mse": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "mse_reduction",
+        "line": 93
+      }
+    ],
+    "parent_mse": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "mse_reduction",
+        "line": 87
+      }
+    ],
+    "right_child": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_build_tree",
+        "line": 193
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_build_tree",
+        "line": 382
+      }
+    ],
+    "left_child": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_build_tree",
+        "line": 192
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_build_tree",
+        "line": 381
+      }
+    ],
+    "right_mask": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_build_tree",
+        "line": 182
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_find_best_split",
+        "line": 234
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_build_tree",
+        "line": 371
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_find_best_split",
+        "line": 411
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_timeline_anomalies.py",
+        "function": "fit",
+        "line": 162
+      }
+    ],
+    "left_mask": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_build_tree",
+        "line": 181
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_find_best_split",
+        "line": 233
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_build_tree",
+        "line": 370
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_find_best_split",
+        "line": 410
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_timeline_anomalies.py",
+        "function": "fit",
+        "line": 161
+      }
+    ],
+    "threshold": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_find_best_split",
+        "line": 232
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_find_best_split",
+        "line": 409
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_timeline_anomalies.py",
+        "function": "detect_anomalies_kmeans",
+        "line": 119
+      }
+    ],
+    "best_threshold": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_find_best_split",
+        "line": 246
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_find_best_split",
+        "line": 422
+      }
+    ],
+    "unique_values": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_find_best_split",
+        "line": 220
+      }
+    ],
+    "most_common": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py",
+        "function": "_create_leaf",
+        "line": 255
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/k_nearest_neighbors.py",
+        "function": "_predict_single",
+        "line": 101
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/random_forest.py",
+        "function": "predict",
+        "line": 134
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/text_vectorizer.py",
+        "function": "fit",
+        "line": 39
+      }
+    ],
+    "current_prediction": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py",
+        "function": "fit",
+        "line": 82
+      }
+    ],
+    "tree_pred": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py",
+        "function": "fit",
+        "line": 79
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py",
+        "function": "fit",
+        "line": 237
+      }
+    ],
+    "current_log_odds": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py",
+        "function": "fit",
+        "line": 240
+      }
+    ],
+    "label_map": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py",
+        "function": "fit",
+        "line": 208
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py",
+        "function": "score",
+        "line": 305
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/perceptron.py",
+        "function": "fit",
+        "line": 52
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/perceptron.py",
+        "function": "score",
+        "line": 114
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/svm.py",
+        "function": "fit",
+        "line": 87
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/svm.py",
+        "function": "score",
+        "line": 206
+      }
+    ],
+    "prob_class_0": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py",
+        "function": "predict_proba",
+        "line": 273
+      }
+    ],
+    "prob_class_1": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py",
+        "function": "predict_proba",
+        "line": 272
+      }
+    ],
+    "y_pred_class": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py",
+        "function": "test_gradient_boosting",
+        "line": 367
+      }
+    ],
+    "y_class": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py",
+        "function": "test_gradient_boosting",
+        "line": 361
+      }
+    ],
+    "X_class": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py",
+        "function": "test_gradient_boosting",
+        "line": 360
+      }
+    ],
+    "centroid_shift": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/k_means.py",
+        "function": "fit",
+        "line": 97
+      }
+    ],
+    "matrix": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/lda.py",
+        "function": "fit",
+        "line": 82
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/metrics.py",
+        "function": "confusion_matrix",
+        "line": 75
+      }
+    ],
+    "diff": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/lda.py",
+        "function": "fit",
+        "line": 72
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/lda.py",
+        "function": "predict",
+        "line": 167
+      }
+    ],
+    "model_no_intercept": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/linear_regression.py",
+        "function": "test_linear_regression",
+        "line": 221
+      }
+    ],
+    "model_gd": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/linear_regression.py",
+        "function": "test_linear_regression",
+        "line": 203
+      }
+    ],
+    "model_normal": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/linear_regression.py",
+        "function": "test_linear_regression",
+        "line": 185
+      }
+    ],
+    "unique_classes": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/logistic_regression.py",
+        "function": "fit",
+        "line": 82
+      }
+    ],
+    "layer": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/micrograd/nn.py",
+        "function": "__call__",
+        "line": 74
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/mlp.py",
+        "function": "forward",
+        "line": 60
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/mlp.py",
+        "function": "backward",
+        "line": 67
+      }
+    ],
+    "total_variance": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/pca.py",
+        "function": "fit",
+        "line": 87
+      }
+    ],
+    "cov_matrix": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/pca.py",
+        "function": "fit",
+        "line": 70
+      }
+    ],
+    "update": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/perceptron.py",
+        "function": "fit",
+        "line": 66
+      }
+    ],
+    "linear_output": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/perceptron.py",
+        "function": "predict_sample",
+        "line": 75
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/perceptron.py",
+        "function": "predict",
+        "line": 95
+      }
+    ],
+    "tree_preds": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/random_forest.py",
+        "function": "predict",
+        "line": 133
+      }
+    ],
+    "total_terms": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/text_vectorizer.py",
+        "function": "transform",
+        "line": 68
+      }
+    ],
+    "tfidf_matrix": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/from_scratch/text_vectorizer.py",
+        "function": "transform",
+        "line": 59
+      }
+    ],
+    "step_params": [
+      {
+        "file": "doxoade/research/machine_learning/ml_core/pipeline.py",
+        "function": "get_params",
+        "line": 126
+      }
+    ],
+    "cat_name": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/analyze_lexicon_quality.py",
+        "function": "analyze",
+        "line": 71
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_category_classifier.py",
+        "function": "run_experiment",
+        "line": 98
+      }
+    ],
+    "incidents_count": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/diagnose_snippets.py",
+        "function": "diagnose",
+        "line": 124
+      }
+    ],
+    "solutions_with_content": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/diagnose_snippets.py",
+        "function": "diagnose",
+        "line": 96
+      }
+    ],
+    "solutions_count": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/diagnose_snippets.py",
+        "function": "diagnose",
+        "line": 92
+      }
+    ],
+    "with_diff": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/diagnose_snippets.py",
+        "function": "diagnose",
+        "line": 43
+      }
+    ],
+    "unique": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_category_classifier.py",
+        "function": "encode_categories",
+        "line": 38
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_hybrid_classifier.py",
+        "function": "_train_ml",
+        "line": 176
+      }
+    ],
+    "valid_cats": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_category_classifier.py",
+        "function": "run_experiment",
+        "line": 66
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_hybrid_classifier.py",
+        "function": "_train_ml",
+        "line": 166
+      }
+    ],
+    "error_rate": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_contextual_errors.py",
+        "function": "analyze_errors_by_command_month",
+        "line": 109
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_contextual_errors.py",
+        "function": "analyze_errors_by_project",
+        "line": 146
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_contextual_errors.py",
+        "function": "analyze_temporal_trends",
+        "line": 172
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_contextual_errors.py",
+        "function": "analyze_error_clusters",
+        "line": 197
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_contextual_errors.py",
+        "function": "correlate_commands_with_errors",
+        "line": 239
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_temporal_analysis.py",
+        "function": "analyze_hourly_patterns",
+        "line": 98
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_temporal_analysis.py",
+        "function": "analyze_weekly_patterns",
+        "line": 121
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_temporal_analysis.py",
+        "function": "analyze_monthly_patterns",
+        "line": 145
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_temporal_analysis.py",
+        "function": "analyze_error_patterns",
+        "line": 181
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_temporal_analysis.py",
+        "function": "analyze_trends",
+        "line": 227
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_timeline_anomalies.py",
+        "function": "analyze_anomalies",
+        "line": 271
+      }
+    ],
+    "data": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_contextual_errors.py",
+        "function": "analyze_errors_by_command_month",
+        "line": 108
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_contextual_errors.py",
+        "function": "analyze_temporal_trends",
+        "line": 171
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_temporal_analysis.py",
+        "function": "analyze_trends",
+        "line": 224
+      }
+    ],
+    "project": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_contextual_errors.py",
+        "function": "analyze_errors_by_project",
+        "line": 136
+      }
+    ],
+    "project_data": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_contextual_errors.py",
+        "function": "analyze_errors_by_project",
+        "line": 122
+      }
+    ],
+    "critical_weeks": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_contextual_errors.py",
+        "function": "analyze_error_clusters",
+        "line": 194
+      }
+    ],
+    "category": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_hybrid_classifier.py",
+        "function": "_predict_ml",
+        "line": 206
+      }
+    ],
+    "is_correct": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_hybrid_classifier.py",
+        "function": "test_hybrid",
+        "line": 277
+      }
+    ],
+    "source_match": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_hybrid_classifier.py",
+        "function": "test_hybrid",
+        "line": 276
+      }
+    ],
+    "sequence": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "load_command_sequence",
+        "line": 40
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "run_experiment",
+        "line": 251
+      }
+    ],
+    "item": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "enrich_context",
+        "line": 71
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "baseline_marginal",
+        "line": 185
+      }
+    ],
+    "total_ctx": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "predict_top_k",
+        "line": 126
+      }
+    ],
+    "actual": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "evaluate_model",
+        "line": 161
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "baseline_marginal",
+        "line": 186
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "run_experiment",
+        "line": 330
+      }
+    ],
+    "idx_in_full": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "evaluate_model",
+        "line": 157
+      }
+    ],
+    "offset": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "evaluate_model",
+        "line": 154
+      }
+    ],
+    "best_model": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "run_experiment",
+        "line": 342
+      }
+    ],
+    "context": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "run_experiment",
+        "line": 329
+      }
+    ],
+    "model_best": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_markov_commands.py",
+        "function": "run_experiment",
+        "line": 324
+      }
+    ],
+    "line_norm": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_severity_classifier.py",
+        "function": "extract_features",
+        "line": 73
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/severity_classifier_wrapper.py",
+        "function": "_train_severity_classifier",
+        "line": 61
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/severity_classifier_wrapper.py",
+        "function": "predict_severity",
+        "line": 112
+      }
+    ],
+    "category_map": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_severity_classifier.py",
+        "function": "extract_features",
+        "line": 65
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/severity_classifier_wrapper.py",
+        "function": "_train_severity_classifier",
+        "line": 55
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/severity_classifier_wrapper.py",
+        "function": "predict_severity",
+        "line": 106
+      }
+    ],
+    "critical_count": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_severity_classifier.py",
+        "function": "extract_features",
+        "line": 62
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/severity_classifier_wrapper.py",
+        "function": "_train_severity_classifier",
+        "line": 53
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/severity_classifier_wrapper.py",
+        "function": "predict_severity",
+        "line": 104
+      }
+    ],
+    "critical_keywords": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_severity_classifier.py",
+        "function": "extract_features",
+        "line": 61
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/severity_classifier_wrapper.py",
+        "function": "_train_severity_classifier",
+        "line": 52
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/severity_classifier_wrapper.py",
+        "function": "predict_severity",
+        "line": 103
+      }
+    ],
+    "query": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_similarity.py",
+        "function": "load_lexicon",
+        "line": 33
+      },
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_similarity.py",
+        "function": "test_similarity",
+        "line": 73
+      }
+    ],
+    "query_clean": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_similarity_v2.py",
+        "function": "run_experiment",
+        "line": 250
+      }
+    ],
+    "top3_valid": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_similarity_v2.py",
+        "function": "run_experiment",
+        "line": 196
+      }
+    ],
+    "valid_idx": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_similarity_v2.py",
+        "function": "run_experiment",
+        "line": 183
+      }
+    ],
+    "results_by_threshold": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_similarity_v2.py",
+        "function": "run_experiment",
+        "line": 171
+      }
+    ],
+    "messages_clean": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_similarity_v2.py",
+        "function": "run_experiment",
+        "line": 142
+      }
+    ],
+    "error_hours": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_temporal_analysis.py",
+        "function": "analyze_hourly_patterns",
+        "line": 95
+      }
+    ],
+    "command_counts": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_temporal_analysis.py",
+        "function": "analyze_command_patterns",
+        "line": 156
+      }
+    ],
+    "error_rates": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_temporal_analysis.py",
+        "function": "analyze_error_patterns",
+        "line": 194
+      }
+    ],
+    "command_errors": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_temporal_analysis.py",
+        "function": "analyze_error_patterns",
+        "line": 186
+      }
+    ],
+    "sample_size": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_timeline_anomalies.py",
+        "function": "fit",
+        "line": 203
+      }
+    ],
+    "avg_path": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/exp_timeline_anomalies.py",
+        "function": "anomaly_score",
+        "line": 216
+      }
+    ],
+    "cache": [
+      {
+        "file": "doxoade/research/machine_learning/ml_experiments/integration_path_a.py",
+        "function": "find_remedy_ml",
+        "line": 92
+      }
+    ],
+    "manifest": [
+      {
+        "file": "doxoade/tools/core_locator.py",
+        "function": "_discover_and_save_manifest",
+        "line": 28
+      },
+      {
+        "file": "doxoade/tools/core_locator.py",
+        "function": "get_core_manifest",
+        "line": 48
+      }
+    ],
+    "start_time": [
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "decode_effect",
+        "line": 183
+      }
+    ],
+    "frame": [
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "play_animation",
+        "line": 208
+      },
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "step",
+        "line": 273
+      }
+    ],
+    "content": [
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "load_animation",
+        "line": 250
+      }
+    ],
+    "frame_buffer": [
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "__init__",
+        "line": 335
+      }
+    ],
+    "safe_line": [
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "__init__",
+        "line": 326
+      }
+    ],
+    "clean_line": [
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "__init__",
+        "line": 324
+      }
+    ],
+    "term_width": [
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "__init__",
+        "line": 312
+      }
+    ],
+    "is_first_draw": [
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "_animate",
+        "line": 370
+      }
+    ],
+    "t_start": [
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "_animate",
+        "line": 358
+      }
+    ],
+    "frame_data": [
+      {
+        "file": "doxoade/tools/doxcolors.py",
+        "function": "_animate",
+        "line": 357
+      }
+    ]
+  }
+}
