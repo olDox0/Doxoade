@@ -45,7 +45,9 @@ impact_report.html
 *.pyx
 *.old_trash
 *.xml
-
+*.dat
+*.dat
+*.7z
 
 # ====== Arquivos de Configuração de IDE ======
 .vscode/
@@ -143,3 +145,6 @@ doxoade/tools/rev_eng/tests/fixtures/*.exe
 # Doxoade git-search references
 references/
 thirdparty/unity/
+thirdparty/w64devkit/
+thirdparty/winlibs*
+thirdparty/capstone-src
