@@ -142,3 +142,4 @@ doxoade/tools/rev_eng/tests/fixtures/*.exe
 
 # Doxoade git-search references
 references/
+thirdparty/unity/

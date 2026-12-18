@@ -8,6 +8,7 @@ import os
 import sys
 import time
 import traceback
+import threading
 from pathlib import Path
 import click
 
@@ -64,6 +65,29 @@ def handle_hermes_log(payload: dict):
 
 def run_sysutils_gui(verbose: bool = False):
     """Inicia a interface gráfica opcional do SysUtils."""
+
+    # Procura assets em múltiplos locais
+    possible_paths = [
+        Path.cwd() / "static" / "sysutils_gui",
+        Path.cwd().parent / "Projeto SysUtils" / "static" / "sysutils_gui",
+        Path.home() / "Documents" / "A20251122" / "DOSSIER" / "Altonomo" / "Projetos_E_Programas" / "Projeto SysUtils" / "static" / "sysutils_gui",
+    ]
+    
+    app_dir = None
+    for p in possible_paths:
+        if p.exists():
+            app_dir = p
+            break
+    
+    if not app_dir:
+        log.error("Diretório static/sysutils_gui não encontrado em:")
+        for p in possible_paths:
+            log.error(f"  - {p}")
+        log.error("Execute o comando do diretório do Projeto SysUtils")
+        raise SystemExit(1)
+    
+    log.info(f"Assets encontrados em: {app_dir}")
+
     if verbose:
         log.setLevel(logging.DEBUG)
     
@@ -114,7 +138,7 @@ def run_sysutils_gui(verbose: bool = False):
     router.register_action("sysutils:android_status", handle_android_status)
     router.register_action("hermes_log", handle_hermes_log)
 
-    # Debug/telemetria via OBSERVADOR do Router (nunca window.on_message)
+    # Debug via observador (NÃO sobrescreve window.on_message)
     @router.observe
     def _log_raw(raw):
         log.debug(f"[JS→PY] {raw[:200]}")

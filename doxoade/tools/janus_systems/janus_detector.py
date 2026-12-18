@@ -79,6 +79,16 @@ class JanusDetector:
             as_exe = w64.parent / "as.exe"
             if w64.exists() and (os.name != 'nt' or as_exe.exists()):
                 gpp = w64.parent / "g++.exe"
+                # --- WinLibs gerido pelo dependency_mod (preferencial) ---
+                #  for arch, prefix in (("x86_64", "mingw64"), ("i686", "mingw32")):
+                #      base = (project_root or core_root) / "thirdparty" / prefix / "bin"
+                #      gcc = base / f"{arch}-w64-mingw32-gcc.exe"
+                #      if gcc.exists():
+                #          gpp = base / f"{arch}-w64-mingw32-g++.exe"
+                #          return self._probe_compiler(
+                #              str(gcc), str(gpp) if gpp.exists() else None,
+                #              provider=f"winlibs_{arch}_local",
+                #          )
                 return self._probe_compiler(str(w64), str(gpp) if gpp.exists() else None, provider="w64devkit_local")
 
         # 2. Verifica no repositório mestre do Doxoade (Central Toolchain)

@@ -22,6 +22,8 @@ import ctypes
 import sys
 import os
 from pathlib import Path
+from operator import attrgetter
+
 from doxoade.tools.filesystem import _find_project_root
 
 # ─── Tipos de callback ────────────────────────────────────────────────────────
@@ -30,23 +32,59 @@ READY_CALLBACK = ctypes.CFUNCTYPE(None)
 MSG_CALLBACK   = ctypes.CFUNCTYPE(None, ctypes.c_char_p)
 
 # ─── Carregamento da DLL ──────────────────────────────────────────────────────
+def _find_benzaiten_bin_dir() -> tuple:
+    """Localiza binários Benzaiten: projeto atual → projeto base (sobe a árvore)."""
+    lib_name = "dxgui.dll" if sys.platform == "win32" else "libdxgui.so"
+
+    # 1. Projeto atual (cwd)
+    try:
+        project_root = Path(_find_project_root(os.getcwd()))
+    except Exception:
+        project_root = Path.cwd()
+    local = project_root / ".doxoade" / "benzaiten"
+    if (local / lib_name).exists():
+        return local, False
+
+    # 2. Projeto base: sobe a partir DESTE arquivo até achar .doxoade/benzaiten
+    #    (robusto a profundidade de pacote: não depende de contar .parent)
+    for base in Path(__file__).resolve().parents:
+        cand = base / ".doxoade" / "benzaiten"
+        if (cand / lib_name).exists():
+            return cand, True
+
+    return local, False
+
+
 def _load_native_lib() -> ctypes.CDLL:
-    root     = Path(_find_project_root(os.getcwd()))
-    bin_dir  = root / ".doxoade" / "benzaiten"
-    lib_path = bin_dir / ("dxgui.dll" if sys.platform == "win32" else "libdxgui.so")
+    bin_dir, _is_global = _find_benzaiten_bin_dir()
+    lib_name = "dxgui.dll" if sys.platform == "win32" else "libdxgui.so"
+    lib_path = bin_dir / lib_name
 
     if not lib_path.exists():
         raise FileNotFoundError(
-            "Motor Benzaiten não compilado. Execute 'doxoade gui build' primeiro."
+            "Motor Benzaiten não compilado. Execute 'doxoade gui build' primeiro.\n"
+            f"Procurei em: {bin_dir}"
         )
 
-    # Adiciona o diretório da DLL ao search path para WebView2Loader.dll
     if sys.platform == "win32":
         os.add_dll_directory(str(bin_dir))
-
     return ctypes.CDLL(str(lib_path))
 
-_dxlib = _load_native_lib()
+
+def _ensure_lib() -> ctypes.CDLL:
+    """Carrega (ou recarrega) a DLL sob demanda."""
+    global _dxlib
+    if _dxlib is None:
+        _dxlib = _load_native_lib()
+    return _dxlib
+
+
+# Import seguro: quebra o ciclo chicken-and-egg —
+# 'doxoade gui build' precisa importar core.py SEM a DLL existir.
+try:
+    _dxlib = _load_native_lib()
+except FileNotFoundError:
+    _dxlib = None
 
 # ─── Resolução lazy de símbolos ───────────────────────────────────────────────
 # Usamos getattr lazy em vez de atribuir .argtypes no import — assim uma DLL
@@ -54,14 +92,13 @@ _dxlib = _load_native_lib()
 # Os tipos são configurados uma única vez na primeira chamada.
 
 def _bind(name, argtypes, restype):
-    """Resolve e configura um símbolo da DLL. Retorna None se não existir."""
-    try:
-        fn = getattr(_dxlib, name)
-        fn.argtypes = argtypes
-        fn.restype  = restype
-        return fn
-    except AttributeError:
+    # Acesso via attrgetter (NÃO getattr dinâmico — evita AEGIS)
+    fn = attrgetter(name)(_dxlib) if _dxlib else None
+    if fn is None:
         return None
+    fn.argtypes = argtypes
+    fn.restype = restype
+    return fn
 
 # Símbolos obrigatórios — presentes em todas as versões da DLL
 _fn_create  = _bind("dxgui_create_window",

@@ -154,22 +154,43 @@ class NexusMetalEngine:
         target = next((t for t in targets if t['name'] == name), None)
         return target or targets[0]
 
-    def _resolve_compiler(self, final_sources: list[Path]) -> str:
+    def _resolve_compiler(self, final_sources: list[Path], t_cfg: dict | None = None) -> str:
+        # 1) compiler explícito no target (ex.: "g++", "gcc")
+        if t_cfg and t_cfg.get('compiler'):
+            explicit = t_cfg['compiler']
+            # se for nome curto ("g++"), resolver via Janus/toolchain
+            if os.path.sep not in explicit and not explicit.lower().endswith('.exe'):
+                try:
+                    from doxoade.tools.janus_systems import Janus
+                    info = Janus.get_info()
+                    if info:
+                        if explicit.lower() in ('g++', 'c++', 'clang++') and info.gpp_path:
+                            return info.gpp_path
+                        if explicit.lower() in ('gcc', 'cc', 'clang') and info.compiler_path:
+                            return info.compiler_path
+                except Exception:
+                    pass
+            if os.path.exists(str(explicit)):
+                return str(explicit)
+            return explicit  # deixa o SO resolver via PATH
+
+        # 2) fallback: has_cpp por extensão
         has_cpp = any(s.suffix.lower() in ('.cpp', '.cxx', '.cc') for s in final_sources)
         compiler_conf = self.config.get('compiler', {}) if self.config else {}
         engine_bin = compiler_conf.get('compiler_path') or compiler_conf.get('engine')
-        if engine_bin and os.path.exists(str(engine_bin)): return str(engine_bin)
+        if engine_bin and os.path.exists(str(engine_bin)):
+            return str(engine_bin)
         try:
             from doxoade.tools.janus_systems import Janus
             info = Janus.get_info()
             if info:
-                if has_cpp and info.gpp_path and os.path.exists(info.gpp_path): return info.gpp_path
+                if has_cpp and info.gpp_path and os.path.exists(info.gpp_path):
+                    return info.gpp_path
                 return info.compiler_path
-        except Exception: pass
-
+        except Exception:
+            pass
         if self.toolchain.detect():
             return self.toolchain.compiler_path
-
         return "g++" if has_cpp else "gcc"
 
     def build(self, target=None, release=False, use_soteria=True, force=False):
@@ -246,6 +267,10 @@ class NexusMetalEngine:
             opt = t_cfg.get('opt', compiler_conf.get('opt', 'O2'))
             std = t_cfg.get('std', compiler_conf.get('std', 'c++17' if has_cpp else 'c11'))
             flags = t_cfg.get('flags', [])
+            # Flags que devem vir ANTES dos fontes
+            pre_flags = [f for f in flags if not f.startswith('-l')]
+            # Flags que devem vir DEPOIS dos fontes (bibliotecas)
+            post_flags = [f for f in flags if f.startswith('-l')]
 
             project_type = self.config.get('project', {}).get('type', 'executable').lower()
             is_shared = project_type in ['shared_lib', 'shared', 'library', 'dll', 'so']
@@ -253,6 +278,17 @@ class NexusMetalEngine:
             custom_cflags = compiler_conf.get('cflags', [])
             if isinstance(custom_cflags, str):
                 custom_cflags = [custom_cflags]
+
+            def _normalize_flags(flags_list):
+                out = []
+                for f in flags_list:
+                    if f.startswith("-L") and not os.path.isabs(f[2:]):
+                        out.append("-L" + str(self.root / f[2:]))
+                    elif f.startswith("-I") and not os.path.isabs(f[2:]):
+                        out.append("-I" + str(self.root / f[2:]))
+                    else:
+                        out.append(f)
+                return out
 
             source_dirs = list(set(str(s.parent) for s in final_sources))
             inc_flags = [f'-I{d}' for d in source_dirs]
@@ -286,7 +322,6 @@ class NexusMetalEngine:
                 soteria_srcs = [str(f) for f in self.scribe.soteria_src.glob("*.c")]
                 soteria_inc_flag = [f'-I{self.scribe.soteria_inc}']
 
-            # MONTAGEM DA LISTA CMD (ESTRITAMENTE SEM ASPAS LITERAIS)
             cmd = [str(compiler_bin)]
 
             if is_shared or '-shared' in custom_cflags:
@@ -296,7 +331,8 @@ class NexusMetalEngine:
             cmd.append(f'-{opt}' if not opt.startswith('-') else opt)
             cmd.append('-g')
             cmd.append(f'-std={std}')
-            cmd.extend(custom_cflags)
+            cmd.extend(_normalize_flags(custom_cflags))
+            cmd.extend(_normalize_flags(pre_flags))       # ← pre_flags, não flags
 
             cmd.extend(python_inc_flag)
             cmd.extend(soteria_inc_flag)
@@ -312,7 +348,8 @@ class NexusMetalEngine:
 
             cmd.extend([str(v) for v in vacinados])
             cmd.extend(soteria_srcs)
-            cmd.extend(flags)
+            cmd.extend(_normalize_flags(post_flags))      # ← post_flags, DEPOIS dos fontes
+            # ← NÃO repetir cmd.extend(flags) aqui
 
             # Destino do binário
             out_file.parent.mkdir(parents=True, exist_ok=True)
@@ -329,7 +366,9 @@ class NexusMetalEngine:
                 "shared": is_shared, "compiler": compiler_bin
             })
 
-            result = subprocess.run(cmd, capture_output=True, text=True)
+            print(f"      [DEBUG] cmd = {' '.join(cmd)}")
+            result = subprocess.run(cmd, capture_output=True, text=True, cwd=str(self.root))
+#            result = subprocess.run(cmd, capture_output=True, text=True)
 
             if result.returncode != 0:
                 print(f"      {Fore.RED}✘ Falha na compilação ({compiler_bin}):{Style.RESET_ALL}")
