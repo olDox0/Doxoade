@@ -44,8 +44,6 @@ class DoxoadeLazyGroup(click.Group):
         self._cache_path = Path(".doxoade/help_cache.json")
         self._help_cache = self._load_cache()
         self._lazy_map = {
-            'sysutils-gui': 'doxoade.commands.sysutils_gui_cmd:cmd_sysutils_gui',
-            'websys': 'doxoade.commands.web_systems.cmd_web:web_cmd',
 #            'backup': 'doxoade.commands.backup_systems:backup',
 #            'dashboard': 'doxoade.commands.dashboard:dashboard',
 #            'image': 'doxoade.commands.image_systems.cmd_image:image_group',
@@ -54,8 +52,8 @@ class DoxoadeLazyGroup(click.Group):
 #            'rewind': 'doxoade.commands.backup_systems:rewind',
 #            'typhon': 'doxoade.commands.typhon_systems.typhon_cmd:cli',
 #            'verilog': 'doxoade.commands.verilog:verilog',
-            # lite xl sys
-            #'timeline': 'doxoade.commands.timeline:timeline',
+#             lite xl sys
+#            'timeline': 'doxoade.commands.timeline:timeline',
             'android': 'doxoade.commands.android:android_group',
             'apicheck': 'doxoade.commands.apicheck:apicheck',
             'asm': 'doxoade.commands.asm_cmd:asm_group',
@@ -144,6 +142,7 @@ class DoxoadeLazyGroup(click.Group):
             'show-trace': 'doxoade.commands.utils:show_trace',
             'style': 'doxoade.commands.style:style',
             'sync': 'doxoade.commands.git_systems.git_workflow:sync',
+            'sysutils-gui': 'doxoade.commands.sysutils_gui_cmd:cmd_sysutils_gui',
             'telemetry': 'doxoade.commands.telemetry_systems.telemetry:telemetry',
             'terminal': 'doxoade.commands.terminal_sys.shell_cmd:terminal',
             'termux-config': 'doxoade.commands.termux_command:termux_config',
@@ -155,6 +154,7 @@ class DoxoadeLazyGroup(click.Group):
             'venvkeeper': 'doxoade.commands.venvkeeper_systems.venvkeeper:venvkeeper',
             'vulcan': 'doxoade.commands.vulcan_cmd.vulcan_command:vulcan_group',
             'webcheck': 'doxoade.commands.webcheck:webcheck',
+            'websys': 'doxoade.commands.web_systems.cmd_web:web_cmd',
             'wsl': 'doxoade.commands.linux_systems.linux_cmd:linux_group',
 
 #             'flow-diag': 'doxoade.diagnostic.flow_necropsy:run_flow_necropsy',

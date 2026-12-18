@@ -8,7 +8,7 @@ Ecosistema - eco/ecos
 ## Desenvolvimento:
 este é o novo protocolo simplificado e sucinto de desenvolveimento do doxoade. basicamente outros protocolos são muito estenço e detalhados desnecessariamente, então protocolo Novissimo vai lidar com esta direção.
 0. Complexidade: a complexidade é determinada da seguinte forma:
-  0.0. Thirdpaty: se o sistema é desenvolvido por terceiros. ouseja, existe grau de adaptação com todo aparato do software.
+  0.0. Thirdparty: se o sistema é desenvolvido por terceiros. ouseja, existe grau de adaptação com todo aparato do software.
   0.1. Devflow: se a complexidade interfere no worflow de desenvolvimento, ouseja, conceber, placeholder, implementação, diagnostico, atualização.
   0.2. Rabbit Hole: se a complexidade da API, versão e dependencia acaba trazendo um desenvolvimento demorado de features.
   0.3. Sensibilidade: Sistemas de performace podem pesar conforme as features implementadas, geralmente prog. orientada a eventos tem essa caracteristica.
@@ -100,6 +100,7 @@ Timeout por config: 300s
 [01:49:47] (  7.7s) [DEBUG] _save_md_report chamado com output_path=.doxoade\probe_tokens_output\out_1.md
 [01:49:47] (  7.7s) [DEBUG] report_data keys: ['nexus_intelligence_report', 'god_glossary', 'economic_summary', 'codebase_map']
 ```
+      3.1.9.5. para C, recomendo usar o unity(ThrowTheSwitch) que é excelente e robusto, ou greatest(silentbicycle)
 4. Situações reais
   4.1. Caso o prazo não permitir o sistema estiver estavel o suficiente, pode-se não seguir o protocolo
     4.1.1. se o sistema funciona naquele contexto limitado, pode-se cosidera-lo pronto temporariamente até a proxima revisão.
@@ -116,13 +117,26 @@ Timeout por config: 300s
   5.4. mecanismos para verificar a integridade dos dados é essencial. recomendase um err table para fazer previsão de problemas e já ter uma solução em mente; maior exemplo desta tecnica é o doxoade typhon
   5.5. antes de comitar faça revisão vendo o diff para lidar com regressões da melhor forma.
   5.6. para não ficar preso num development hell, deve testar cada implementação adequadamente, com calma, um passo de cada vez. fazer um blitzplan é bastante recomendado, e fazer roteiro para teste e implementação é adequado.
-   5.6.1. roteiro deve ter a tasklist do que vai ser feito em sequencia, com isso na ordem de capito e parte para desenvolviemnto estavel.
-   5.6.2. discussão -> implementação -> teste -> discussão ou fix. este loop é o principal motor de desenvolviemnto ao executar o plano em partes.
-   5.6.3. problemas arquiteturas precisa de replanejamento do plano, caso um sistema não funcione adequadamente deve ser discutirdo refazer de forma diferete, troca de versão, ou mudar para outro sistema.
-   5.6.4. revisão é uma das partes mai fundamentais, ao final da implementação, deve ser discutido, como estava antes, o que mudou, o que ficou, e o que pode mudar, assim deve se discutido a manutentabilidade do sisitema e escalabilidade.
-   5.6.5. glossario interno para não sobrar duvidas sobre o que são os elementos, features e afins num sistema complexo.
+    5.6.1. roteiro deve ter a tasklist do que vai ser feito em sequencia, com isso na ordem de capito e parte para desenvolviemnto estavel.
+    5.6.2. discussão -> implementação -> teste -> discussão ou fix. este loop é o principal motor de desenvolviemnto ao executar o plano em partes.
+    5.6.3. problemas arquiteturas precisa de replanejamento do plano, caso um sistema não funcione adequadamente deve ser discutirdo refazer de forma diferete, troca de versão, ou mudar para outro sistema.
+    5.6.4. revisão é uma das partes mai fundamentais, ao final da implementação, deve ser discutido, como estava antes, o que mudou, o que ficou, e o que pode mudar, assim deve se discutido a manutentabilidade do sisitema e escalabilidade.
+    5.6.5. glossario interno para não sobrar duvidas sobre o que são os elementos, features e afins num sistema complexo.
+  5.7. do uso de IA(inteligencia Artifical):
+    5.7.1. procedimento de atualização e consciencia:
+      5.7.1.1. informar modelo com o doxoade intelligence que tem o -ia ou --md para artigo, flags auxilião na formação do conteudo, o relatorio pode ser enviado para o modelo para tomar conhecimento do sistema.
+      5.7.1.2. o modelo pode fazer o plano blitz e rascunho antes de começar a fazer os placeholders no codigo. com isso tambem produzir a documentação formal como o intern, research(log ou payback), dirty e blitz
+      5.7.1.3. o codigo produzido ou atualizado pode serguir o modelo sujerido pelo prodenov
+      5.7.1.4. o esboço de tudo vai ser feito antes de codar, o esboço é o rascunho da antes da implementação, na hora da implementação o esboço pode mudar muito ou ser bem diferente da implementação final. é neste periodo que é feito as perguntas que definem como vai ser o UX.
+      5.7.1.5. recomenda-se que o modelo faça primeiro a implementacao do codigo sem pausa, ou no seu ambiente de sandbox naqual ele pode fazer as operações internamente ou enviando codigo por pacote dentro do limite de tokens qe ele pode enviar na IU do usuario, os testes e execução de self-teste podem vir depois num pacote ou sem pausa. depois das implmentações. recomendo fortemente que deixe o modelo fazer as coisas internamente primeiro. depois pode solicitar os arquivos em partes, exemplo 1/4 depois 2/4 e afins
+      5.7.1.6. se o modelo forma mais autonomo e tiver acesso a github recomenda-se fazer um branch para aquele trabalho que esta sendo feito para evitar problemas no main/master.
+      5.7.1.7. passar os arquivos em 200 000 tokens de cada vez ou pedir para digerir os arquivo é recomendado.
+      5.7.1.8. para resolver problemas que estam persistindo, recomenda-se solicitar um plano antes de resolver o problema complxo que esta atrapalhando a progressão das atividades, o plano tem que ter para cada etapa um plano A, B ou C
+  5.8. Segurança da instlação de integrações de terceiros:
+    5.8.1. script de instalação é interresante, mas recomendo instalar libs ou repositorios seguros e reconhecidos que não apresentam risco.
+    5.8.1. sempre usar github para instalar repos, nunca usar githubusercontent ou outrem.
 6. Comunicação:
- 6.1. Atualiação de codigo deve seguir serto protocolo:
+ 6.1. Atualiação de codigo deve seguir certo protocolo:
   6.1.1. Contexto, é preciso contextualizar o problema
   6.1.2. problema, qual o problema, o que?, onde?, quando?, porque?, quem? origem? e consequencias
   6.1.3. solução, a resposta deve ser breve, o snipped de modificação com referencia do final e começo dos codigos anteriores.
@@ -341,6 +355,7 @@ Blitz Devlopmente: Desenvolvimento baseado em preparo e construção rapida de p
 * *roteiro*:     roteiro de implementação e testagem(RIT/Ritual) -> avaliação -> sistema de diagnostico/testagem -> implementação.
 * *portabulidade*: portabilidade de sistemas complexos, é quado é possivelportar para 32bits, ou outras arquiteturas como o RISC, portabilidade de funcionamento o python faz bem, e lua tambem. mas portar sistemas em C ou outros mecanismos é mais complexo e exige sagacidade tecnica nas escolhas de sistemas que seram usados em produção.
 * *Revisitação*: Voltar a desenvolver um sistema considerado velho, e continuar a voltar da onde parou ou a realizar manutenção e atualização trnaquilamente é algo bastante desejado, mesmo um terceiro consultando o sistema deve ter a experiencia tranquila
+* *Quickly*: implementacao rapida do codigo com testes, uma rodade de implementacao extensa, depois testagem e manuntecao, isso ajuda na prototipacao.
 
 ## Sistemas
 

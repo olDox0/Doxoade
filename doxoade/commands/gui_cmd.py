@@ -3,6 +3,9 @@ import click
 import os
 import subprocess
 from pathlib import Path
+
+from doxoade.commands.gui_faces_cmd import faces_group
+
 from doxoade.tools.doxcolors import Fore, Style
 from doxoade.tools.filesystem import _find_project_root
 from doxoade.tools.metalcraft.metal_toolchain import NexusToolchain
@@ -12,59 +15,94 @@ def gui_group():
     """🖼️ Benzaiten Engine: Criação de Interfaces Nativas e WebViews."""
     pass
 
+# Registro do subgrupo faces (§5.7 ProDeNov)
+gui_group.add_command(faces_group)
 
 # ─── build ────────────────────────────────────────────────────────────────────
 
 @gui_group.command('build')
 def build_gui():
     """Forja as bibliotecas nativas (DLL/SO) do Benzaiten para o projeto atual."""
-    doxoade_dir    = Path(__file__).resolve().parents[1]
+    doxoade_dir = Path(__file__).resolve().parents[1]
     native_src_dir = doxoade_dir / "tools" / "benzaiten_gui" / "native"
-
     project_root = Path(_find_project_root(os.getcwd()))
-    out_dir      = project_root / ".doxoade" / "benzaiten"
+    
+    # Usa fallback global para verificar dependências
+    from doxoade.tools.benzaiten_gui.core import _find_benzaiten_bin_dir
+    out_dir, is_global = _find_benzaiten_bin_dir()
     out_dir.mkdir(parents=True, exist_ok=True)
-
+    
     click.echo(f"{Fore.CYAN}{Style.BRIGHT}--- [BENZAITEN FORGE] Compilando Motor Gráfico ---{Style.RESET_ALL}")
-
+    
+    if is_global:
+        click.echo(f"{Fore.YELLOW}  ⚠ Usando diretório global: {out_dir}{Style.RESET_ALL}")
+    
     toolchain = NexusToolchain()
     if not toolchain.detect():
         click.echo(f"{Fore.RED}[ERRO] Compilador GCC não encontrado.{Style.RESET_ALL}")
         return
-
+    
     compiler = toolchain.compiler_path
-
+    
     if os.name == 'nt':
         src = native_src_dir / "dxgui_win.c"
         out = out_dir / "dxgui.dll"
-
-        # Dois diretórios de include:
-        # 1. native/include/          — headers webview/webview (webview.h, webview/...)
-        # 2. native/include/webview2/ — WebView2.h extraído do NuGet
-        inc_webview  = native_src_dir / "include"
+        inc_webview = native_src_dir / "include"
         inc_webview2 = native_src_dir / "include" / "webview2"
-
-        # g++ (C++17 necessário para webview/webview)
+        
         gpp = str(Path(compiler).parent / "g++.exe")
         if not Path(gpp).exists():
             gpp = compiler
-
-        # Verifica dependências
+        
+        # Verifica dependências (também com fallback)
         webview_h = inc_webview / "webview" / "webview.h"
-        wv2_h     = inc_webview2 / "WebView2.h"
-        loader    = out_dir / "WebView2Loader.dll"
+        wv2_h = inc_webview2 / "WebView2.h"
+        loader = out_dir / "WebView2Loader.dll"
+        
+        # Se WebView2Loader.dll não está no diretório atual, tenta copiar do global
+        if not loader.exists():
+            from doxoade.tools.benzaiten_gui.core import _find_benzaiten_bin_dir
+            global_dir, is_g = _find_benzaiten_bin_dir()
+            if is_g:
+                global_loader = global_dir / "WebView2Loader.dll"
+                if global_loader.exists():
+                    click.echo(f"{Fore.YELLOW}  Copiando WebView2Loader.dll do projeto base...{Style.RESET_ALL}")
+                    shutil.copy2(global_loader, loader)
+        
+        # ── PRÉ-BUILD: Garantir que o alvo não está travado (§5.2 ProDeNov) ────────
+        if out.exists():
+            try:
+                out.unlink()
+                click.echo(f"{Fore.YELLOW}  ↻ Removendo DLL antiga: {out.name}{Style.RESET_ALL}")
+            except PermissionError:
+                click.echo(f"{Fore.RED}  ✖ DLL travada por outro processo: {out.name}{Style.RESET_ALL}")
+                click.echo(f"{Fore.YELLOW}    Tentando renomear como fallback...{Style.RESET_ALL}")
+                try:
+                    locked = out.with_suffix(".dll.locked")
+                    if locked.exists():
+                        locked.unlink()
+                    out.rename(locked)
+                    click.echo(f"{Fore.GREEN}  ✔ Renomeada para {locked.name}. Build prosseguirá.{Style.RESET_ALL}")
+                except (PermissionError, OSError) as e2:
+                    click.echo(f"{Fore.RED}  ✖ Fallback falhou: {e2}{Style.RESET_ALL}")
+                    click.echo(f"{Fore.RED}    Feche processos que usam dxgui.dll e tente novamente.{Style.RESET_ALL}")
+                    return
+            except OSError as e:
+                click.echo(f"{Fore.RED}  ✖ Erro ao remover DLL antiga: {e}{Style.RESET_ALL}")
+                return
+        # ────────────────────────────────────────────────────────────────────────────
 
-        missing = []
+        missing = []  # ← Linha existente onde inserir o bloco ACIMA
         if not webview_h.exists(): missing.append("webview/webview.h")
-        if not wv2_h.exists():     missing.append("WebView2.h (NuGet SDK)")
-        if not loader.exists():    missing.append("WebView2Loader.dll")
-
+        if not wv2_h.exists(): missing.append("WebView2.h (NuGet SDK)")
+        if not loader.exists(): missing.append("WebView2Loader.dll")
+        
         if missing:
             click.echo(f"{Fore.RED}[ERRO] Dependências ausentes: {', '.join(missing)}\n"
                        f"       Execute: doxoade gui fetch-deps{Style.RESET_ALL}")
             return
-
-        # Gera import lib se não existir
+        
+        # Resto do código de compilação...
         import_lib = out_dir / "libWebView2Loader.a"
         if not import_lib.exists():
             dlltool = str(Path(compiler).parent / "dlltool.exe")
@@ -73,10 +111,10 @@ def build_gui():
                 subprocess.run([
                     dlltool, "-D", str(loader), "-l", str(import_lib)
                 ], capture_output=True, text=True)
-
+        
         cmd = [
             gpp, "-shared", "-O2", "-std=c++17",
-            "-DSOTERIA_CORE",  # <-- Adicione esta linha
+            "-DSOTERIA_CORE",
             f"-I{inc_webview}",
             f"-I{inc_webview2}",
             "-o", str(out), str(src),
@@ -86,25 +124,30 @@ def build_gui():
             f"-L{out_dir}",
             "-lWebView2Loader",
         ]
-
-        os_name  = "Windows"
+        os_name = "Windows"
         used_cmp = gpp
     else:
-        src      = native_src_dir / "dxgui_x11.c"
-        out      = out_dir / "libdxgui.so"
-        cmd      = [compiler, "-shared", "-O2", "-fPIC",
-                    "-o", str(out), str(src), "-lX11"]
-        os_name  = "Linux"
+        src = native_src_dir / "dxgui_x11.c"
+        out = out_dir / "libdxgui.so"
+        cmd = [compiler, "-shared", "-O2", "-fPIC",
+               "-o", str(out), str(src), "-lX11"]
+        os_name = "Linux"
         used_cmp = compiler
-
+    
     if not src.exists():
         click.echo(f"{Fore.RED}[ERRO] Fonte não encontrada: {src}{Style.RESET_ALL}")
         return
-
+    
     try:
         click.echo(f"{Fore.YELLOW}⚙️  Metalurgia ativada para {os_name} usando: {Path(used_cmp).name}...{Style.RESET_ALL}")
         subprocess.run(cmd, check=True, capture_output=True, text=True)
-        click.echo(f"{Fore.GREEN}✅ Sucesso! DLL forjada em: {out.relative_to(project_root)}{Style.RESET_ALL}")
+        
+        try:
+            rel = out.relative_to(project_root)
+        except ValueError:
+            rel = Path(os.path.relpath(out, project_root))
+        
+        click.echo(f"{Fore.GREEN}✅ Sucesso! DLL forjada em: {rel}{Style.RESET_ALL}")
     except subprocess.CalledProcessError as e:
         click.echo(f"{Fore.RED}❌ Falha na compilação:\n{e.stderr}{Style.RESET_ALL}")
 

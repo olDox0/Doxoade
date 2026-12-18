@@ -79,7 +79,7 @@ name = "async_log"
 sources = ["doxoade/tools/async_log_systems/native/async_log.c"]
 output = "doxoade/tools/async_log_systems/native/async_log.dll"
 opt = "O3"
-flags = ["-shared"]
+flags = ["-shared", "-lws2_32"]
 soteria = false
 
 [[targets]]
@@ -223,31 +223,6 @@ flags = ["-s", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
 opt = "O2"
 soteria = false
 
-# -- Fixtures de Padrão: pattern_if ---------------------------
-[[targets]]
-name = "pattern_if_O0"
-sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if.c"]
-output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if_O0.exe"
-flags = ["-g", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
-opt = "O0"
-soteria = false
-
-[[targets]]
-name = "pattern_if_O2"
-sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if.c"]
-output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if_O2.exe"
-flags = ["-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
-opt = "O2"
-soteria = false
-
-[[targets]]
-name = "pattern_if_O2_s"
-sources = ["doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if.c"]
-output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_if_O2_s.exe"
-flags = ["-s", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
-opt = "O2"
-soteria = false
-
 # -- Fixtures de Padrão: pattern_while ------------------------
 [[targets]]
 name = "pattern_while_O0"
@@ -322,3 +297,24 @@ output = "doxoade/tools/rev_eng/exp/fixtures/patterns/pattern_switch_O2_s.exe"
 flags = ["-s", "-fno-stack-protector", "-fno-asynchronous-unwind-tables"]
 opt = "O2"
 soteria = false
+
+[[targets]]
+name = "dxgui"
+compiler = "g++"
+std = "c++14"
+sources = [
+    "doxoade/tools/benzaiten_gui/native/dxgui_win.c",
+    "doxoade/tools/benzaiten_gui/native/webview.cc"
+]
+output = ".doxoade/benzaiten/dxgui.dll"
+flags = [
+    "-shared", "-std=c++14", "-O2", "-DSOTERIA_CORE",
+    "-Idoxoade/tools/benzaiten_gui/native/include",
+    "-Idoxoade/tools/benzaiten_gui/native/include/webview2",
+    "-mwindows", "-lgdi32", "-luser32", "-lole32", "-loleaut32", "-luuid", "-lshlwapi",
+    "-ladvapi32", "-lshell32", "-lversion",
+    "-L.doxoade/benzaiten", "-lWebView2Loader"
+]
+opt = "O2"
+soteria = false
+

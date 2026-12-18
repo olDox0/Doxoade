@@ -99,23 +99,17 @@ def run_app(
     js_adapter = f"""
     (function() {{
         const setupBridge = () => {{
-            if (window.__doxoade && window.__dx_send__) {{
-                const originalEmit = window.__doxoade.emit;
-                window.__doxoade.emit = function(kind, data) {{
-                    originalEmit(kind, data); // Mantém o buffer local
-                    
-                    // Envia para o Python via Hermes Router
-                    const reqId = 'diag_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
-                    window.__dx_send__(JSON.stringify({{
-                        id: reqId,
-                        action: 'doxoade:diag',
-                        payload: {{ kind: kind, data: data, app: '{app}' }}
-                    }}));
-                }};
-                console.info('[Benzaiten] Ponte de diagnóstico conectada.');
-            }} else {{
-                setTimeout(setupBridge, 50);
-            }}
+            if (window.__doxoade) {
+                var sendFn = null;
+                if (window.__dx_send__) {
+                    // Modo browser com dx_hermes.js
+                    sendFn = function(msg) { window.__dx_send__(msg); };
+                } else if (window.chrome && window.chrome.webview) {
+                    // Modo WebView2 nativo
+                    sendFn = function(msg) { window.chrome.webview.postMessage(msg); };
+                }
+                if (sendFn) { /* conectar bridge */ }
+            }
         }};
         setupBridge();
     }})();
