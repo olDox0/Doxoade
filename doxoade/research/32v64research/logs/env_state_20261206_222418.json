@@ -1,0 +1,61 @@
+{
+  "os": {
+    "name": "Windows",
+    "version": "10.0.19045",
+    "release": "10",
+    "build": "10.0.19045",
+    "architecture": "AMD64",
+    "uptime_min": 271.6
+  },
+  "cpu": {
+    "name": "Intel(R) Celeron(R) CPU  N2808  @ 1.58GHz",
+    "cores": 2,
+    "threads": 2,
+    "max_mhz": 1578
+  },
+  "ram": {
+    "total_kb": 1983596,
+    "free_kb": 201088
+  },
+  "python_atual": {
+    "bits": 64,
+    "version": "3.12.4",
+    "path": "C:\\Users\\olDox222\\Documents\\A20251122\\DOSSIER\\Altonomo\\Projetos_E_Programas\\Projeto OADE\\doxoade\\venv\\Scripts\\python.exe"
+  },
+  "python32": null,
+  "gcc": {
+    "path": "C:\\Users\\olDox222\\Documents\\A20251122\\DOSSIER\\Altonomo\\Projetos_E_Programas\\Projeto OADE\\doxoade\\thirdparty\\w64devkit\\bin\\gcc.EXE",
+    "version": "gcc.EXE (GCC) 13.2.0",
+    "m32_ok": false,
+    "m64_ok": true
+  },
+  "hypervisor": {
+    "launch_type": "Auto",
+    "cs_hypervisor": true,
+    "ativo": true
+  },
+  "energia": {
+    "plano": "GUID do Esquema de Energia: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (Alto desempenho)"
+  },
+  "pagefile": {
+    "total_mb": 1183,
+    "used_mb": 641,
+    "free_mb": 542
+  },
+  "avisos": [
+    {
+      "tag": "python32_ausente",
+      "msg": "Python 32 bits nao encontrado; combinacoes Python/32 serao puladas"
+    },
+    {
+      "tag": "gcc_m32_falhou",
+      "msg": "gcc nao compila/executa -m32; Fase 2 precisara de toolchain 32 bits"
+    },
+    {
+      "tag": "hypervisor_ativo",
+      "msg": "Hyper-V ativo; medicoes podem estar distorcidas (variavel nao-controlada)"
+    }
+  ],
+  "timestamp": "20261206_222418",
+  "script_version": "0.1.0"
+}
