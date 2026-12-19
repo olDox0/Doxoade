@@ -200,7 +200,7 @@ def _check_contract_violations(staged_python: list[str], git_root: str) -> list[
 @click.option('--amend',    '-am', is_flag=True, help='✏️ Edita a mensagem do último commit (git commit --amend).')
 @click.option('--skip-contracts', '-skc', is_flag=True,
               help='Pula a verificação de contratos públicos (Fase 5).')
-@click.option('--force-merge', 'force_merge', is_flag=True,
+@click.option('--force', '-F', 'force_save', is_flag=True,
               help='⚠ Força o commit ignorando marcadores de merge (NÃO RECOMENDADO).')
 @click.option('--remove-commit','-rc', help='Apaga o último commit.')
 @click.option('--update-base',  '-ub', default='origin/main', show_default=True, help='Base usada para gerar resumo automático de atualização.')
@@ -208,8 +208,7 @@ def _check_contract_violations(staged_python: list[str], git_root: str) -> list[
 @click.option('--merge', 'merge_target', help='Alias de --branch (ex.: --merge main).')
 @click.pass_context
 def save(ctx, message, local, archives, remove_commit, branch_target, merge_target,
-         update_base, force, smart, apply, alfa, amend, skip_contracts,
-         force_merge):
+         update_base, force, smart, apply, alfa, amend, skip_contracts, force_save):
     """Executa commit seguro com aprendizado automatizado."""
     console = Console()
     project_path = os.getcwd()
@@ -331,34 +330,6 @@ def save(ctx, message, local, archives, remove_commit, branch_target, merge_targ
 
         pre_hash = _run_git_command(['rev-parse', 'HEAD'], capture_output=True, silent_fail=True)
 
-        # ═══ TRAVA (Fase 0): nada de 'add .' às cegas ═══
-        staged_deletes = [
-            l for l in (_run_git_command(
-                ['diff', '--cached', '--diff-filter=D', '--name-only'],
-                capture_output=True, silent_fail=True) or '').splitlines() if l.strip()
-        ]
-        if staged_deletes:
-            console.print(f'[bold red]⚠ {len(staged_deletes)} deleção(ões) já staged:[/bold red]')
-            for d in staged_deletes[:20]:
-                console.print(f'   [red]- {d}[/red]')
-            if len(staged_deletes) > 20:
-                console.print(f'   [red]... e mais {len(staged_deletes) - 20}[/red]')
-            if not click.confirm('Essas deleções serão commitadas. Continuar?', default=False):
-                console.print('[bold yellow][SAVE] Cancelado.[/bold yellow]')
-                return
-
-        preview = _run_git_command(['status', '--porcelain'], capture_output=True, silent_fail=True) or ''
-        pending = [l for l in preview.splitlines() if l.strip()]
-        if pending and not force:
-            console.print(f'[cyan]📋 {len(pending)} alteração(ões) serão adicionadas (git add .):[/cyan]')
-            for l in pending[:15]:
-                console.print(f'   {l}')
-            if len(pending) > 15:
-                console.print(f'   ... e mais {len(pending) - 15}')
-            if not click.confirm('Adicionar todas ao commit?', default=True):
-                console.print('[bold yellow][SAVE] Cancelado.[/bold yellow]')
-                return
-
         # ═══════════════════════════════════════════════════════════════════════════════
         # 🐺 [ANÚBIS] SENSOR DE PRÉ-COMMIT — Guardião contra marcadores de merge
         # ═══════════════════════════════════════════════════════════════════════════════
@@ -369,7 +340,7 @@ def save(ctx, message, local, archives, remove_commit, branch_target, merge_targ
         # 🐺 [ANÚBIS] SENSOR DE PRÉ-COMMIT — Guardião contra marcadores de merge
         # ═══════════════════════════════════════════════════════════════════════════════
         from pathlib import Path
-        if not force_merge:
+        if not force_save:
             console.print("[bold cyan]🐺 [ANÚBIS] Escaneando working tree em busca de conflitos...[/bold cyan]")
             merge_findings = scan_merge_markers(Path(git_root))  # ✅ Agora git_root existe!
             
