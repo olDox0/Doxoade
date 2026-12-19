@@ -1,0 +1,6 @@
+diff --git a/thirdparty/capstone-src b/thirdparty/capstone-src
+--- a/thirdparty/capstone-src
++++ b/thirdparty/capstone-src
+@@ -1 +1 @@
+-Subproject commit 04fd70b5456c20fc27d1f2b62d6ed0820fc6b081
++Subproject commit 04fd70b5456c20fc27d1f2b62d6ed0820fc6b081-dirty
