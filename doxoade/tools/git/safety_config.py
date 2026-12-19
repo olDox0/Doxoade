@@ -47,6 +47,12 @@ def gitignore_hash(root: Path) -> str:
         return ""
     return hashlib.sha256(gi.read_bytes()).hexdigest()
 
+def read_only(root: Path) -> SafetyConfig:
+    """Lê o safety.toml sem criar nada; se não existir, usa os padrões."""
+    path = root / CONFIG_REL
+    if path.exists():
+        return _parse_toml(path.read_text(encoding="utf-8"))
+    return SafetyConfig(gitignore_hash=gitignore_hash(root))
 
 def _render_toml(cfg: SafetyConfig) -> str:
     def arr(items: List[str]) -> str:
