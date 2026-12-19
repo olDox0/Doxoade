@@ -149,12 +149,22 @@ def _run_dossier_scan(
     root = _find_project_root(os.getcwd())
     console = Console()
 
-    extra_patterns = list(cli_excludes)
+    # 🆕 Normaliza patterns de exclude para gitwildmatch (exige /)
+    extra_patterns = []
+    for excl in cli_excludes:
+        normalized = excl.replace('\\', '/')
+        excl_abs = os.path.abspath(excl)
+        if os.path.exists(excl_abs):
+            normalized = os.path.relpath(excl_abs, root).replace('\\', '/')
+        if normalized and not normalized.endswith('/'):
+            normalized += '/'
+        extra_patterns.append(normalized)
+
     if ext_excludes:
         for ext in ext_excludes:
             if not ext.startswith('.'): ext = '.' + ext
             extra_patterns.append(f"*{ext}")
-            
+
     ignore_spec = get_ignore_spec(root, extra_patterns=extra_patterns)
     
     with ExecutionLogger('intelligence', root, ctx.params):
@@ -735,13 +745,23 @@ def _run_analyze_coverage(scan_paths, cli_excludes, verbose, ext_excludes, level
     scan_paths = scan_paths if scan_paths else ('.',)
     root = _find_project_root(os.getcwd())
     
-    # 🆕 Fusão de Blacklists (TOML + CLI Paths + CLI Extensions)
-    extra_patterns = list(cli_excludes)
+    console = Console()
+
+    extra_patterns = []
+    for excl in cli_excludes:
+        normalized = excl.replace('\\', '/')
+        excl_abs = os.path.abspath(excl)
+        if os.path.exists(excl_abs):
+            normalized = os.path.relpath(excl_abs, root).replace('\\', '/')
+        if normalized and not normalized.endswith('/'):
+            normalized += '/'
+        extra_patterns.append(normalized)
+
     if ext_excludes:
         for ext in ext_excludes:
             if not ext.startswith('.'): ext = '.' + ext
             extra_patterns.append(f"*{ext}")
-            
+
     ignore_spec = get_ignore_spec(root, extra_patterns=extra_patterns)
     
     # Extensões suportadas pelo Motor Nexus

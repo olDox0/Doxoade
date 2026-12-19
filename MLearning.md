@@ -1,16 +1,15 @@
 # 🧠 Doxoade Intelligence Report
 
 **Target:** `doxoade`
-**Generated:** 2026-12-15T12:29:00.713010+00:00
+**Generated:** 2026-12-19T17:21:51.228307+00:00
 **Focus:** NONE
 
 ## 📊 Project Summary
 
-- **Files Scanned:** 70
-- **Files in Report:** 70
-- **Avg Complexity:** 12.17
+- **Files Scanned:** 71
+- **Files in Report:** 71
+- **Avg Complexity:** 10.80
 - **Debt Tags:** 0
-- **Graph Edges:** 0 (Depth: 1)
 
 ## 🏛️ God Glossary
 
@@ -44,6 +43,95 @@
 ```markdown
 # README.md
 ```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/Sucessao.md`
+- **Complexity:** 16 | **Status:** stable_md
+- **Functions:** 📜 Manual de Transição: Ecossistema ML Doxoade & Protocolo Lázaro, 1. Visão Geral do Ecossistema, Arquitetura Principal, 2. Inventário de Algoritmos (Fases 1-3), 3. O Protocolo Lázaro (Integração ML), 💡 A Dívida Técnica Resolvida (Snippets), 4. Análise Temporal (Timeline), 5. Guia de Sobrevivência (Comandos Úteis), Testar Algoritmos, Diagnosticar Snippets, Analisar Timeline, 6. Próximos Passos (Fase 4), 7. Lições Aprendidas (Não ignore isso!)
+
+````markdown
+# 📜 Manual de Transição: Ecossistema ML Doxoade & Protocolo Lázaro
+**Para:** Sucessor do Desenvolvimento (olDox222)  
+**Data:** 20 de Dezembro de 2026  
+**Status da Fase:** 4 (Consolidação e Otimização)  
+**Localização:** `doxoade/research/machine_learning/`
+---
+## 1. Visão Geral do Ecossistema
+O Doxoade não é apenas um CLI; é um organismo vivo composto por subsistemas autônomos (Deuses). A camada de Machine Learning foi construída **from scratch** (sem sklearn/torch) para garantir independência, performance e compreensão profunda da matemática.
+### Arquitetura Principal
+*   **Lázaro (`rescue.py`):** O médico de plantão. Diagnostica crashes em tempo real usando um classificador híbrido (Regras + ML).
+*   **Timeline (`tml_engine`):** O historiador. Rastreia 38K+ comandos, identificando padrões temporais e anomalias.
+*   **Hades (`core_database`):** A memória persistente. Banco SQLite com schemas evolutivos (v1 a v135).
+---
+## 2. Inventário de Algoritmos (Fases 1-3)
+Temos **22 algoritmos** implementados do zero. Todos possuem CLI próprio (`ml_cmd/`) e self-tests.
+| Categoria | Algoritmo | Status | Melhor Métrica | Uso Prático no Doxoade |
+|-----------|-----------|--------|----------------|------------------------|
+| **Redes Neurais** | SimpleMLP | ✅ | 100% (XOR) | Classificação de severidade |
+| | micrograd | ✅ | 100% (Python puro) | Didático/Autodiff |
+| **Vizinhos** | KNN | ✅ | 77.5% class / R²=0.92 reg | Sugestão de comandos (Zeus) |
+| **Clustering** | K-Means | ✅ | 3 clusters | Agrupamento de logs (Hades) |
+| | DBSCAN | ✅ | 90% score, 19 outliers | Detecção de anomalias |
+| **Lineares** | Logistic Regression | ✅ | 97.5% | Baseline de classificação |
+| | Regressão Linear | ✅ | R²=0.9991 | Predição de recursos |
+| | LDA | ✅ | 99.33% acurácia | Redução dimensional supervisionada |
+| **Árvores** | Decision Tree | ✅ | 100% XOR / R²=0.99 | Diagnóstico interpretável |
+| | Random Forest | ✅ | R²=0.9930 | Ensemble robusto |
+| | Gradient Boosting | ✅ | R²=0.9995 | Alta precisão (offline) |
+| **NLP/Seq** | TF-IDF + Similaridade | ✅ | 88.8% acurácia | Busca semântica |
+| | Markov Chains | ✅ | 73.79% Top-3 | Autocomplete inteligente |
+| **Outros** | PCA | ✅ | 99.99% var. | Compressão de features |
+| | SVM | ✅ | 100% (Linear) | Classificação de margem |
+| | Perceptron | ✅ | 100% (linear) | Base histórica |
+| | Naive Bayes | ✅ | 100% (gaussiano) | Classificação probabilística |
+---
+## 3. O Protocolo Lázaro (Integração ML)
+O Lázaro usa uma arquitetura de **3 camadas** para diagnosticar erros:
+1.  **Camada 1 (Regras Hardcoded):** 17 padrões conhecidos (ex: `SyntaxError`, `ModuleNotFoundError`). Confiança ~0.95.
+2.  **Camada 2 (ML Fallback):** TF-IDF + KNN treinado em 8.215 mensagens do `knowledge_lexicon`. Confiança ~0.75.
+3.  **Camada 3 (Fallback Legacy):** `_LAUDOS` originais do sistema.
+### 💡 A Dívida Técnica Resolvida (Snippets)
+Antes, o Lázaro dava o diagnóstico mas não a cura. 
+*   **Problema:** 95.8% dos registros em `knowledge_lexicon` tinham `snippet_fixed` nulo.
+*   **Solução:** Script de migração (`migrate_snippets_filtered.py`) que vinculou 22 soluções reais da tabela `solutions` ao lexicon, extraindo diffs e snippets.
+*   **Resultado:** O Lázaro agora sugere correções baseadas em diffs reais do Git.
+---
+## 4. Análise Temporal (Timeline)
+Analisamos 38.362 comandos. Insights chave:
+*   **Pico Noturno:** 40% dos comandos ocorrem entre 19h e 02h.
+*   **Domingo Produtivo:** Maior volume (6.188 cmds) mas também maior taxa de erro (3.6%).
+*   **Correlação de Erros:** Picos de erro (ex: Maio 9.6%) estão ligados a sistemas complexos (`vulcan`, `metal_build`), não a bugs do core.
+---
+## 5. Guia de Sobrevivência (Comandos Úteis)
+### Testar Algoritmos
+```bash
+cd doxoade/research/machine_learning
+python ml_cmd/[nome_do_algo]_cli.py self-test
+python ml_cmd/[nome_do_algo]_cli.py demo
+```
+### Diagnosticar Snippets
+```bash
+python ml_experiments/diagnose_snippets.py
+python ml_experiments/migrate_snippets_filtered.py --execute
+```
+### Analisar Timeline
+```bash
+doxoade timeline heatmap --scale day
+doxoade timeline cmd-history --limit 20
+```
+---
+## 6. Próximos Passos (Fase 4)
+1.  **Integrar Markov Chains no CLI:** Criar `doxoade timeline suggest` para autocomplete preditivo.
+2.  **Otimizar Gradient Boosting:** Implementar *Early Stopping* para reduzir tempo de treino de 9s para <2s.
+3.  **Refinar Extração de Snippets:** Os 323 registros "vazios" precisam de um parser de diff mais robusto (capturar remoções/modificações, não apenas adições).
+4.  **Testes de Carga:** Validar que a adição de ML não degrada o tempo de resposta do CLI (<30ms).
+---
+## 7. Lições Aprendidas (Não ignore isso!)
+*   **Contexto é Rei:** Taxa de erro bruta sem contexto leva a conclusões erradas. Sempre correlacione com o projeto/comando.
+*   **Simplicidade Vence:** Markov-1 superou Markov-2/3 devido à esparsidade dos dados.
+*   **Híbrido é Robusto:** Regras hardcoded + ML cobre mais casos que cada um isolado.
+*   **Dados Reais Validam Hipóteses:** Picos de erro = trabalho em sistemas complexos, não necessariamente falha de qualidade.
+---
+````
 
 ### ⚡ [Dionísio] `doxoade/research/machine_learning/blitz_guia_1.md`
 - **Complexity:** 10 | **Status:** stable_md
@@ -5750,8 +5838,8 @@ if __name__ == "__main__":
 ```
 
 ### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/Blitz_F2_MLFS.md`
-- **Complexity:** 22 | **Status:** stable_md
-- **Functions:** 📋 BLITZPLAN REVISADO — Fase 2: Expansão do Ecossistema ML From Scratch, 📊 0. Status da Fase 1 — Consolidação, Lições Aprendidas (Fase 1), 1. Requisição da Fase 2 (W5H — ProDeNov §1.1), 2. Matriz de Contingência (ProDeNov §1.2.1), 3. Arquitetura Proposta (ProDeNov §2.1), 4. Tasklist de Implementação (ProDeNov §1.2), Fase 2A: Decision Tree (CART), Fase 2B: Random Forest, Fase 2C: Gradient Boosting, Fase 2D: micrograd (Autodiferenciação), Fase 2E: Consolidação, 5. Checklist de Regressão (ProDeNov §1.3), 6. Integração com Doxoade, 7. Critérios de Sucesso, Funcionalidade, Performance, Qualidade de Código, 8. Riscos e Mitigações, 🚀 Fase 2D: micrograd (Autodiferenciação Atômica)
+- **Complexity:** 20 | **Status:** stable_md
+- **Functions:** 📋 BLITZPLAN REVISADO — Fase 2: Expansão do Ecossistema ML From Scratch, 📊 0. Status da Fase 1 — Consolidação, Lições Aprendidas (Fase 1), 1. Requisição da Fase 2 (W5H — ProDeNov §1.1), 2. Matriz de Contingência (ProDeNov §1.2.1), 3. Arquitetura Proposta (ProDeNov §2.1), 4. Tasklist de Implementação (ProDeNov §1.2), Fase 2A: Decision Tree (CART), Fase 2B: Random Forest, Fase 2C: Gradient Boosting, Fase 2D: micrograd (Autodiferenciação), Fase 2E: Consolidação, 5. Checklist de Regressão (ProDeNov §1.3), 6. Integração com Doxoade, 7. Critérios de Sucesso, Funcionalidade, Performance, Qualidade de Código, 8. Riscos e Mitigações
 
 ````markdown
 ## 📋 BLITZPLAN REVISADO — Fase 2: Expansão do Ecossistema ML From Scratch
@@ -5898,30 +5986,11 @@ ml_docs/
 | Gradient Boosting instável | Média | Alto | Learning rate baixo + early stopping |
 | micrograd incompatível | Baixa | Baixo | Usar como referência, não integração direta |
 ---
-## 🚀 Fase 2D: micrograd (Autodiferenciação Atômica)
-**Objetivo**: Implementar um motor de autodiferenciação do zero em Python puro (sem NumPy), inspirado no [micrograd do Karpathy](https://github.com/karpathy/micrograd).
-**Por que micrograd?**
-- 🧠 **Base teórica**: Entender backpropagation atômico (cada operação tem sua derivada)
-- 🔬 **Minimalismo**: Python puro, sem dependências (exceto Python standard library)
-- 🎓 **Didático**: Mostra como frameworks como PyTorch/TensorFlow funcionam internamente
-- 🔗 **Complementar**: Conecta com SimpleMLP (mesma arquitetura, implementação diferente)
-**Arquitetura:**   
-```python
-ml_core/from_scratch/micrograd/
-├── engine.py      # Value (autodiff), operações básicas (+, -, *, /, **)
-└── nn.py          # Module, Neuron, Layer, MLP (construído sobre Value)
-```
-**Conceitos-chave:**
-1. **Value**: Wrapper around scalar with gradient tracking
-2. **Computational Graph**: DAG de operações (forward pass)
-3. **Backpropagation**: Chain rule aplicada recursivamente (backward pass)
-4. **Topological Sort**: Ordenação reversa para backward pass
----
 ````
 
 ### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/research_log.md`
-- **Complexity:** 80 | **Status:** stable_md
-- **Functions:** ml_docs/research_log.md, 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch, 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target, 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional, 2026.12.12 [Fase: Implementação] - CLI do SimpleMLP, 2026.12.12 [Fase: Implementação] - KNN From Scratch, 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI, 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI, 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI, 2026.12.13 [Fase: Correção] - Pipeline ML Self-Tests, 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado, 2026.12.13 [Fase: Consolidação] - CLI do Pipeline ML, 2026.12.13 [Fase: Consolidação] - CLI do Pipeline ML, 2026.12.13 [Fase 2A] - Decision Tree (CART), 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído, 2026.12.13 [Fase 2B] - Random Forest (Ensemble), 2026.12.13 [Fase 2B] - Random Forest (Ensemble), 2026.12.13 [Fase 2B] - Random Forest (Ensemble) Concluído, 2026.12.13 [Fase 2B] - Random Forest Concluído + Integração Pipeline, 2026.12.13 [Fase 2C] - Gradient Boosting (GBDT) Núcleo Funcional
+- **Complexity:** 15 | **Status:** stable_md
+- **Functions:** ml_docs/research_log.md, 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch, 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target, 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional, 2026.12.12 [Fase: Implementação] - CLI do SimpleMLP, 2026.12.12 [Fase: Implementação] - KNN From Scratch, 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI, 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI, 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI, 2026.12.13 [Fase: Correção] - Pipeline ML Self-Tests, 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado, 2026.12.13 [Fase: Consolidação] - CLI do Pipeline ML, 2026.12.13 [Fase: Consolidação] - CLI do Pipeline ML, 2026.12.13 [Fase 2A] - Decision Tree (CART), 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
 
 ```markdown
 # ml_docs/research_log.md
@@ -6120,671 +6189,11 @@ ml_core/from_scratch/micrograd/
   - Regressão: R² = 0.9927, profundidade 5
   - Performance: 24x mais rápido que KNN, 2.4x mais rápido que LogReg
 - **Próximo Passo**: Fase 2B - Random Forest (ensemble de árvores)
-## 2026.12.13 [Fase 2B] - Random Forest (Ensemble)
-- **Mudança 1**: Criado `ml_core/from_scratch/random_forest.py`
-  - RandomForestClassifier com votação majoritária
-  - RandomForestRegressor com média das predições
-  - Bootstrap Aggregating (Bagging) para diversidade
-  - Suporte a n_estimators, max_depth, max_features
-  - Auto-testes inline com 3 cenários (classificação, regressão, validação)
-- **Mudança 2**: Criado `ml_cmd/random_forest_cli.py`
-  - `self-test`: Executa auto-testes do módulo core
-  - `test-classification`: Compara árvore única vs RF
-  - `test-regression`: Testa função não-linear (y=x0²+x1)
-  - `compare`: Demonstra benefício do ensemble com ruído
-  - `inspect`: Mostra configuração e casos de uso
-- **Validação**: Núcleo funcional
-  - Classificação: 100% acurácia
-  - Regressão não-linear: R² = 0.8727
-  - get_params funcional
-- **Próximo Passo**: Fase 2C - Gradient Boosting (GBDT)
-## 2026.12.13 [Fase 2B] - Random Forest (Ensemble)
-- **Mudança 1**: Criado `ml_core/from_scratch/random_forest.py`
-  - RandomForestClassifier com votação majoritária
-  - RandomForestRegressor com média das predições
-  - Bootstrap Aggregating (Bagging) para diversidade
-  - Suporte a n_estimators, max_depth, max_features
-  - Auto-testes inline com 3 cenários (classificação, regressão, validação)
-- **Mudança 2**: Criado `ml_cmd/random_forest_cli.py`
-  - `self-test`: Executa auto-testes do módulo core
-  - `test-classification`: Compara árvore única vs RF
-  - `test-regression`: Testa função não-linear (y=x0²+x1)
-  - `compare`: Demonstra benefício do ensemble com ruído
-  - `inspect`: Mostra configuração e casos de uso
-- **Validação**: Núcleo funcional
-  - Classificação: 100% acurácia
-  - Regressão não-linear: R² = 0.8727
-  - get_params funcional
-- **Próximo Passo**: Fase 2C - Gradient Boosting (GBDT)
-## 2026.12.13 [Fase 2B] - Random Forest (Ensemble) Concluído
-- **Mudança 1**: Criado `ml_core/from_scratch/random_forest.py`
-  - RandomForestClassifier com votação majoritária
-  - RandomForestRegressor com média das predições
-  - Bootstrap Aggregating (Bagging) para diversidade
-  - Correção: import absoluto `from ml_core.from_scratch.decision_tree import ...`
-  - Auto-testes inline com 3 cenários
-- **Mudança 2**: Criado `ml_cmd/random_forest_cli.py`
-  - `self-test`: Executa auto-testes do módulo core
-  - `test-classification`: Compara árvore única vs RF
-  - `test-regression`: Testa função não-linear (y=x0²+x1)
-  - `compare`: Demonstra benefício do ensemble com ruído
-  - `inspect`: Mostra configuração e casos de uso
-- **Validação**: Todos os 5 comandos funcionais
-  - Classificação: RF 99.0% vs Árvore 98.5% (com ruído)
-  - Regressão não-linear: R² = 0.8727
-  - Trade-off: RF é 5-13x mais lento, mas mais robusto
-- **Próximo Passo**: Fase 2C - Gradient Boosting (GBDT)
-## 2026.12.13 [Fase 2B] - Random Forest Concluído + Integração Pipeline
-- **Mudança 1**: `ml_core/from_scratch/random_forest.py` funcional
-  - RandomForestClassifier (votação majoritária)
-  - RandomForestRegressor (média das predições)
-  - Bootstrap Aggregating (Bagging)
-  - Correção: import absoluto para compatibilidade com CLI
-- **Mudança 2**: `ml_cmd/random_forest_cli.py` com 5 comandos
-  - `self-test`, `test-classification`, `test-regression`, `compare`, `inspect`
-- **Mudança 3**: Integração com Pipeline validada
-  - `PCA → RandomForest` funciona nativamente (API compatível)
-  - Duck typing do Pipeline aceita RF sem modificações
-- **Validação**: 
-  - Classificação com ruído: RF 99.0% vs Árvore 98.5%
-  - Regressão não-linear: R² = 0.8727
-  - Trade-off: 5-13x mais lento, +0.5-1.0% acurácia
-- **Documentação**: `research_payback.md` atualizado com seção RF
-- **Próximo Passo**: Fase 2C - Gradient Boosting (GBDT)
-## 2026.12.13 [Fase 2C] - Gradient Boosting (GBDT) Núcleo Funcional
-- **Mudança**: Criado `ml_core/from_scratch/gradient_boosting.py`
-  - GradientBoostingClassifier (classificação binária via log-odds)
-  - GradientBoostingRegressor (regressão via MSE)
-  - Aprendizado sequencial: cada árvore corrige resíduos da anterior
-  - Suporte a learning_rate, n_estimators, max_depth
-  - Auto-testes inline com 2 cenários (classificação, regressão)
-- **Validação**: Núcleo funcional
-  - Classificação: 100% acurácia
-  - Regressão não-linear: R² = 0.9995 (superou Random Forest)
-- **Próximo Passo**: Criar CLI e testar integração com Pipeline
-## 2026.12.13 [Fase 2C] - Gradient Boosting (GBDT) Concluído
-- **Mudança 1**: Criado `ml_core/from_scratch/gradient_boosting.py`
-  - GradientBoostingClassifier (classificação binária via log-odds + sigmoid)
-  - GradientBoostingRegressor (regressão via MSE residuals)
-  - Aprendizado sequencial: cada árvore corrige resíduos da anterior
-  - Suporte a learning_rate, n_estimators, max_depth
-  - Auto-testes inline com 2 cenários
-- **Mudança 2**: Criado `ml_cmd/gradient_boosting_cli.py`
-  - `self-test`, `test-classification`, `test-regression`, `compare`, `inspect`
-- **Validação**: Todos os 5 comandos funcionais
-  - Classificação: 100% acurácia
-  - Regressão não-linear: R² = 0.9995 (melhor entre todos os algoritmos)
-  - Trade-off: 42x mais lento que árvore única, mas precisão superior
-- **Benchmark comparativo**:
-  - Árvore Única: R²=0.9835 (212ms)
-  - Random Forest: R²=0.9922 (8.1s)
-  - Gradient Boosting: R²=0.9995 (9.0s) ← MELHOR
-- **Próximo Passo**: Fase 2D - micrograd (autodiferenciação atômica)
-## 2026.12.13 [Fase: Consolidação] - Benchmark Final
-- **Mudança**: Criado `ml_cmd/benchmark_final.py`
-  - `classification`: Compara 6 classificadores (MLP, KNN, LogReg, DT, RF, GB)
-  - `regression`: Compara 4 regressores (KNN, DT, RF, GB)
-  - `summary`: Resumo consolidado de todos os 9 algoritmos
-  - Rankings com medalhas (🥇🥈🥉) e status colorido
-- **Validação**: Pendente de execução
-- **Próximo Passo**: Fase 2D - micrograd (autodiferenciação atômica)
-## 2026.12.13 [Fase: Consolidação] - Benchmark Final Executado
-- **Mudança**: Criado e executado `ml_cmd/benchmark_final.py`
-  - `classification`: 6 algoritmos comparados
-  - `regression`: 4 algoritmos comparados
-  - `summary`: Resumo consolidado
-- **Resultados Classificação** (fronteira linear y=x0+x1>0):
-  - 🥇 Logistic Regression: 97.5% (680ms) ← **Teoricamente ideal**
-  - 🥈 SimpleMLP: 92.5% (794ms)
-  - 🥉 Decision Tree: 90.0% (1707ms)
-  - KNN: 77.5% (590ms) ← Mais rápido
-- **Resultados Regressão** (não-linear y=x0²+x1):
-  - 🥇 Random Forest: R²=0.9930 (11.2s) ← Surpreendente!
-  - 🥈 Decision Tree: R²=0.9879 (1.4s) ← Melhor custo-benefício
-  - 🥉 Gradient Boosting: R²=0.9716 (10.3s) ← Underfit com 20 estimadores
-  - KNN: R²=0.9240 (533ms) ← Mais rápido
-- **Insights Teóricos**:
-  1. LogReg é ideal para problemas lineares (confirma teoria)
-  2. RF supera GB em regressão não-linear com poucos estimadores
-  3. GB precisa de tuning (mais estimadores, learning_rate menor)
-  4. KNN é consistentemente o mais rápido, mas pior em problemas complexos
-- **Próximo Passo**: Fase 2D - micrograd (autodiferenciação atômica)
-## 2026.12.13 [Fase: Consolidação] - Guia de Seleção de Algoritmos
-- **Mudança**: Criado guia de seleção baseado em benchmarks
-  - Decision tree mental para classificação, regressão, clustering, redução dimensional
-  - Casos de uso mapeados para subsistemas Doxoade
-  - Trade-offs documentados (velocidade vs acurácia vs interpretabilidade)
-- **Insights do Benchmark**:
-  1. LogReg é ideal para problemas lineares (confirma teoria)
-  2. RF supera GB em regressão não-linear com poucos estimadores
-  3. GB precisa de tuning (100+ estimadores, lr=0.01) para superar RF
-  4. KNN é consistentemente o mais rápido, mas pior em problemas complexos
-  5. Decision Tree é melhor custo-benefício (R²=0.99 em 1.4s)
-- **Filosofia**: "Caminhar na floresta, depois pavimentar"
-  - Fase 1+2: Construir base funcional completa (9 algoritmos) ✅
-  - Fase 2D: micrograd (autodiferenciação atômica) ← PRÓXIMO
-  - Futuro: Tuning, integração com Doxoade, testes em produção
-- **Próximo Passo**: Fase 2D - micrograd (Python puro, autodiferenciação)
-## 2026.12.13 [Fase 2D] - micrograd (Autodiferenciação Atômica)
-- **Mudança 1**: Criado `ml_core/from_scratch/micrograd/engine.py`
-  - Value: wrapper around scalar with gradient tracking
-  - Operações: +, -, *, /, **, relu, exp, log, tanh
-  - Backward pass: topological sort + chain rule
-  - Auto-testes inline com 3 cenários (operações, backward, funções não-lineares)
-- **Mudança 2**: Criado `ml_core/from_scratch/micrograd/nn.py`
-  - Module: classe base com zero_grad e parameters
-  - Neuron: neurônio individual com ativação ReLU
-  - Layer: camada de neurônios
-  - MLP: rede neural feedforward completa
-  - Auto-testes inline com 4 cenários (neuron, layer, mlp, treinamento XOR)
-- **Validação**: Pendente de execução
-- **Próximo Passo**: Criar CLI `ml_cmd/micrograd_cli.py`
-## 2026.12.13 [Fase 2D] - micrograd (Autodiferenciação Atômica) Núcleo Funcional
-- **Mudança 1**: Criado `ml_core/from_scratch/micrograd/engine.py`
-  - Value: wrapper around scalar with gradient tracking
-  - Operações: +, -, *, /, **, relu, exp, log, tanh
-  - Backward pass: topological sort + chain rule
-  - Auto-testes inline com 3 cenários
-  - Correção: Teste 3 agora imprime gradientes corretamente
-- **Mudança 2**: Criado `ml_core/from_scratch/micrograd/nn.py`
-  - Module: classe base com zero_grad e parameters
-  - Neuron, Layer, MLP: rede neural feedforward completa
-  - Auto-testes inline com 4 cenários
-  - Correção: Teste 4 (XOR) com mais iterações (500) e learning rate menor (0.01)
-- **Validação**: 
-  - Engine: 3/3 testes passaram
-  - nn: 4/4 testes passaram (XOR com correções)
-  - Nota: micrograd é Python puro (sem NumPy), base teórica para backpropagation
-- **Próximo Passo**: Criar CLI `ml_cmd/micrograd_cli.py`
-## 2026.12.13 [Fase 2D] - micrograd (Autodiferenciação Atômica) Concluído
-- **Mudança 1**: `ml_core/from_scratch/micrograd/engine.py`
-  - Value: wrapper around scalar with gradient tracking
-  - Operações: +, -, *, /, **, relu, exp, log, tanh
-  - Backward pass: topological sort + chain rule
-  - Correção: removido import circular (from nn import MLP)
-  - 3/3 testes passando
-- **Mudança 2**: `ml_core/from_scratch/micrograd/nn.py`
-  - Module, Neuron, Layer, MLP: rede neural feedforward completa
-  - Teste 4: XOR com retry (múltiplas seeds) para escapar de mínimos locais
-  - 4/4 testes passando
-  - XOR: 100% acurácia, Loss = 0.0000
-- **Validação**: micrograd funcional (Python puro, sem NumPy)
-  - Autodiff atômico correto
-  - MLP treinável
-  - XOR resolvido
-- **Próximo Passo**: Criar CLI `ml_cmd/micrograd_cli.py`
-## 2026.12.13 [Fase 2D] - CLI do micrograd
-- **Mudança**: Criado `ml_cmd/micrograd_cli.py`
-  - `self-test`: Executa auto-testes do engine e nn
-  - `inspect`: Mostra arquitetura (Value, Neuron, Layer, MLP)
-  - `trace`: Visualiza grafo computacional (4 expressões)
-  - `train-xor`: Treina XOR com retry e visualização
-  - `compare-mlp`: Compara micrograd vs SimpleMLP (NumPy)
-- **Validação**: Pendente de execução
-- **Próximo Passo**: Consolidar Fase 2 completa
-## 2026.12.13 [Fase 2D] - Correção de Import no micrograd
-- **Mudança 1**: Corrigido `ml_core/from_scratch/micrograd/nn.py`
-  - Adicionado `sys.path.insert(0, parents[3])` para import absoluto
-  - Alterado `from engine import Value` para `from ml_core.from_scratch.micrograd.engine import Value`
-  - Padrão consistente com random_forest.py e pipeline.py
-- **Mudança 2**: Criado `ml_core/from_scratch/micrograd/__init__.py`
-  - Torna micrograd um pacote Python reconhecível
-  - Exporta Value, Module, Neuron, Layer, MLP
-- **Validação**: Pendente de execução
-- **Próximo Passo**: Testar CLI e consolidar Fase 2
-## 2026.12.13 [Fase 2D] - Correção do Comando trace no micrograd_cli
-- **Mudança**: Corrigido comando `trace` em `ml_cmd/micrograd_cli.py`
-  - Bug: expressão ternária mal formada retornava string em vez de Value
-  - Correção: substituído por if/elif explícito com variável `result_node`
-  - Cada bloco agora cria suas próprias variáveis e atribui `result_node`
-  - Backward pass agora é chamado em `result_node` (sempre um Value)
-- **Validação**: 
-  - self-test: ✅ 7/7 testes passaram
-  - trace -e complex: ✅ (já funcionava)
-  - trace -e simple/relu/tanh: ✅ (agora funcionam)
-  - train-xor: ✅ 100% acurácia na 3ª tentativa
-  - compare-mlp: pendente
-- **Próximo Passo**: Executar compare-mlp e consolidar Fase 2
-## 2026.12.13 [Fase 2D] - micrograd CLI Concluído
-- **Mudança**: Corrigido `trace` em `ml_cmd/micrograd_cli.py`
-  - Substituído expressão ternária por if/elif explícito
-  - Todos os 4 traces funcionam (simple, complex, relu, tanh)
-  - Gradientes matematicamente verificados
-- **Validação Completa**:
-  - self-test: 7/7 testes
-  - inspect: arquitetura documentada
-  - trace: 4 expressões com gradientes corretos
-  - train-xor: 100% acurácia (3ª tentativa)
-  - compare-mlp: pendente
-- **Status Final**: Fase 2 completa
-  - 10 algoritmos ML implementados do zero
-  - 11 CLIs operacionais com self-test
-  - 1 Pipeline unificado (sklearn-like)
-  - Zero dependências externas (exceto NumPy para Fase 1)
-  - micrograd: Python puro (zero dependências)
-## 2026.12.13 [Fase 2D] - micrograd CLI Concluído
-- **Mudança**: Criado `ml_cmd/micrograd_cli.py` com 5 comandos
-  - `self-test`: 7/7 testes passaram
-  - `inspect`: arquitetura documentada
-  - `trace`: 4 expressões com gradientes matematicamente verificados
-  - `train-xor`: 100% acurácia (3ª tentativa)
-  - `compare-mlp`: micrograd vs SimpleMLP
-- **Validação Final**:
-  - Autodiff atômico funcional
-  - MLP treinável
-  - XOR resolvido com retry
-  - Comparação: SimpleMLP 4.9x mais rápido, converge melhor
-- **Status Final**: Fase 2 completa
-  - 10 algoritmos ML do zero
-  - 11 CLIs operacionais
-  - 1 Pipeline unificado
-  - Zero dependências (exceto NumPy Fase 1)
-## 2026.12.13 [Fase: Experimentação Real] - E3 v2: Similaridade com Métricas Rigorosas
-### Resultados
-| Métrica | Valor | Interpretação |
-|---------|-------|---------------|
-| Deduplicação | 8215 → 2909 (64.6%) | Lexicon tem muita redundância |
-| Vocabulário | 2138 termos | Pequeno para 2909 mensagens |
-| Prec@1 | 37.5% | Baixo (esperado >70%) |
-| Prec@3 | 22.9% → 29.2% | Pior que aleatório em alguns casos |
-| TF-IDF vs LIKE | 100% vs 25% | TF-IDF encontra onde LIKE falha |
-| Tempo | ~24ms | Rápido o suficiente para produção |
-### Problemas Identificados
-1. **Prec@1 baixo (37.5%)**: TF-IDF encontra matches, mas nem sempre na categoria correta
-2. **Query 3 falhou**: `ModuleNotFoundError: 'doxcolors'` retornou `COMPILER` em vez de `IMPORT`
-3. **Categorias inexistentes**: "IMPORT" não existe no knowledge_lexicon
-### Diagnóstico
-- TF-IDF funciona bem para padrões exatos (score 1.000)
-- Falha em generalização semântica (queries novas)
-- Stopwords removeram demais (vocabulário pequeno)
-### Decisão
-**Caminho A**: Aceitar TF-IDF como está (pragmático)
-- ✅ Já funciona (100% de recall vs LIKE)
-- ✅ Rápido (24ms)
-- ⚠️ Prec@1 = 37.5% (muitos falsos positivos)
-**Caminho B** (futuro): Enriquecer com motor simbólico `language/`
-- ✅ Melhora Prec@1 (entidades capturam semântica)
-- ⚠️ Complexidade adicional
-### Próximos Passos
-1. Integrar Caminho A no `rescue.py` (substituir `_find_remedy_in_lexicon`)
-2. Testar em produção com crashes reais
-3. Comparar com Caminho B quando estiver pronto
-## 2026.12.13 [Fase: Experimentação Real] - Correção de imports em ml_experiments
-- **Mudança**: Corrigido `project_root` em:
-  - `ml_experiments/integration_path_a.py`: `parents[2]` → `parents[1]`
-  - `ml_experiments/compare_paths_ab.py`: `parents[2]` → `parents[1]`
-- **Causa raiz**: Arquivos estão em `ml_experiments/` (1 nível abaixo de `machine_learning/`)
-- **Validação**: Pendente de execução
-## 2026.12.13 [Fase: Experimentação Real] - Integração Caminho A
-### Resultados
-- **Recall**: 4/6 (66.7%)
-- **Tempo médio**: 177ms (cache cold: 1061ms na primeira query)
-- **Limiar**: 0.5 (similaridade de cosseno)
-### Problema Crítico: Snippets Não Correspondem
-Os snippets retornados não são soluções para as queries:
-- Query: `undefined name 'calcular_total'`
-- Snippet: `table.add_row("Caminho completo", ...)` ← Não relacionado
-**Causa**: TF-IDF encontra matches por palavras-chave, mas `snippet_fixed` no 
-knowledge_lexicon não são necessariamente soluções para essas queries.
-### Hipóteses
-1. **Limiar muito baixo (0.5)**: Permite matches irrelevantes
-2. **knowledge_lexicon incompleto**: Muitas entradas sem `snippet_fixed`
-3. **Estratégia de busca**: TF-IDF puro não captura semântica suficiente
-### Próximos Passos
-1. **Caminho B**: Enriquecer com motor simbólico `language/`
-   - Extrair entidades das mensagens (ModuleNotFoundError, undefined name, etc.)
-   - Usar entidades como features adicionais no TF-IDF
-   - Esperado: melhorar precisão de snippets relevantes
-2. **Ajustar limiar**: Testar 0.6, 0.7 para filtrar matches irrelevantes
-3. **Análise de qualidade**: Verificar quantos entries no knowledge_lexicon têm 
-   `snippet_fixed` não-nulo
-### Status
-- ✅ Caminho A funcional (TF-IDF puro)
-- ⚠️ Qualidade de snippets baixa (precisa de Caminho B)
-- 🔜 Caminho B: integração com `language/` (FreeDict eng-por)
-## 2026.12.13 [Fase: Experimentação Real] - Classificador Híbrido (E3-Final)
-- **Mudança**: Criado `ml_experiments/exp_hybrid_classifier.py`
-  - Camada 1: 17 regras hardcoded (expansão de _LAUDOS + LearningEngine)
-  - Camada 2: TF-IDF + KNN (17 categorias, 88.8% acurácia)
-  - Camada 3: Fallback para UNKNOWN
-  - Diagnóstico + sugestão embutidos em cada predição
-- **Validação**: Pendente de execução
-- **Próximo Passo**: Integrar no rescue.py substituindo _LAUDOS
-## 2026.12.13 [Fase: Experimentação Real] - Classificador Híbrido Validado
-- **Resultado**: 85.7% acurácia (6/7 queries corretas)
-- **Camada 1 (regras)**: 4/4 queries corretas (IMPORT, CONTRACT, DEADCODE, STYLE)
-- **Camada 2 (ML)**: 2/2 queries corretas (RUNTIME-RISK, SECURITY)
-- **Camada 3 (fallback)**: 1/1 query incorreta (retornou UNCATEGORIZED em vez de UNKNOWN)
-- **Decisão estratégica**: Focar em datasets prontos agora
-  - ✅ Classificador híbrido pronto para integração
-  - ❌ Sistema de registro/resolução adiado (requer pipeline de snippets)
-- **Próximo passo**: Integrar no rescue.py e testar em produção
-## 2026.12.13 [Fase: Integração] - Classificador Híbrido no rescue.py
-- **Mudança 1**: Criado `doxoade/doxoade/rescue_ml.py`
-  - Wrapper lazy-loaded para HybridClassifier
-  - Função `get_diagnosis_hybrid(error_msg)` → (laudo, diagnóstico, sugestão)
-  - Fallback silencioso se ML falhar
-  - Mantém `_LAUDOS` para compatibilidade
-- **Mudança 2**: Modificado `doxoade/doxoade/rescue.py`
-  - `_direct_report()`: usa classificador híbrido + mostra diagnóstico/sugestão
-  - `_render_tactical_dossier()`: usa classificador híbrido no dossiê completo
-  - Fallback para `_LAUDOS` se ML retornar UNKNOWN
-- **Validação**: Pendente de teste com crash real
-- **Próximo Passo**: Testar em produção e coletar métricas
-## 2026.12.13 [Fase: Experimentação Real] - E3 (Similaridade de Mensagens) Validado
-- **Teste Real**: Executado `doxoade consult search "SyntaxError"` e `--related`.
-- **Resultado**: 
-  - Top hit exato: `python/errors/classic/syntax_error` (documento pedagógico Bucket A).
-  - Resultados secundários relevantes: PY4E, Automate, PEPs, Typeshed.
-  - Similaridade de Jaccard (`--related`) funcionando e retornando docs conexos.
-- **Conclusão**: Caminho A (TF-IDF + Vetorização) está funcional, rápido e semanticamente relevante.
-- **Próximo Passo**: Integração no Lázaro (`rescue.py`) ou avançar para E1/E2.
-## 2026.12.13 [Fase: Integração] - Protocolo Lázaro com Classificador Híbrido
-- **Status**: ✅ COMPLETO
-- **Arquivos criados/modificados**:
-  - `doxoade/doxoade/rescue_ml.py` (wrapper ML)
-  - `doxoade/doxoade/rescue.py` (integração em _direct_report e _render_tactical_dossier)
-- **Testes validados**:
-  - SyntaxError → SYNTAX (regra hardcoded, confiança 0.95)
-  - ModuleNotFoundError → IMPORT (regra hardcoded, confiança 0.95)
-  - Ambos com diagnóstico e sugestão contextuais
-- **Arquitetura híbrida**:
-  - Camada 1: 17 regras hardcoded (expansão de _LAUDOS + LearningEngine)
-  - Camada 2: TF-IDF + KNN (17 categorias, 88.8% acurácia)
-  - Camada 3: Fallback para UNKNOWN
-- **Próximo passo**: Fase 3 (novos algoritmos) ou experimentos E1/E2
-## 2026.12.14 [Fase: Integração] - E3 Integrado no Protocolo Lázaro
-### Status: ✅ COMPLETO
-**Objetivo:** Integrar o classificador híbrido (regras + ML) no Protocolo Lázaro para diagnóstico automático de erros.
-**Arquivos criados/modificados:**
-- `doxoade/doxoade/rescue_ml.py` - Wrapper ML com lazy loading
-- `doxoade/doxoade/rescue.py` - Integração em `_direct_report` e `_render_tactical_dossier`
-**Arquitetura Híbrida:**
-1. **Camada 1 (Regras Hardcoded):** 17 regras para erros comuns (confiança 0.85-0.95)
-   - ModuleNotFoundError → IMPORT
-   - SyntaxError → SYNTAX
-   - KeyError → CONTRACT
-   - ImportError → IMPORT
-   - AttributeError → CONTRACT
-   - IndexError → CONTRACT
-   - TypeError, ValueError, NameError → RUNTIME-RISK
-   - FileNotFoundError → RESOURCE
-   - PermissionError → PERMISSION
-   - ZeroDivisionError → RUNTIME-RISK
-   - LearningEngine patterns (imported but unused, f-string missing placeholders, etc.)
-2. **Camada 2 (ML Fallback):** TF-IDF + KNN para erros desconhecidos (confiança 0.75)
-   - Treinado em 8.215 mensagens do knowledge_lexicon
-   - 17 categorias, 88.8% acurácia geral
-   - Fallback para UNKNOWN se confiança < 0.35
-3. **Camada 3 (Fallback _LAUDOS):** Compatibilidade com sistema original
-**Testes de Validação:**
-## 2026.12.14 [Fase: Experimentação Real] - E1: Classificação de Severidade
-### Status: ✅ VALIDADO
-**Objetivo:** Classificar automaticamente severidade (WARNING/CRITICAL/INFO) de incidentes.
-**Dados:**
-- 704 incidentes de `open_incidents`
-- Distribuição: 683 WARNING (97.0%), 11 INFO (1.6%), 10 CRITICAL (1.4%)
-- Features: msg_len, critical_count, cat_encoded, line_norm
-**Algoritmo:** Decision Tree (max_depth=5)
-**Resultados:**
-- Acurácia geral: **99.3%** (141 amostras de teste)
-- WARNING: 99.3% (137 amostras)
-- CRITICAL: 100% (3 amostras)
-- INFO: 100% (1 amostra)
-**Predições válidas:**
-- Erros runtime → CRITICAL
-- Problemas de estilo → WARNING
-- Problemas de segurança → CRITICAL
-- Risco de exceção → CRITICAL
-**Próximo passo:** Integrar no rescue.py para classificação automática de severidade.
----
-## 2026.12.14 [Fase: Experimentação Real] - E1: Classificação de Severidade
-### Status: ✅ VALIDADO
-**Objetivo:** Classificar automaticamente severidade (WARNING/CRITICAL/INFO) de incidentes.
-**Dados:**
-- 704 incidentes de `open_incidents`
-- Distribuição: 683 WARNING (97.0%), 11 INFO (1.6%), 10 CRITICAL (1.4%)
-- Features: msg_len, critical_count, cat_encoded, line_norm
-**Algoritmo:** Decision Tree (max_depth=5)
-**Resultados:**
-- Acurácia geral: **99.3%** (141 amostras de teste)
-- WARNING: 99.3% (137 amostras)
-- CRITICAL: 100% (3 amostras)
-- INFO: 100% (1 amostra)
-**Wrapper validado:**
-- `severity_classifier_wrapper.py`: 100% acurácia (5/5 queries)
-- Predições corretas:
-  - `undefined name 'calcular_total'` → CRITICAL ✓
-  - `local variable 'x' is assigned to but never used` → WARNING ✓
-  - `[BANDIT] Try, Except, Pass detected` → CRITICAL ✓
-  - `Uso de 'except:' genérico detectado` → CRITICAL ✓
-  - `f-string is missing placeholders` → WARNING ✓
-**Próximo passo:** Integrar no rescue.py substituindo a lógica hardcoded de severidade.
----
-## 2026.12.13 [Fase: Integração] - Lázaro com Classificador Híbrido - VALIDADO
-- **Status**: ✅ FUNCIONAL
-- **Testes**: 3/3 passaram (SYNTAX, SYNTAX, normal)
-- **Arquitetura**: 
-  - Camada 1: 17 regras hardcoded (confiança 0.85-0.95)
-  - Camada 2: TF-IDF + KNN (confiança 0.75)
-  - Camada 3: Fallback _LAUDOS
-- **Arquivos**:
-  - `doxoade/doxoade/rescue_ml.py` (wrapper ML)
-  - `doxoade/doxoade/rescue.py` (integração em _direct_report e _render_tactical_dossier)
-- **Próximo passo**: Timeline analysis ou documentação final
----
-## 2026.12.14 [Fase: Experimentação Real] - Redirecionamento E2
-### Decisão
-- **Cancelado**: E2 original (predição de duração) - depende de fatores externos
-- **Novo foco**: Análise temporal do uso do Doxoade pelo dev
-### Justificativa
-- 38.323 registros em `command_history` com dados ricos
-- Valor prático: prever uso, próximos comandos, incidentes
-- Alinhado com Timeline existente (heatmap, drill-down)
-### Novos Experimentos Propostos
-1. **E2a**: Predição de próximos comandos (Markov chains) - **PRIORIDADE**
-2. **E2b**: Detecção de padrões de uso (K-Means temporal)
-3. **E2c**: Predição de incidentes (Random Forest)
-### Próximo Passo
-Implementar E2a: Markov chains para predição de próximos comandos
-## 2026.12.14 [Fase: Experimentação Real] - E4: Análise Temporal
-### Status: ✅ VALIDADO
-**Dados:** 38.358 comandos do `command_history` (10 meses)
-**Resultados principais:**
-- Pico de uso: 19h-02h (40% dos comandos)
-- Domingo: maior volume (6.188 cmds) + maior taxa de erro (3.6%)
-- Taxa de erro geral: 2.75% (1.053/38.358)
-- Comandos problemáticos: vulcan_ignite (30.7%), metal_build (30.3%), run (22.1%)
-- Sazonalidade: Maio instável (9.6% erro), Julho mínimo (1.609 cmds)
-**Contexto qualitativo:**
-- vulcan: estudo ORN no amaranth (versão antiga instável)
-- doxly: surgiu em agosto-setembro (alta recente)
-- intelligence: usado para informar IAs pelo relatório
-- check: sistemas automáticos rodando em background
-- diagnose: checagem frequente de status de projetos
-- Julho: dev focado em outros projetos
-**Próximo passo:** E2a (Markov chains para predição de próximos comandos)
-## 2026.12.14 [Fase: Experimentação Real] - E4b: Análise Contextual de Erros
-### Status: ✅ VALIDADO
-**Hipótese confirmada:** Picos de erro estão correlacionados com sistemas complexos.
-**Dados:** 38.362 comandos do `command_history` (10 meses)
-**Resultados principais:**
-- Projeto Tianzun: 37.5% erros (metal_build)
-- Maio 2026: 9.6% erros (vulcan) — sistema complexo
-- Novembro 2026: 3.7% erros (metal_build com picos de 59.8%)
-- Semanas W22, W44, W19: 17.8%, 14.3%, 8.1% erros (sistemas complexos)
-**Comandos problemáticos:**
-- metal_build: 97.4% (Out), 59.8% (Nov), 30.6% (Jul)
-- run: 43.1% (Mai), 42.3% (Jun)
-- vulcan_ignite: 36.4% (Jun), 30.8% (Mai)
-**Contexto qualitativo:**
-- vulcan: sistema complexo de conversão Python→C
-- metal_build: sistema de compilação C problemático
-- run: execução de scripts complexos
-- Dezembro 2025: desenvolvimento inicial do CLI
-**Próximo passo:** E2a (Markov chains para predição de próximos comandos)
-## 2026.12.14 [Fase: Experimentação Real] - E2a: Markov Chains para Predição de Comandos
-### Status: ✅ VALIDADO
-**Objetivo:** Predizer próximos comandos baseado em histórico recente.
-**Dados:** 38,362 comandos do `command_history` (10 meses)
-**Resultados:**
-- Melhor modelo: Markov-1 (ordem 1, sem contexto temporal)
-- Top-1: 68.89% | Top-3: 73.79% | Top-5: 75.95%
-- Lift vs baseline: +166.3% no Top-3
-- 242 estados, inferência ~0.08ms/predição
-**Insights:**
-- Auto-transições dominam (60% dos bigramas)
-- Modelos de ordem superior sofrem de esparsidade
-- Contexto temporal não adiciona valor discriminativo
-- Modelo captura workflows reais (ex: `venv → metal_build → metal`)
-**Próximo passo:** Integração no Timeline CLI como autocomplete inteligente
-## 2026.12.14 [Fase: Experimentação Real] - Consolidação Final
-### E4 - Análise Temporal do Uso do Doxoade
-**Dados:** 38.362 comandos do `command_history` (10 meses)
-**Insights principais:**
-- Pico de uso: 19h-02h (40% dos comandos) - dev trabalha à noite
-- Domingo: maior volume (6.188 cmds) + maior taxa de erro (3.6%)
-- Taxa de erro geral: 2.75% (1.053/38.362)
-- Comandos core: doxly (9.4%), intelligence (8.1%), check (7.2%), vulcan (7.0%)
-**Projetos problemáticos:**
-- Projeto Tianzun: 37.5% erros (metal_build)
-- Projeto Doxarchives: 5.6% erros (vulcan)
-- Projeto Catalogo: 5.1% erros (run)
-### E4b - Análise Contextual de Erros
-**Hipótese confirmada:** Picos de erro correlacionados com sistemas complexos
-**Evidências:**
-- Maio 2026: 9.6% erros dominados por `vulcan` (sistema complexo Python→C)
-- Novembro 2026: 3.7% erros com picos de 59.8% em `metal_build`
-- Semanas W22, W44, W19: 17.8%, 14.3%, 8.1% erros (sistemas complexos)
-- Comandos problemáticos: metal_build (97.4% Out), run (43.1% Mai), vulcan_ignite (36.4% Jun)
-**Conclusão:** Sistema estável em uso normal; picos de erro refletem trabalho em sistemas complexos, não degradação.
-### E2a - Markov Chains para Predição de Comandos
-**Objetivo:** Predizer próximos comandos baseado em histórico recente
-**Resultados:**
-- Melhor modelo: Markov-1 (ordem 1, sem contexto temporal)
-- Top-1: 68.89% | Top-3: 73.79% | Top-5: 75.95%
-- Lift vs baseline: +166.3% no Top-3
-- 242 estados, inferência ~0.08ms/predição
-**Insights:**
-- Auto-transições dominam (60% dos bigramas: doxly→doxly, intelligence→intelligence)
-- Modelos de ordem superior sofrem de esparsidade
-- Contexto temporal não adiciona valor discriminativo
-- Modelo captura workflows reais: `venv → metal_build → metal`, `debug → run → run`
-**Próximo passo:** Integração no Timeline CLI como autocomplete inteligente
-### Integração do Classificador Híbrido no Lázaro
-**Status:** ✅ FUNCIONAL em produção
-**Arquitetura:**
-- Camada 1: 17 regras hardcoded (confiança 0.85-0.95)
-- Camada 2: TF-IDF + KNN (confiança 0.75)
-- Camada 3: Fallback _LAUDOS
-**Validação:**
-- SyntaxError → SYNTAX (regra hardcoded) ✓
-- ModuleNotFoundError → IMPORT (regra hardcoded) ✓
-- Self-test: 6/6 queries corretas (100%) ✓
-**Arquivos:**
-- `doxoade/doxoade/rescue_ml.py` (wrapper ML)
-- `doxoade/doxoade/rescue.py` (integração)
----
-## Status Final: Fase 2 Completa
-| # | Componente | Status | Métrica Principal |
-|---|------------|--------|-------------------|
-| 1 | SimpleMLP | ✅ | 100% (XOR) |
-| 2 | KNN | ✅ | 77.5% (class), R²=0.92 (reg) |
-| 3 | K-Means | ✅ | 3 clusters |
-| 4 | Logistic Regression | ✅ | 97.5% (class) - VENCEDOR linear |
-| 5 | PCA | ✅ | 99.99% var. |
-| 6 | Decision Tree | ✅ | 100% (XOR), R²=0.99 |
-| 7 | Random Forest | ✅ | R²=0.9930 (reg) - VENCEDOR não-linear |
-| 8 | Gradient Boosting | ✅ | R²=0.9995 (isolado) |
-| 9 | Pipeline | ✅ | PCA→KNN 100% |
-| 10 | micrograd | ✅ | XOR 100% (Python puro) |
-| 11 | TF-IDF + Similaridade | ✅ | 88.8% acurácia |
-| 12 | Classificador Híbrido | ✅ | 85.7% acurácia (regras + ML) |
-| 13 | Classificador de Severidade | ✅ | 99.3% acurácia |
-| 14 | Markov Chains | ✅ | 73.79% Top-3 |
-| 15 | Análise Temporal | ✅ | 38K comandos analisados |
-**Total:** 15 algoritmos/componentes + 12 CLIs + 2 docs
-### Lições Aprendidas
-1. **Contexto importa:** Taxa de erro bruta sem contexto leva a conclusões erradas
-2. **Simplicidade vence:** Markov-1 superou Markov-2/3 (esparsidade em ordens superiores)
-3. **Auto-transições dominam:** 60% dos bigramas são X→X
-4. **Híbrido é robusto:** Regras + ML cobre mais casos que cada um isolado
-5. **Dados reais validam hipóteses:** Picos de erro = sistemas complexos, não bugs
-### Dívida Técnica
-- Pipeline de snippets quebrado (95.8% sem snippet_fixed)
-- Sistema de registro/resolução completo (requer pipeline de snippets)
-- Integração com git/diff
-- Validação de soluções aprendidas
----
-## 2026.12.14 [Fase 3] - SVM Implementado
-- **Status**: ✅ FUNCIONAL (Linear) / ⚠️ LIMITADO (RBF)
-- **Arquivos criados**:
-  - `ml_core/from_scratch/svm.py` - implementação do zero
-  - `ml_cmd/svm_cli.py` - CLI com self-test
-- **Resultados**:
-  - SVM Linear: 100% acurácia, 321ms
-  - SVM RBF: 80% acurácia, 140s (limitação da implementação)
-  - Self-test: 3/3 testes passaram
-- **Limitações**:
-  - SVM RBF usa gradiente descendente ingênuo (não SMO)
-  - Performance ruim para datasets grandes
-  - Para problemas não-lineares, Random Forest é mais prático
-- **Próximo algoritmo**: Perceptron (base histórica das redes neurais)
----
-## 2026.12.14 [Fase 3] - Perceptron Implementado
-- **Status**: ✅ COMPLETO
-- **Arquivos criados**:
-  - `ml_core/from_scratch/perceptron.py` - implementação do zero
-  - `ml_cmd/perceptron_cli.py` - CLI com self-test
-- **Resultados**:
-  - Acurácia: 100% em dados linearmente separáveis
-  - XOR: 50% (limitação conhecida - não resolve problemas não-lineares)
-  - Self-test: 3/3 testes passaram
-  - Tempo de treino: 973ms para 200 amostras
-- **Limitação fundamental**: 
-  - Só resolve problemas linearmente separáveis
-  - Não resolve XOR (requer MLP - Multi-Layer Perceptron)
-  - Base histórica para redes neurais modernas
-- **Próximo algoritmo**: DBSCAN (clustering baseado em densidade)
----
-## 2026.12.14 [Fase 3] - DBSCAN Implementado
-- **Status**: ✅ COMPLETO
-- **Arquivos criados**:
-  - `ml_core/from_scratch/dbscan.py` - implementação do zero
-  - `ml_cmd/dbscan_cli.py` - CLI com self-test
-- **Resultados**:
-  - Self-test: 5/5 testes passaram
-  - Demo: 3 clusters, 10% ruído, score 0.90
-  - Compare: 19 outliers detectados automaticamente
-  - Tempo: ~2.4s para 100 pontos
-- **Vantagens vs K-Means**:
-  - Detecção automática de outliers
-  - Não requer número de clusters pré-definido
-  - Detecta clusters de formas arbitrárias
-  - Robusto a ruído
-- **Próximo algoritmo**: LDA (Latent Dirichlet Allocation) ou Gradient Boosting
----
-## 2026.12.14 [Fase 3] - DBSCAN Implementado
-- **Status**: ✅ COMPLETO
-- **Arquivos criados**:
-  - `ml_core/from_scratch/dbscan.py` - implementação do zero
-  - `ml_cmd/dbscan_cli.py` - CLI com self-test
-- **Resultados**:
-  - Self-test: 5/5 testes passaram
-  - Demo: 3 clusters, 10% ruído, score 0.90
-  - Compare: 19 outliers detectados automaticamente
-  - Tempo: ~2.4s para 100 pontos
-- **Vantagens vs K-Means**:
-  - Detecção automática de outliers
-  - Não requer número de clusters pré-definido
-  - Detecta clusters de formas arbitrárias
-  - Robusto a ruído
----
 ```
 
 ### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/research_payback.md`
-- **Complexity:** 91 | **Status:** stable_md
-- **Functions:** Research Payback - Machine Learning From Scratch, Algoritmos Implementados (18), 1. SimpleMLP (Perceptron Multicamadas), Aplicações Práticas, Aplicações no Doxoade, Melhorias Possíveis, 2. KNN (K-Nearest Neighbors), Aplicações Práticas, Aplicações no Doxoade, Melhorias Possíveis, 🎯 Próximos Algoritmos Planejados, 3. K-Means (Clustering), 4. PCA (Principal Component Analysis), 5. Logistic Regression, 🔄 Integração com Ecossistema Doxoade, Subsistemas Beneficiados, Arquitetura de Integração, 📈 ROI Técnico (Return on Investment), Benefícios Imediatos, Benefícios de Longo Prazo
+- **Complexity:** 59 | **Status:** stable_md
+- **Functions:** Research Payback - Machine Learning From Scratch, 📊 Algoritmos Implementados, 1. SimpleMLP (Perceptron Multicamadas), Aplicações Práticas, Aplicações no Doxoade, Melhorias Possíveis, 2. KNN (K-Nearest Neighbors), Aplicações Práticas, Aplicações no Doxoade, Melhorias Possíveis, 🎯 Próximos Algoritmos Planejados, 3. K-Means (Clustering), 4. PCA (Principal Component Analysis), 5. Logistic Regression, 🔄 Integração com Ecossistema Doxoade, Subsistemas Beneficiados, Arquitetura de Integração, 📈 ROI Técnico (Return on Investment), Benefícios Imediatos, Benefícios de Longo Prazo
 
 ````markdown
 # Research Payback - Machine Learning From Scratch
@@ -6792,31 +6201,17 @@ Implementar E2a: Markov chains para predição de próximos comandos
 **Contexto**: Integração de algoritmos ML do zero no ecossistema Doxoade
 **Objetivo**: Mapear aplicações práticas, melhorias e ROI técnico
 ---
-### Algoritmos Implementados (18)
-| # | Algoritmo | Tipo | Status | Melhor Métrica |
-|---|-----------|------|--------|----------------|
-| 1 | SimpleMLP | Classificação | ✅ | 100% (XOR) |
-| 2 | KNN | Class/Reg | ✅ | 77.5% class / R²=0.92 reg |
-| 3 | K-Means | Clustering | ✅ | 3 clusters |
-| 4 | Logistic Regression | Classificação | ✅ | 97.5% (linear) 🏆 |
-| 5 | PCA | Transformer | ✅ | 99.99% var. |
-| 6 | Decision Tree | Class/Reg | ✅ | 100% XOR / R²=0.99 |
-| 7 | Random Forest | Ensemble | ✅ | R²=0.9930 (reg) 🏆 |
-| 8 | Gradient Boosting | Ensemble | ✅ | R²=0.9995 (isolado) |
-| 9 | Pipeline | Orquestração | ✅ | PCA→KNN 100% |
-| 10 | micrograd | Autodiff | ✅ | XOR 100% (Python puro) |
-| 11 | TF-IDF + Similaridade | NLP | ✅ | 88.8% acurácia |
-| 12 | Classificador Híbrido | NLP + Regras | ✅ | 85.7% acurácia |
-| 13 | Classificador de Severidade | Classificação | ✅ | 99.3% acurácia |
-| 14 | Markov Chains | Sequências | ✅ | 73.79% Top-3 |
-| 15 | Análise Temporal | Estatística | ✅ | 38K comandos |
-| 16 | Regressão Linear | Regressão | ✅ | R²=0.9991 |
-| 17 | Naive Bayes | Classificação | ✅ | 100% (dados gaussianos) |
-| 18 | SVM | Classificação | ✅ | 100% (Linear), 80% (RBF) |
-| 19 | Perceptron | Classificação | ✅ | 100% (linear), 50% (XOR) |
-| 20 | DBSCAN | Clustering | ✅ | 90% score, 19 outliers detectados |
-| 21 | Gradient Boosting (Fase 3) | Ensemble | ✅ | R²=0.9928 (reg), 100% (class) |
-| 22 | LDA | Class/Transformer | ✅ | 99.33% acurácia |
+## 📊 Algoritmos Implementados
+  * **1.** SimpleMLP (Perceptron Multicamadas) ✅
+  * **2.** KNN (K-Nearest Neighbors) ✅
+  * **3.** K-Means (Clustering) ✅
+  * **4.** Logistic Regression (Classificação Linear) ✅
+  * **5.** PCA (Principal Component Analysis) ✅
+  * **6.** Decision Tree (CART) ✅ ← NOVO
+  * **7.** Pipeline ML Unificado ✅
+  * **8.** Random Forest 📋 Fase 2B
+  * **9.** Gradient Boosting 📋 Fase 2C
+  * **10.** micrograd 📋 Fase 2D
 ### 1. SimpleMLP (Perceptron Multicamadas)
 **Status**: ✅ Funcional (100% acurácia em XOR, 100% em AND)
 **Local**: `ml_core/from_scratch/multilayer_perceptron.py`
@@ -7069,11 +6464,11 @@ ml_core/
    - Sensível a escala das features
    - Curse of dimensionality (alta dimensionalidade)
 ### Próximos Passos
-- **Fase 4:** Algoritmos avançados (Autoencoders, Redes Bayesianas, etc.)
-- **Integração:** LDA no Lázaro para classificação de incidentes
-- **Dívida técnica:** Pipeline de snippets, sistema de registro/resolução
-- **Otimização:** SVM RBF com SMO (Sequential Minimal Optimization)
-- **Expansão:** Markov Chains no Timeline CLI como autocomplete inteligente
+1. Implementar K-Means (clustering não supervisionado)
+2. Adicionar feature scaling ao KNN
+3. Implementar cross-validation para escolha de hiperparâmetros
+4. Integrar com Ganesha (sugestão de comandos)
+5. Documentar API unificada (sklearn-like)
 ---
 ## 🎓 Conclusão
 O projeto de ML from scratch no Doxoade está evoluindo de forma sólida, com:
@@ -7271,379 +6666,6 @@ O projeto de ML from scratch no Doxoade está evoluindo de forma sólida, com:
 | KNN (k=5) | 99.5% | 3493ms | 24x mais lento! |
 **Insight**: Decision Tree é 24x mais rápido que KNN e mantém 100% de acurácia em datasets lineares.
 ---
-### 7. Random Forest (Ensemble de Árvores)
-**Status**: ✅ Funcional (Class 99.0% com ruído, Reg R²=0.87 em função não-linear)
-**Local**: `ml_core/from_scratch/random_forest.py` + `ml_cmd/random_forest_cli.py`
-#### Aplicações Práticas
-| Domínio | Caso de Uso | Complexidade | Prioridade |
-|---------|-------------|--------------|------------|
-| **Classificação Robusta** | Dados com ruído/outliers | Média | 🔴 Alta |
-| **Regressão Não-Linear** | Funções complexas sem fórmula | Média | 🟡 Média |
-| **Feature Importance** | Identificação de features relevantes | Baixa | 🟡 Média |
-| **Baseline Ensemble** | Comparação com outros ensembles | Baixa | 🟢 Baixa |
-#### Aplicações no Doxoade
-- **Hades**: Classificação robusta de logs (ruído inerente a logs)
-- **Horus**: Detecção de padrões anômalos em telemetria
-- **Typhon**: Diagnóstico com alta confiança (ensemble reduz falsos positivos)
-- **Zeus**: Predição de comandos prováveis baseado em histórico
-#### Melhorias Possíveis
-1. **Otimização**
-   - [ ] Paralelização do treino das árvores (multiprocessing)
-   - [ ] Feature sub-sampling (max_features por split)
-   - [ ] Out-of-bag (OOB) error estimation
-2. **Funcionalidades**
-   - [ ] Feature importance (Gini importance)
-   - [ ] Proximity matrix (similaridade entre amostras)
-   - [ ] Partial dependence plots
-3. **Integração**
-   - [ ] Pipeline PCA → RandomForest (redução + ensemble)
-   - [ ] Cross-validation para n_estimators
-   - [ ] Grid search automatizado
-#### Resultados de Benchmark
-| Dataset | Acurácia/R² | Tempo | Observação |
-|---------|-------------|-------|------------|
-| Classificação (com ruído) | 99.0% | 8.0s (10 árvores) | vs Árvore: 98.5% em 1.5s |
-| Regressão (y=x0²+x1) | R²=0.87 | 8.0s | Captura não-linearidade |
-| Compare (20 árvores) | 98.0% | 18.3s | vs Árvore: 97.0% em 1.3s |
-#### Trade-offs Identificados
-- **Tempo**: RF é 5-13x mais lento que árvore única
-- **Acurácia**: Melhora 0.5-1.0% em datasets ruidosos
-- **Escalabilidade**: Tempo cresce linearmente com n_estimators
-- **Memória**: O(n_estimators * profundidade) nós armazenados
-**Insight**: RF compensa quando:
-- Dataset tem ruído/outliers significativos
-- Acurácia > velocidade de treino
-- Generalização é crítica (evitar overfitting)
----
-### 8. Gradient Boosting (GBDT)
-**Status**: ✅ Funcional (Class 100%, Reg R²=0.9995 - melhor entre todos os algoritmos)
-**Local**: `ml_core/from_scratch/gradient_boosting.py` + `ml_cmd/gradient_boosting_cli.py`
-#### Aplicações Práticas
-| Domínio | Caso de Uso | Complexidade | Prioridade |
-|---------|-------------|--------------|------------|
-| **Classificação de Alta Precisão** | Dados críticos, custo de erro alto | Alta | 🔴 Alta |
-| **Regressão Não-Linear** | Funções complexas sem fórmula | Alta | 🔴 Alta |
-| **Ranking** | Ordenação de resultados | Média | 🟡 Média |
-| **Anomaly Detection** | Detecção de anomalias sutis | Alta | 🟡 Média |
-#### Aplicações no Doxoade
-- **Hades**: Classificação de alta precisão de logs críticos
-- **Typhon**: Diagnóstico com máxima acurácia (quando custo de erro é alto)
-- **Horus**: Detecção de anomalias sutis em telemetria
-- **Chronos**: Predição precisa de tempos de execução
-#### Melhorias Possíveis
-1. **Otimização**
-   - [ ] Early stopping (parar quando não melhora)
-   - [ ] Subsample (amostragem sem reposição por árvore)
-   - [ ] Histogram-based splits (aproximação para datasets grandes)
-2. **Variantes**
-   - [ ] XGBoost-style (regularização L1/L2 nos pesos das folhas)
-   - [ ] LightGBM-style (histograma por feature)
-   - [ ] CatBoost (suporte nativo a features categóricas)
-3. **Funcionalidades**
-   - [ ] Feature importance (gain-based)
-   - [ ] Partial dependence plots
-   - [ ] SHAP values (interpretabilidade)
-4. **Integração**
-   - [ ] Pipeline PCA → GradientBoosting
-   - [ ] Cross-validation para learning_rate e n_estimators
-   - [ ] Grid search automatizado
-#### Resultados de Benchmark
-| Dataset | Acurácia/R² | Tempo | Observação |
-|---------|-------------|-------|------------|
-| Classificação binária | 100% | 22.7s | 50 árvores sequenciais |
-| Regressão (y=x0²+x1) | R²=0.9995 | 9.2s | Praticamente perfeito |
-#### Comparação com Outros Ensembles
-| Algoritmo | R² Score | Tempo | Observação |
-|-----------|----------|-------|------------|
-| Árvore Única | 0.9835 | 212ms | 🏎️ Mais rápido |
-| Random Forest | 0.9922 | 8.1s | Equilibrado |
-| **Gradient Boosting** | **0.9995** | 9.0s | 🏆 **Melhor R²** |
-**Insight**: GB compensa quando:
-- Precisão é crítica (custo de erro alto)
-- Dataset tem padrões complexos não-lineares
-- Tempo de treino não é limitante
----
-## 📊 Status Final — Ecossistema ML Doxoade (Fase 1 + 2)
-### Algoritmos Implementados (10)
-| # | Algoritmo | Tipo | Status | Melhor Métrica |
-|---|-----------|------|--------|----------------|
-| 1 | SimpleMLP | Classificação | ✅ | 100% (XOR) |
-| 2 | KNN | Class/Reg | ✅ | 77.5% class / R²=0.92 reg |
-| 3 | K-Means | Clustering | ✅ | 3 clusters identificados |
-| 4 | Logistic Regression | Classificação | ✅ | **97.5% (linear)** 🏆 |
-| 5 | PCA | Transformer | ✅ | 99.99% variância retida |
-| 6 | Decision Tree (CART) | Class/Reg | ✅ | 100% XOR / R²=0.99 |
-| 7 | Random Forest | Ensemble | ✅ | **R²=0.9930 (reg)** 🏆 |
-| 8 | Gradient Boosting | Ensemble | ✅ | R²=0.9995 (isolado) |
-| 9 | Pipeline | Orquestração | ✅ | PCA→KNN 100% |
-| 10 | micrograd | Autodiff | ✅ | XOR 100% (Python puro) |
-### Benchmarks Consolidados
-**Classificação Linear (y = x0 + x1 > 0):**
-- 🥇 Logistic Regression: 97.5% (680ms) — teoricamente ideal
-- 🥈 SimpleMLP: 92.5% (794ms)
-- 🥉 Decision Tree: 90.0% (1707ms)
-- KNN: 77.5% (590ms) — mais rápido
-**Regressão Não-Linear (y = x0² + x1):**
-- 🥇 Random Forest: R²=0.9930 (11.2s)
-- 🥈 Decision Tree: R²=0.9879 (1.4s) — melhor custo-benefício
-- 🥉 Gradient Boosting: R²=0.9716 (10.3s)
-- KNN: R²=0.9240 (533ms)
-**micrograd vs SimpleMLP (XOR):**
-- SimpleMLP (NumPy): 1273ms, Loss=0.0000 — convergiu
-- micrograd (Python puro): 6215ms, Loss=0.6667 — estagnou
-- Speedup NumPy: 4.9x
-### Infraestrutura
-- **22 CLIs operacionais** com self-test (um por algoritmo)
-- **1 Pipeline unificado** (sklearn-like, duck typing)
-- **Zero dependências externas** (exceto NumPy para Fase 1)
-- **micrograd**: Python puro (zero dependências, didático)
-- **Integração com Lázaro**: Classificador híbrido em produção
-- **Integração com Timeline**: Markov Chains para predição de comandos
-### Lições Aprendidas
-1. **LogReg vence em problemas lineares** (confirma teoria)
-2. **RF supera GB em regressão não-linear** com poucos estimadores
-3. **GB precisa de tuning** (100+ estimadores, lr=0.01) para superar RF
-4. **KNN é consistentemente o mais rápido**, mas pior em problemas complexos
-5. **Decision Tree é melhor custo-benefício** (R²=0.99 em 1.4s)
-6. **PCA tem overhead** em datasets pequenos (<200 amostras, 10D)
-7. **Thresholds intermediários** em Decision Trees são críticos (XOR)
-8. **Estabilidade numérica** requer clipping em sigmoid/tanh
-### Guia de Seleção (Decision Tree Mental)
-### 11. E3 - Similaridade de Mensagens + Classificador Híbrido
-**Status**: ✅ Funcional (100% acurácia em regras hardcoded, 88.8% em ML)
-**Local**: `ml_experiments/exp_similarity.py`, `ml_experiments/exp_hybrid_classifier.py`, `doxoade/doxoade/rescue_ml.py`
-#### Aplicações Práticas
-| Domínio | Caso de Uso | Complexidade | Prioridade |
-|---------|-------------|--------------|------------|
-| **Diagnóstico Automático** | Classificar categoria de erros | Alta | 🔴 Alta |
-| **Sugestão de Soluções** | Encontrar correções similares no acervo | Média | 🟡 Média |
-| **Aprendizado Contínuo** | Enriquecer knowledge_lexicon com novos padrões | Alta | 🟢 Baixa |
-#### Aplicações no Doxoade
-- **Lázaro (rescue.py)**: Diagnóstico automático de crashes com categoria + sugestão
-- **Ganesha**: Classificação de severidade de incidentes (E1 - pendente)
-- **Hórus**: Detecção de padrões de erro recorrentes
-#### Arquitetura Híbrida
----
-## Status Final — Ecossistema ML Doxoade (Fase 1 + 2)
-### Algoritmos Implementados (15)
-| # | Algoritmo | Tipo | Status | Melhor Métrica |
-|---|-----------|------|--------|----------------|
-| 1 | SimpleMLP | Classificação | ✅ | 100% (XOR) |
-| 2 | KNN | Class/Reg | ✅ | 77.5% class / R²=0.92 reg |
-| 3 | K-Means | Clustering | ✅ | 3 clusters |
-| 4 | Logistic Regression | Classificação | ✅ | 97.5% (linear) 🏆 |
-| 5 | PCA | Transformer | ✅ | 99.99% var. |
-| 6 | Decision Tree | Class/Reg | ✅ | 100% XOR / R²=0.99 |
-| 7 | Random Forest | Ensemble | ✅ | R²=0.9930 (reg) 🏆 |
-| 8 | Gradient Boosting | Ensemble | ✅ | R²=0.9995 (isolado) |
-| 9 | Pipeline | Orquestração | ✅ | PCA→KNN 100% |
-| 10 | micrograd | Autodiff | ✅ | XOR 100% (Python puro) |
-| 11 | TF-IDF + Similaridade | NLP | ✅ | 88.8% acurácia |
-| 12 | Classificador Híbrido | NLP + Regras | ✅ | 85.7% acurácia |
-| 13 | Classificador de Severidade | Classificação | ✅ | 99.3% acurácia |
-| 14 | Markov Chains | Sequências | ✅ | 73.79% Top-3 |
-| 15 | Análise Temporal | Estatística | ✅ | 38K comandos |
-### Infraestrutura
-- **12 CLIs operacionais** com self-test
-- **1 Pipeline unificado** (sklearn-like, duck typing)
-- **Zero dependências externas** (exceto NumPy para Fase 1)
-- **micrograd**: Python puro (zero dependências, didático)
-- **Integração com Lázaro**: Classificador híbrido em produção
-### Benchmarks Consolidados
-**Classificação Linear:**
-- 🥇 Logistic Regression: 97.5% (680ms)
-- 🥈 SimpleMLP: 92.5% (794ms)
-- 🥉 Decision Tree: 90.0% (1707ms)
-**Classificação Não-Linear:**
-- 🥇 Gradient Boosting: 100% (5.0s)
-- 🥈 Random Forest: 99.0% (8.0s)
-- 🥉 SVM (Linear): 100% (321ms)
-**Regressão Não-Linear:**
-- 🥇 Random Forest: R²=0.9930 (11.2s)
-- 🥈 Decision Tree: R²=0.9879 (1.4s) - melhor custo-benefício
-- 🥉 Gradient Boosting: R²=0.9928 (8.9s)
-**Redução Dimensional:**
-- 🥇 LDA: 99.33% acurácia (3.88ms) - supervisionado
-- 🥈 PCA: 99.99% variância retida - não supervisionado
-**Clustering:**
-- 🥇 DBSCAN: 90% score, 19 outliers detectados (2.4s)
-- 🥈 K-Means: 3 clusters identificados
-**NLP + Similaridade:**
-- TF-IDF + KNN: 88.8% acurácia (classificação de categoria)
-- Classificador Híbrido: 85.7% acurácia (regras + ML)
-- Markov Chains: 73.79% Top-3 (predição de comandos)
-**Análise Temporal:**
-- 38.362 comandos analisados
-- Padrões identificados: pico noturno, domingo mais ativo
-- Correlação: picos de erro = sistemas complexos (vulcan, metal_build)
-### Guia de Seleção (Decision Tree Mental)
-```
-Problema Linear? → Logistic Regression
-Problema Não-Linear + Interpretabilidade? → Decision Tree
-Dados Ruidosos? → Random Forest
-Máxima Precisão? → Gradient Boosting (tuned)
-Alta Dimensionalidade? → PCA → qualquer classificador
-Alta Dimensionalidade + Classes? → LDA → qualquer classificador
-Baseline Rápido? → KNN
-Sequência Temporal? → Markov Chains
-Texto/Similaridade? → TF-IDF + KNN
-Diagnóstico Automático? → Classificador Híbrido
-Predição de Severidade? → Decision Tree (99.3%)
-Clustering sem k definido? → DBSCAN
-Clustering com k definido? → K-Means
-Classificação Margem Máxima? → SVM
-Baseline Simples? → Perceptron (só linear)
-Regressão Baseline? → Regressão Linear
-Classificação Probabilística? → Naive Bayes
-```
-### Lições Aprendidas
-1. **LogReg vence em problemas lineares** (confirma teoria)
-2. **RF supera GB em regressão não-linear** com poucos estimadores
-3. **GB precisa de tuning** (100+ estimadores, lr=0.01) para superar RF
-4. **KNN é consistentemente o mais rápido**, mas pior em problemas complexos
-5. **Decision Tree é melhor custo-benefício** (R²=0.99 em 1.4s)
-6. **PCA tem overhead** em datasets pequenos (<200 amostras, 10D)
-7. **Thresholds intermediários em Decision Trees** são críticos (XOR)
-8. **Estabilidade numérica requer clipping** em sigmoid/tanh
-9. **Contexto importa:** Taxa de erro bruta sem contexto engana (E4b validou)
-10. **Simplicidade vence:** Markov-1 superou Markov-2/3 (esparsidade)
-11. **Híbrido é robusto:** Regras + ML cobre mais casos que cada um isolado
-12. **Auto-transições dominam:** 60% dos bigramas são X→X (comandos Doxoade)
-13. **Dados reais validam hipóteses:** Picos de erro = sistemas complexos
-14. **SVM RBF é lento:** Implementação ingênua não escala; para não-linear, RF é melhor
-15. **Perceptron não resolve XOR:** Limitação histórica confirmada (requer MLP)
-16. **DBSCAN detecta outliers:** 19 outliers em dados sintéticos vs K-Means (0)
-17. **LDA supervisionado supera PCA:** 99.33% vs não supervisionado em classificação
-18. **Gradient Boosting é sequencial:** Mais lento que RF, mas maior precisão
-### Próximos Passos
-- **Fase 3:** Novos algoritmos (SVM, Naive Bayes, etc.)
-- **Integração:** Markov Chains no Timeline CLI
-- **Dívida técnica:** Pipeline de snippets, sistema de registro/resolução
----
-## 2026.12.14 [Fase 3] - LDA Implementado
-- **Status**: ✅ COMPLETO
-- **Arquivos criados**:
-  - `ml_core/from_scratch/lda.py` - implementação do zero
-  - `ml_cmd/lda_cli.py` - CLI com self-test
-- **Resultados**:
-  - Self-test: 4/4 testes passaram
-  - Acurácia: 99.33% em dados sintéticos
-  - Demo: 100% acurácia
-  - Compare-pca: LDA 99.33% vs PCA (não supervisionado)
-  - Tempo: 3.88ms para 150 amostras
-- **Vantagens vs PCA**:
-  - Supervisionado (usa labels)
-  - Maximiza separação entre classes
-  - Ideal para classificação multiclasse
-  - Redução dimensional com preservação de informação discriminativa
-- **Limitações**:
-  - Assume distribuição gaussiana
-  - Assume covariâncias iguais entre classes
-  - Limitado a n_classes - 1 componentes
----
-## 2026.12.14 [Fase 3] - Gradient Boosting (Fase 3) Implementado
-- **Status**: ✅ COMPLETO
-- **Arquivos criados**:
-  - `ml_core/from_scratch/gradient_boosting.py` - implementação do zero
-  - `ml_cmd/gradient_boosting_cli.py` - CLI com self-test
-- **Resultados**:
-  - Self-test: 3/3 testes passaram
-  - Regressão: R²=0.9928, tempo ~9s (50 árvores)
-  - Classificação: 100% acurácia, tempo ~5s (50 árvores)
-  - Probabilidades bem calibradas (0.819 para classe 0)
-- **Vantagens**:
-  - Alta performance (frequentemente state-of-the-art)
-  - Robusto a overfitting (com regularização)
-  - Lida bem com features não-lineares
-  - Não requer feature scaling
-- **Limitações**:
-  - Lento para treinar (sequencial)
-  - Sensível a hiperparâmetros
-  - Tempo de treino mais alto que Random Forest
----
----
-16. DBSCAN (Clustering)
-Status: ✅ Funcional (90% score, 19 outliers detectados)
-Local: `ml_core/from_scratch/dbscan.py` + `ml_cmd/dbscan_cli.py`
-**Resultados:**
-- Self-test: 5/5 testes passaram
-- Demo: 3 clusters, 10% ruído, score 0.90
-- Compare: 19 outliers detectados automaticamente
-- Tempo: ~2.4s para 100 pontos
-**Vantagens vs K-Means:**
-- Detecção automática de outliers
-- Não requer número de clusters pré-definido
-- Detecta clusters de formas arbitrárias
-- Robusto a ruído
----
-17. SVM (Support Vector Machine)
-Status: ✅ Funcional (100% acurácia em dados lineares)
-Local: `ml_core/from_scratch/svm.py` + `ml_cmd/svm_cli.py`
-**Resultados:**
-- Self-test: 3/3 testes passaram
-- SVM Linear: 100% acurácia, 321ms
-- SVM RBF: 80% acurácia, 140s (limitação da implementação)
-- Support Vectors: 3 (Linear), 100 (RBF)
-**Vantagens:**
-- Classificador de margem máxima
-- Suporte a kernels (linear, RBF)
-- Efetivo em espaços de alta dimensão
-- Robusto a overfitting
-**Limitações:**
-- SVM RBF usa implementação ingênua (não SMO)
-- Performance ruim para datasets grandes
-- Para problemas não-lineares, Random Forest é mais prático
----
-18. Perceptron (Classificador Linear)
-Status: ✅ Funcional (100% em dados lineares)
-Local: `ml_core/from_scratch/perceptron.py` + `ml_cmd/perceptron_cli.py`
-**Resultados:**
-- Self-test: 3/3 testes passaram
-- Acurácia: 100% em dados linearmente separáveis
-- XOR: 50% (limitação conhecida - não resolve problemas não-lineares)
-- Tempo de treino: 973ms para 200 amostras
-**Limitação fundamental:**
-- Só resolve problemas linearmente separáveis
-- Não resolve XOR (requer MLP - Multi-Layer Perceptron)
-- Base histórica para redes neurais modernas
----
-19. Gradient Boosting (Fase 3)
-Status: ✅ Funcional (R²=0.9928 reg, 100% class)
-Local: `ml_core/from_scratch/gradient_boosting.py` + `ml_cmd/gradient_boosting_cli.py`
-**Resultados:**
-- Self-test: 3/3 testes passaram
-- Regressão: R²=0.9928, tempo ~9s (50 árvores)
-- Classificação: 100% acurácia, tempo ~5s (50 árvores)
-- Probabilidades bem calibradas (0.819 para classe 0)
-**Vantagens:**
-- Alta performance (frequentemente state-of-the-art)
-- Robusto a overfitting (com regularização)
-- Lida bem com features não-lineares
-- Não requer feature scaling
-**Limitações:**
-- Lento para treinar (sequencial)
-- Sensível a hiperparâmetros
-- Tempo de treino mais alto que Random Forest
----
-20. LDA (Linear Discriminant Analysis)
-Status: ✅ Funcional (99.33% acurácia)
-Local: `ml_core/from_scratch/lda.py` + `ml_cmd/lda_cli.py`
-**Resultados:**
-- Self-test: 4/4 testes passaram
-- Acurácia: 99.33% em dados sintéticos
-- Demo: 100% acurácia
-- Compare-pca: LDA 99.33% vs PCA (não supervisionado)
-- Tempo: 3.88ms para 150 amostras
-**Vantagens vs PCA:**
-- Supervisionado (usa labels)
-- Maximiza separação entre classes
-- Ideal para classificação multiclasse
-- Redução dimensional com preservação de informação discriminativa
-**Limitações:**
-- Assume distribuição gaussiana
-- Assume covariâncias iguais entre classes
-- Limitado a n_classes - 1 componentes
----
 ````
 
 ### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/system_status.md`
@@ -7695,49 +6717,19 @@ def analyze():
     with_snippet = conn.execute("""
         SELECT COUNT(*) FROM knowledge_lexicon 
         WHERE snippet_fixed IS NOT NULL AND snippet_fixed != ''
-    """).fetchone()[0]
-    without_snippet = total - with_snippet
-    pct_with = (with_snippet / total * 100) if total > 0 else 0
-    print(f"\n[2/6] Entries com snippet_fixed:")
-    print(f"  Com snippet:    {with_snippet:>6} ({pct_with:.1f}%)")
-    print(f"  Sem snippet:    {without_snippet:>6} ({100-pct_with:.1f}%)")
-    if pct_with < 50:
-        print(f"\n  {Fore.YELLOW}⚠ ALERTA: Menos de 50% dos entries têm snippet_fixed{Style.RESET_ALL}")
-        print(f"  Isso explica por que o TF-IDF retorna snippets não correspondentes.")
-    print(f"\n[3/6] Distribuição por categoria:")
-    categories = conn.execute("""
         SELECT category, COUNT(*) as count
         FROM knowledge_lexicon
         GROUP BY category
         ORDER BY count DESC
-    """).fetchall()
-    for cat in categories:
-        cat_name = cat['category'] if cat['category'] else 'NULL'
-        print(f"  • {cat_name:<25} {cat['count']:>6}")
-    print(f"\n[4/6] Entries COM snippet por categoria:")
-    with_snippet_by_cat = conn.execute("""
         SELECT category, COUNT(*) as count
         FROM knowledge_lexicon
         WHERE snippet_fixed IS NOT NULL AND snippet_fixed != ''
         GROUP BY category
         ORDER BY count DESC
-    """).fetchall()
-    for cat in with_snippet_by_cat:
-        cat_name = cat['category'] if cat['category'] else 'NULL'
-        print(f"  • {cat_name:<25} {cat['count']:>6}")
-    print(f"\n[5/6] Amostras de entries SEM snippet (primeiros 5):")
-    samples_no_snippet = conn.execute("""
         SELECT message, category
         FROM knowledge_lexicon
         WHERE snippet_fixed IS NULL OR snippet_fixed = ''
         LIMIT 5
-    """).fetchall()
-    for i, sample in enumerate(samples_no_snippet, 1):
-        msg = sample['message'][:80] if sample['message'] else 'NULL'
-        cat = sample['category'] if sample['category'] else 'NULL'
-        print(f"  {i}. [{cat}] {msg}...")
-    print(f"\n[6/6] Amostras de entries COM snippet (primeiros 5):")
-    samples_with_snippet = conn.execute("""
         SELECT message, category, snippet_fixed
         FROM knowledge_lexicon
         WHERE snippet_fixed IS NOT NULL AND snippet_fixed != ''
@@ -7869,39 +6861,10 @@ def diagnose():
         FROM knowledge_lexicon
         WHERE snippet_fixed IS NOT NULL AND snippet_fixed != ""
         LIMIT 3
-    """).fetchall()
-    for i, s in enumerate(samples, 1):
-        print(f"\n  [{i}] Hash: {s['finding_hash'][:16]}...")
-        print(f"      Msg: {s['message'][:60]}...")
-        print(f"      Cat: {s['category']}")
-        print(f"      Snippet Fixed: {s['snippet_fixed'][:80] if s['snippet_fixed'] else 'NULL'}...")
-        print(f"      Snippet Broken: {s['snippet_broken'][:80] if s['snippet_broken'] else 'NULL'}...")
-        print(f"      Diff Patch: {s['diff_patch'][:80] if s['diff_patch'] else 'NULL'}...")
-    print("\n[4/6] Amostra de registros SEM snippet (primeiros 3):")
-    print("-" * 70)
-    samples_no = conn.execute("""
         SELECT finding_hash, message, category, snippet_fixed, snippet_broken, diff_patch
         FROM knowledge_lexicon
         WHERE snippet_fixed IS NULL OR snippet_fixed = ""
         LIMIT 3
-    """).fetchall()
-    for i, s in enumerate(samples_no, 1):
-        print(f"\n  [{i}] Hash: {s['finding_hash'][:16]}...")
-        print(f"      Msg: {s['message'][:60]}...")
-        print(f"      Cat: {s['category']}")
-        print(f"      Snippet Fixed: {s['snippet_fixed'] if s['snippet_fixed'] else 'NULL'}")
-        print(f"      Snippet Broken: {s['snippet_broken'] if s['snippet_broken'] else 'NULL'}")
-        print(f"      Diff Patch: {s['diff_patch'] if s['diff_patch'] else 'NULL'}")
-    print("\n[5/6] Verificar tabela solutions:")
-    print("-" * 70)
-    try:
-        solutions_count = conn.execute('SELECT COUNT(*) FROM solutions').fetchone()[0]
-        print(f"  Total de soluções: {solutions_count}")
-        solutions_with_content = conn.execute(
-            'SELECT COUNT(*) FROM solutions WHERE stable_content IS NOT NULL AND stable_content != ""'
-        ).fetchone()[0]
-        print(f"  Soluções com stable_content: {solutions_with_content}")
-        sample_solutions = conn.execute("""
             SELECT finding_hash, stable_content, commit_hash, file_path
             FROM solutions
             WHERE stable_content IS NOT NULL AND stable_content != ""
@@ -7965,10 +6928,6 @@ def diagnose():
         FROM command_history
         WHERE timestamp IS NOT NULL
         LIMIT 10
-    """).fetchall()
-    for row in rows: print(f"  ID {row['id']}: {row['command_name']:<20} | {row['timestamp']}")
-    print("\n[2] Formatos distintos de timestamp:")
-    rows = conn.execute("""
         SELECT DISTINCT timestamp
         FROM command_history
         WHERE timestamp IS NOT NULL
@@ -9516,69 +8475,23 @@ def explore():
             SELECT strftime('%Y-%m', timestamp) as month, COUNT(*) as count
             FROM operational_logs
             GROUP BY month ORDER BY month
-        """).fetchall()
-        for r in rows:
-            bar = '█' * min(50, r['count'] // 500)
-            print(f"  {r['month']} | {r['count']:>8,} | {bar}")
-    except Exception as e: print(f"  [ER] {e}")
-    print(f"\n[3] Top Subsystems (operational_logs):")
-    try:
-        rows = conn.execute("""
             SELECT subsystem, COUNT(*) as count
             FROM operational_logs GROUP BY subsystem
             ORDER BY count DESC LIMIT 15
-        """).fetchall()
-        for r in rows: print(f"  • {r['subsystem']:<25} {r['count']:>8,}")
-    except Exception as e: print(f"  [ER] {e}")
-    print(f"\n[4] Top Actions (operational_logs):")
-    try:
-        rows = conn.execute("""
             SELECT action, COUNT(*) as count
             FROM operational_logs GROUP BY action
             ORDER BY count DESC LIMIT 15
-        """).fetchall()
-        for r in rows: print(f"  • {r['action']:<30} {r['count']:>8,}")
-    except Exception as e: print(f"  [ER] {e}")
-    print(f"\n[5] Comandos Mais Usados (command_history):")
-    try:
-        rows = conn.execute("""
             SELECT command_name, COUNT(*) as count,
                    AVG(duration_ms) as avg_ms,
                    AVG(exit_code) as avg_exit
             FROM command_history
             GROUP BY command_name ORDER BY count DESC LIMIT 15
-        """).fetchall()
-        print(f"  {'Comando':<25} {'Uso':>8} {'Avg(ms)':>10} {'Avg Exit':>10}")
-        print(f"  {'-'*55}")
-        for r in rows:
-            avg_ms = r['avg_ms'] if r['avg_ms'] else 0
-            print(f"  {r['command_name']:<25} {r['count']:>8,} {avg_ms:>10.1f} {r['avg_exit']:>10.2f}")
-    except Exception as e: print(f"  [ER] {e}")
-    print(f"\n[6] Categorias do Knowledge Lexicon:")
-    try:
-        rows = conn.execute("""
             SELECT category, COUNT(*) as count
             FROM knowledge_lexicon GROUP BY category
             ORDER BY count DESC
-        """).fetchall()
-        for r in rows:
-            cat = r['category'] if r['category'] else 'NULL'
-            print(f"  • {cat:<25} {r['count']:>6,}")
-    except Exception as e: print(f"  [ER] {e}")
-    print(f"\n[7] Severidade dos Incidentes Abertos:")
-    try:
-        rows = conn.execute("""
             SELECT severity, COUNT(*) as count
             FROM open_incidents GROUP BY severity
             ORDER BY count DESC
-        """).fetchall()
-        for r in rows:
-            sev = r['severity'] if r['severity'] else 'NULL'
-            print(f"  • {sev:<25} {r['count']:>6,}")
-    except Exception as e: print(f"  [ER] {e}")
-    print(f"\n[8] Categorias dos Incidentes:")
-    try:
-        rows = conn.execute("""
             SELECT category, COUNT(*) as count
             FROM open_incidents GROUP BY category
             ORDER BY count DESC
@@ -9669,6 +8582,206 @@ if __name__ == "__main__":
         print(f"  Resultado: {'encontrou' if found else 'não encontrou'}")
         if result: print(f"  Snippet: {result[:80]}...")
     print("\n[OK] Teste concluído.\n")
+```
+
+### ⚡ [Hades] `doxoade/research/machine_learning/ml_experiments/migrate_snippets.py`
+- **Complexity:** 14 | **Status:** stable
+- **Functions:** extract_snippet_from_diff, migrate_snippets
+- **⚠️ Technical Debt:** 0 tags, 1 ProDeNov violations
+
+```python
+import sys
+import sqlite3
+import re
+from pathlib import Path
+project_root = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(project_root))
+from doxoade.tools.core_locator import GLOBAL_DB_FILE
+def extract_snippet_from_diff(diff_content: str) -> str:
+    if not diff_content: return ""
+    lines = diff_content.split('\n')
+    added_lines = []
+    for line in lines:
+        if line.startswith('+++') or line.startswith('---'): continue
+        if line.startswith('+'): added_lines.append(line[1:])  
+    snippet = '\n'.join(added_lines).strip()
+    if len(snippet) > 500: snippet = snippet[:500] + "..."
+    return snippet
+def migrate_snippets(dry_run: bool = True):
+    print("\n[INFO] Migração de Snippets")
+    print("=" * 70)
+    if dry_run: print("  ⚠️  Modo DRY-RUN (apenas visualização)")
+    else: print("  🔧 Modo EXECUÇÃO (vai gravar no banco)")
+    conn = sqlite3.connect(str(GLOBAL_DB_FILE))
+    conn.row_factory = sqlite3.Row
+    try:
+        print("\n[1/5] Contando soluções disponíveis...")
+        solutions_count = conn.execute('SELECT COUNT(*) FROM solutions').fetchone()[0]
+        print(f"  → {solutions_count} soluções encontradas")
+        print("\n[2/5] Encontrando correspondências por finding_hash...")
+        matches = conn.execute("""
+            SELECT 
+                kl.finding_hash,
+                kl.message,
+                kl.category,
+                s.id as solution_id,
+                s.stable_content as diff_content
+            FROM knowledge_lexicon kl
+            JOIN solutions s ON kl.finding_hash = s.finding_hash
+            WHERE kl.solution_id IS NULL
+              AND s.stable_content IS NOT NULL
+              AND s.stable_content != ''
+                SELECT 
+                    kl.finding_hash,
+                    kl.message,
+                    kl.category,
+                    s.id as solution_id,
+                    s.stable_content as diff_content
+                FROM knowledge_lexicon kl
+                JOIN solutions s ON kl.message = s.message
+                WHERE kl.solution_id IS NULL
+                  AND s.stable_content IS NOT NULL
+                  AND s.stable_content != ''
+                  AND kl.message IS NOT NULL
+                  AND kl.message != ''
+                    UPDATE knowledge_lexicon
+                    SET solution_id = ?,
+                        diff_patch = ?,
+                        snippet_fixed = COALESCE(?, snippet_fixed)
+                    WHERE finding_hash = ?
+            SELECT COUNT(*) FROM knowledge_lexicon
+            WHERE solution_id IS NOT NULL
+            SELECT COUNT(*) FROM knowledge_lexicon
+            WHERE diff_patch IS NOT NULL AND diff_patch != ''
+        """).fetchone()[0]
+        print(f"  → Lexicon com solution_id: {with_solution}")
+        print(f"  → Lexicon com diff_patch: {with_diff}")
+    except Exception as e:
+        print(f"\n  ❌ Erro durante migração: {e}")
+        import traceback
+        traceback.print_exc()
+        conn.rollback()
+    finally: conn.close()
+    print(f"\n[OK] Migração {'concluída (dry-run)' if dry_run else 'executada'}.\n")
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Migra diffs de solutions para knowledge_lexicon")
+    parser.add_argument('--execute', action='store_true', help='Executa a migração (default: dry-run)')
+    args = parser.parse_args()
+    dry_run = not args.execute
+    migrate_snippets(dry_run=dry_run)
+```
+
+### ⚡ [Hades] `doxoade/research/machine_learning/ml_experiments/migrate_snippets_filtered.py`
+- **Complexity:** 27 | **Status:** stable
+- **Functions:** is_placeholder, extract_snippet_from_diff, migrate_snippets_filtered
+- **⚠️ Technical Debt:** 0 tags, 1 ProDeNov violations
+
+```python
+import sys
+import sqlite3
+import re
+from pathlib import Path
+from collections import Counter
+project_root = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(project_root))
+from doxoade.tools.core_locator import GLOBAL_DB_FILE
+PLACEHOLDER_PATTERNS = [
+    r'^import antigravity\s*$',  
+    r'^
+    r'^
+    r'^
+    r'^
+    r'^pass\s*$',  
+    r'^\.\.\.\s*$',  
+]
+MIN_SNIPPET_LENGTH = 10  
+MIN_CODE_LINES = 2  
+def is_placeholder(snippet: str) -> bool:
+    if not snippet: return True
+    snippet_clean = snippet.strip()
+    for pattern in PLACEHOLDER_PATTERNS:
+        if re.match(pattern, snippet_clean, re.IGNORECASE): return True
+    if len(snippet_clean) < MIN_SNIPPET_LENGTH: return True
+    lines = [l.strip() for l in snippet_clean.split('\n') if l.strip()]
+    code_lines = [l for l in lines if not l.startswith('
+    if len(code_lines) < MIN_CODE_LINES: return True
+    return False
+def extract_snippet_from_diff(diff_content: str) -> str:
+    if not diff_content: return ""
+    lines = diff_content.split('\n')
+    added_lines = []
+    for line in lines:
+        if line.startswith('+++') or line.startswith('---'): continue
+        if line.startswith('+'): added_lines.append(line[1:])  
+    snippet = '\n'.join(added_lines).strip()
+    if len(snippet) > 500: snippet = snippet[:500] + "..."
+    return snippet
+def migrate_snippets_filtered(dry_run: bool = True):
+    print("\n[INFO] Migração de Snippets com Filtros de Qualidade")
+    print("=" * 70)
+    if dry_run: print("  ⚠️  Modo DRY-RUN (apenas visualização)")
+    else: print("  🔧 Modo EXECUÇÃO (vai gravar no banco)")
+    conn = sqlite3.connect(str(GLOBAL_DB_FILE))
+    conn.row_factory = sqlite3.Row
+    try:
+        print("\n[1/7] Contando soluções disponíveis...")
+        solutions_count = conn.execute('SELECT COUNT(*) FROM solutions').fetchone()[0]
+        print(f"  → {solutions_count} soluções encontradas")
+        print("\n[2/7] Encontrando correspondências por finding_hash...")
+        matches = conn.execute("""
+            SELECT 
+                kl.finding_hash,
+                kl.message,
+                kl.category,
+                kl.snippet_fixed as current_snippet,
+                s.id as solution_id,
+                s.stable_content as diff_content
+            FROM knowledge_lexicon kl
+            JOIN solutions s ON kl.finding_hash = s.finding_hash
+            WHERE kl.solution_id IS NULL
+              AND s.stable_content IS NOT NULL
+              AND s.stable_content != ''
+                        UPDATE knowledge_lexicon
+                        SET solution_id = ?,
+                            diff_patch = ?,
+                            snippet_fixed = ?
+                        WHERE finding_hash = ?
+                        UPDATE knowledge_lexicon
+                        SET solution_id = ?,
+                            diff_patch = ?
+                        WHERE finding_hash = ?
+            SELECT COUNT(*) FROM knowledge_lexicon
+            WHERE solution_id IS NOT NULL
+            SELECT COUNT(*) FROM knowledge_lexicon
+            WHERE diff_patch IS NOT NULL AND diff_patch != ''
+            SELECT COUNT(*) FROM knowledge_lexicon
+            WHERE snippet_fixed IS NOT NULL AND snippet_fixed != ''
+        """).fetchone()[0]
+        print(f"  → Lexicon com solution_id: {with_solution}")
+        print(f"  → Lexicon com diff_patch: {with_diff}")
+        print(f"  → Lexicon com snippet_fixed: {with_snippet}")
+        print("\n[7/7] Resumo final:")
+        print("-" * 70)
+        print(f"  Total de solutions: {solutions_count}")
+        print(f"  Correspondências encontradas: {len(matches)}")
+        print(f"  Válidas após filtro: {len(valid_matches)}")
+        print(f"  Placeholders excluídos: {stats['placeholder']}")
+        print(f"  Taxa de qualidade: {len(valid_matches)/len(matches)*100:.1f}%")
+    except Exception as e:
+        print(f"\n  ❌ Erro durante migração: {e}")
+        import traceback
+        traceback.print_exc()
+        conn.rollback()
+    finally: conn.close()
+    print(f"\n[OK] Migração {'concluída (dry-run)' if dry_run else 'executada'}.\n")
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description="Migra diffs de solutions para knowledge_lexicon com filtros de qualidade")
+    parser.add_argument('--execute', action='store_true', help='Executa a migração (default: dry-run)')
+    args = parser.parse_args()
+    dry_run = not args.execute
+    migrate_snippets_filtered(dry_run=dry_run)
 ```
 
 ### ⚡ [Hades] `doxoade/research/machine_learning/ml_experiments/severity_classifier_wrapper.py`
@@ -9888,379 +9001,4 @@ Para aprofundar, vale conferir o artigo clássico de Geoffrey Hinton sobre Disti
 Se você quiser explorar como aplicar isso, me conte:
 • O tipo de dado que você pretende processar (tabelas, imagens, texto, sinais, etc.)
 • O objetivo principal (explicabilidade das regras ou gerar um modelo leve para rodar sem rede neural)
-```
-
-### ⚡ [Hades] `doxoade/tools/core_locator.py`
-- **Complexity:** 2 | **Status:** stable
-- **Functions:** _discover_and_save_manifest, get_core_manifest
-
-```python
-# -*- coding: utf-8 -*-
-import os
-import json
-from pathlib import Path
-_DETECTED_CORE_ROOT = Path(__file__).resolve().parents[2]
-_GLOBAL_DOXOADE_DIR = Path.home() / ".doxoade"
-_MANIFEST_PATH = _GLOBAL_DOXOADE_DIR / "core_manifest.json"
-def _discover_and_save_manifest():
-    _GLOBAL_DOXOADE_DIR.mkdir(parents=True, exist_ok=True)
-    manifest = {
-        "core_root": str(_DETECTED_CORE_ROOT),
-        "global_data_dir": str(_DETECTED_CORE_ROOT / "data"),
-        "global_db_file": str(_DETECTED_CORE_ROOT / "data" / "doxoade.db"),
-        "beacon_version": "1.0"
-    }
-    try:
-        with open(_MANIFEST_PATH, 'w', encoding='utf-8') as f: json.dump(manifest, f, indent=4)
-    except Exception: pass 
-    return manifest
-def get_core_manifest():
-    if _MANIFEST_PATH.exists():
-        try:
-            with open(_MANIFEST_PATH, 'r', encoding='utf-8') as f:
-                manifest = json.load(f)
-                if Path(manifest["core_root"]).exists(): return manifest
-        except Exception: pass
-    return _discover_and_save_manifest()
-_MANIFEST = get_core_manifest()
-CORE_ROOT = Path(_MANIFEST["core_root"])
-GLOBAL_DATA_DIR = Path(_MANIFEST["global_data_dir"])
-GLOBAL_DB_FILE = Path(_MANIFEST["global_db_file"])
-GLOBAL_DATA_DIR.mkdir(parents=True, exist_ok=True)
-```
-
-### ⚡ [Anúbis] `doxoade/tools/doxcolors.py`
-- **Complexity:** 41 | **Status:** stable
-- **Functions:** _force_reset, _ansi_enabled, _ansi_enabled, rgb, hex_to_ansi, safe_print, init, __new__, __new__, gradient_text, decode_effect, pulse, play_animation, apply_tags, load_animation, loader, __init__, step, finish, __init__, update, __init__, _animate, _cleanup_display, start, stop, print, __enter__, __exit__
-
-```python
-import os
-import sys
-import builtins
-import time
-import threading
-import atexit
-if not hasattr(builtins, '_doxoade_original_print'): builtins._doxoade_original_print = builtins.print
-_original_print = builtins._doxoade_original_print
-def _force_reset():
-    try:
-        if os.name == 'nt': os.system('')
-        sys.stdout.write('\033[0m')
-        sys.stdout.flush()
-        sys.stderr.write('\033[0m')
-        sys.stderr.flush()
-    except KeyboardInterrupt: pass
-def _ansi_enabled():
-    if os.environ.get("FORCE_COLOR") == "1" or os.environ.get("CLICOLOR_FORCE") == "1": return True
-    if os.name != 'nt': return sys.stdout.isatty() if hasattr(sys.stdout, 'isatty') else False
-    return (hasattr(sys.stdout, 'isatty') and sys.stdout.isatty()) or 'ANSICON' in os.environ or 'WT_SESSION' in os.environ or (os.environ.get('TERM_PROGRAM') == 'vscode')
-ANSI_ENABLED = _ansi_enabled()
-if os.name == 'nt' and ANSI_ENABLED:
-    try:
-        import ctypes
-        kernel32 = ctypes.windll.kernel32
-        handle = kernel32.GetStdHandle(-11)
-        mode = ctypes.c_ulong()
-        kernel32.GetConsoleMode(handle, ctypes.byref(mode))
-        kernel32.SetConsoleMode(handle, mode.value | 4)
-    except Exception: pass
-class AnsiCode(str):
-    __slots__ = ()
-    def __new__(cls, code: str):
-        if not _ansi_enabled(): return str.__new__(cls, '')
-        return str.__new__(cls, f'\x1b[{code}m')
-def _ansi_enabled():
-    if os.environ.get("FORCE_COLOR") == "1" or os.environ.get("CLICOLOR_FORCE") == "1": return True
-    if os.name != 'nt': return sys.stdout.isatty() if hasattr(sys.stdout, 'isatty') else False
-    return (hasattr(sys.stdout, 'isatty') and sys.stdout.isatty()) or 'ANSICON' in os.environ or 'WT_SESSION' in os.environ or (os.environ.get('TERM_PROGRAM') == 'vscode')
-ANSI_ENABLED = _ansi_enabled()
-if os.name == 'nt' and ANSI_ENABLED:
-    try:
-        import ctypes
-        kernel32 = ctypes.windll.kernel32
-        handle = kernel32.GetStdHandle(-11)
-        mode = ctypes.c_ulong()
-        kernel32.GetConsoleMode(handle, ctypes.byref(mode))
-        kernel32.SetConsoleMode(handle, mode.value | 4)
-    except Exception: pass
-class AnsiCode(str):
-    __slots__ = ()
-    def __new__(cls, code: str):
-        if not ANSI_ENABLED: return str.__new__(cls, '')
-        return str.__new__(cls, f'\x1b[{code}m')
-class Back: 
-    BLACK   = AnsiCode('40')
-    BLUE    = AnsiCode('44')
-    CYAN    = AnsiCode('46')
-    GREEN   = AnsiCode('42')
-    MAGENTA = AnsiCode('45')
-    RED     = AnsiCode('41')
-    RESET   = AnsiCode('49')
-    WHITE   = AnsiCode('47')
-    YELLOW  = AnsiCode('43')
-class Fore:
-    BLACK   = AnsiCode('30')
-    BLUE    = AnsiCode('34')
-    CYAN    = AnsiCode('36')
-    DIM     = AnsiCode('2') 
-    GREEN   = AnsiCode('32')
-    MAGENTA = AnsiCode('35')
-    RED     = AnsiCode('31')
-    RESET   = AnsiCode('0')
-    WHITE   = AnsiCode('37')
-    YELLOW  = AnsiCode('33')
-    LIGHTBLUE_EX    = AnsiCode('94')
-    LIGHTCYAN_EX    = AnsiCode('96')
-    LIGHTBLACK_EX   = AnsiCode('90')
-    LIGHTRED_EX     = AnsiCode('91')
-    LIGHTGREEN_EX   = AnsiCode('92')
-    LIGHTYELLOW_EX  = AnsiCode('93')
-    LIGHTMAGENTA_EX = AnsiCode('95')
-    LIGHTWHITE_EX   = AnsiCode('97')
-    ORANGE      = AnsiCode('38;2;255;100;0')   
-    LIGHTYELLOW = AnsiCode('38;2;255;255;100')   
-    EMERALD     = AnsiCode('38;2;38;188;95')   
-    GREY        = AnsiCode('38;2;100;100;100')   
-    PRIMARY     = AnsiCode('38;2;0;108;255')   
-    SUCCESS     = AnsiCode('38;2;38;188;95')   
-    ERROR       = AnsiCode('38;2;255;103;0')   
-    WARNING     = AnsiCode('38;2;232;170;0')   
-    STABLE      = AnsiCode('38;2;176;176;176') 
-    VOLATILE    = AnsiCode('38;2;255;0;255')   
-    XYZ         = AnsiCode('38;2;255;155;0')   
-class Style:
-    DIM       = AnsiCode('2')
-    NORMAL    = AnsiCode('22')
-    BOLD      = AnsiCode('1')
-    BRIGHT    = AnsiCode('1')
-    RESET_ALL = AnsiCode('0')
-    BLINK     = AnsiCode('5')
-    ITALIC    = AnsiCode('3')
-    HIDDEN    = AnsiCode('?25l')
-    SHOW      = AnsiCode('?25h')
-def rgb(r, g, b): return AnsiCode(f'38;2;{r};{g};{b}')
-def hex_to_ansi(hex_code: str):
-    h = hex_code.lstrip('#')
-    return rgb(*(int(h[i:i+2], 16) for i in (0, 2, 4)))
-class NexusUI:
-    @staticmethod
-    def gradient_text(text, start_hex="#006CFF", end_hex="#26BC5F"):
-        if not ANSI_ENABLED: return text
-        h1, h2 = start_hex.lstrip('#'), end_hex.lstrip('#')
-        r1, g1, b1 = (int(h1[i:i+2], 16) for i in (0, 2, 4))
-        r2, g2, b2 = (int(h2[i:i+2], 16) for i in (0, 2, 4))
-        result = ""
-        steps = len(text)
-        for i, char in enumerate(text):
-            r = int(r1 + (r2 - r1) * (i / max(1, steps-1)))
-            g = int(g1 + (g2 - g1) * (i / max(1, steps-1)))
-            b = int(b1 + (b2 - b1) * (i / max(1, steps-1)))
-            result += f"\x1b[38;2;{r};{g};{b}m{char}"
-        return result + "\x1b[0m"
-    @staticmethod
-    def decode_effect(target_text, duration=1.0):
-        import string
-        import random
-        chars = string.ascii_letters + string.digits + "!@#$%^&*"
-        start_time = time.time()
-        while time.time() - start_time < duration:
-            current = "".join(random.choice(chars) for _ in range(len(target_text)))
-            sys.stdout.write(f"\r{Fore.PRIMARY}{current}{Style.RESET_ALL}")
-            sys.stdout.flush()
-            time.sleep(0.05)
-        sys.stdout.write(f"\r{NexusUI.gradient_text(target_text)}\n")
-    @staticmethod
-    def pulse(text, hex_color="#FF00FF", speed=1.0):
-        pass 
-    @staticmethod
-    def play_animation(frames, interval=0.1, loops=2):
-        if not ANSI_ENABLED: return
-        sys.stdout.write("\x1b[?25l") 
-        try:
-            for loop in range(loops):
-                for frame in frames:
-                    lines = frame.strip('\n').split('\n')
-                    num_lines = len(lines)
-                    for line in lines:
-                        sys.stdout.write("\r\x1b[2K" + line + "\n")
-                    sys.stdout.flush()
-                    time.sleep(interval)
-                    sys.stdout.write(f"\x1b[{num_lines}A")
-            sys.stdout.write(f"\x1b[{num_lines}B\n")
-        finally:
-            sys.stdout.write("\x1b[?25h") 
-            sys.stdout.flush()
-    @staticmethod
-    def apply_tags(text: str) -> str:
-        if not text or not isinstance(text, str): return ""
-        try:
-            return rendered_text
-        except Exception:
-            return text
-    @staticmethod
-    def load_animation(file_path, separator="===FRAME==="):
-        try:
-            with open(file_path, 'r', encoding='utf-8') as f: content = f.read()
-            content = NexusUI.apply_tags(content)
-            import re
-            raw_parts = re.split(re.escape(separator), content)
-            return [p.strip('\r\n') for p in raw_parts if p.strip()]
-        except Exception as e:
-            import logging as _dox_log
-            _dox_log.error(f"[INFRA] load_animation: {e}")
-            return []
-    @staticmethod
-    def loader(file_path, interval=0.1, debug=False, ping_pong=False, color=""):
-        frames = NexusUI.load_animation(file_path)
-        return AsyncAnimation(frames, interval, debug=debug, ping_pong=ping_pong, base_color=color)
-class Spinner:
-    frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
-    def __init__(self, message="Processando"):
-        self.message = message
-        self.idx = 0
-    def step(self):
-        frame = self.frames[self.idx % len(self.frames)]
-        sys.stdout.write(f"\r{Fore.CYAN}{frame}{Fore.RESET} {self.message}...")
-        sys.stdout.flush()
-        self.idx += 1
-    def finish(self, success=True):
-        symbol = f"{Fore.SUCCESS}✔" if success else f"{Fore.ERROR}✘"
-        sys.stdout.write(f"\r{symbol}{Fore.RESET} {self.message} Finalizado.\n")
-class ProgressBar:
-    def __init__(self, total, label="Progresso", width=30):
-        self.total = total
-        self.label = label
-        self.width = width
-    def update(self, current):
-        perc = min(100, int((current / self.total) * 100))
-        filled = int((self.width * current) // self.total)
-        bar = "█" * filled + "░" * (self.width - filled)
-        color = Fore.SUCCESS if perc == 100 else Fore.PRIMARY
-        sys.stdout.write(f"\r{self.label} {color}[{bar}] {perc}%{Fore.RESET}")
-        sys.stdout.flush()
-class AsyncAnimation:
-    def __init__(self, frames, interval=0.1, debug=False, ping_pong=False, base_color=""):
-        import shutil
-        self.interval = interval
-        self.running = threading.Event()
-        self.lock = threading.Lock()
-        self.ping_pong = ping_pong
-        self.debug = debug
-        self.base_color = base_color
-        self.canvas_height = 0
-        self.atomic_frames = [] 
-        self._force_redraw = False
-        if frames:
-            term_width = shutil.get_terminal_size().columns
-            self.canvas_height = max(len(f.split('\n')) for f in frames)
-            for f in frames:
-                lines = f.split('\n')
-                while len(lines) < self.canvas_height: lines.append("")
-                frame_buffer = ""
-                for i, line in enumerate(lines):
-                    clean_line = line.rstrip()
-                    safe_line = clean_line[:term_width - 15]
-                    prefix = f"\x1b[90m{i+1:02} |\x1b[0m " if self.debug else ""
-                    frame_buffer += f"\r{prefix}{self.base_color}{safe_line}\x1b[0m\x1b[K"
-                    if i < self.canvas_height - 1: frame_buffer += "\n"
-                self.atomic_frames.append(frame_buffer)
-    def _animate(self):
-        if hasattr(sys, '_doxoade_current_tracer'): sys.settrace(sys._doxoade_current_tracer)
-        sys.stdout.write("\x1b[?25l")
-        sys.stdout.flush()
-        idx = 0
-        step = 1
-        count = len(self.atomic_frames)
-        is_first_draw = True
-        up_cmd = f"\x1b[{self.canvas_height - 1}A" if self.canvas_height > 1 else ""
-        while self.running.is_set():
-            frame_data = self.atomic_frames[idx]
-            t_start = time.perf_counter()
-            try:
-                with self.lock:
-                    if not is_first_draw and not self._force_redraw: sys.stdout.write(up_cmd)
-                    sys.stdout.write(frame_data)
-                    sys.stdout.flush()
-                    is_first_draw = False
-                    self._force_redraw = False
-            except Exception as e:
-                import logging as _dox_log
-                _dox_log.error(f"[INFRA] _animate: {e}")
-                break
-            if self.ping_pong and count > 1:
-                idx += step
-                if idx >= count - 1 or idx <= 0: step *= -1
-            else: idx = (idx + 1) % count
-            t_elapsed = time.perf_counter() - t_start
-            time.sleep(max(0, self.interval - t_elapsed))
-        self._cleanup_display()
-    def _cleanup_display(self):
-        with self.lock:
-            try:
-                if self.canvas_height > 0:
-                    sys.stdout.write(f"\r\x1b[{self.canvas_height - 1}A")
-                    for i in range(self.canvas_height):
-                        sys.stdout.write("\x1b[2K")
-                        if i < self.canvas_height - 1: sys.stdout.write("\n")
-                    sys.stdout.write(f"\r\x1b[{self.canvas_height - 1}A")
-                sys.stdout.write("\x1b[?25h") 
-                sys.stdout.flush()
-            except Exception as e:
-                import logging as _dox_log
-                _dox_log.error(f"[INFRA] _cleanup_display: {e}")
-    def start(self):
-        if not self.atomic_frames: return
-        self.running.set()
-        self._thread = threading.Thread(target=self._animate)
-        self._thread.start()
-    def stop(self):
-        if self.running.is_set():
-            self.running.clear()
-            if self._thread and self._thread.is_alive(): self._thread.join(timeout=1.0)
-    def print(self, text):
-        from .doxcolors import NexusUI
-        formatted = NexusUI.apply_tags(text)
-        with self.lock:
-            if self.canvas_height > 0:
-                sys.stdout.write(f"\r\x1b[{self.canvas_height - 1}A")
-                for _ in range(self.canvas_height):
-                    sys.stdout.write("\x1b[2K\x1b[B")
-                sys.stdout.write(f"\r\x1b[{self.canvas_height}A")
-            sys.stdout.write(f"{formatted}\n")
-            sys.stdout.flush()
-            self._force_redraw = True
-    def __enter__(self):
-        self.start()
-        return self
-    def __exit__(self, *args): self.stop()
-def safe_print(*args, **kwargs):
-    try:
-        if ANSI_ENABLED:
-            _original_print('\x1b[0m', end='')  
-        _original_print(*args, **kwargs)
-        if ANSI_ENABLED:
-            _original_print('\x1b[0m', end='')  
-    except RecursionError:
-        builtins._doxoade_original_print(*args, **kwargs)
-    except Exception:
-        try: builtins._doxoade_original_print(*args, **kwargs)
-        except: pass  
-builtins.print = safe_print
-class DoxColors:
-    Fore = Fore; Back = Back; Style = Style; UI = NexusUI
-    rgb = staticmethod(rgb); hex = staticmethod(hex_to_ansi)
-    AsyncAnimation = AsyncAnimation
-colors = DoxColors
-def init(autoreset=True):
-    if os.name == 'nt' and ANSI_ENABLED:
-        try:
-            import ctypes
-            kernel32 = ctypes.windll.kernel32
-            handle = kernel32.GetStdHandle(-11)
-            mode = ctypes.c_ulong()
-            if kernel32.GetConsoleMode(handle, ctypes.byref(mode)): kernel32.SetConsoleMode(handle, mode.value | 4)
-        except Exception as e:
-            pass
-    if autoreset:
-        atexit.register(_force_reset)
 ```

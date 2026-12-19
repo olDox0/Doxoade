@@ -571,6 +571,35 @@ def _render_tactical_dossier(d: dict):
             # Formata: "memory_block | 1024 bytes"
             print(f"    {W}• {item}{RST}")
 
+    # 🧠 NOVO: Tentar diagnóstico ML + Snippets Migrados
+    from .rescue_ml import find_remedy_ml, get_diagnosis_legacy
+    from doxoade.core_database import get_db_connection
+    
+    ml_remedy = find_remedy_ml(error_msg, error_type, threshold=0.35)
+    
+    # Tenta buscar snippet específico no banco primeiro
+    conn = get_db_connection()
+    snippet_row = conn.execute("""
+        SELECT snippet_fixed FROM knowledge_lexicon 
+        WHERE category = ? AND snippet_fixed IS NOT NULL 
+        LIMIT 1
+    """, (ml_remedy.get("category") or error_type,)).fetchone()
+    conn.close()
+    
+    if ml_remedy["found"]:
+        laudo = ml_remedy["category"]
+        diagnostico = ml_remedy["diagnosis"]
+        # Se tiver snippet migrado, usa ele; senão usa a sugestão genérica do ML
+        sugestao = snippet_row['snippet_fixed'] if snippet_row else ml_remedy["suggestion"]
+    else:
+        # Fallback para _LAUDOS hardcoded
+        laudo, diagnostico = get_diagnosis_legacy(error_type)
+        sugestao = snippet_row['snippet_fixed'] if snippet_row else None
+
+    # Exibir sugestão se disponível
+    if sugestao:
+        out.write(f"  {G}■ SUGESTÃO   : {RST}{Y}{sugestao}{RST}\n")
+
     # --- SEÇÃO 5: CENA DO CRIME (Lazarus Protocol) ---
     print(f"\n  {C}■ CENA DO CRIME (Triangulação de Código):{RST}")
     file_path = d.get('file', 'NATIVO')
