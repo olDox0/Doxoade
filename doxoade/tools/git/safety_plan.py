@@ -53,7 +53,7 @@ def plan(repo: Path, args: List[str]) -> DestructivePlan:
     if op is None:
         return DestructivePlan(operation=None)
 
-    cfg, _ = sc.load_or_create(repo)
+    cfg = sc.read_only(repo)
     affected: List[str] = []
     if op == "reset-hard":
         affected = _lines(_git(repo, "diff", "--name-only", "HEAD"))

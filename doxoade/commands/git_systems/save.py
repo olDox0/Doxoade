@@ -331,6 +331,34 @@ def save(ctx, message, local, archives, remove_commit, branch_target, merge_targ
 
         pre_hash = _run_git_command(['rev-parse', 'HEAD'], capture_output=True, silent_fail=True)
 
+        # ═══ TRAVA (Fase 0): nada de 'add .' às cegas ═══
+        staged_deletes = [
+            l for l in (_run_git_command(
+                ['diff', '--cached', '--diff-filter=D', '--name-only'],
+                capture_output=True, silent_fail=True) or '').splitlines() if l.strip()
+        ]
+        if staged_deletes:
+            console.print(f'[bold red]⚠ {len(staged_deletes)} deleção(ões) já staged:[/bold red]')
+            for d in staged_deletes[:20]:
+                console.print(f'   [red]- {d}[/red]')
+            if len(staged_deletes) > 20:
+                console.print(f'   [red]... e mais {len(staged_deletes) - 20}[/red]')
+            if not click.confirm('Essas deleções serão commitadas. Continuar?', default=False):
+                console.print('[bold yellow][SAVE] Cancelado.[/bold yellow]')
+                return
+
+        preview = _run_git_command(['status', '--porcelain'], capture_output=True, silent_fail=True) or ''
+        pending = [l for l in preview.splitlines() if l.strip()]
+        if pending and not force:
+            console.print(f'[cyan]📋 {len(pending)} alteração(ões) serão adicionadas (git add .):[/cyan]')
+            for l in pending[:15]:
+                console.print(f'   {l}')
+            if len(pending) > 15:
+                console.print(f'   ... e mais {len(pending) - 15}')
+            if not click.confirm('Adicionar todas ao commit?', default=True):
+                console.print('[bold yellow][SAVE] Cancelado.[/bold yellow]')
+                return
+
         # ═══════════════════════════════════════════════════════════════════════════════
         # 🐺 [ANÚBIS] SENSOR DE PRÉ-COMMIT — Guardião contra marcadores de merge
         # ═══════════════════════════════════════════════════════════════════════════════

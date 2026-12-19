@@ -48,7 +48,7 @@ def _candidate_ignored(repo: Path) -> List[str]:
 
 def create_snapshot(repo: Path, operation: str) -> SnapshotInfo:
     repo = Path(repo)
-    cfg, _ = sc.load_or_create(repo)
+    cfg = sc.read_only(repo)
     stamp = time.strftime("%Y%m%d_%H%M%S")
     snap_id = f"{stamp}-{operation}"
     ref = REF_PREFIX + snap_id
