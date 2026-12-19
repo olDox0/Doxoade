@@ -149,3 +149,7 @@ thirdparty/w64devkit/
 thirdparty/winlibs*
 thirdparty/capstone-src
 doxoade/thirdparty/
+
+capstone_mudancas.patch
+regression_tests/fixtures/project_syntax_error/requirements.txt
+audit_commits_diff.py
