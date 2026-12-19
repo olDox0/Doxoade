@@ -156,110 +156,62 @@ def resolve_import(imp, module_to_file):
     return None
 
 
+def build_module_map(project_root, ignore_spec):
+    """Mapa módulo->arquivo LEVE: só varre paths, não lê conteúdo nem faz ast.parse."""
+    module_to_file = {}
+    nav = DNM(project_root)
+    for f_abs in nav.scan(extensions=['.py']):
+        rel_path = os.path.relpath(f_abs, project_root).replace('\\', '/')
+        if ignore_spec.match_file(rel_path):
+            continue
+        module_to_file[get_module_path(f_abs, project_root)] = rel_path
+    return module_to_file
+
+
 def get_graph_neighbors(initial_files_abs, project_root, ignore_spec, depth):
     """
-    Executa BFS para achar arquivos adjacentes até a profundidade desejada.
-
-    Args:
-        initial_files_abs: lista de caminhos ABSOLUTOS dos arquivos iniciais
-        project_root: raiz do projeto
-        ignore_spec: spec de ignore (.gitignore)
-        depth: profundidade do BFS (1 = vizinhos diretos)
-
-    Returns:
-        edges_map: {caminho_abs: [caminhos_abs_vizinhos]}
-        new_files_abs: lista de caminhos ABSOLUTOS descobertos
+    BFS de dependências apenas por IMPORTS DE SAÍDA (AST).
+    - Sem Text Search (elimina varredura do projeto inteiro).
+    - Sem dependências reversas (quem importa).
+    - Só faz ast.parse dos arquivos da fronteira, não do projeto todo.
     """
     if depth <= 0:
         return {}, []
 
-    # Converte para relativos para uso interno
     initial_files_rel = set()
     for f in initial_files_abs:
-        rel = os.path.relpath(f, project_root).replace('\\', '/')
-        initial_files_rel.add(rel)
+        initial_files_rel.add(os.path.relpath(f, project_root).replace('\\', '/'))
 
-    module_to_file, file_deps, module_dependents = build_project_graph(
-        project_root, ignore_spec
-    )
-
-    # Prepara termos para o índice de texto (comportamento Nexus Search)
-    target_terms = set()
-    for f_rel in initial_files_rel:
-        mod_path = get_module_path(f_rel, project_root)
-        target_terms.add(f_rel)                          # doxoade/commands/intelligence.py
-        target_terms.add(mod_path)                      # doxoade.commands.intelligence
-        target_terms.add(f_rel.replace('/', '.'))       # doxoade.commands.intelligence.py
-        # Sem extensão
-        base = f_rel.rsplit('.', 1)[0] if '.' in f_rel else f_rel
-        target_terms.add(base)                          # doxoade/commands/intelligence
-        target_terms.add(base.replace('/', '.'))        # doxoade.commands.intelligence
-
-    text_index = build_text_index(project_root, ignore_spec, target_terms)
+    module_to_file = build_module_map(project_root, ignore_spec)
 
     visited = set(initial_files_rel)
     current_level = set(initial_files_rel)
     edges = {f: set() for f in initial_files_rel}
 
-    # BFS por níveis de profundidade
     for _ in range(depth):
         next_level = set()
         for curr in current_level:
-            if curr not in edges:
-                edges[curr] = set()
-
-            # 1. Dependências de Saída (AST Imports do arquivo atual)
-            if curr in file_deps:
-                for imp in file_deps[curr]:
-                    target = resolve_import(imp, module_to_file)
-                    if target and target != curr and not ignore_spec.match_file(target):
+            edges.setdefault(curr, set())
+            curr_abs = os.path.join(project_root, curr)
+            for imp in extract_imports(curr_abs):          # só imports de saída
+                target = resolve_import(imp, module_to_file)
+                if target and target != curr and target not in visited:
+                    if not ignore_spec.match_file(target):
                         edges[curr].add(target)
-                        if target not in visited:
-                            next_level.add(target)
-                            visited.add(target)
-
-            # 2. Dependências de Entrada (quem importa ESTE arquivo - AST Reverso)
-            curr_mod = get_module_path(curr, project_root)
-            # Verifica variações do módulo
-            mod_variants = {curr_mod}
-            if curr_mod.endswith('.__init__'):
-                mod_variants.add(curr_mod[:-9])
-            for mv in mod_variants:
-                if mv in module_dependents:
-                    for dep_file in module_dependents[mv]:
-                        if dep_file != curr and not ignore_spec.match_file(dep_file):
-                            edges[curr].add(dep_file)
-                            if dep_file not in visited:
-                                next_level.add(dep_file)
-                                visited.add(dep_file)
-
-            # 3. Dependências de Entrada (Text Search / Nexus Search Fallback)
-            search_terms = {
-                curr,
-                curr_mod,
-                curr.replace('/', '.'),
-            }
-            for term in search_terms:
-                if term in text_index:
-                    for dep_file in text_index[term]:
-                        if dep_file != curr and not ignore_spec.match_file(dep_file):
-                            edges[curr].add(dep_file)
-                            if dep_file not in visited:
-                                next_level.add(dep_file)
-                                visited.add(dep_file)
-
+                        next_level.add(target)
+                        visited.add(target)
         current_level = next_level
         if not current_level:
             break
 
-    # Converte tudo para caminhos ABSOLUTOS para compatibilidade com _run_dossier_scan
     edges_abs = {}
     for k, v in edges.items():
         if v:
-            k_abs = os.path.join(project_root, k)
-            edges_abs[k_abs] = sorted([os.path.join(project_root, x) for x in v])
+            edges_abs[os.path.join(project_root, k)] = sorted(
+                os.path.join(project_root, x) for x in v
+            )
 
-    new_files_rel = visited - initial_files_rel
-    new_files_abs = sorted([os.path.join(project_root, x) for x in new_files_rel])
-
+    new_files_abs = sorted(
+        os.path.join(project_root, x) for x in (visited - initial_files_rel)
+    )
     return edges_abs, new_files_abs
