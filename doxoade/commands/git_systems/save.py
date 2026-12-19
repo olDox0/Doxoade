@@ -200,7 +200,7 @@ def _check_contract_violations(staged_python: list[str], git_root: str) -> list[
 @click.option('--amend',    '-am', is_flag=True, help='✏️ Edita a mensagem do último commit (git commit --amend).')
 @click.option('--skip-contracts', '-skc', is_flag=True,
               help='Pula a verificação de contratos públicos (Fase 5).')
-@click.option('--force', '-F', 'force_save', is_flag=True,
+@click.option('--force-merge', 'force_merge', is_flag=True,
               help='⚠ Força o commit ignorando marcadores de merge (NÃO RECOMENDADO).')
 @click.option('--remove-commit','-rc', help='Apaga o último commit.')
 @click.option('--update-base',  '-ub', default='origin/main', show_default=True, help='Base usada para gerar resumo automático de atualização.')
@@ -208,7 +208,8 @@ def _check_contract_violations(staged_python: list[str], git_root: str) -> list[
 @click.option('--merge', 'merge_target', help='Alias de --branch (ex.: --merge main).')
 @click.pass_context
 def save(ctx, message, local, archives, remove_commit, branch_target, merge_target,
-         update_base, force, smart, apply, alfa, amend, skip_contracts, force_save):
+         update_base, force, smart, apply, alfa, amend, skip_contracts,
+         force_merge):
     """Executa commit seguro com aprendizado automatizado."""
     console = Console()
     project_path = os.getcwd()
@@ -340,7 +341,7 @@ def save(ctx, message, local, archives, remove_commit, branch_target, merge_targ
         # 🐺 [ANÚBIS] SENSOR DE PRÉ-COMMIT — Guardião contra marcadores de merge
         # ═══════════════════════════════════════════════════════════════════════════════
         from pathlib import Path
-        if not force_save:
+        if not force_merge:
             console.print("[bold cyan]🐺 [ANÚBIS] Escaneando working tree em busca de conflitos...[/bold cyan]")
             merge_findings = scan_merge_markers(Path(git_root))  # ✅ Agora git_root existe!
             

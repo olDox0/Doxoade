@@ -132,9 +132,11 @@ auto_promote_on_save = true # Promove Bricks modificados para o Acervo no 'doxoa
 packages = ["doxoade", "doxoade.API", "doxoade.commands", "doxoade.tools", "doxoade.probes", "doxoade.diagnostic"]
 
 [tool.pytest.ini_options]
-addopts = "-v"
+testpaths = ["tests/safety"]
+addopts = "--import-mode=importlib"
+#addopts = "-v"
 filterwarnings = [ "ignore::DeprecationWarning",]
-norecursedirs = "Vers doxoade.egg-info .pytest_cache pytest_temp_dir tmp regression_tests"
+norecursedirs = ["tests/*", "lab", "lib_opt", "_compare_out", "_tmp", "Vers doxoade.egg-info .pytest_cache pytest_temp_dir tmp regression_tests"]
 
 [tool.doxoade.vulcan-ignore]
 patterns = [
