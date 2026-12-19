@@ -193,15 +193,14 @@ def _check_contract_violations(staged_python: list[str], git_root: str) -> list[
 @click.argument('message', required=False)
 @click.option('--local',    '-l', is_flag=True, help='Salva e comita apenas localmente (sem push para o remoto).')
 @click.option('--archives', '-r', help='Lista arquivos de um commit.')
-@click.option('--force-save', '-F', 'force_save', is_flag=True,
-              help='⚠ Força o commit ignorando marcadores de merge (NÃO RECOMENDADO).')
+@click.option('--force',    '-f', is_flag=True, help='Força o commit ignorando erros de qualidade.')
 @click.option('--smart',    '-s', is_flag=True, help='🧠 Analisa e propõe commits semânticos (DRY-RUN por padrão).')
 @click.option('--apply',    '-ap', is_flag=True, help='🛠️ Executa os commits propostos pelo --smart (sem esta flag, apenas prévia).')
 @click.option('--alfa',     '-al', is_flag=True, help='🏷️ Gera mensagem automática no padrão Alfa (Versão + Arquivos + Data).')
 @click.option('--amend',    '-am', is_flag=True, help='✏️ Edita a mensagem do último commit (git commit --amend).')
 @click.option('--skip-contracts', '-skc', is_flag=True,
               help='Pula a verificação de contratos públicos (Fase 5).')
-@click.option('--force-merge', 'force_merge', is_flag=True,
+@click.option('--force-merge', '-F', 'force_merge', is_flag=True,
               help='⚠ Força o commit ignorando marcadores de merge (NÃO RECOMENDADO).')
 @click.option('--remove-commit','-rc', help='Apaga o último commit.')
 @click.option('--update-base',  '-ub', default='origin/main', show_default=True, help='Base usada para gerar resumo automático de atualização.')
@@ -209,8 +208,7 @@ def _check_contract_violations(staged_python: list[str], git_root: str) -> list[
 @click.option('--merge', 'merge_target', help='Alias de --branch (ex.: --merge main).')
 @click.pass_context
 def save(ctx, message, local, archives, remove_commit, branch_target, merge_target,
-         update_base, force_save, smart, apply, alfa, amend, skip_contracts,
-         force_merge):
+         update_base, force, smart, apply, alfa, amend, skip_contracts, force_merge):
     """Executa commit seguro com aprendizado automatizado."""
     console = Console()
     project_path = os.getcwd()
@@ -296,7 +294,7 @@ def save(ctx, message, local, archives, remove_commit, branch_target, merge_targ
             click.echo(Fore.YELLOW + '\n🔍 DRY-RUN concluído. Nenhuma alteração foi aplicada.')
             click.echo(Fore.CYAN + '   > Use --apply para executar (ou --apply --force para pular a confirmação).')
             return
-        if not force_save and not click.confirm(Fore.YELLOW + '\nAplicar estes commits semânticos?'):
+        if not force and not click.confirm(Fore.YELLOW + '\nAplicar estes commits semânticos?'):
             click.echo(Fore.YELLOW + '[CANCELADO] Operação abortada.')
             return
         applied = 0
@@ -365,13 +363,13 @@ def save(ctx, message, local, archives, remove_commit, branch_target, merge_targ
         if not status_after_add.strip():
             console.print('[bold yellow][SAVE] Nada para salvar (working tree clean).[/bold yellow]')
             if final_merge_target:
-                _auto_merge_local(current_branch, final_merge_target, merge_message=message, force_save=force)
+                _auto_merge_local(current_branch, final_merge_target, merge_message=message, force=force)
             return
         staged_prod = _get_staged_python_files(git_root)
         from doxoade.dnm import DNM
         dnm = DNM(project_path)
         leaks = [os.path.relpath(f, git_root) for f in staged_prod if dnm.is_ignored(f)]
-        if leaks and (not force_save):
+        if leaks and (not force):
             console.print('\n[bold yellow]⚖  [ANÚBIS] Vazamento de Infra detectado![/bold yellow]')
             for l in leaks:
                 console.print(f'   {Fore.RED}✘ {l}')
@@ -380,7 +378,7 @@ def save(ctx, message, local, archives, remove_commit, branch_target, merge_targ
                     subprocess.run(['git', 'rm', '--cached', os.path.join(git_root, l)], capture_output=True)
                 staged_prod = _get_staged_python_files(git_root)
         # ── GATE DE CONTRATOS (Fase 5) ────────────────────
-        if staged_prod and (not force_save) and (not skip_contracts):
+        if staged_prod and (not force) and (not skip_contracts):
             console.print("   > [MA'AT-CONTRACTS] Auditando contratos públicos...")
             contract_violations = _check_contract_violations(staged_prod, git_root)
             if contract_violations:
