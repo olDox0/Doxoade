@@ -300,3 +300,100 @@ if __name__ == "__main__":
     print("\n" + "=" * 70)
     print("[OK] Todos os testes passaram!")
     print("=" * 70)
+
+def scan_gitignore_violations(
+    root: Path,
+    max_files: int = 5000,
+) -> List[Dict]:
+    """Detecta arquivos rastreados que violam regras do .gitignore."""
+    if not root.exists() or not root.is_dir():
+        return []
+    
+    violations: List[Dict] = []
+    
+    # Lista todos os arquivos rastreados
+    try:
+        result = subprocess.run(
+            ['git', 'ls-files', '--cached'],
+            capture_output=True,
+            text=True,
+            cwd=str(root),
+            encoding='utf-8',
+            errors='replace'
+        )
+        if result.returncode != 0:
+            return []
+        
+        tracked_files = [f.strip() for f in result.stdout.splitlines() if f.strip()]
+    except Exception:
+        return []
+    
+    # Verifica cada arquivo contra .gitignore
+    files_checked = 0
+    for file_path in tracked_files:
+        if files_checked >= max_files:
+            break
+        
+        full_path = root / file_path
+        if not full_path.exists():
+            continue
+        
+        # Usa git check-ignore para validar
+        try:
+            check_result = subprocess.run(
+                ['git', 'check-ignore', '-v', file_path],
+                capture_output=True,
+                text=True,
+                cwd=str(root),
+                encoding='utf-8',
+                errors='replace'
+            )
+            
+            # Se retornou 0, o arquivo é ignorado (violação!)
+            if check_result.returncode == 0 and check_result.stdout.strip():
+                # Parse da saída: .gitignore:3:*.pyc	path/to/file.pyc
+                parts = check_result.stdout.strip().split('\t')
+                rule = parts[0] if parts else 'unknown'
+                
+                violations.append({
+                    'file': file_path,
+                    'rule': rule,
+                    'size_kb': full_path.stat().st_size / 1024,
+                })
+        except Exception:
+            continue
+        
+        files_checked += 1
+    
+    return violations
+
+
+def format_gitignore_report(violations: List[Dict]) -> str:
+    """Formata relatório de violações do .gitignore."""
+    if not violations:
+        return ""
+    
+    from doxoade.tools.doxcolors import Fore, Style
+    
+    lines = [
+        f"\n{Fore.RED}{Style.BRIGHT}⚖ [ANÚBIS] {len(violations)} arquivo(s) rastreado(s) violam o .gitignore!{Style.RESET_ALL}",
+        f"{Fore.YELLOW}   Estes arquivos não deveriam estar no repositório.{Style.RESET_ALL}\n",
+    ]
+    
+    total_size = sum(v['size_kb'] for v in violations)
+    lines.append(f"{Fore.CYAN}   Tamanho total: {total_size:.1f} KB{Style.RESET_ALL}\n")
+    
+    for v in violations[:10]:  # Limita a 10 para não poluir
+        size_str = f"{v['size_kb']:.1f} KB" if v['size_kb'] < 1024 else f"{v['size_kb']/1024:.1f} MB"
+        lines.append(f"  🔴 {Fore.WHITE}{v['file']}{Style.RESET_ALL}")
+        lines.append(f"     ↳ Tamanho: {Fore.CYAN}{size_str}{Style.RESET_ALL}")
+        lines.append(f"     ↳ Regra: {Fore.YELLOW}{v['rule']}{Style.RESET_ALL}")
+    
+    if len(violations) > 10:
+        lines.append(f"\n  {Fore.YELLOW}... e mais {len(violations) - 10} arquivo(s){Style.RESET_ALL}")
+    
+    lines.append(f"\n{Fore.YELLOW}💡 Resolução:{Style.RESET_ALL}")
+    lines.append(f"   1. Purge automático: {Fore.CYAN}doxoade save --purge-ignore{Style.RESET_ALL}")
+    lines.append(f"   2. Ou force (não recomendado): {Fore.YELLOW}doxoade save --force-ignore{Style.RESET_ALL}\n")
+    
+    return "\n".join(lines)
