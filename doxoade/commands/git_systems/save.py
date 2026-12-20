@@ -561,7 +561,7 @@ def _auto_merge_local(source_branch: str, target_branch: str, merge_message: str
 def _capture_delta_knowledge(new_commit_hash, project_path):
     """Minerador de Conhecimento em Tempo Real (v2 - Batch Optimized)."""
     from doxoade.core_database import get_db_connection
-    
+    import os
     conn = get_db_connection()
     query = "SELECT * FROM open_incidents WHERE project_path = ?"
     old_incidents = conn.execute(query, (os.path.abspath(project_path),)).fetchall()
