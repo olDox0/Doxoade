@@ -575,6 +575,9 @@ def _render_tactical_dossier(d: dict):
     from .rescue_ml import find_remedy_ml, get_diagnosis_legacy
     from doxoade.core_database import get_db_connection
     
+    #ml_remedy = find_remedy_ml(error_msg, error_type, threshold=0.35)
+    error_msg = d.get('message') or d.get('explanation') or ''
+    error_type = d.get('technical_error') or 'UNKNOWN'
     ml_remedy = find_remedy_ml(error_msg, error_type, threshold=0.35)
     
     # Tenta buscar snippet específico no banco primeiro

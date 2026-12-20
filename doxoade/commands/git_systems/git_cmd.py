@@ -13,7 +13,7 @@ from doxoade.tools.doxcolors import Fore, Style
 from doxoade.tools.git import _run_git_command
 from doxoade.tools.telemetry_tools.logger import ExecutionLogger
 from .git_feature import feature_cmd
-
+from .git_integrate import integrate_cmd
 from .git_merge import merge as merge_cmd
 
 @click.group('git')
@@ -22,6 +22,7 @@ def git_group():
     pass
 
 git_group.add_command(feature_cmd, 'feature')
+git_group.add_command(integrate_cmd, 'integrate')
 git_group.add_command(merge_cmd, 'merge')
 
 @git_group.command('auto')
