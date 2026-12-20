@@ -69,12 +69,11 @@ def integrate_cmd(ctx, source, target, push, check):
         click.echo(Fore.CYAN + f"  [4/5] Realizando merge de '{source_branch}' em '{target_branch}'...")
         merge_msg = f"merge: integrar {source_branch} em {target_branch}"
         merge_args = ['merge', '--no-ff', '-m', merge_msg, source_branch]
-        if not _run_git_command(merge_args, capture_output=True):
+        merge_res = _run_git_command(merge_args, capture_output=True)
+        if merge_res is None:
             click.echo(Fore.RED + f"[ERRO] Conflito de merge ao integrar '{source_branch}' em '{target_branch}'.")
             click.echo(Fore.YELLOW + "  > Use 'doxoade git merge' para resolver os conflitos.")
-            # Não faz checkout de volta para o usuário resolver o conflito na target
             return
-
         # 6. Push
         if push:
             click.echo(Fore.CYAN + f"  [5/5] Enviando '{target_branch}' atualizada para o remoto...")
