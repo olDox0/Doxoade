@@ -25,6 +25,7 @@ print("\n[1/4] Sintaxe (py_compile)")
 r = subprocess.run(
     [sys.executable, "-m", "py_compile", str(SAVE_PY)],
     capture_output=True, text=True
+    encoding='utf-8', errors='replace'
 )
 report("py_compile save.py", r.returncode == 0, r.stderr.strip() or "OK")
 
@@ -83,6 +84,7 @@ print("\n[4/4] Dry-Run (doxoade save --alfa)")
 r = subprocess.run(
     [sys.executable, "-m", "doxoade", "save", "--alfa"],
     capture_output=True, text=True, cwd=str(PROJECT_ROOT)
+    encoding='utf-8', errors='replace'
 )
 report("doxoade save --alfa (dry-run)", r.returncode == 0,
        f"exit={r.returncode}")

@@ -1,4 +1,5 @@
 # Nexus Metalcraft Configuration
+# 'doxoade metal build' para compilar --target 'name'
 [project]
 name = "doxoade"
 version = "1.0.0"
