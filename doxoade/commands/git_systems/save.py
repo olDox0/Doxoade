@@ -202,13 +202,18 @@ def _check_contract_violations(staged_python: list[str], git_root: str) -> list[
               help='Pula a verificação de contratos públicos (Fase 5).')
 @click.option('--force-merge', '-F', 'force_merge', is_flag=True,
               help='⚠ Força o commit ignorando marcadores de merge (NÃO RECOMENDADO).')
+@click.option('--force-ignore', is_flag=True,
+              help='⚠ Ignora violações do .gitignore (NÃO RECOMENDADO).')
+@click.option('--purge-ignore', is_flag=True,
+              help='Purga automaticamente arquivos que violam o .gitignore.')
 @click.option('--remove-commit','-rc', help='Apaga o último commit.')
 @click.option('--update-base',  '-ub', default='origin/main', show_default=True, help='Base usada para gerar resumo automático de atualização.')
 @click.option('--branch', 'branch_target', help='Após salvar, faz merge local da branch atual para a branch alvo.')
 @click.option('--merge', 'merge_target', help='Alias de --branch (ex.: --merge main).')
 @click.pass_context
 def save(ctx, message, local, archives, remove_commit, branch_target, merge_target,
-         update_base, force, smart, apply, alfa, amend, skip_contracts, force_merge):
+         update_base, force, smart, apply, alfa, amend, skip_contracts, force_merge,
+         force_ignore, purge_ignore):
     """Executa commit seguro com aprendizado automatizado."""
     console = Console()
     project_path = os.getcwd()
@@ -335,6 +340,35 @@ def save(ctx, message, local, archives, remove_commit, branch_target, merge_targ
         # ═══════════════════════════════════════════════════════════════════════════════
         _run_git_command(['add', '.'])
         git_root = _run_git_command(['rev-parse', '--show-toplevel'], capture_output=True)
+
+
+        # ═══════════════════════════════════════════════════════════════════════════════
+        # 🐺 [ANÚBIS] SENSOR DE .GITIGNORE — Guardião contra vazamento de infra
+        # ═══════════════════════════════════════════════════════════════════════════════
+        from pathlib import Path
+        if not force_ignore:
+            from doxoade.tools.git.pre_commit_guard import scan_gitignore_violations, format_gitignore_report
+            
+            console.print("[bold cyan]🐺 [ANÚBIS] Verificando violações do .gitignore...[/bold cyan]")
+            ignore_violations = scan_gitignore_violations(Path(git_root))
+            
+            if ignore_violations:
+                report = format_gitignore_report(ignore_violations)
+                console.print(report)
+                
+                if purge_ignore:
+                    console.print("[bold yellow]⚖ [ANÚBIS] Purgando arquivos violadores...[/bold yellow]")
+                    for v in ignore_violations:
+                        subprocess.run(
+                            ['git', 'rm', '--cached', v['file']],
+                            capture_output=True,
+                            cwd=git_root
+                        )
+                    console.print(f"[bold green]✔ {len(ignore_violations)} arquivo(s) removido(s) do índice.[/bold green]")
+                else:
+                    console.print(f"[bold red]✖ Commit bloqueado: {len(ignore_violations)} violação(ões) do .gitignore.[/bold red]")
+                    console.print("[yellow]  Use --purge-ignore para remover automaticamente ou --force-ignore para forçar.[/yellow]")
+                    sys.exit(1)
 
         # ═══════════════════════════════════════════════════════════════════════════════
         # 🐺 [ANÚBIS] SENSOR DE PRÉ-COMMIT — Guardião contra marcadores de merge
@@ -525,62 +559,97 @@ def _auto_merge_local(source_branch: str, target_branch: str, merge_message: str
     return True
 
 def _capture_delta_knowledge(new_commit_hash, project_path):
-    """
-    Minerador de Conhecimento em Tempo Real.
-    Cruza incidentes resolvidos com o diff do Git para criar o Acervo.
-    """
+    """Minerador de Conhecimento em Tempo Real (v2 - Batch Optimized)."""
     from doxoade.core_database import get_db_connection
-    import subprocess
     
     conn = get_db_connection()
-    # 1. Busca incidentes que estavam abertos neste projeto mas NÃO estão no commit atual
-    # (Ou seja, o que você acabou de consertar)
     query = "SELECT * FROM open_incidents WHERE project_path = ?"
     old_incidents = conn.execute(query, (os.path.abspath(project_path),)).fetchall()
     
-    for inc in old_incidents:
-        f_hash = inc['finding_hash']
-        f_path = inc['file_path']
-        f_line = inc['line']
+    if not old_incidents:
+        conn.close()
+        return
+    
+    # Batch: pega TODAS as mudanças do commit em UMA única chamada
+    try:
+        cmd_diff = ["git", "diff", f"{new_commit_hash}^", new_commit_hash, "--unified=0"]
+        res_diff = subprocess.run(cmd_diff, capture_output=True, text=True, 
+                                 encoding='utf-8', errors='ignore')
         
-        # 2. Pergunta ao Git o que tinha ANTES e o que tem AGORA
-        try:
-            # Pega a linha no commit anterior (O Veneno)
-            cmd_before = ["git", "show", f"{new_commit_hash}^:{f_path}"]
-            res_before = subprocess.run(cmd_before, capture_output=True, text=True, encoding='utf-8', errors='ignore')
+        if res_diff.returncode != 0:
+            conn.close()
+            return
+        
+        # Parse do diff uma única vez
+        changes = _parse_diff_output(res_diff.stdout)
+        
+        # Cruza com incidentes (O(1) lookup)
+        for inc in old_incidents:
+            f_path = inc['file_path']
+            f_line = inc['line']
             
-            # Pega a linha no commit atual (O Remédio)
-            cmd_after = ["git", "show", f"{new_commit_hash}:{f_path}"]
-            res_after = subprocess.run(cmd_after, capture_output=True, text=True, encoding='utf-8', errors='ignore')
-
-            if res_before.returncode == 0 and res_after.returncode == 0:
-                lines_before = res_before.stdout.splitlines()
-                lines_after = res_after.stdout.splitlines()
-                
-                # Extrai os snippets exatos
-                snippet_broken = lines_before[f_line-1].strip() if f_line <= len(lines_before) else None
-                snippet_fixed  = lines_after[f_line-1].strip() if f_line <= len(lines_after) else None
-                
-                if snippet_broken and snippet_fixed and snippet_broken != snippet_fixed:
-                    # 3. Alimenta o Acervo (Lexicon)
-                    alexandria_write("""
-                        UPDATE knowledge_lexicon 
-                        SET snippet_broken = ?, snippet_fixed = ?, tags = 'AUTODIDATA'
-                        WHERE finding_hash = ?
-                    """, (snippet_broken, snippet_fixed, f_hash))
-        except Exception as e:
-            import sys as _dox_sys, os as _dox_os
-            from traceback import print_tb as exc_trace
-            exc_obj, exc_tb = _dox_sys.exc_info() #exc_type
-            f_name = _dox_os.path.split(exc_tb.tb_frame.f_code.co_filename)[1]
-            line_n = exc_tb.tb_lineno
-            exc_trace(exc_tb)
-            print(f"\033[1;34m[ FORENSIC ]\033[0m \033[1mFile: {f_name} | L: {line_n} | Func: _capture_delta_knowledge\033[0m")
-            print(f"\033[31m  ■ Type: {type(e).__name__} | Value: {e}\033[0m")
-            continue
-        
+            if f_path in changes:
+                file_changes = changes[f_path]
+                # Busca a linha específica no diff
+                if f_line in file_changes:
+                    snippet_broken, snippet_fixed = file_changes[f_line]
+                    if snippet_broken and snippet_fixed and snippet_broken != snippet_fixed:
+                        alexandria_write("""
+                            UPDATE knowledge_lexicon 
+                            SET snippet_broken = ?, snippet_fixed = ?, tags = 'AUTODIDATA'
+                            WHERE finding_hash = ?
+                        """, (snippet_broken, snippet_fixed, inc['finding_hash']))
+    except Exception as e:
+        import sys, os
+        from traceback import print_tb as exc_trace
+        exc_obj, exc_tb = sys.exc_info()
+        f_name = os.path.split(exc_tb.tb_frame.f_code.co_filename)[1]
+        line_n = exc_tb.tb_lineno
+        exc_trace(exc_tb)
+        print(f"\033[1;34m[ FORENSIC ]\033[0m \033[1mFile: {f_name} | L: {line_n} | Func: _capture_delta_knowledge\033[0m")
+        print(f"\033[31m  ■ Type: {type(e).__name__} | Value: {e}\033[0m")
+    
     conn.commit()
     conn.close()
+
+
+def _parse_diff_output(diff_text):
+    """Parse git diff output em estrutura indexada (uma única passagem)."""
+    changes = {}
+    current_file = None
+    current_hunk_old_start = 0
+    current_hunk_new_start = 0
+    
+    for line in diff_text.splitlines():
+        if line.startswith('+++ b/'):
+            current_file = line[6:]
+            changes[current_file] = {}
+        elif line.startswith('@@'):
+            # Parse hunk header: @@ -old_start,old_count +new_start,new_count @@
+            import re
+            match = re.search(r'@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@', line)
+            if match:
+                current_hunk_old_start = int(match.group(1))
+                current_hunk_new_start = int(match.group(2))
+        elif current_file and line.startswith('-') and not line.startswith('---'):
+            # Linha removida
+            old_line = current_hunk_old_start
+            current_hunk_old_start += 1
+            if old_line not in changes[current_file]:
+                changes[current_file][old_line] = (line[1:].strip(), None)
+            else:
+                changes[current_file][old_line] = (line[1:].strip(), changes[current_file][old_line][1])
+        elif current_file and line.startswith('+') and not line.startswith('+++'):
+            # Linha adicionada
+            new_line = current_hunk_new_start
+            current_hunk_new_start += 1
+            # Associa com a linha antiga mais próxima (heurística simples)
+            for old_line in list(changes[current_file].keys())[-3:]:
+                if changes[current_file][old_line][1] is None:
+                    changes[current_file][old_line] = (changes[current_file][old_line][0], line[1:].strip())
+                    break
+    
+    return changes
 
 # ___ Auto-descricionamento ______________________________________
 
