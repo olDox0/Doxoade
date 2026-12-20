@@ -36,6 +36,7 @@ def _render_branches_table():
 @click.pass_context
 @click.option('--list', 'list_branches', is_flag=True, help='Lista branches locais com rastreamento.')
 @click.option('--create', help='Cria uma branch e já faz checkout nela.')
+@click.option('--from', 'from_branch', help='Branch de origem para criar a nova (padrão: HEAD).')
 @click.option('--switch', 'switch_to', help='Troca para uma branch existente.')
 @click.option('--delete', 'delete_branch', help='Remove uma branch local.')
 @click.option('--force-delete', is_flag=True, help='Força remoção da branch local (--delete).')
@@ -44,7 +45,7 @@ def _render_branches_table():
 @click.option('--drop-commits', type=int, help='Apaga os últimos N commits da branch atual (reset --hard HEAD~N).')
 @click.option('--origin', 'origin_guard', help='Publica HEAD em origin/<base> com guarda de hash remoto (ex.: --origin b935a7f).')
 @click.option('--yes', is_flag=True, help='Não pede confirmação em operações destrutivas.')
-def branch(ctx, list_branches, create, switch_to, delete_branch, force_delete, cleanup_merged, base, drop_commits, origin_guard, yes):
+def branch(ctx, list_branches, create, from_branch, switch_to, delete_branch, force_delete, cleanup_merged, base, drop_commits, origin_guard, yes):
     """Gerencia branches e histórico local de forma assistida."""
     with ExecutionLogger('branch', '.', ctx.params) as logger:
         if list_branches:
@@ -54,7 +55,20 @@ def branch(ctx, list_branches, create, switch_to, delete_branch, force_delete, c
             return
         if create:
             click.echo(Fore.CYAN + f"Criando branch '{create}'...")
-            if not _run_git_command(['checkout', '-b', create]):
+            
+            # Validação da branch de origem
+            if from_branch:
+                # Verifica se a branch de origem existe
+                origin_exists = _run_git_command(['rev-parse', '--verify', from_branch], capture_output=True, silent_fail=True)
+                if not origin_exists:
+                    click.echo(Fore.RED + f"[ERRO] Branch de origem '{from_branch}' não existe.")
+                    sys.exit(1)
+                click.echo(Fore.CYAN + f"  Base: {from_branch}")
+                checkout_args = ['checkout', '-b', create, from_branch]
+            else:
+                checkout_args = ['checkout', '-b', create]
+            
+            if not _run_git_command(checkout_args):
                 logger.add_finding('error', 'Falha ao criar branch.')
                 sys.exit(1)
             click.echo(Fore.GREEN + f"[OK] Branch '{create}' criada e selecionada.")
