@@ -1,14 +1,14 @@
 # 🧠 Doxoade Intelligence Report
 
 **Target:** `doxoade`
-**Generated:** 2026-12-13T18:06:18.398785+00:00
+**Generated:** 2026-12-20T19:59:39.037757+00:00
 **Focus:** NONE
 
 ## 📊 Project Summary
 
-- **Files Scanned:** 16
-- **Files in Report:** 16
-- **Avg Complexity:** 28.19
+- **Files Scanned:** 30
+- **Files in Report:** 30
+- **Avg Complexity:** 24.93
 - **Debt Tags:** 0
 - **Graph Edges:** 0 (Depth: 1)
 
@@ -338,14 +338,15 @@ Após Cap 4:
 - `hits >= 16/20` (80%, §3.2)
 - `fase1_ok == true` ou dívida bloqueante registrada
 ## F2.5 — Critério de aceite da Fase 2
-Fase 2 fecha quando:
-1. `freedict_por_eng.sqlite` gerado com `integrity_check=ok`.
-2. Relatórios `*_por_eng.json` (probe, extraction, normalize, index, anchors) existem.
-3. `--selftest` de todos os caps reexecutados com `--input/--db` apontando para por-eng: exit=0.
-4. `--selftest-baseline` valida contra `baseline_por_eng.json` e `baseline_index_por_eng.json`.
-5. `docs/research_log.md` registra a fase 2 com números reais (não estimados).
-6. `docs/intern_registry.md` registra E20–E24 com status.
-7. `BLITZPLAN.md` (este documento) atualizado com status "FECHADO" ou pendências formalizadas.
+- [x] `freedict_por_eng.sqlite` gerado com `integrity_check=ok`.
+- [x] Relatórios `*_por_eng.json` existem.
+- [x] `--selftest` e `--selftest-baseline` exit=0 em todos os caps × 2 idiomas.
+- [x] Baselines separados (eng-por e por-eng).
+- [x] `_regression_check.py` → 16/16.
+- [x] docs/research_log.md com números reais.
+- [x] docs/intern_registry.md com E20–E30 fechados.
+- [x] BLITZPLAN atualizado.
+**STATUS: FASE 2 FECHADA em 2026-12-14.**
 ## F2.6 — Fora de escopo (fase 2)
 - Consolidação em um único SQLite (`ATTACH DATABASE` ou tabela unificada) — fase 3+.
 - Grafo léxico puro (`dst_norm IN lemmas.norm`) — fase 3+.
@@ -383,6 +384,38 @@ Fase 2 fecha quando:
 └── T-D3: baseline_por_eng.json + baseline_index_por_eng.json versionados
 ```
 **Ritual mantido:** cada sub-bloco (A, B, C, D) é discutido antes; código é revisado antes de rodar; rodar → selftest → selftest-baseline → revisão → próximo.
+---
+# ESTRATÉGIA DE PROTOTIPAGEM (Quick-and-Dirty, ProDeNov 4.4)
+**Vigência:** fase de laboratório (research/language). Em produção, volta-se ao
+modo estrito (§3.0, §3.2).
+**Modo de operação:**
+1. Implementar o sistema em pacote primeiro (estrutura mínima funcional).
+2. Testar e self-test **depois** — sem parar a implementação para planejar cada
+   detalhe do teste.
+3. Registrar problemas no `intern_registry.md` conforme aparecerem (4.4.3).
+4. Não bloquear por falta de self-test completo; self-test pode vir no fim do
+   bloco.
+5. **Prazo > perfeição** nesta fase; dívida técnica é registrada, não escondida.
+**Exceção:** falhas de contrato em pipeline já fechado (ex.: Cap 2 na F2.B)
+**continuam bloqueando** — não se avança sobre contrato quebrado.
+---
+# REFERÊNCIAS DE ML (research/machine_learning)
+**Status:** laboratório de referência, **não** dependência do pipeline de
+linguagem. `ML-From-Scratch` está clonado em
+`research/machine_learning/ml_clones/ML-From-Scratch/` como inspiração para
+algoritmos (KNN, decision trees, random forest, gradient boosting, PCA, etc.).
+**Política de dependências (Q130, decisão do dev):**
+- **NumPy:** aceitável e essencial (base matemática). Não é "dependência pesada".
+- **sklearn, pandas, matplotlib:** considerados pesados — **não** usar em produção
+  no pipeline de linguagem.
+- **Python puro + stdlib:** preferido quando viável.
+- **ML-From-Scratch:** inspiração/referência; suas implementações dependem de
+  numpy+sklearn+pandas+matplotlib, então **não** copiar cegamente para produção.
+**Onde ML pode entrar (fase futura, com calma):**
+- Classificação de complexidade de código (ver `blitz_guia_1.md`).
+- Detecção de anomalias em logs/telemetria.
+- Sugestão de comandos (KNN sobre histórico de uso).
+- **Não** no pipeline de extração/índice de linguagem (que é determinístico).
 ````
 
 ### ⚡ [Dionísio] `doxoade/research/language/ideias.md`
@@ -469,9 +502,155 @@ Para um sistema comercial ou redistribuído, mantenha um **manifesto de dados** 
 ---
 ````
 
+### ⚡ [Dionísio] `doxoade/research/language/intern_registry.md`
+- **Complexity:** 16 | **Status:** stable_md
+- **Functions:** 2026.12.14 — E29 — JSONL_OUT não declarado no topo do Cap 2, 2026.12.14 — E30 — Baseline eng-por desatualizado (sem strip_accents_lemma), 2026.12.14 — E29 (FECHADO) — JSONL_OUT não declarado, 2026.12.14 — E30 (FECHADO) — Baseline eng-por desatualizado, 2026.12.14 — E31 — UNIQUE em (lemma_norm, lang) quebrou com duplicatas, 2026.12.14 — E32 — UNIQUE em (src, dst, type) quebrou com synonym duplicada, 2026.12.15 — E31 (FECHADO) — UNIQUE nodes quebrou com duplicatas, 2026.12.15 — E32 (FECHADO) — UNIQUE edges quebrou com synonym duplicada, 2026.12.15 — DÍVIDA — Synonym perde "força" da relação, 2026.12.15 — E33 — syn_dropped removido mas referenciado no log do Cap 5, 2026.12.15 — E33 (FECHADO) — syn_dropped removido mas referenciado, 2026.12.15 (F2.4) — Inferência sobre o grafo (FECHADO), 2026.12.15 (F2.4) — Inferência sobre o grafo (FECHADO), 2026.12.15 — DÍVIDA — Duas cópias do language_repository, 2026.12.15 — DÍVIDA — Duas cópias do language_repository, 2026.12.15 — E34 — POS do FreeDict não discrimina traduções
+
+```markdown
+## 2026.12.14 — E29 — JSONL_OUT não declarado no topo do Cap 2
+- **Contexto:** F2.B (regressão cruzada). Cap 2 falhava em `--selftest`.
+- **Descrição:** `JSONL_OUT` usado em `run_selftest` e `run_normalize`, mas não
+  declarado como global no topo (só `JSONL_IN`). No eng-por sem `--output`,
+  `resolve_paths` não atribuía, e `NameError` explodia.
+- **Evidência:** NameError em `02_normalize.py:453` (run_selftest).
+- **Resolução:** arquivo integral reescrito com `JSONL_OUT = DEFAULT_JSONL_OUT`
+  no topo. Checklist §3.0 verificado (todas as 5 globais declaradas).
+- **Lição (5ª ocorrência do mesmo padrão):** E14/E25/E26/E28/E29. A regra
+  "arquivo integral" não é suficiente se o checklist mental não é aplicado.
+  **Ação:** adicionar ao checklist §3.0 um item explícito:
+  "listar as globais que cada função usa e verificar que estão no topo".
+- **Status:** RESOLVIDO (pendente validação).
+## 2026.12.14 — E30 — Baseline eng-por desatualizado (sem strip_accents_lemma)
+- **Contexto:** F2.B (regressão cruzada). `cap2 eng-por selftest-baseline` falhou.
+- **Descrição:** `baseline.json` eng-por foi criado em 09/12 (antes do patch P2
+  que adicionou `strip_accents_lemma`). `check_baseline` compara o campo do
+  baseline (`None`) com o report atual (`True`) → mismatch.
+- **Evidência:** `[SELFTEST FAIL] baseline mismatch strip_accents_lemma: True != None`.
+- **Resolução:** apagar `build/baseline.json` e reexecutar `02_normalize.py`
+  eng-por → baseline recriado com `strip_accents_lemma=true`. Baseline por-eng
+  (criado depois) já estava consistente.
+- **Lição:** mudança de schema no baseline exige regeneração dos baselines
+  existentes. Adicionar ao checklist §3.0: "campo novo no baseline → regenerar
+  todos os baselines existentes".
+- **Status:** RESOLVIDO (pendente validação).
+## 2026.12.14 — E29 (FECHADO) — JSONL_OUT não declarado
+- **Resolução:** arquivo integral com JSONL_OUT no topo. `--selftest OK` em ambos.
+- **Status:** RESOLVIDO.
+## 2026.12.14 — E30 (FECHADO) — Baseline eng-por desatualizado
+- **Resolução:** `baseline.json` regenerado com `strip_accents_lemma=true`.
+  `_regression_check.py` → 16/16.
+- **Status:** RESOLVIDO.
+## 2026.12.14 — E31 — UNIQUE em (lemma_norm, lang) quebrou com duplicatas
+- **Contexto:** primeira execução do grafo léxico (fase 2.2).
+- **Descrição:** DDL tinha `UNIQUE (lemma_norm, lang)` inline, mas o corpus tem
+  `insensate` × 2 no eng-por (mesmo `lemma_norm`, entries distintos). O Cap 3
+  preservou ambos (M1: 1 linha por entry). O grafo, ao tentar inserir 2 nós com
+  mesma chave, quebrou.
+- **Evidência:** `sqlite3.IntegrityError: UNIQUE constraint failed: nodes.lemma_norm, nodes.lang`
+  na escrita dos nós. Antes disso, já tinha lido 15773 EN + 10661 PT, gerado
+  37105 direct e 59186 synonym.
+- **Resolução:** agregar entries por `(lemma_norm, lang)` antes de criar nós
+  (1 nó por norm×lang). `nodes_total` ≈ 26432 (2 a menos que entries).
+  `en_dups_aggregated`/`pt_dups_aggregated` registram os agregados no report.
+- **Lição:** `lemmas` do Cap 3 tem 1 linha por entry; o grafo é sobre **lemas
+  (conceitos)**, não sobre entries. Agregar por norm×lang é a decisão correta
+  para a camada de grafo.
+- **Status:** RESOLVIDO (pendente validação).
+## 2026.12.14 — E32 — UNIQUE em (src, dst, type) quebrou com synonym duplicada
+- **Contexto:** segunda execução do grafo léxico (fase 2.2), após correção E31
+  (agregação de nodes). O grafo leu tudo, gerou 37105 direct e 59186 synonym,
+  e quebrou na inserção de edges.
+- **Descrição:** o mesmo par (src, dst) com `type='synonym'` foi gerado 2+ vezes,
+  provavelmente por dois norms diferentes que mapeiam para o mesmo par de nós.
+  O `UNIQUE (src_id, dst_id, type)` recusou.
+- **Evidência:** `sqlite3.IntegrityError: UNIQUE constraint failed: edges.src_id,
+  edges.dst_id, edges.type` (linha 321).
+- **Resolução:** dedup de synonym por `(src, dst)` antes da inserção;
+  `synonym_dedup_dropped` registrado no report; `[INFO]` no log.
+- **Lição:** quando uma aresta pode ser gerada por múltiplos caminhos (dois norms
+  → mesmo par), dedup é obrigatório antes do INSERT com UNIQUE. Já era o caso
+  de `direct`, não de `synonym`.
+- **Status:** RESOLVIDO (pendente validação).
+## 2026.12.15 — E31 (FECHADO) — UNIQUE nodes quebrou com duplicatas
+- **Resolução:** agregação por (lemma_norm, lang). `nodes_total=26432`
+  (`insensate` EN, `medida` PT agregados).
+- **Status:** RESOLVIDO.
+## 2026.12.15 — E32 (FECHADO) — UNIQUE edges quebrou com synonym duplicada
+- **Resolução:** dedup por (src, dst). `synonym_dedup_dropped=15952` (27%).
+- **Status:** RESOLVIDO.
+## 2026.12.15 — DÍVIDA — Synonym perde "força" da relação
+- **Contexto:** dedup E32 removeu 15.952 duplicatas.
+- **Descrição:** dois lemas que compartilham N>1 traduções geram N caminhos,
+  mas só 1 aresta (primeiro `via`). A "confiança" da relação (quantos caminhos
+  compartilhados) se perde.
+- **Proposta (fase 2.3+):** agregar `via`s em `meta_json` (lista de norms
+  compartilhados) e `weight = n_vias / n_parceiros`. Modelo mais rico para
+  inferência.
+- **Status:** registrado; não bloqueia.
+## 2026.12.15 — E33 — syn_dropped removido mas referenciado no log do Cap 5
+- **Contexto:** patch do Cap 5 para agregar vias (E32). O dedup foi removido do
+  corpo, mas a variável `syn_dropped` continuou no log e no schema.
+- **Descrição:** `NameError: syn_dropped` na linha do log; `--selftest` falhou
+  em `missing key: synonym_dedup_dropped`.
+- **Evidência:** crash no build; selftest exit=2 nos dois modos.
+- **Resolução:** arquivo integral reescrito. Log usa `vias_total`;
+  schema exige `synonym_vias_total`/`synonym_vias_avg`; `check_baseline` inclui
+  `synonym_vias_total`; baseline regenerado.
+- **Lição (7ª ocorrência do padrão):** ao remover um conceito (dedup), remover
+  TODAS as referências: corpo, log, schema, baseline. Checklist §3.0 ganha:
+  "conceito removido? grep no arquivo inteiro por referências".
+- **Status:** RESOLVIDO (pendente validação).
+## 2026.12.15 — E33 (FECHADO) — syn_dropped removido mas referenciado
+- **Resolução:** arquivo integral do 05. Log usa vias_total; schema exige
+  synonym_vias_total/avg; baseline inclui vias_total.
+- **Status:** RESOLVIDO.
+## 2026.12.15 (F2.4) — Inferência sobre o grafo (FECHADO)
+- **Artefato:** scripts/07_inference.py
+- **API:** synonyms_strong, translate_with_inference (OOV), semantic_field, stats.
+- **Validado:** selftest OK com house.
+- **Status:** FASE 2.4 FECHADA.
+## 2026.12.15 (F2.4) — Inferência sobre o grafo (FECHADO)
+- **Artefato:** scripts/07_inference.py
+- **API:** synonyms_strong, translate_with_inference, semantic_field, stats.
+- **Contrato:** --selftest OK (house: direct com 2 traduções, semantic_field
+  com ['casa','vivenda'] e back_en=['home','house']).
+- **Status:** FASE 2.4 FECHADA.
+## 2026.12.15 — DÍVIDA — Duas cópias do language_repository
+- **Contexto:** `research/language/scripts/06_language_repository.py` e
+  `doxoade/tools/language_repository.py` coexistem.
+- **Descrição:** a versão de pesquisa e a de produção são independentes.
+  Mudanças em uma não refletem na outra.
+- **Proposta:** consolidar (research importa de tools, ou remove a cópia de
+  research). Fase 3+.
+- **Status:** registrado.
+## 2026.12.15 — DÍVIDA — Duas cópias do language_repository
+- **Contexto:** `research/language/scripts/06_language_repository.py` e
+  `doxoade/tools/language_repository.py` coexistem.
+- **Descrição:** a versão de pesquisa e a de produção são independentes.
+  Mudanças em uma não refletem na outra.
+- **Proposta:** consolidar (research importa de tools, ou remove a cópia de
+  research). Fase 3+.
+- **Status:** registrado.
+## 2026.12.15 — E34 — POS do FreeDict não discrimina traduções
+- **Contexto:** fase 3.1 (desambiguação por POS). Sonda `_probe_pos_disambig.py`.
+- **Descrição:** o `pos_norm` do FreeDict eng-por é escasso (47.3% dos lemas),
+  é **por entrada** (não por sentido), e **não separa traduções**:
+  - Nenhum lema tem >1 POS (`lemas com >1 POS: 0`).
+  - `walk` (pos='s') tem traduções de substantivo E verbo misturadas
+    (`['passeio', 'andar', 'caminhar', 'marchar']`).
+  - `love` (pos='s') idem (`['amor', 'afeição', 'amar', 'gostar muito', ...]`).
+  - Cobertura em frases reais: 1/6, 1/6, 2/7 tokens com pos.
+  - Palavras de contexto (`the`, `to`, `of`, `in`, `on`) têm `pos=None` ou vazio.
+- **Consequência:** a hipótese "filtrar tradução por `pos_norm`" **não funciona**.
+  O POS do dicionário não ajuda a escolher tradução.
+- **Decisão (Q202):** ir para **Opção B — ML leve** com corpus paralelo externo.
+  O POS tagger leve + heurística de forma (Opção A) foi descartado.
+- **Status:** registrado; replanejamento da fase 3.1 em curso.
+```
+
 ### ⚡ [Dionísio] `doxoade/research/language/research_log.md`
-- **Complexity:** 19 | **Status:** stable_md
-- **Functions:** Research Log — language/ (FreeDict eng-por), 2026.12.08 — Capítulo 0: Probe & Extract (concluído), 2026.12.08 — Capítulo 1: Parser TEI (concluído), 2026.12.08 — Capítulo 1: Parser TEI (FECHADO), 2026.12.08 — Capítulo 2: Normalização (FECHADO), 2026.12.08 — Capítulo 3: Índice SQLite (em revisão), 2026.12.08 (revisão) — Cap 2 reaberto: reversão P2, 2026.12.08 (revisão) — Cap 3 reaberto: P2, 2026.12.08 — Capítulo 2: Normalização (FECHADO, revisão P2), 2026.12.08 — Capítulo 3: Índice SQLite (FECHADO, revisão P2), 2026.12.08 — Capítulo 4: Validação por âncoras (FECHADO), 2026.12.08 — FASE 1 CONCLUÍDA, 2026.12.09 (F2.A.2) — Cap 1 parametrizado + auto-detecção de <extent>, 2026.12.09 (F2.A.3) — Cap 2 parametrizado, 2026.12.09 (F2.A.3) — Cap 2 parametrizado + strip_accents por idioma (FECHADO), 2026.12.09 (F2.A.4) — Cap 3 parametrizado + lang por idioma (FECHADO), 2026.12.09 (F2.A.5) — Cap 4 parametrizado + âncoras PT (FECHADO após patch), 2026.12.09 (F2.A.5) — Cap 4 parametrizado + âncoras PT (FECHADO), 2026.12.11 (F2.A.6) — Baseline no Cap 4 (FECHADO)
+- **Complexity:** 27 | **Status:** stable_md
+- **Functions:** Research Log — language/ (FreeDict eng-por), 2026.12.08 — Capítulo 0: Probe & Extract (concluído), 2026.12.08 — Capítulo 1: Parser TEI (concluído), 2026.12.08 — Capítulo 1: Parser TEI (FECHADO), 2026.12.08 — Capítulo 2: Normalização (FECHADO), 2026.12.08 — Capítulo 3: Índice SQLite (em revisão), 2026.12.08 (revisão) — Cap 2 reaberto: reversão P2, 2026.12.08 (revisão) — Cap 3 reaberto: P2, 2026.12.08 — Capítulo 2: Normalização (FECHADO, revisão P2), 2026.12.08 — Capítulo 3: Índice SQLite (FECHADO, revisão P2), 2026.12.08 — Capítulo 4: Validação por âncoras (FECHADO), 2026.12.08 — FASE 1 CONCLUÍDA, 2026.12.09 (F2.A.2) — Cap 1 parametrizado + auto-detecção de <extent>, 2026.12.09 (F2.A.3) — Cap 2 parametrizado, 2026.12.09 (F2.A.3) — Cap 2 parametrizado + strip_accents por idioma (FECHADO), 2026.12.09 (F2.A.4) — Cap 3 parametrizado + lang por idioma (FECHADO), 2026.12.09 (F2.A.5) — Cap 4 parametrizado + âncoras PT (FECHADO após patch), 2026.12.09 (F2.A.5) — Cap 4 parametrizado + âncoras PT (FECHADO), 2026.12.11 (F2.A.6) — Baseline no Cap 4 (FECHADO), 2026.12.14 (F2.B) — Regressão cruzada consolidada (FECHADO)
 
 ```markdown
 # Research Log — language/ (FreeDict eng-por)
@@ -648,6 +827,92 @@ Para um sistema comercial ou redistribuído, mantenha um **manifesto de dados** 
 - **por-eng:** 20/20, idem.
 - **E28 resolvido** (parse_args ausente). Regra §3.0 endurecida: arquivo integral.
 - **Status:** F2.A.6 FECHADO. **F2.A (parametrização de todos os caps) COMPLETA.**
+## 2026.12.14 (F2.B) — Regressão cruzada consolidada (FECHADO)
+- **Resultado:** 16/16 casos OK (5 caps × 2 idiomas × selftest/selftest-baseline).
+- **E29 resolvido** (JSONL_OUT não declarado). Arquivo integral reescrito.
+- **E30 resolvido** (baseline eng-por sem strip_accents_lemma). Baseline regenerado.
+- **Status:** F2.B FECHADO.
+## 2026.12.14 — FASE 2 CONCLUÍDA
+- **F2.A (parametrização):** Caps 0–4 com defaults + overrides; regressão eng-por
+  preservada; por-eng pipeline completo (Caps 0–4).
+- **F2.B (regressão cruzada):** 16/16.
+- **F2.C (script de pipeline):** pendente — não foi executado explicitamente;
+  o `_regression_check.py` cobre o papel de "rodar tudo em sequência".
+- **F2.D (fechamento formal):** este registro + BLITZPLAN status FECHADA.
+- **Artefatos fase 2:** `freedict_por_eng.sqlite` (4.28 MB), 10 baselines,
+  `_regression_check.py`, `anchors_en.json`, `anchors_pt.json`.
+- **Números finais:**
+  - eng-por: 15773 lemmas, 19092 senses, 30069 trans, 30069 edges, 0 colisões.
+  - por-eng: 10661 lemmas, 12792 senses, 21286 trans, 21286 edges, 0 colisões.
+- **Dívidas registradas:** `norm_folded` (busca acento-insensitive, fase 3+);
+  typo do corpus (`aparicão`/`aparição`, fase 3+); correção ortográfica (fase 3+).
+- **Próximo:** fase 2.2 — grafo léxico (quick-and-dirty).
+## 2026.12.15 (F2.2) — Grafo léxico bilíngue (FECHADO)
+- **Artefatos:** `build/lexical_graph.sqlite` (schema nodes/edges/meta),
+  `build/lexical_graph_report.json`, `build/baseline_lexical_graph.json`.
+- **Números:**
+  - nodes: 26.432 (15.772 EN + 10.660 PT; `insensate` e `medida` agregados)
+  - edges_direct: 37.105 (EN↔PT nos dois sentidos)
+  - edges_synonym: 43.234 (mesma-língua via tradução compartilhada)
+  - edges_total: 80.339
+  - synonym_dedup_dropped: 15.952 (27% de duplicatas; dívida técnica)
+  - synonym_capped_norms: 2
+- **Contrato §3.0:** execução + selftest + selftest-baseline = exit=0.
+- **E31/E32 resolvidos** (agregação de nodes; dedup de synonym).
+- **Dívida técnica registrada:** synonym perde "força" da relação (múltiplos
+  norms compartilhados viram 1 aresta). Próxima iteração: agregar `via`s em
+  `meta_json` e ponderar por n_vias.
+- **Status:** FASE 2.2 FECHADA.
+## 2026.12.15 (F2.2) — Grafo léxico bilíngue (FECHADO, revisão de vias)
+- **Artefatos:** `build/lexical_graph.sqlite`, `build/lexical_graph_report.json`,
+  `build/baseline_lexical_graph.json`.
+- **Números:** nodes=26432, direct=37105, synonym=43234 (pares),
+  synonym_vias_total=59186 (média 1.37), edges_total=80339,
+  synonym_capped_norms=2.
+- **Mudança:** synonym agora agrega vias (1 aresta/par, meta_json com lista de
+  vias, weight=n_vias). Resolve dívida E32 registrada antes.
+- **E33 resolvido** (syn_dropped removido mas referenciado). Arquivo integral.
+- **Contrato §3.0:** execução + selftest + selftest-baseline = exit=0.
+- **Status:** FASE 2.2 FECHADA (revisão).
+## 2026.12.15 (F2.3) — Camada de tradução do consult (FECHADO)
+- **Artefato:** `scripts/06_language_repository.py` (módulo importável).
+- **API:** `translate`, `direct_edges`, `synonyms`, `search_in_graph`, `stats`.
+- **Integração:** importável pelo consult_systems; `--demo-consult` testou
+  end-to-end com `doxoade consult search asyncio` (4 palavras traduzidas).
+- **Contrato:** `--selftest` valida SQLites + API (exit=0).
+- **Status:** FASE 2.3 FECHADA.
+## 2026.12.15 (F2.5) — Integração no doxoade (`doxoade transl`) (FECHADO)
+- **Artefatos:**
+  - `doxoade/tools/language_repository.py` (produção)
+  - `doxoade/commands/language_sys/repository.py` (wrapper)
+  - `doxoade/commands/language_sys/translator.py` (motor de frase)
+  - `doxoade/commands/language_sys/transl_cmd.py` (comando CLI)
+  - `doxoade/commands/language_sys/__init__.py`
+  - registro em `cli.py`: `'transl': 'doxoade.commands.language_sys.transl_cmd:transl_command'`
+- **Testes:** `doxoade transl "joe walk to your mother house"` → `joepasseioateumãecasa`;
+  `--verbose` mostra tokens + origem; `--help` OK.
+- **Nota:** tradução léxica literal (palavra-a-palavra, sem gramática) — nota
+  explícita no `--verbose`. Quality melhora com ML em breve.
+- **Status:** FASE 2.5 FECHADA.
+## 2026.12.15 (F2.5) — Integração no doxoade (`doxoade transl`) (FECHADO)
+- **Artefatos:**
+  - `doxoade/tools/language_repository.py` (produção)
+  - `doxoade/commands/language_sys/repository.py` (wrapper)
+  - `doxoade/commands/language_sys/translator.py` (motor de frase)
+  - `doxoade/commands/language_sys/transl_cmd.py` (comando CLI)
+  - `doxoade/commands/language_sys/__init__.py`
+  - registro em `cli.py`: `'transl': 'doxoade.commands.language_sys.transl_cmd:transl_command'`
+- **Testes:** `doxoade transl "joe walk to your mother house"` → `joepasseioateumãecasa`;
+  `--verbose` mostra tokens + origem; `--help` OK.
+- **Nota:** tradução léxica literal (palavra-a-palavra, sem gramática) — nota
+  explícita no `--verbose`. Quality melhora com ML em breve.
+- **Status:** FASE 2.5 FECHADA.
+## 2026.12.15 — Fase 3.1 replanejada: POS não discrimina → ML com corpus paralelo
+- **Achado E34:** POS do FreeDict é por entrada, não por sentido; não separa
+  traduções. A abordagem "POS filtra tradução" caiu.
+- **Decisão:** Opção B (ML leve) com corpus paralelo externo (EN-PT).
+- **Pendente:** escolher corpus (licença!), definir modelo (Naive Bayes?),
+  definir tarefa (desambiguação? ordem? tradução?).
 ```
 
 ### ⚡ [Hades] `doxoade/research/language/scripts/00_probe_and_extract.py`
@@ -1194,7 +1459,7 @@ if __name__ == "__main__": sys.exit(main())
 ```
 
 ### ⚡ [Hades] `doxoade/research/language/scripts/02_normalize.py`
-- **Complexity:** 72 | **Status:** stable
+- **Complexity:** 68 | **Status:** stable
 - **Functions:** safe_print, log, validate_utf8, normalize, normalize_translation, normalize_record, parse_args, resolve_paths, run_normalize, validate_report_schema, check_jsonl, check_log, check_baseline, run_selftest, main
 - **⚠️ Technical Debt:** 0 tags, 1 ProDeNov violations
 
@@ -1210,19 +1475,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "build"
 LOG_DIR = BUILD / "logs"
-DEFAULT_JSONL_IN = BUILD / "records_normalized.jsonl"
-DEFAULT_SQLITE = BUILD / "freedict_eng_por.sqlite"
-DEFAULT_REPORT = BUILD / "index_report.json"
-DEFAULT_BASELINE = BUILD / "baseline_index.json"
-DEFAULT_TARBALL = ROOT / "freedict-eng-por-0.3.src.tar.xz"
+DEFAULT_JSONL_IN = BUILD / "records.jsonl"
+DEFAULT_JSONL_OUT = BUILD / "records_normalized.jsonl"
+DEFAULT_REPORT = BUILD / "normalize_report.json"
+DEFAULT_BASELINE = BUILD / "baseline.json"
 JSONL_IN = DEFAULT_JSONL_IN
-SQLITE = DEFAULT_SQLITE
+JSONL_OUT = DEFAULT_JSONL_OUT
 REPORT = DEFAULT_REPORT
 BASELINE = DEFAULT_BASELINE
-TARBALL = DEFAULT_TARBALL
-LANG_LEMMA = "en"
-LANG_TRANS = "pt"
-LOG = LOG_DIR / "03_build_index.log"
+LOG = LOG_DIR / "02_normalize.log"
 PUNCT_ONLY_RE = re.compile(r"^[\W_]+$", re.UNICODE)
 MULTI_WS_RE = re.compile(r"\s+", re.UNICODE)
 MIN_LOG_LINES = 5
@@ -1271,7 +1532,7 @@ def normalize_record(rec: dict, rejections: list[dict], idx: int,
     if reason:
         rejections.append({"index": idx, "field": "lemma",
                            "value": rec.get("lemma"), "reason": reason})
-    out["pos_norm"] = rec.get("pos")  
+    out["pos_norm"] = rec.get("pos")
     new_senses = []
     for s in rec.get("senses", []):
         ns = dict(s)
@@ -1300,31 +1561,30 @@ def normalize_record(rec: dict, rejections: list[dict], idx: int,
     return out
 def parse_args(argv: list[str]) -> dict:
     opts = {
-        "input": None, "db": None, "report": None, "baseline": None,
-        "tarball": None, "lang_lemma": None, "lang_trans": None,
+        "input": None, "output": None, "report": None, "baseline": None,
+        "strip_accents_lemma": True,
         "selftest": False, "selftest_baseline": False,
     }
     for a in argv[1:]:
         if a == "--selftest": opts["selftest"] = True
         elif a == "--selftest-baseline": opts["selftest_baseline"] = True
         elif a.startswith("--input="): opts["input"] = a.split("=", 1)[1]
-        elif a.startswith("--db="): opts["db"] = a.split("=", 1)[1]
+        elif a.startswith("--output="): opts["output"] = a.split("=", 1)[1]
         elif a.startswith("--report="): opts["report"] = a.split("=", 1)[1]
         elif a.startswith("--baseline="): opts["baseline"] = a.split("=", 1)[1]
-        elif a.startswith("--tarball="): opts["tarball"] = a.split("=", 1)[1]
-        elif a.startswith("--lang-lemma="): opts["lang_lemma"] = a.split("=", 1)[1]
-        elif a.startswith("--lang-trans="): opts["lang_trans"] = a.split("=", 1)[1]
+        elif a.startswith("--strip-accents-lemma="):
+            v = a.split("=", 1)[1].strip().lower()
+            if v in ("true", "1", "yes"): opts["strip_accents_lemma"] = True
+            elif v in ("false", "0", "no"): opts["strip_accents_lemma"] = False
+            else: safe_print(f"[WARN] --strip-accents-lemma inválido: {v}; usando true")
         else: safe_print(f"[WARN] arg desconhecido ignorado: {a}")
     return opts
 def resolve_paths(opts: dict) -> None:
-    global JSONL_IN, SQLITE, REPORT, BASELINE, TARBALL, LANG_LEMMA, LANG_TRANS
+    global JSONL_IN, JSONL_OUT, REPORT, BASELINE
     if opts.get("input"): JSONL_IN = Path(opts["input"]).resolve()
-    if opts.get("db"): SQLITE = Path(opts["db"]).resolve()
+    if opts.get("output"): JSONL_OUT = Path(opts["output"]).resolve()
     if opts.get("report"): REPORT = Path(opts["report"]).resolve()
     if opts.get("baseline"): BASELINE = Path(opts["baseline"]).resolve()
-    if opts.get("tarball"): TARBALL = Path(opts["tarball"]).resolve()
-    if opts.get("lang_lemma"): LANG_LEMMA = opts["lang_lemma"]
-    if opts.get("lang_trans"): LANG_TRANS = opts["lang_trans"]
 def run_normalize(strip_accents_lemma: bool) -> int:
     start = time.time()
     BUILD.mkdir(parents=True, exist_ok=True)
@@ -1347,6 +1607,7 @@ def run_normalize(strip_accents_lemma: bool) -> int:
     lemmas_norm_set = set()
     trans_norm_total = 0
     trans_norm_null = 0
+    JSONL_OUT.parent.mkdir(parents=True, exist_ok=True)
     with open(JSONL_IN, "r", encoding="utf-8") as fin, \
          open(JSONL_OUT, "w", encoding="utf-8") as fout:
         for line in fin:
@@ -1391,12 +1652,10 @@ def run_normalize(strip_accents_lemma: bool) -> int:
         "elapsed_s": round(elapsed, 3),
         "config": {
             "input": str(JSONL_IN),
-            "db": str(SQLITE),
+            "output": str(JSONL_OUT),
             "report": str(REPORT),
             "baseline": str(BASELINE),
-            "tarball": str(TARBALL),
-            "lang_lemma": LANG_LEMMA,
-            "lang_trans": LANG_TRANS,
+            "strip_accents_lemma": strip_accents_lemma,
         },
         "input": str(JSONL_IN.relative_to(ROOT)),
         "output": str(JSONL_OUT.relative_to(ROOT)),
@@ -1433,6 +1692,7 @@ def run_normalize(strip_accents_lemma: bool) -> int:
         "translations_norm_null": trans_norm_null,
     }
     if not BASELINE.exists():
+        BASELINE.parent.mkdir(parents=True, exist_ok=True)
         BASELINE.write_text(json.dumps(baseline, indent=2), encoding="utf-8")
         log(f"[OK] Baseline criado: {BASELINE}")
     else: log(f"[INFO] Baseline existente preservado: {BASELINE}")
@@ -1493,14 +1753,12 @@ def check_baseline(report: dict) -> list[str]:
     try: base = json.loads(BASELINE.read_text(encoding="utf-8"))
     except Exception as e: return [f"baseline json inválido: {type(e).__name__}: {e}"]
     for k in ("records_in", "records_out", "lemmas_norm_unique",
-              "translations_norm_total", "translations_norm_null",
-              "strip_accents_lemma"):
-        if base.get(k) != report.get(k) and base.get(k) != report.get("config", {}).get(k):
-            if k == "strip_accents_lemma":
-                if base.get(k) != report.get("config", {}).get(k):
-                    fails.append(f"baseline mismatch {k}: "
-                                 f"{report.get('config', {}).get(k)} != {base.get(k)}")
-            else: fails.append(f"baseline mismatch {k}: {report.get(k)} != {base.get(k)}")
+              "translations_norm_total", "translations_norm_null"):
+        if base.get(k) != report.get(k): fails.append(f"baseline mismatch {k}: {report.get(k)} != {base.get(k)}")
+    if base.get("strip_accents_lemma") != report.get("config", {}).get("strip_accents_lemma"):
+        fails.append(f"baseline mismatch strip_accents_lemma: "
+                     f"{report.get('config', {}).get('strip_accents_lemma')} "
+                     f"!= {base.get('strip_accents_lemma')}")
     return fails
 def run_selftest(baseline: bool = False) -> int:
     safe_print(f"[SELFTEST] Validando normalize_report.json e JSONL "
@@ -1532,7 +1790,7 @@ def main() -> int:
     resolve_paths(opts)
     if opts["selftest"]: return run_selftest(baseline=False)
     if opts["selftest_baseline"]: return run_selftest(baseline=True)
-    return run_build()
+    return run_normalize(opts["strip_accents_lemma"])
 if __name__ == "__main__": sys.exit(main())
 ```
 
@@ -2282,6 +2540,1274 @@ def main() -> int:
 if __name__ == "__main__": sys.exit(main())
 ```
 
+### ⚡ [Hades] `doxoade/research/language/scripts/05_build_lexical_graph.py`
+- **Complexity:** 72 | **Status:** stable
+- **Functions:** safe_print, log, parse_args, resolve_paths, read_lemmas, read_translations, lemma_id_map, build_graph, validate_report_schema, check_sqlite_integrity, check_log, check_baseline, run_selftest, main
+- **⚠️ Technical Debt:** 0 tags, 1 ProDeNov violations
+
+```python
+# -*- coding: utf-8 -*-
+import json
+import sqlite3
+import sys
+import time
+from collections import defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / "build"
+LOG_DIR = BUILD / "logs"
+DEFAULT_EN_DB = BUILD / "freedict_eng_por.sqlite"
+DEFAULT_PT_DB = BUILD / "freedict_por_eng.sqlite"
+DEFAULT_OUT = BUILD / "lexical_graph.sqlite"
+DEFAULT_REPORT = BUILD / "lexical_graph_report.json"
+DEFAULT_BASELINE = BUILD / "baseline_lexical_graph.json"
+EN_DB = DEFAULT_EN_DB
+PT_DB = DEFAULT_PT_DB
+OUT = DEFAULT_OUT
+REPORT = DEFAULT_REPORT
+BASELINE = DEFAULT_BASELINE
+LOG = LOG_DIR / "05_build_lexical_graph.log"
+MAX_SYNONYMS = 20
+SCHEMA_VERSION = "1.0-grafo-fase1"
+MIN_LOG_LINES = 5
+DDL = """
+CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE nodes (
+  id INTEGER PRIMARY KEY,
+  lemma_norm TEXT NOT NULL,
+  lang TEXT NOT NULL,
+  lemma_raw TEXT,
+  pos_norm TEXT,
+  source TEXT NOT NULL
+);
+CREATE INDEX idx_nodes_norm ON nodes(lemma_norm);
+CREATE INDEX idx_nodes_lang ON nodes(lang);
+CREATE UNIQUE INDEX idx_nodes_norm_lang ON nodes(lemma_norm, lang);
+CREATE TABLE edges (
+  id INTEGER PRIMARY KEY,
+  src_id INTEGER NOT NULL,
+  dst_id INTEGER NOT NULL,
+  type TEXT NOT NULL,
+  weight REAL NOT NULL DEFAULT 1.0,
+  confidence REAL NOT NULL DEFAULT 1.0,
+  meta_json TEXT,
+  FOREIGN KEY (src_id) REFERENCES nodes(id),
+  FOREIGN KEY (dst_id) REFERENCES nodes(id)
+);
+CREATE INDEX idx_edges_src ON edges(src_id);
+CREATE INDEX idx_edges_dst ON edges(dst_id);
+CREATE INDEX idx_edges_type ON edges(type);
+CREATE UNIQUE INDEX idx_edges_unique ON edges(src_id, dst_id, type);
+"""
+def safe_print(msg: str) -> None:
+    enc = sys.stdout.encoding or "utf-8"
+    try: print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+    except Exception: print(msg.encode("ascii", errors="replace").decode("ascii"))
+def log(msg: str) -> None:
+    ts = datetime.now().strftime("%H:%M:%S")
+    line = f"[{ts}] {msg}"
+    safe_print(line)
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    with open(LOG, "a", encoding="utf-8") as f: f.write(line + "\n")
+def parse_args(argv: list[str]) -> dict:
+    opts = {"en_db": None, "pt_db": None, "out": None, "report": None,
+            "baseline": None, "max_synonyms": None,
+            "selftest": False, "selftest_baseline": False}
+    for a in argv[1:]:
+        if a == "--selftest": opts["selftest"] = True
+        elif a == "--selftest-baseline": opts["selftest_baseline"] = True
+        elif a.startswith("--en-db="): opts["en_db"] = a.split("=", 1)[1]
+        elif a.startswith("--pt-db="): opts["pt_db"] = a.split("=", 1)[1]
+        elif a.startswith("--out="): opts["out"] = a.split("=", 1)[1]
+        elif a.startswith("--report="): opts["report"] = a.split("=", 1)[1]
+        elif a.startswith("--baseline="): opts["baseline"] = a.split("=", 1)[1]
+        elif a.startswith("--max-synonyms="): opts["max_synonyms"] = a.split("=", 1)[1]
+        else: safe_print(f"[WARN] arg desconhecido ignorado: {a}")
+    return opts
+def resolve_paths(opts: dict) -> None:
+    global EN_DB, PT_DB, OUT, REPORT, BASELINE, MAX_SYNONYMS
+    if opts.get("en_db"): EN_DB = Path(opts["en_db"]).resolve()
+    if opts.get("pt_db"): PT_DB = Path(opts["pt_db"]).resolve()
+    if opts.get("out"): OUT = Path(opts["out"]).resolve()
+    if opts.get("report"): REPORT = Path(opts["report"]).resolve()
+    if opts.get("baseline"): BASELINE = Path(opts["baseline"]).resolve()
+    if opts.get("max_synonyms"):
+        try: MAX_SYNONYMS = int(opts["max_synonyms"])
+        except ValueError: safe_print(f"[WARN] --max-synonyms inválido; usando {MAX_SYNONYMS}")
+def read_lemmas(db_path: Path) -> list[dict]:
+    if not db_path.exists(): raise FileNotFoundError(f"SQLite ausente: {db_path}")
+    conn = sqlite3.connect(str(db_path))
+    try:
+        rows = conn.execute(
+            "SELECT lemma_norm, lemma_raw, pos_norm FROM lemmas ORDER BY id"
+        ).fetchall()
+        return [{"lemma_norm": r[0], "lemma_raw": r[1], "pos_norm": r[2]}
+                for r in rows]
+    finally: conn.close()
+def read_translations(db_path: Path) -> list[tuple]:
+    if not db_path.exists(): return []
+    conn = sqlite3.connect(str(db_path))
+    try:
+        return conn.execute(
+            "SELECT e.src_lemma_id, e.dst_norm FROM edges e WHERE e.type='direct'"
+        ).fetchall()
+    finally: conn.close()
+def lemma_id_map(db_path: Path) -> dict[int, str]:
+    conn = sqlite3.connect(str(db_path))
+    try:
+        return {r[0]: r[1] for r in conn.execute(
+            "SELECT id, lemma_norm FROM lemmas").fetchall()}
+    finally: conn.close()
+def build_graph() -> int:
+    start = time.time()
+    BUILD.mkdir(parents=True, exist_ok=True)
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    if LOG.exists(): LOG.unlink()
+    log("=== Capítulo 5 — Grafo léxico bilíngue ===")
+    log(f"[CONFIG] en_db={EN_DB}")
+    log(f"[CONFIG] pt_db={PT_DB}")
+    log(f"[CONFIG] out={OUT}")
+    log(f"[CONFIG] max_synonyms={MAX_SYNONYMS}")
+    if not EN_DB.exists() or not PT_DB.exists():
+        log(f"[ER] SQLite ausente: en={EN_DB.exists()} pt={PT_DB.exists()}")
+        return 1
+    en_lemmas = read_lemmas(EN_DB)
+    pt_lemmas = read_lemmas(PT_DB)
+    log(f"entries EN lidos: {len(en_lemmas)}")
+    log(f"entries PT lidos: {len(pt_lemmas)}")
+    en_norm_to_id = {}
+    pt_norm_to_id = {}
+    nodes = []
+    node_id = 0
+    en_dups = defaultdict(int)
+    pt_dups = defaultdict(int)
+    for l in en_lemmas:
+        n = l["lemma_norm"]
+        if n in en_norm_to_id:
+            en_dups[n] += 1
+            continue
+        node_id += 1
+        en_norm_to_id[n] = node_id
+        nodes.append((node_id, n, "en", l["lemma_raw"], l["pos_norm"],
+                      "freedict-eng-por-0.3"))
+    for l in pt_lemmas:
+        n = l["lemma_norm"]
+        if n in pt_norm_to_id:
+            pt_dups[n] += 1
+            continue
+        node_id += 1
+        pt_norm_to_id[n] = node_id
+        nodes.append((node_id, n, "pt", l["lemma_raw"], l["pos_norm"],
+                      "freedict-por-eng-0.2"))
+    log(f"nós (norm×lang): en={len(en_norm_to_id)} pt={len(pt_norm_to_id)} "
+        f"total={len(nodes)}")
+    if en_dups: log(f"[INFO] duplicatas EN agregadas: {dict(en_dups)}")
+    if pt_dups: log(f"[INFO] duplicatas PT agregadas: {dict(pt_dups)}")
+    en_id_to_norm = lemma_id_map(EN_DB)
+    pt_id_to_norm = lemma_id_map(PT_DB)
+    direct_edges = []
+    en_trans_by_norm = defaultdict(set)
+    pt_trans_by_norm = defaultdict(set)
+    for lid, dst_norm in read_translations(EN_DB):
+        norm_en = en_id_to_norm.get(lid)
+        node_en = en_norm_to_id.get(norm_en)
+        if node_en is None: continue
+        en_trans_by_norm[dst_norm].add(node_en)
+        node_pt = pt_norm_to_id.get(dst_norm)
+        if node_pt is not None: direct_edges.append((node_en, node_pt))
+    for lid, dst_norm in read_translations(PT_DB):
+        norm_pt = pt_id_to_norm.get(lid)
+        node_pt = pt_norm_to_id.get(norm_pt)
+        if node_pt is None: continue
+        pt_trans_by_norm[dst_norm].add(node_pt)
+        node_en = en_norm_to_id.get(dst_norm)
+        if node_en is not None: direct_edges.append((node_pt, node_en))
+    direct_seen = set()
+    direct_dedup = []
+    for src, dst in direct_edges:
+        key = (src, dst)
+        if key in direct_seen: continue
+        direct_seen.add(key)
+        direct_dedup.append((src, dst, 1.0, None))
+    direct_edges = direct_dedup
+    log(f"arestas direct: {len(direct_edges)}")
+    syn_pairs = defaultdict(set)  
+    synonym_capped = 0
+    for norm_pt, node_ids in en_trans_by_norm.items():
+        ids = list(node_ids)
+        if len(ids) > MAX_SYNONYMS:
+            synonym_capped += 1
+            ids = ids[:MAX_SYNONYMS]
+        n = len(ids)
+        if n < 2: continue
+        for i in range(n):
+            for j in range(i + 1, n): syn_pairs[(ids[i], ids[j])].add(norm_pt)
+    for norm_en, node_ids in pt_trans_by_norm.items():
+        ids = list(node_ids)
+        if len(ids) > MAX_SYNONYMS:
+            synonym_capped += 1
+            ids = ids[:MAX_SYNONYMS]
+        n = len(ids)
+        if n < 2: continue
+        for i in range(n):
+            for j in range(i + 1, n): syn_pairs[(ids[i], ids[j])].add(norm_en)
+    synonym_edges = []
+    vias_total = 0
+    for (src, dst), vias in syn_pairs.items():
+        n_vias = len(vias)
+        vias_total += n_vias
+        synonym_edges.append((
+            src, dst,
+            float(n_vias),
+            json.dumps({"vias": sorted(vias), "n_vias": n_vias}),
+        ))
+    vias_avg = round(vias_total / max(len(syn_pairs), 1), 2)
+    log(f"arestas synonym: {len(synonym_edges)} (pares únicos; "
+        f"vias total={vias_total}, média={vias_avg}; cortes={synonym_capped})")
+    if OUT.exists(): OUT.unlink()
+    conn = sqlite3.connect(str(OUT))
+    try:
+        conn.executescript(DDL)
+        conn.executemany(
+            "INSERT INTO nodes(id, lemma_norm, lang, lemma_raw, pos_norm, source) "
+            "VALUES (?, ?, ?, ?, ?, ?)", nodes)
+        conn.executemany(
+            "INSERT INTO edges(src_id, dst_id, type, weight, confidence, meta_json) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            [(s, d, "direct", w, 1.0, m) for s, d, w, m in direct_edges] +
+            [(s, d, "synonym", w, 1.0, m) for s, d, w, m in synonym_edges]
+        )
+        conn.executemany(
+            "INSERT INTO meta(key, value) VALUES (?, ?)",
+            [("schema_version", SCHEMA_VERSION),
+             ("built_at", datetime.now(timezone.utc).isoformat()),
+             ("nodes_count", len(nodes)),
+             ("edges_direct", len(direct_edges)),
+             ("edges_synonym", len(synonym_edges)),
+             ("synonym_vias_total", vias_total),
+             ("max_synonyms", MAX_SYNONYMS)])
+        conn.commit()
+    finally: conn.close()
+    n_direct = len(direct_edges)
+    n_syn = len(synonym_edges)
+    report = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "config": {"en_db": str(EN_DB), "pt_db": str(PT_DB),
+                   "out": str(OUT), "report": str(REPORT),
+                   "baseline": str(BASELINE), "max_synonyms": MAX_SYNONYMS},
+        "entries_en": len(en_lemmas),
+        "entries_pt": len(pt_lemmas),
+        "nodes_en": len(en_norm_to_id),
+        "nodes_pt": len(pt_norm_to_id),
+        "nodes_total": len(nodes),
+        "edges_direct": n_direct,
+        "edges_synonym": n_syn,
+        "edges_variant": 0,
+        "edges_total": n_direct + n_syn,
+        "synonym_capped_norms": synonym_capped,
+        "synonym_vias_total": vias_total,
+        "synonym_vias_avg": vias_avg,
+        "en_dups_aggregated": dict(en_dups),
+        "pt_dups_aggregated": dict(pt_dups),
+        "schema_version": SCHEMA_VERSION,
+    }
+    REPORT.parent.mkdir(parents=True, exist_ok=True)
+    REPORT.write_text(json.dumps(report, indent=2, ensure_ascii=False),
+                      encoding="utf-8")
+    baseline_data = {
+        "created": datetime.now(timezone.utc).isoformat(),
+        "nodes_en": len(en_norm_to_id),
+        "nodes_pt": len(pt_norm_to_id),
+        "nodes_total": len(nodes),
+        "edges_direct": n_direct,
+        "edges_synonym": n_syn,
+        "edges_total": n_direct + n_syn,
+        "synonym_vias_total": vias_total,
+    }
+    if not BASELINE.exists():
+        BASELINE.write_text(json.dumps(baseline_data, indent=2), encoding="utf-8")
+        log(f"[OK] Baseline criado: {BASELINE}")
+    else: log(f"[INFO] Baseline existente preservado: {BASELINE}")
+    log(f"nós: {len(nodes)} | direct: {n_direct} | synonym: {n_syn} | "
+        f"vias_total: {vias_total}")
+    log(f"[OK] Relatório: {REPORT}")
+    log(f"[OK] Grafo: {OUT}")
+    fails = validate_report_schema(report)
+    fails += check_sqlite_integrity(OUT)
+    fails += check_log(LOG, MIN_LOG_LINES)
+    if fails:
+        safe_print("[CONTRACT FAIL] violações:")
+        for f in fails: safe_print(f"  - {f}")
+        return 2
+    return 0
+def validate_report_schema(report: dict) -> list[str]:
+    fails = []
+    required = {"timestamp", "config", "nodes_en", "nodes_pt", "nodes_total",
+                "edges_direct", "edges_synonym", "edges_variant",
+                "edges_total", "synonym_vias_total", "synonym_vias_avg",
+                "schema_version"}
+    for k in required:
+        if k not in report: fails.append(f"missing key: {k}")
+    if report.get("nodes_total", 0) <= 0: fails.append("nodes_total must be > 0")
+    if report.get("edges_total", 0) <= 0: fails.append("edges_total must be > 0")
+    if report.get("edges_total") != report.get("edges_direct", 0) + \
+                                 report.get("edges_synonym", 0) + \
+                                 report.get("edges_variant", 0):
+        fails.append("edges_total inconsistent")
+    return fails
+def check_sqlite_integrity(path: Path) -> list[str]:
+    fails = []
+    if not path.exists(): return [f"sqlite missing: {path}"]
+    try:
+        conn = sqlite3.connect(str(path))
+        r = conn.execute("PRAGMA integrity_check").fetchone()
+        if r[0] != "ok": fails.append(f"integrity_check: {r[0]}")
+        for table in ("nodes", "edges", "meta"):
+            n = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
+            if n == 0: fails.append(f"table {table} empty")
+        conn.close()
+    except Exception as e: fails.append(f"sqlite open error: {type(e).__name__}: {e}")
+    return fails
+def check_log(log_path: Path, min_lines: int) -> list[str]:
+    fails = []
+    if not log_path.exists(): return [f"log missing: {log_path}"]
+    text = log_path.read_text(encoding="utf-8", errors="replace")
+    lines = [l for l in text.splitlines() if l.strip()]
+    if len(lines) < min_lines: fails.append(f"log has {len(lines)} lines, expected >= {min_lines}")
+    if "Traceback" in text: fails.append("log contains Traceback")
+    if "[ER]" in text: fails.append("log contains [ER]")
+    if "[OK]" not in text: fails.append("log missing [OK] marker")
+    return fails
+def check_baseline(report: dict) -> list[str]:
+    fails = []
+    if not BASELINE.exists(): return [f"baseline missing: {BASELINE}"]
+    try: base = json.loads(BASELINE.read_text(encoding="utf-8"))
+    except Exception as e: return [f"baseline json inválido: {type(e).__name__}: {e}"]
+    for k in ("nodes_en", "nodes_pt", "nodes_total",
+              "edges_direct", "edges_synonym", "edges_total",
+              "synonym_vias_total"):
+        if base.get(k) != report.get(k): fails.append(f"baseline mismatch {k}: {report.get(k)} != {base.get(k)}")
+    return fails
+def run_selftest(baseline: bool = False) -> int:
+    safe_print(f"[SELFTEST] Validando lexical_graph_report.json e SQLite "
+               f"{'(modo baseline)' if baseline else '(modo normal)'}...")
+    if not REPORT.exists():
+        safe_print(f"[SELFTEST FAIL] relatório ausente: {REPORT}")
+        return 2
+    try: report = json.loads(REPORT.read_text(encoding="utf-8"))
+    except Exception as e:
+        safe_print(f"[SELFTEST FAIL] JSON inválido: {type(e).__name__}: {e}")
+        return 2
+    fails = validate_report_schema(report)
+    fails += check_sqlite_integrity(OUT)
+    fails += check_log(LOG, MIN_LOG_LINES)
+    if baseline: fails += check_baseline(report)
+    if fails:
+        safe_print(f"[SELFTEST FAIL] {len(fails)} falha(s):")
+        for f in fails: safe_print(f"  - {f}")
+        return 2
+    safe_print(f"[SELFTEST OK] nodes={report['nodes_total']} "
+               f"direct={report['edges_direct']} "
+               f"synonym={report['edges_synonym']} "
+               f"vias={report['synonym_vias_total']} "
+               f"total={report['edges_total']}")
+    return 0
+def main() -> int:
+    opts = parse_args(sys.argv)
+    resolve_paths(opts)
+    if opts["selftest"]: return run_selftest(baseline=False)
+    if opts["selftest_baseline"]: return run_selftest(baseline=True)
+    return build_graph()
+if __name__ == "__main__": sys.exit(main())
+```
+
+### ⚡ [Hades] `doxoade/research/language/scripts/06_language_repository.py`
+- **Complexity:** 23 | **Status:** stable
+- **Functions:** safe_print, _db_path, _connect, _norm, translate, direct_edges, synonyms, search_in_graph, stats, _selftest, _demo_consult, main
+
+```python
+# -*- coding: utf-8 -*-
+import json
+import sqlite3
+import subprocess
+import sys
+from pathlib import Path
+from datetime import datetime, timezone
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / "build"
+EN_DB = BUILD / "freedict_eng_por.sqlite"
+PT_DB = BUILD / "freedict_por_eng.sqlite"
+GRAPH_DB = BUILD / "lexical_graph.sqlite"
+MIN_LOG_LINES = 5
+def safe_print(msg: str) -> None:
+    enc = sys.stdout.encoding or "utf-8"
+    try: print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+    except Exception: print(msg.encode("ascii", errors="replace").decode("ascii"))
+def _db_path(lang_pair: str) -> Path:
+    if lang_pair == "en-pt": return EN_DB
+    if lang_pair == "pt-en": return PT_DB
+    raise ValueError(f"lang_pair inválido: {lang_pair} (use 'en-pt' ou 'pt-en')")
+def _connect(path: Path) -> sqlite3.Connection:
+    if not path.exists(): raise FileNotFoundError(f"SQLite ausente: {path}")
+    return sqlite3.connect(str(path))
+def _norm(s: str) -> str: return " ".join(s.strip().split()).casefold()
+def translate(word: str, src_lang: str = "en", dst_lang: str = "pt") -> list[dict]:
+    lp = f"{src_lang}-{dst_lang}"
+    db = _db_path(lp)
+    w = _norm(word)
+    conn = _connect(db)
+    try:
+        rows = conn.execute(
+            "SELECT l.id, l.lemma_raw, l.lemma_norm, l.pos_norm, l.pron, "
+            "       s.sense_index, s.sense_n, t.form, t.norm "
+            "FROM lemmas l "
+            "JOIN senses s ON s.lemma_id = l.id "
+            "JOIN translations t ON t.sense_id = s.id "
+            "WHERE l.lemma_norm = ? "
+            "ORDER BY l.id, s.id, t.id", (w,)
+        ).fetchall()
+        out = []
+        for r in rows:
+            out.append({
+                "lemma_raw": r[1],
+                "lemma_norm": r[2],
+                "pos": r[3],
+                "pron": r[4],
+                "sense_index": r[5],
+                "sense_n": r[6],
+                "text": r[7],
+                "norm": r[8],
+            })
+        return out
+    finally: conn.close()
+def direct_edges(word: str, src_lang: str = "en") -> list[dict]:
+    w = _norm(word)
+    conn = _connect(GRAPH_DB)
+    try:
+        rows = conn.execute(
+            "SELECT n2.id, n2.lemma_norm, n2.lang, n2.lemma_raw, e.weight, "
+            "       e.confidence, e.meta_json "
+            "FROM nodes n1 "
+            "JOIN edges e ON e.src_id = n1.id "
+            "JOIN nodes n2 ON n2.id = e.dst_id "
+            "WHERE n1.lemma_norm = ? AND n1.lang = ? AND e.type = 'direct' "
+            "ORDER BY e.weight DESC", (w, src_lang)
+        ).fetchall()
+        return [{"id": r[0], "lemma_norm": r[1], "lang": r[2],
+                 "lemma_raw": r[3], "weight": r[4], "confidence": r[5],
+                 "meta": json.loads(r[6]) if r[6] else None}
+                for r in rows]
+    finally: conn.close()
+def synonyms(word: str, lang: str = "en") -> list[dict]:
+    w = _norm(word)
+    conn = _connect(GRAPH_DB)
+    try:
+        rows = conn.execute(
+            "SELECT n2.id, n2.lemma_norm, n2.lemma_raw, e.weight, e.meta_json "
+            "FROM nodes n1 "
+            "JOIN edges e ON e.src_id = n1.id "
+            "JOIN nodes n2 ON n2.id = e.dst_id "
+            "WHERE n1.lemma_norm = ? AND n1.lang = ? AND e.type = 'synonym' "
+            "ORDER BY e.weight DESC, n2.lemma_norm", (w, lang)
+        ).fetchall()
+        return [{"id": r[0], "lemma_norm": r[1], "lemma_raw": r[2],
+                 "weight": r[3],
+                 "vias": json.loads(r[4]).get("vias") if r[4] else None}
+                for r in rows]
+    finally: conn.close()
+def search_in_graph(query: str, limit: int = 20) -> list[dict]:
+    q = query.strip().lower()
+    if not q: return []
+    conn = _connect(GRAPH_DB)
+    try:
+        rows = conn.execute(
+            "SELECT id, lemma_norm, lang, lemma_raw, pos_norm "
+            "FROM nodes WHERE lemma_norm LIKE ? "
+            "ORDER BY length(lemma_norm), lemma_norm LIMIT ?",
+            (q + "%", limit)
+        ).fetchall()
+        if not rows:
+            rows = conn.execute(
+                "SELECT id, lemma_norm, lang, lemma_raw, pos_norm "
+                "FROM nodes WHERE lemma_norm LIKE ? "
+                "ORDER BY length(lemma_norm), lemma_norm LIMIT ?",
+                ("%" + q + "%", limit)
+            ).fetchall()
+        return [{"id": r[0], "lemma_norm": r[1], "lang": r[2],
+                 "lemma_raw": r[3], "pos": r[4]} for r in rows]
+    finally: conn.close()
+def stats() -> dict:
+    out = {}
+    for name, path in [("en-pt", EN_DB), ("pt-en", PT_DB), ("graph", GRAPH_DB)]:
+        if not path.exists():
+            out[name] = {"exists": False}
+            continue
+        conn = _connect(path)
+        try:
+            if name == "graph":
+                nodes = conn.execute("SELECT COUNT(*) FROM nodes").fetchone()[0]
+                edges = conn.execute("SELECT COUNT(*) FROM edges").fetchone()[0]
+                by_type = dict(conn.execute(
+                    "SELECT type, COUNT(*) FROM edges GROUP BY type").fetchall())
+                out[name] = {"exists": True, "nodes": nodes, "edges": edges,
+                             "by_type": by_type}
+            else:
+                lemmas = conn.execute("SELECT COUNT(*) FROM lemmas").fetchone()[0]
+                trans = conn.execute(
+                    "SELECT COUNT(*) FROM translations").fetchone()[0]
+                out[name] = {"exists": True, "lemmas": lemmas,
+                             "translations": trans}
+        finally: conn.close()
+    return out
+def _selftest() -> int:
+    safe_print("[SELFTEST] Validando SQLites e API...")
+    fails = []
+    for name, path in [("en-pt", EN_DB), ("pt-en", PT_DB), ("graph", GRAPH_DB)]:
+        if not path.exists():
+            fails.append(f"SQLite ausente: {path}")
+            continue
+        conn = _connect(path)
+        try:
+            r = conn.execute("PRAGMA integrity_check").fetchone()
+            if r[0] != "ok": fails.append(f"{name}: integrity_check={r[0]}")
+        finally: conn.close()
+    if fails:
+        safe_print(f"[SELFTEST FAIL] {len(fails)} falha(s):")
+        for f in fails: safe_print(f"  - {f}")
+        return 2
+    st = stats()
+    safe_print(f"[SELFTEST OK] stats: {st}")
+    try:
+        r = translate("house", "en", "pt")
+        safe_print(f"  translate('house') = {len(r)} traduções")
+        if not r: fails.append("translate('house') vazio")
+        r = direct_edges("house", "en")
+        safe_print(f"  direct_edges('house') = {len(r)} arestas")
+        r = synonyms("house", "en")
+        safe_print(f"  synonyms('house') = {len(r)} arestas")
+        r = search_in_graph("hou")
+        safe_print(f"  search_in_graph('hou') = {len(r)} resultados")
+    except Exception as e:
+        safe_print(f"[SELFTEST FAIL] erro na API: {type(e).__name__}: {e}")
+        return 2
+    if fails:
+        for f in fails: safe_print(f"  - {f}")
+        return 2
+    return 0
+def _demo_consult(query: str = "asyncio") -> int:
+    safe_print(f"[DEMO] consult search '{query}' + tradução")
+    try:
+        r = subprocess.run(
+            ["doxoade", "consult", "search", query, "--md"],
+            capture_output=True, text=True, timeout=60,
+        )
+    except FileNotFoundError:
+        safe_print("[ER] 'doxoade' não encontrado no PATH")
+        return 1
+    except Exception as e:
+        safe_print(f"[ER] subprocess: {type(e).__name__}: {e}")
+        return 1
+    if r.returncode != 0:
+        safe_print(f"[ER] consult search exit={r.returncode}")
+        safe_print(r.stderr[:500])
+        return 1
+    out = r.stdout
+    safe_print(f"[DEMO] {len(out)} bytes de saída do consult")
+    import re
+    words = sorted(set(re.findall(r"[A-Za-z][a-z]{3,}", out)))
+    safe_print(f"[DEMO] {len(words)} palavras candidatas; traduzindo até 10")
+    for w in words[:10]:
+        tr = translate(w, "en", "pt")
+        if tr: safe_print(f"  {w} -> {tr[0]['text']} ({len(tr)} trad.)")
+    return 0
+def main() -> int:
+    if "--selftest" in sys.argv: return _selftest()
+    if "--demo-consult" in sys.argv:
+        q = sys.argv[sys.argv.index("--demo-consult") + 1] if \
+            len(sys.argv) > sys.argv.index("--demo-consult") + 1 else "asyncio"
+        return _demo_consult(q)
+    safe_print("Uso: 06_language_repository.py --selftest | --demo-consult [query]")
+    return 1
+if __name__ == "__main__": sys.exit(main())
+```
+
+### ⚡ [Hades] `doxoade/research/language/scripts/07_inference.py`
+- **Complexity:** 21 | **Status:** stable
+- **Functions:** safe_print, _norm, _connect, _node_id, synonyms_strong, translate_with_inference, semantic_field, stats, _selftest, main
+
+```python
+# -*- coding: utf-8 -*-
+import json
+import sqlite3
+import sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+BUILD = ROOT / "build"
+GRAPH_DB = BUILD / "lexical_graph.sqlite"
+EN_DB = BUILD / "freedict_eng_por.sqlite"
+PT_DB = BUILD / "freedict_por_eng.sqlite"
+DEFAULT_MIN_WEIGHT = 2
+def safe_print(msg: str) -> None:
+    enc = sys.stdout.encoding or "utf-8"
+    try: print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+    except Exception: print(msg.encode("ascii", errors="replace").decode("ascii"))
+def _norm(s: str) -> str: return " ".join(s.strip().split()).casefold()
+def _connect(path: Path) -> sqlite3.Connection:
+    if not path.exists(): raise FileNotFoundError(f"SQLite ausente: {path}")
+    return sqlite3.connect(str(path))
+def _node_id(conn, word: str, lang: str) -> int | None:
+    r = conn.execute(
+        "SELECT id FROM nodes WHERE lemma_norm = ? AND lang = ?",
+        (_norm(word), lang)
+    ).fetchone()
+    return r[0] if r else None
+def synonyms_strong(word: str, lang: str = "en",
+                    min_weight: int = DEFAULT_MIN_WEIGHT) -> list[dict]:
+    conn = _connect(GRAPH_DB)
+    try:
+        nid = _node_id(conn, word, lang)
+        if nid is None: return []
+        rows = conn.execute(
+            "SELECT n2.lemma_norm, n2.lemma_raw, e.weight, e.meta_json "
+            "FROM edges e JOIN nodes n2 ON n2.id = e.dst_id "
+            "WHERE e.src_id = ? AND e.type = 'synonym' AND e.weight >= ? "
+            "ORDER BY e.weight DESC, n2.lemma_norm",
+            (nid, min_weight)
+        ).fetchall()
+        out = []
+        for r in rows:
+            vias = json.loads(r[3]).get("vias", []) if r[3] else []
+            out.append({"lemma_norm": r[0], "lemma_raw": r[1],
+                        "weight": r[2], "vias": vias})
+        return out
+    finally: conn.close()
+def translate_with_inference(word: str, src_lang: str = "en",
+                              dst_lang: str = "pt") -> dict:
+    w = _norm(word)
+    conn_g = _connect(GRAPH_DB)
+    try:
+        nid = _node_id(conn_g, w, src_lang)
+        if nid is None:
+            return {"word": word, "source": "miss",
+                    "translations": [], "via": []}
+        direct = conn_g.execute(
+            "SELECT n2.lemma_norm, e.weight FROM edges e "
+            "JOIN nodes n2 ON n2.id = e.dst_id "
+            "WHERE e.src_id = ? AND e.type = 'direct' "
+            "ORDER BY e.weight DESC", (nid,)
+        ).fetchall()
+        if direct:
+            return {"word": word, "source": "direct",
+                    "translations": [{"text": r[0], "via": None}
+                                     for r in direct],
+                    "via": []}
+        syns = conn_g.execute(
+            "SELECT n2.id, n2.lemma_norm, e.weight FROM edges e "
+            "JOIN nodes n2 ON n2.id = e.dst_id "
+            "WHERE e.src_id = ? AND e.type = 'synonym' "
+            "ORDER BY e.weight DESC", (nid,)
+        ).fetchall()
+        out_trans = []
+        vias = []
+        seen = set()
+        for syn_id, syn_norm, syn_w in syns:
+            d = conn_g.execute(
+                "SELECT n3.lemma_norm FROM edges e2 "
+                "JOIN nodes n3 ON n3.id = e2.dst_id "
+                "WHERE e2.src_id = ? AND e2.type = 'direct'", (syn_id,)
+            ).fetchall()
+            for (t,) in d:
+                key = (t, syn_norm)
+                if key in seen: continue
+                seen.add(key)
+                out_trans.append({"text": t, "via": syn_norm})
+            if d: vias.append(syn_norm)
+        return {"word": word, "source": "via_synonym",
+                "translations": out_trans, "via": vias}
+    finally: conn_g.close()
+def semantic_field(word: str, src_lang: str = "en",
+                   dst_lang: str = "pt") -> dict:
+    w = _norm(word)
+    conn = _connect(GRAPH_DB)
+    try:
+        nid = _node_id(conn, w, src_lang)
+        if nid is None: return {"word": word, "field_pt": [], "back_en": []}
+        pts = conn.execute(
+            "SELECT n2.lemma_norm FROM edges e "
+            "JOIN nodes n2 ON n2.id = e.dst_id "
+            "WHERE e.src_id = ? AND e.type = 'direct'", (nid,)
+        ).fetchall()
+        field_pt = [r[0] for r in pts]
+        back = set()
+        for pt in field_pt:
+            rows = conn.execute(
+                "SELECT n3.lemma_norm FROM edges e2 "
+                "JOIN nodes n2 ON n2.id = e2.src_id "
+                "JOIN nodes n3 ON n3.id = e2.dst_id "
+                "WHERE n2.lemma_norm = ? AND n2.lang = ? AND e2.type = 'direct'",
+                (pt, dst_lang)
+            ).fetchall()
+            for r in rows: back.add(r[0])
+        return {"word": word, "field_pt": field_pt,
+                "back_en": sorted(back)}
+    finally: conn.close()
+def stats() -> dict:
+    if not GRAPH_DB.exists(): return {"exists": False}
+    conn = _connect(GRAPH_DB)
+    try:
+        nodes = conn.execute("SELECT COUNT(*) FROM nodes").fetchone()[0]
+        edges = conn.execute("SELECT COUNT(*) FROM edges").fetchone()[0]
+        strong = conn.execute(
+            "SELECT COUNT(*) FROM edges WHERE type='synonym' AND weight >= ?",
+            (DEFAULT_MIN_WEIGHT,)).fetchone()[0]
+        return {"exists": True, "nodes": nodes, "edges": edges,
+                "strong_synonyms": strong,
+                "default_min_weight": DEFAULT_MIN_WEIGHT}
+    finally: conn.close()
+def _selftest() -> int:
+    safe_print("[SELFTEST] Validando 07_inference...")
+    if not GRAPH_DB.exists():
+        safe_print(f"[SELFTEST FAIL] grafo ausente: {GRAPH_DB}")
+        return 2
+    fails = []
+    try:
+        s = synonyms_strong("house", "en", 1)
+        safe_print(f"  synonyms_strong('house', min=1) = {len(s)}")
+        if not s: fails.append("house sem sinônimos (min=1)")
+        t = translate_with_inference("house", "en", "pt")
+        safe_print(f"  translate_with_inference('house') source={t['source']} "
+                   f"trans={len(t['translations'])}")
+        if t["source"] != "direct": fails.append("house deveria ser direct")
+        f = semantic_field("house", "en", "pt")
+        safe_print(f"  semantic_field('house') field_pt={f['field_pt']} "
+                   f"back_en={f['back_en']}")
+        if not f["field_pt"]: fails.append("house sem field_pt")
+    except Exception as e:
+        safe_print(f"[SELFTEST FAIL] {type(e).__name__}: {e}")
+        return 2
+    if fails:
+        safe_print(f"[SELFTEST FAIL] {len(fails)} falha(s):")
+        for x in fails: safe_print(f"  - {x}")
+        return 2
+    safe_print("[SELFTEST OK]")
+    return 0
+def main() -> int:
+    if "--selftest" in sys.argv: return _selftest()
+    safe_print("Uso: 07_inference.py --selftest")
+    return 1
+if __name__ == "__main__": sys.exit(main())
+```
+
+### ⚡ [Hades] `doxoade/research/language/scripts/08_fetch_tatoeba.py`
+- **Complexity:** 19 | **Status:** stable
+- **Functions:** safe_print, sha256_file, download_zip, extract_tsv, write_license_and_attribution, _selftest, main
+
+```python
+# -*- coding: utf-8 -*-
+import hashlib
+import json
+import sys
+import urllib.request
+import zipfile
+from datetime import datetime, timezone
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data" / "tatoeba_en_pt"
+TSV = DATA_DIR / "sentences.tsv"
+ZIP = DATA_DIR / "por-eng.zip"
+META = DATA_DIR / "download_meta.json"
+LICENSE = DATA_DIR / "LICENSE.md"
+ATTRIBUTION = DATA_DIR / "ATTRIBUTION.md"
+URL = "https://www.manythings.org/anki/por-eng.zip"
+LICENSE_TEXT = """
+Este corpus é derivado do **Tatoeba** (https://tatoeba.org), distribuído sob
+**Creative Commons Attribution 2.0 France (CC-BY 2.0 FR)**.
+Texto completo: https://creativecommons.org/licenses/by/2.0/fr/legalcode
+**Resumo:**
+- Pode copiar, distribuir, exibir, executar e criar obras derivadas.
+- **Atribuição obrigatória** ao Tatoeba como fonte.
+- Sem restrições adicionais sobre a obra derivada.
+**Uso neste projeto:** treinar modelos de desambiguação (pesquisa). Não é
+redistribuído como parte do Doxoade.
+**Fonte:** Tatoeba (https://tatoeba.org), via manythings.org/anki
+**Licença:** CC-BY 2.0 FR
+**Data de acesso:** {date}
+**URL:** {url}
+**SHA-256:** {sha256}
+**Agradecimento formal (ProDeNov 6.1.7):** Agradecemos à comunidade Tatoeba
+pela disponibilização deste corpus sob licença permissiva.
+"""
+def safe_print(msg: str) -> None:
+    enc = sys.stdout.encoding or "utf-8"
+    try: print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+    except Exception: print(msg.encode("ascii", errors="replace").decode("ascii"))
+def sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""): h.update(chunk)
+    return h.hexdigest()
+def download_zip() -> bool:
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    if ZIP.exists() and not ("--force" in sys.argv):
+        safe_print(f"[INFO] ZIP já existe: {ZIP} ({ZIP.stat().st_size} bytes)")
+        return True
+    safe_print(f"[INFO] Baixando {URL} ...")
+    headers = {
+        "User-Agent": ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                       "AppleWebKit/537.36 (KHTML, like Gecko) "
+                       "Chrome/125.0.0.0 Safari/537.36")
+    }
+    try:
+        req = urllib.request.Request(URL, headers=headers)
+        with urllib.request.urlopen(req, timeout=60) as resp, \
+             open(ZIP, "wb") as out:
+            import shutil
+            shutil.copyfileobj(resp, out)
+        safe_print(f"[OK] Baixado: {ZIP} ({ZIP.stat().st_size} bytes)")
+        return True
+    except Exception as e:
+        safe_print(f"[ER] Falha no download: {type(e).__name__}: {e}")
+        return False
+def extract_tsv() -> bool:
+    if TSV.exists() and not ("--force" in sys.argv):
+        safe_print(f"[INFO] TSV já existe: {TSV} ({TSV.stat().st_size} bytes)")
+        return True
+    if not ZIP.exists(): return False
+    try:
+        with zipfile.ZipFile(ZIP) as zf:
+            names = zf.namelist()
+            safe_print(f"[INFO] Conteúdo do ZIP: {names}")
+            candidates = [n for n in names if n.endswith(".txt")]
+            txt = None
+            for c in candidates:
+                if c.lower() == "por.txt":
+                    txt = c
+                    break
+            if txt is None:
+                for c in candidates:
+                    if not c.startswith("_"):
+                        txt = c
+                        break
+            if txt is None and candidates: txt = candidates[0]
+            with zf.open(txt) as src, open(TSV, "wb") as dst: dst.write(src.read())
+        safe_print(f"[OK] TSV extraído: {TSV} ({TSV.stat().st_size} bytes)")
+        return True
+    except Exception as e:
+        safe_print(f"[ER] Falha na extração: {type(e).__name__}: {e}")
+        return False
+def write_license_and_attribution() -> None:
+    date = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    sha = sha256_file(TSV) if TSV.exists() else "unknown"
+    LICENSE.write_text(LICENSE_TEXT, encoding="utf-8")
+    ATTRIBUTION.write_text(
+        ATTRIBUTION_TEXT.format(date=date, url=URL, sha256=sha),
+        encoding="utf-8",
+    )
+    meta = {
+        "source": "Tatoeba via manythings.org/anki",
+        "url": URL,
+        "license": "CC-BY 2.0 FR",
+        "accessed_at": datetime.now(timezone.utc).isoformat(),
+        "sha256": sha,
+        "bytes": TSV.stat().st_size if TSV.exists() else 0,
+    }
+    META.write_text(json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
+    safe_print("[OK] LICENSE.md, ATTRIBUTION.md, download_meta.json")
+def _selftest() -> int:
+    safe_print("[SELFTEST] Validando corpus...")
+    fails = []
+    for p in (TSV, LICENSE, ATTRIBUTION, META):
+        if not p.exists(): fails.append(f"arquivo ausente: {p}")
+    if TSV.exists() and TSV.stat().st_size == 0: fails.append("TSV vazio")
+    if fails:
+        safe_print(f"[SELFTEST FAIL] {len(fails)} falha(s):")
+        for f in fails: safe_print(f"  - {f}")
+        return 2
+    safe_print(f"[SELFTEST OK] TSV={TSV.stat().st_size}B, licença presente")
+    return 0
+def main() -> int:
+    if "--selftest" in sys.argv: return _selftest()
+    if not download_zip(): return 1
+    if not extract_tsv(): return 1
+    write_license_and_attribution()
+    return _selftest()
+if __name__ == "__main__": sys.exit(main())
+```
+
+### ⚡ [Hades] `doxoade/research/language/scripts/09_extract_disambig_pairs.py`
+- **Complexity:** 25 | **Status:** stable
+- **Functions:** safe_print, tokenize, is_verb_pt, is_noun_pt, translate_cached, parse_line, process_chunk, progress_bar, main
+
+```python
+# -*- coding: utf-8 -*-
+import json
+import os
+import re
+import sys
+import time
+from multiprocessing import Pool, cpu_count
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data" / "tatoeba_en_pt"
+TSV = DATA / "sentences.tsv"
+OUT = DATA / "disambig_pairs.jsonl"
+sys.path.insert(0, str(ROOT / "scripts"))
+from importlib import import_module
+repo = import_module("06_language_repository")
+TOKEN_RE = re.compile(r"[A-Za-zÀ-ÿ]+(?:'[A-Za-zÀ-ÿ]+)?")
+VERB_SUFFIXES_PT = ("ar", "er", "ir")
+NOUN_SUFFIXES_PT = ("ção", "são", "dade", "mento", "agem", "ura", "eza", "ice", "ismo")
+_TRANS_CACHE: dict[str, list[dict]] = {}
+def safe_print(msg: str) -> None:
+    enc = sys.stdout.encoding or "utf-8"
+    try: print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+    except Exception: print(msg.encode("ascii", errors="replace").decode("ascii"))
+def tokenize(s: str) -> list[str]: return TOKEN_RE.findall(s.lower())
+def is_verb_pt(word: str) -> bool: return word.endswith(VERB_SUFFIXES_PT)
+def is_noun_pt(word: str) -> bool: return any(word.endswith(s) for s in NOUN_SUFFIXES_PT)
+def translate_cached(w: str) -> list[dict]:
+    if w not in _TRANS_CACHE:
+        try: _TRANS_CACHE[w] = repo.translate(w, "en", "pt")
+        except Exception: _TRANS_CACHE[w] = []
+    return _TRANS_CACHE[w]
+def parse_line(line: str) -> tuple[str, str] | None:
+    parts = [p.strip() for p in line.rstrip("\n").split("\t")]
+    if len(parts) >= 3:
+        if parts[0].isdigit(): return parts[1], parts[2]
+        return parts[0], parts[1]
+    if len(parts) == 2: return parts[0], parts[1]
+    return None
+def process_chunk(chunk: list[str]) -> list[dict]:
+    out = []
+    for line in chunk:
+        parsed = parse_line(line)
+        if parsed is None: continue
+        en_sent, pt_sent = parsed
+        en_tokens = tokenize(en_sent)
+        pt_tokens = tokenize(pt_sent)
+        if not en_tokens or not pt_tokens: continue
+        m, n = len(en_tokens), len(pt_tokens)
+        for i, w in enumerate(en_tokens):
+            tr = translate_cached(w)
+            if not tr: continue
+            cands = {t["text"].lower() for t in tr}
+            present = [c for c in cands if c in pt_tokens]
+            if not present: continue
+            expected_pos = int(i / max(m, 1) * n)
+            near = [c for c in present
+                    if any(abs(pt_tokens.index(c) - expected_pos) <= 2
+                           for _ in [0] if c in pt_tokens)]
+            if len(near) > 1:
+                if w.endswith(("ing", "ed")): near = [c for c in near if is_verb_pt(c)]
+                elif is_noun_pt(w): near = [c for c in near if not is_verb_pt(c)]
+            if len(near) == 1: chosen = near[0]
+            elif len(present) == 1: chosen = present[0]
+            else: continue
+            prev = en_tokens[i - 1] if i > 0 else "<s>"
+            nxt = en_tokens[i + 1] if i + 1 < m else "</s>"
+            out.append({
+                "word": w, "prev": prev, "next": nxt,
+                "translation": chosen,
+                "en_sent": en_sent, "pt_sent": pt_sent,
+            })
+    return out
+def progress_bar(done: int, total: int, elapsed: float) -> str:
+    if total <= 0: return f"[{done}] {elapsed:.1f}s"
+    pct = done / total * 100
+    width = 30
+    filled = int(width * done / total)
+    bar = "█" * filled + "░" * (width - filled)
+    rate = done / elapsed if elapsed > 0 else 0
+    eta = (total - done) / rate if rate > 0 else 0
+    return f"[{bar}] {pct:5.1f}% ({done}/{total}) {rate:.0f}/s ETA {eta:.0f}s"
+def main() -> int:
+    if not TSV.exists():
+        safe_print(f"[ER] TSV ausente: {TSV}")
+        return 1
+    total_lines = sum(1 for _ in open(TSV, "r", encoding="utf-8", errors="replace"))
+    safe_print(f"[INFO] TSV: {total_lines} linhas")
+    CHUNK = 500
+    import os
+    workers = max(1, (os.cpu_count() or 2) * 2)  
+    safe_print(f"[INFO] {workers} workers, chunks de {CHUNK}")
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    done = 0
+    total_pairs = 0
+    start = time.time()
+    last_update = start
+    with open(OUT, "w", encoding="utf-8") as fout, \
+         open(TSV, "r", encoding="utf-8", errors="replace") as fin, \
+         Pool(processes=workers) as pool:
+        try:
+            while True:
+                chunk = []
+                for _ in range(CHUNK):
+                    line = fin.readline()
+                    if not line: break
+                    chunk.append(line)
+                if not chunk: break
+                sub = max(1, len(chunk) // workers)
+                parts = [chunk[i:i + sub] for i in range(0, len(chunk), sub)]
+                results = pool.map(process_chunk, parts)
+                for batch in results:
+                    for p in batch:
+                        fout.write(json.dumps(p, ensure_ascii=False) + "\n")
+                        total_pairs += 1
+                done += len(chunk)
+                now = time.time()
+                if now - last_update >= 0.5 or done >= total_lines:
+                    safe_print(progress_bar(done, total_lines, now - start))
+                    last_update = now
+        except KeyboardInterrupt: safe_print("\n[!] Interrompido pelo usuário — gravando o que já foi processado...")
+        except Exception as e:
+            safe_print(f"[ER] {type(e).__name__}: {e}")
+            return 1
+    elapsed = time.time() - start
+    safe_print(f"\n[OK] {total_pairs} pares extraídos em {elapsed:.1f}s")
+    safe_print(f"[OK] {OUT}")
+    return 0
+if __name__ == "__main__": sys.exit(main())
+```
+
+### ⚡ [Hades] `doxoade/research/language/scripts/10_train_disambig.py`
+- **Complexity:** 18 | **Status:** stable
+- **Functions:** safe_print, progress, run_baseline, build_lr_sample, build_features, run_lr, run_tree_models, main
+
+```python
+# -*- coding: utf-8 -*-
+import json
+import random
+import sys
+import time
+from collections import Counter, defaultdict
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+PAIRS = ROOT / "data" / "tatoeba_en_pt" / "disambig_pairs.jsonl"
+OUT = ROOT / "build" / "disambig_benchmark.json"
+LR_MODEL_PATH = ROOT / "build" / "disambig_lr_model.json"
+sys.path.insert(0, str(ROOT / "scripts"))
+from importlib import import_module
+repo = import_module("06_language_repository")
+import numpy as np
+sys.path.insert(0, str(ROOT.parents[1]))
+from doxoade.research.machine_learning.ml_core.from_scratch.logistic_regression import LogisticRegression
+from doxoade.research.machine_learning.ml_core.from_scratch.decision_tree import DecisionTreeClassifier
+from doxoade.research.machine_learning.ml_core.from_scratch.random_forest import RandomForestClassifier
+ARTICLES = {"the", "a", "an"}
+PREPS = {"in", "on", "at", "of", "for", "with", "by", "from", "to"}
+def safe_print(msg: str) -> None:
+    enc = sys.stdout.encoding or "utf-8"
+    try: print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+    except Exception: print(msg.encode("ascii", errors="replace").decode("ascii"))
+def progress(done, total, elapsed, label=""):
+    pct = done / max(total, 1) * 100
+    width = 30
+    filled = int(width * done / max(total, 1))
+    bar = "█" * filled + "░" * (width - filled)
+    rate = done / elapsed if elapsed > 0 else 0
+    eta = (total - done) / rate if rate > 0 else 0
+    safe_print(f"[{label} {bar}] {pct:5.1f}% ({done}/{total}) {rate:.0f}/s ETA {eta:.0f}s")
+def run_baseline(pairs):
+    t0 = time.time()
+    correct = 0
+    total = len(pairs)
+    for i, p in enumerate(pairs):
+        tr = repo.translate(p["word"], "en", "pt")
+        if tr and tr[0]["text"].lower() == p["translation"]: correct += 1
+        if (i + 1) % 5000 == 0 or i + 1 == total: progress(i + 1, total, time.time() - t0, "baseline")
+    safe_print("")
+    return correct / max(total, 1)
+def build_lr_sample(pairs, sample_size=5000, seed=42):
+    random.seed(seed)
+    ambig = []
+    word_first = {}
+    for p in pairs:
+        w = p["word"]
+        if w not in word_first:
+            tr = repo.translate(w, "en", "pt")
+            if tr and len({t["text"].lower() for t in tr}) > 1: word_first[w] = tr[0]["text"].lower()
+            else: word_first[w] = None
+        if word_first[w] is not None: ambig.append(p)
+    random.shuffle(ambig)
+    pos, neg = [], []
+    for p in ambig:
+        label = 0 if p["translation"] == word_first[p["word"]] else 1
+        (pos if label == 1 else neg).append((p, label))
+        if len(pos) >= sample_size // 2 and len(neg) >= sample_size // 2: break
+    sample = pos[:sample_size // 2] + neg[:sample_size // 2]
+    random.shuffle(sample)
+    return sample, word_first
+def build_features(sample, top_word=1000, top_prev=200, top_next=200):
+    w_counter = Counter(p["word"] for p, _ in sample)
+    p_counter = Counter(p["prev"] for p, _ in sample)
+    n_counter = Counter(p["next"] for p, _ in sample)
+    words = [w for w, _ in w_counter.most_common(top_word)]
+    prevs = [x for x, _ in p_counter.most_common(top_prev)]
+    nexts = [x for x, _ in n_counter.most_common(top_next)]
+    w_idx = {w: i for i, w in enumerate(words)}
+    p_idx = {x: i for i, x in enumerate(prevs)}
+    n_idx = {x: i for i, x in enumerate(nexts)}
+    n_feat = len(words) + len(prevs) + len(nexts) + 7
+    X = np.zeros((len(sample), n_feat))
+    for i, (p, _) in enumerate(sample):
+        w = p["word"]
+        if w in w_idx: X[i, w_idx[w]] = 1.0
+        if p["prev"] in p_idx: X[i, len(words) + p_idx[p["prev"]]] = 1.0
+        if p["next"] in n_idx: X[i, len(words) + len(prevs) + n_idx[p["next"]]] = 1.0
+        base = len(words) + len(prevs) + len(nexts)
+        X[i, base + 0] = 1.0 if p["prev"] == "to" else 0.0
+        X[i, base + 1] = 1.0 if p["prev"] in ARTICLES else 0.0
+        X[i, base + 2] = 1.0 if p["prev"] in PREPS else 0.0
+        X[i, base + 3] = 1.0 if w.endswith("ing") else 0.0
+        X[i, base + 4] = 1.0 if w.endswith("ed") else 0.0
+        X[i, base + 5] = 1.0 if w.endswith("s") else 0.0
+        X[i, base + 6] = 1.0 if p["next"] == "" else 0.0
+    return X, n_feat, words, prevs, nexts
+def run_lr(pairs, sample_size=5000, seed=42):
+    sample, word_first = build_lr_sample(pairs, sample_size, seed)
+    safe_print(f"[INFO] LR amostra: {len(sample)}")
+    X, n_feat, words, prevs, nexts = build_features(sample)
+    y = np.array([label for _, label in sample])
+    split = int(len(sample) * 0.8)
+    X_train, X_test = X[:split], X[split:]
+    y_train, y_test = y[:split], y[split:]
+    try:
+        lr = LogisticRegression(learning_rate=0.1, n_iterations=500)
+        lr.fit(X_train, y_train)
+        train_acc = float(np.mean(lr.predict(X_train) == y_train))
+        test_acc = float(np.mean(lr.predict(X_test) == y_test))
+        model_data = {
+            "weights": lr.weights.tolist(),
+            "bias": float(lr.bias),
+            "word_vocab": {w: i for i, w in enumerate(words)},
+            "prev_vocab": {x: i for i, x in enumerate(prevs)},
+            "next_vocab": {x: i for i, x in enumerate(nexts)},
+            "n_features": n_feat,
+            "word_first": word_first,
+        }
+        LR_MODEL_PATH.write_text(json.dumps(model_data, ensure_ascii=False), encoding="utf-8")
+        return {"train": train_acc, "test": test_acc}
+    except Exception as e:
+        safe_print(f"[WARN] LR falhou: {e}")
+        return None
+def run_tree_models(pairs, sample_size=5000, seed=42):
+    sample, _ = build_lr_sample(pairs, sample_size, seed)
+    safe_print(f"[INFO] Tree amostra: {len(sample)}")
+    X, n_feat, _, _, _ = build_features(sample)
+    trans_idx = {}
+    y = []
+    for p, _ in sample:
+        if p["translation"] not in trans_idx: trans_idx[p["translation"]] = len(trans_idx)
+        y.append(trans_idx[p["translation"]])
+    y = np.array(y)
+    split = int(len(sample) * 0.8)
+    X_train, X_test = X[:split], X[split:]
+    y_train, y_test = y[:split], y[split:]
+    out = {}
+    for name, cls, kwargs in [
+        ("decision_tree", DecisionTreeClassifier, {"max_depth": 10}),
+        ("random_forest", RandomForestClassifier, {"n_estimators": 20, "max_depth": 10}),
+    ]:
+        try:
+            model = cls(random_state=seed, **kwargs)
+            model.fit(X_train, y_train)
+            acc = float(np.mean(model.predict(X_test) == y_test))
+            out[name] = acc
+        except Exception as e:
+            safe_print(f"[WARN] {name} falhou: {e}")
+            out[name] = None
+    return out
+def main() -> int:
+    if not PAIRS.exists():
+        safe_print(f"[ER] pairs ausente: {PAIRS}")
+        return 1
+    t0 = time.time()
+    safe_print(f"[INFO] Carregando {PAIRS} ...")
+    pairs = [json.loads(l) for l in PAIRS.read_text(encoding="utf-8").splitlines() if l.strip()]
+    safe_print(f"[INFO] {len(pairs)} pares em {time.time()-t0:.1f}s")
+    base_acc = run_baseline(pairs)
+    lr_result = run_lr(pairs)
+    tree_result = run_tree_models(pairs)
+    lr_train = lr_result["train"] if lr_result else None
+    lr_test = lr_result["test"] if lr_result else None
+    result = {
+        "pairs_total": len(pairs),
+        "baseline_accuracy": round(base_acc, 4),
+        "logistic_regression_train_accuracy": round(lr_train, 4) if lr_train is not None else None,
+        "logistic_regression_test_accuracy": round(lr_test, 4) if lr_test is not None else None,
+        "decision_tree_test_accuracy": round(tree_result["decision_tree"], 4) if tree_result["decision_tree"] is not None else None,
+        "random_forest_test_accuracy": round(tree_result["random_forest"], 4) if tree_result["random_forest"] is not None else None,
+    }
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    safe_print(f"[RESULT] baseline={base_acc:.4f} | "
+               f"LR-train={lr_train} | LR-test={lr_test} | "
+               f"DT={result['decision_tree_test_accuracy']} | "
+               f"RF={result['random_forest_test_accuracy']}")
+    safe_print(f"[OK] {OUT}")
+    return 0
+if __name__ == "__main__": sys.exit(main())
+```
+
+### ⚡ [Hades] `doxoade/research/language/scripts/_probe_alignment_quality.py`
+- **Complexity:** 8 | **Status:** stable
+- **Functions:** safe_print, main
+
+```python
+# -*- coding: utf-8 -*-
+import json
+import random
+import sys
+from collections import Counter
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+PAIRS = ROOT / "data" / "tatoeba_en_pt" / "disambig_pairs.jsonl"
+sys.path.insert(0, str(ROOT / "scripts"))
+from importlib import import_module
+repo = import_module("06_language_repository")
+def safe_print(msg: str) -> None:
+    enc = sys.stdout.encoding or "utf-8"
+    try: print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+    except Exception: print(msg.encode("ascii", errors="replace").decode("ascii"))
+def main() -> int:
+    if not PAIRS.exists():
+        safe_print(f"[ER] pairs ausente: {PAIRS}")
+        return 1
+    pairs = [json.loads(l) for l in PAIRS.read_text(encoding="utf-8").splitlines() if l.strip()]
+    safe_print(f"[INFO] {len(pairs)} pares")
+    same_as_first = 0
+    ambiguous = 0
+    trans_counter = Counter()
+    for p in pairs:
+        tr = repo.translate(p["word"], "en", "pt")
+        if not tr: continue
+        first = tr[0]["text"].lower()
+        if p["translation"] == first: same_as_first += 1
+        if len({t["text"].lower() for t in tr}) > 1: ambiguous += 1
+        trans_counter[p["translation"]] += 1
+    total = len(pairs)
+    safe_print(f"\n=== 1) Tradução escolhida == 1ª do dicionário ===")
+    safe_print(f"  {same_as_first}/{total} = {same_as_first/total*100:.1f}%")
+    safe_print(f"  (se ~= baseline 56.8%, o alinhamento só confirma o baseline)")
+    safe_print(f"\n=== 2) Pares com palavra ambígua (>1 tradução) ===")
+    safe_print(f"  {ambiguous}/{total} = {ambiguous/total*100:.1f}%")
+    safe_print(f"\n=== 3) Top 15 traduções mais frequentes ===")
+    for t, c in trans_counter.most_common(15): safe_print(f"  {t!r}: {c} ({c/total*100:.1f}%)")
+    safe_print(f"\n=== 4) Amostra de 20 pares (aleatória) ===")
+    random.seed(42)
+    sample = random.sample(pairs, min(20, len(pairs)))
+    for i, p in enumerate(sample):
+        tr = repo.translate(p["word"], "en", "pt")
+        cands = [t["text"] for t in tr] if tr else []
+        safe_print(f"  [{i+1}] word={p['word']!r} escolhida={p['translation']!r} "
+                   f"cands={cands[:5]}")
+        safe_print(f"       en: {p['en_sent'][:80]}")
+        safe_print(f"       pt: {p['pt_sent'][:80]}")
+    return 0
+if __name__ == "__main__": sys.exit(main())
+```
+
 ### ⚡ [Poseidon] `doxoade/research/language/scripts/_probe_collisions.py`
 - **Complexity:** 7 | **Status:** stable
 - **Functions:** main
@@ -2320,6 +3846,190 @@ def main() -> int:
     for k, v in dup_raws.items(): print(f"  raw dup: {k!r} x{v}")
     print(f"colisões de norm     : {len(collisions)}")
     for k, v in sorted(collisions.items()): print(f"  norm={k!r} -> raws={sorted(v)}")
+    return 0
+if __name__ == "__main__": sys.exit(main())
+```
+
+### ⚡ [Hades] `doxoade/research/language/scripts/_probe_inference.py`
+- **Complexity:** 9 | **Status:** stable
+- **Functions:** safe_print, q1_strong_synonyms, q2_indirect_translation, q3_weight_dist, q4_clusters, q5_triangle, main
+
+```python
+# -*- coding: utf-8 -*-
+import json
+import sqlite3
+import sys
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+GRAPH = ROOT / "build" / "lexical_graph.sqlite"
+EN_DB = ROOT / "build" / "freedict_eng_por.sqlite"
+def safe_print(msg: str) -> None:
+    enc = sys.stdout.encoding or "utf-8"
+    try: print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+    except Exception: print(msg.encode("ascii", errors="replace").decode("ascii"))
+def q1_strong_synonyms(conn, limit=20):
+    safe_print("\n=== Q1: Sinônimos fortes (weight > 1) ===")
+    rows = conn.execute(
+        "SELECT n1.lemma_norm, n2.lemma_norm, e.weight, e.meta_json "
+        "FROM edges e "
+        "JOIN nodes n1 ON n1.id = e.src_id "
+        "JOIN nodes n2 ON n2.id = e.dst_id "
+        "WHERE e.type = 'synonym' AND e.weight > 1 "
+        "ORDER BY e.weight DESC, n1.lemma_norm, n2.lemma_norm "
+        "LIMIT ?", (limit,)
+    ).fetchall()
+    safe_print(f"total com weight>1 (limit {limit}): {len(rows)}")
+    for r in rows:
+        vias = json.loads(r[3]).get("vias", []) if r[3] else []
+        safe_print(f"  {r[0]} <-> {r[1]}  weight={r[2]:.0f}  vias={vias}")
+def q2_indirect_translation(conn, en_conn, limit=20):
+    safe_print("\n=== Q2: Tradução indireta (EN sem tradução direta, via sinônimo) ===")
+    rows = conn.execute(
+        "SELECT n.id, n.lemma_norm "
+        "FROM nodes n "
+        "WHERE n.lang = 'en' "
+        "AND NOT EXISTS (SELECT 1 FROM edges e WHERE e.src_id = n.id AND e.type='direct') "
+        "AND EXISTS (SELECT 1 FROM edges e WHERE e.src_id = n.id AND e.type='synonym') "
+        "ORDER BY n.lemma_norm LIMIT ?", (limit,)
+    ).fetchall()
+    safe_print(f"EN sem direct mas com synonym (limit {limit}): {len(rows)}")
+    for r in rows[:limit]:
+        node_id, norm = r
+        syn_rows = conn.execute(
+            "SELECT n2.lemma_norm, n2.id FROM edges e "
+            "JOIN nodes n2 ON n2.id = e.dst_id "
+            "WHERE e.src_id = ? AND e.type='synonym' "
+            "AND EXISTS (SELECT 1 FROM edges e2 WHERE e2.src_id = n2.id AND e2.type='direct') "
+            "ORDER BY e.weight DESC LIMIT 3", (node_id,)
+        ).fetchall()
+        if not syn_rows: continue
+        syn_norm, syn_id = syn_rows[0][0], syn_rows[0][1]
+        trans = conn.execute(
+            "SELECT n3.lemma_norm FROM edges e3 "
+            "JOIN nodes n3 ON n3.id = e3.dst_id "
+            "WHERE e3.src_id = ? AND e3.type='direct' LIMIT 3", (syn_id,)
+        ).fetchall()
+        trans_list = [t[0] for t in trans]
+        safe_print(f"  {norm} -> via {syn_norm} -> {trans_list}")
+def q3_weight_dist(conn):
+    safe_print("\n=== Q3: Distribuição de weight dos synonym ===")
+    rows = conn.execute(
+        "SELECT weight, COUNT(*) FROM edges WHERE type='synonym' "
+        "GROUP BY weight ORDER BY weight"
+    ).fetchall()
+    for w, c in rows: safe_print(f"  weight={w:.0f}: {c} pares")
+def q4_clusters(conn, limit=10):
+    safe_print(f"\n=== Q4: Clusters (norm PT com mais parceiros EN), top {limit} ===")
+    rows = conn.execute(
+        "SELECT n2.lemma_norm, COUNT(*) as c "
+        "FROM edges e JOIN nodes n2 ON n2.id = e.src_id "
+        "WHERE e.type='synonym' AND n2.lang='en' "
+        "GROUP BY n2.lemma_norm ORDER BY c DESC LIMIT ?", (limit,)
+    ).fetchall()
+    for norm, c in rows: safe_print(f"  {norm}: {c} sinônimos")
+def q5_triangle(conn, words=("house", "home", "water", "book", "run")):
+    safe_print(f"\n=== Q5: Triângulos (EN→PT→EN) para {words} ===")
+    for w in words:
+        rows = conn.execute(
+            "SELECT n2.lemma_norm FROM edges e "
+            "JOIN nodes n1 ON n1.id = e.src_id "
+            "JOIN nodes n2 ON n2.id = e.dst_id "
+            "WHERE n1.lemma_norm = ? AND n1.lang = 'en' AND e.type='direct'", (w,)
+        ).fetchall()
+        pt_words = [r[0] for r in rows]
+        back = []
+        for pt in pt_words[:5]:
+            r2 = conn.execute(
+                "SELECT n3.lemma_norm FROM edges e2 "
+                "JOIN nodes n2 ON n2.id = e2.src_id "
+                "JOIN nodes n3 ON n3.id = e2.dst_id "
+                "WHERE n2.lemma_norm = ? AND n2.lang = 'pt' AND e2.type='direct'", (pt,)
+            ).fetchall()
+            back.extend(x[0] for x in r2)
+        back = sorted(set(back))
+        safe_print(f"  {w} -> PT {pt_words} -> EN {back}")
+def main() -> int:
+    if not GRAPH.exists():
+        safe_print(f"[ER] grafo ausente: {GRAPH}")
+        return 1
+    conn = sqlite3.connect(str(GRAPH))
+    try:
+        q1_strong_synonyms(conn)
+        q2_indirect_translation(conn, None)
+        q3_weight_dist(conn)
+        q4_clusters(conn)
+        q5_triangle(conn)
+    finally: conn.close()
+    return 0
+if __name__ == "__main__": sys.exit(main())
+```
+
+### ⚡ [Poseidon] `doxoade/research/language/scripts/_probe_lr_generalization.py`
+- **Complexity:** 9 | **Status:** stable
+- **Functions:** safe_print, main
+
+```python
+# -*- coding: utf-8 -*-
+import json
+import random
+import sys
+from collections import Counter
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+PAIRS = ROOT / "data" / "tatoeba_en_pt" / "disambig_pairs.jsonl"
+sys.path.insert(0, str(ROOT / "scripts"))
+from importlib import import_module
+repo = import_module("06_language_repository")
+def safe_print(msg: str) -> None:
+    enc = sys.stdout.encoding or "utf-8"
+    try: print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+    except Exception: print(msg.encode("ascii", errors="replace").decode("ascii"))
+def main() -> int:
+    if not PAIRS.exists():
+        safe_print(f"[ER] pairs ausente: {PAIRS}")
+        return 1
+    pairs = [json.loads(l) for l in PAIRS.read_text(encoding="utf-8").splitlines() if l.strip()]
+    safe_print(f"[INFO] {len(pairs)} pares")
+    random.seed(42)
+    ambig = []
+    word_first = {}
+    for p in pairs:
+        w = p["word"]
+        if w not in word_first:
+            tr = repo.translate(w, "en", "pt")
+            if tr and len({t["text"].lower() for t in tr}) > 1: word_first[w] = tr[0]["text"].lower()
+            else: word_first[w] = None
+        if word_first[w] is not None: ambig.append(p)
+    random.shuffle(ambig)
+    pos, neg = [], []
+    for p in ambig:
+        label = 0 if p["translation"] == word_first[p["word"]] else 1
+        (pos if label == 1 else neg).append((p, label))
+        if len(pos) >= 10000 and len(neg) >= 10000: break
+    sample = pos[:10000] + neg[:10000]
+    random.shuffle(sample)
+    split = int(len(sample) * 0.8)
+    train, test = sample[:split], sample[split:]
+    train_ctx = Counter((p["word"], p["prev"], p["next"]) for p, _ in train)
+    test_ctx = Counter((p["word"], p["prev"], p["next"]) for p, _ in test)
+    total_test = len(test)
+    seen = sum(1 for ctx, c in test_ctx.items() if ctx in train_ctx for _ in range(c))
+    unseen = total_test - seen
+    safe_print(f"\n=== 1) Contextos (word, prev, next) ===")
+    safe_print(f"  treino: {len(train)} pares, {len(train_ctx)} contextos únicos")
+    safe_print(f"  teste: {len(test)} pares, {len(test_ctx)} contextos únicos")
+    safe_print(f"  contextos do teste VISTOS no treino: {seen}/{total_test} "
+               f"({seen/total_test*100:.1f}%)")
+    safe_print(f"  contextos do teste NOVOS: {unseen}/{total_test} "
+               f"({unseen/total_test*100:.1f}%)")
+    train_word = Counter(p["word"] for p, _ in train)
+    seen_w = sum(1 for p, _ in test if p["word"] in train_word)
+    safe_print(f"\n=== 2) Só word ===")
+    safe_print(f"  palavras do teste VISTAS no treino: {seen_w}/{total_test} "
+               f"({seen_w/total_test*100:.1f}%)")
+    freq = Counter(train_ctx.values())
+    safe_print(f"\n=== 3) Frequência dos contextos no treino ===")
+    for k in sorted(freq)[:10]: safe_print(f"  {k}x: {freq[k]} contextos")
     return 0
 if __name__ == "__main__": sys.exit(main())
 ```
@@ -2412,6 +4122,86 @@ def main() -> int:
         for (raw, norm), n in case_change.most_common(20): print(f"    {raw!r} -> {norm!r} x{n}")
     print("pos_raw mais comuns (top 15):")
     for k, v in pos_raw_counter.most_common(15): print(f"  {k!r:<20} x{v}")
+    return 0
+if __name__ == "__main__": sys.exit(main())
+```
+
+### ⚡ [Hades] `doxoade/research/language/scripts/_probe_pos_disambig.py`
+- **Complexity:** 11 | **Status:** stable
+- **Functions:** safe_print, main
+- **⚠️ Technical Debt:** 0 tags, 1 ProDeNov violations
+
+```python
+# -*- coding: utf-8 -*-
+import sqlite3
+import sys
+from collections import defaultdict
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]
+EN_DB = ROOT / "build" / "freedict_eng_por.sqlite"
+def safe_print(msg: str) -> None:
+    enc = sys.stdout.encoding or "utf-8"
+    try: print(msg.encode(enc, errors="replace").decode(enc, errors="replace"))
+    except Exception: print(msg.encode("ascii", errors="replace").decode("ascii"))
+def main() -> int:
+    if not EN_DB.exists():
+        safe_print(f"[ER] ausente: {EN_DB}")
+        return 1
+    conn = sqlite3.connect(str(EN_DB))
+    try:
+        total = conn.execute("SELECT COUNT(*) FROM lemmas").fetchone()[0]
+        with_pos = conn.execute(
+            "SELECT COUNT(*) FROM lemmas WHERE pos_norm IS NOT NULL").fetchone()[0]
+        safe_print(f"=== 1) Cobertura POS ===")
+        safe_print(f"lemas EN: {total}, com pos: {with_pos} "
+                   f"({with_pos/total*100:.1f}%)")
+        safe_print(f"\n=== 2) Palavras ambíguas (vários POS) ===")
+        rows = conn.execute(
+            "SELECT lemma_norm, COUNT(DISTINCT pos_norm) as n_pos, "
+            "       COUNT(DISTINCT t.norm) as n_trans "
+            "FROM lemmas l "
+            "LEFT JOIN senses s ON s.lemma_id = l.id "
+            "LEFT JOIN translations t ON t.sense_id = s.id "
+            "WHERE l.pos_norm IS NOT NULL "
+            "GROUP BY lemma_norm HAVING n_pos > 1 "
+            "ORDER BY n_trans DESC LIMIT 20"
+        ).fetchall()
+        safe_print(f"lemas com >1 POS: {len(rows)} (top 20 por traduções)")
+        for r in rows: safe_print(f"  {r[0]}: {r[1]} POS, {r[2]} traduções")
+        safe_print(f"\n=== 2b) Detalhe POS×tradução (amostras) ===")
+        for w in ["walk", "house", "light", "book", "run", "water", "love"]:
+            r = conn.execute(
+                "SELECT l.pos_norm, s.id, s.sense_n, t.form "
+                "FROM lemmas l JOIN senses s ON s.lemma_id = l.id "
+                "JOIN translations t ON t.sense_id = s.id "
+                "WHERE l.lemma_norm = ? ORDER BY s.id, t.id", (w,)
+            ).fetchall()
+            if not r:
+                safe_print(f"  {w}: (miss)")
+                continue
+            by_pos = defaultdict(list)
+            for pos, sid, sn, form in r: by_pos[pos or "<no_pos>"].append(form)
+            safe_print(f"  {w}:")
+            for pos, forms in by_pos.items(): safe_print(f"    pos={pos!r}: {forms[:6]}")
+        safe_print(f"\n=== 3) Cobertura POS em tokens de frase ===")
+        for phrase in ["joe walk to your mother house",
+                       "the book is on the table",
+                       "i love to run in the park"]:
+            tokens = phrase.split()
+            covered = 0
+            for t in tokens:
+                r = conn.execute(
+                    "SELECT pos_norm FROM lemmas WHERE lemma_norm = ?",
+                    (t.lower(),)).fetchall()
+                if r and any(x[0] for x in r): covered += 1
+            safe_print(f"  '{phrase}': {covered}/{len(tokens)} tokens com pos")
+        safe_print(f"\n=== 4) Co-ocorrência POS prev→cur (top) ===")
+        for w in ["the", "a", "to", "of", "in", "on", "is", "are"]:
+            r = conn.execute(
+                "SELECT pos_norm FROM lemmas WHERE lemma_norm = ?",
+                (w,)).fetchall()
+            safe_print(f"  '{w}' -> {r}")
+    finally: conn.close()
     return 0
 if __name__ == "__main__": sys.exit(main())
 ```
@@ -2925,4 +4715,611 @@ if __name__ == "__main__": sys.exit(main())
 - **Resolução:** arquivo integral reescrito. `--selftest` e `--selftest-baseline`
   OK em eng-por e por-eng; baselines criados com 20/20.
 - **Status:** RESOLVIDO.
+```
+
+### ⚡ [Poseidon] `doxoade/research/machine_learning/ml_core/from_scratch/decision_tree.py`
+- **Complexity:** 33 | **Status:** stable
+- **Functions:** gini_impurity, information_gain, mse_reduction, __init__, is_leaf, __init__, fit, _build_tree, _find_best_split, _create_leaf, predict, _predict_single, score, get_params, __init__, fit, _build_tree, _find_best_split, predict, _predict_single, score, get_params
+
+```python
+import numpy as np
+from typing import Optional, Tuple, Union
+from collections import Counter
+class Node:
+    def __init__(self, feature_idx: Optional[int] = None, threshold: Optional[float] = None,
+                 left: Optional['Node'] = None, right: Optional['Node'] = None,
+                 value: Optional[Union[float, int]] = None, reduction: float = 0.0):
+        self.feature_idx = feature_idx
+        self.threshold = threshold
+        self.left = left
+        self.right = right
+        self.value = value
+        self.reduction = reduction
+    def is_leaf(self) -> bool: return self.value is not None
+def gini_impurity(y: np.ndarray) -> float:
+    if len(y) == 0: return 0.0
+    _, counts = np.unique(y, return_counts=True)
+    probabilities = counts / len(y)
+    return 1.0 - np.sum(probabilities ** 2)
+def information_gain(y: np.ndarray, y_left: np.ndarray, y_right: np.ndarray) -> float:
+    n = len(y)
+    if n == 0: return 0.0
+    parent_gini = gini_impurity(y)
+    n_left, n_right = len(y_left), len(y_right)
+    if n_left == 0 or n_right == 0: return 0.0
+    weighted_child_gini = (n_left / n) * gini_impurity(y_left) + (n_right / n) * gini_impurity(y_right)
+    return parent_gini - weighted_child_gini
+def mse_reduction(y: np.ndarray, y_left: np.ndarray, y_right: np.ndarray) -> float:
+    n = len(y)
+    if n == 0: return 0.0
+    parent_mse = np.var(y) if len(y) > 0 else 0.0
+    n_left, n_right = len(y_left), len(y_right)
+    if n_left == 0 or n_right == 0: return 0.0
+    left_mse = np.var(y_left) if len(y_left) > 0 else 0.0
+    right_mse = np.var(y_right) if len(y_right) > 0 else 0.0
+    weighted_child_mse = (n_left / n) * left_mse + (n_right / n) * right_mse
+    return parent_mse - weighted_child_mse
+class DecisionTreeClassifier:
+    def __init__(self, max_depth: Optional[int] = None, min_samples_split: int = 2,
+                 min_impurity_decrease: float = 0.0, random_state: Optional[int] = None):
+        self.max_depth = max_depth
+        self.min_samples_split = min_samples_split
+        self.min_impurity_decrease = min_impurity_decrease
+        self.random_state = random_state
+        self.root = None
+        self.n_classes = None
+        self.n_features = None
+        self.tree_depth = 0
+    def fit(self, X: np.ndarray, y: np.ndarray) -> 'DecisionTreeClassifier':
+        X = np.array(X, dtype=float)
+        y = np.array(y)
+        if X.shape[0] != y.shape[0]: raise ValueError(f"X e y devem ter mesmo n_samples: {X.shape[0]} vs {y.shape[0]}")
+        self.n_features = X.shape[1]
+        self.n_classes = len(np.unique(y))
+        self.tree_depth = 0
+        if self.random_state is not None: np.random.seed(self.random_state)
+        self.root = self._build_tree(X, y, depth=0)
+        return self
+    def _build_tree(self, X: np.ndarray, y: np.ndarray, depth: int) -> Node:
+        n_samples, n_features = X.shape
+        if (self.max_depth is not None and depth >= self.max_depth) or \
+           n_samples < self.min_samples_split or \
+           len(np.unique(y)) == 1:
+            return self._create_leaf(y)
+        best_feature, best_threshold, best_reduction = self._find_best_split(X, y)
+        if best_feature is None or best_reduction < self.min_impurity_decrease: return self._create_leaf(y)
+        left_mask = X[:, best_feature] <= best_threshold
+        right_mask = ~left_mask
+        X_left, y_left = X[left_mask], y[left_mask]
+        X_right, y_right = X[right_mask], y[right_mask]
+        if len(y_left) == 0 or len(y_right) == 0: return self._create_leaf(y)
+        left_child = self._build_tree(X_left, y_left, depth + 1)
+        right_child = self._build_tree(X_right, y_right, depth + 1)
+        self.tree_depth = max(self.tree_depth, depth + 1)
+        return Node(
+            feature_idx=best_feature,
+            threshold=best_threshold,
+            left=left_child,
+            right=right_child,
+            reduction=best_reduction
+        )
+    def _find_best_split(self, X: np.ndarray, y: np.ndarray) -> Tuple[Optional[int], Optional[float], float]:
+        best_feature = None
+        best_threshold = None
+        best_reduction = -1.0  
+        n_samples, n_features = X.shape
+        for feature_idx in range(n_features):
+            unique_values = np.unique(X[:, feature_idx])
+            if len(unique_values) > 1: thresholds = (unique_values[:-1] + unique_values[1:]) / 2.0
+            else: continue
+            if len(thresholds) > 20: thresholds = np.percentile(thresholds, np.linspace(10, 90, 20))
+            for threshold in thresholds:
+                left_mask = X[:, feature_idx] <= threshold
+                right_mask = ~left_mask
+                y_left, y_right = y[left_mask], y[right_mask]
+                if len(y_left) == 0 or len(y_right) == 0: continue
+                reduction = information_gain(y, y_left, y_right)
+                if reduction >= best_reduction:
+                    best_feature = feature_idx
+                    best_threshold = threshold
+                    best_reduction = reduction
+        return best_feature, best_threshold, best_reduction
+    def _create_leaf(self, y: np.ndarray) -> Node:
+        counter = Counter(y)
+        most_common = counter.most_common(1)[0][0]
+        return Node(value=most_common)
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        if self.root is None: raise ValueError("Modelo não foi treinado. Chame fit() primeiro.")
+        X = np.array(X, dtype=float)
+        return np.array([self._predict_single(x, self.root) for x in X])
+    def _predict_single(self, x: np.ndarray, node: Node) -> Union[int, float]:
+        if node.is_leaf(): return node.value
+        if x[node.feature_idx] <= node.threshold: return self._predict_single(x, node.left)
+        else: return self._predict_single(x, node.right)
+    def score(self, X: np.ndarray, y: np.ndarray) -> float:
+        predictions = self.predict(X)
+        return np.mean(predictions == y)
+    def get_params(self) -> dict:
+        return {
+            'max_depth': self.max_depth,
+            'min_samples_split': self.min_samples_split,
+            'min_impurity_decrease': self.min_impurity_decrease,
+            'n_classes': self.n_classes,
+            'n_features': self.n_features,
+            'tree_depth': self.tree_depth
+        }
+class DecisionTreeRegressor:
+    def __init__(self, max_depth: Optional[int] = None, min_samples_split: int = 2,
+                 min_impurity_decrease: float = 0.0, random_state: Optional[int] = None):
+        self.max_depth = max_depth
+        self.min_samples_split = min_samples_split
+        self.min_impurity_decrease = min_impurity_decrease
+        self.random_state = random_state
+        self.root = None
+        self.n_features = None
+        self.tree_depth = 0
+    def fit(self, X: np.ndarray, y: np.ndarray) -> 'DecisionTreeRegressor':
+        X = np.array(X, dtype=float)
+        y = np.array(y, dtype=float)
+        if X.shape[0] != y.shape[0]: raise ValueError(f"X e y devem ter mesmo n_samples: {X.shape[0]} vs {y.shape[0]}")
+        self.n_features = X.shape[1]
+        self.tree_depth = 0
+        if self.random_state is not None: np.random.seed(self.random_state)
+        self.root = self._build_tree(X, y, depth=0)
+        return self
+    def _build_tree(self, X: np.ndarray, y: np.ndarray, depth: int) -> Node:
+        n_samples, n_features = X.shape
+        if (self.max_depth is not None and depth >= self.max_depth) or \
+           n_samples < self.min_samples_split or \
+           np.var(y) < 1e-10:
+            return Node(value=np.mean(y))
+        best_feature, best_threshold, best_reduction = self._find_best_split(X, y)
+        if best_feature is None or best_reduction < self.min_impurity_decrease: return Node(value=np.mean(y))
+        left_mask = X[:, best_feature] <= best_threshold
+        right_mask = ~left_mask
+        X_left, y_left = X[left_mask], y[left_mask]
+        X_right, y_right = X[right_mask], y[right_mask]
+        if len(y_left) == 0 or len(y_right) == 0: return Node(value=np.mean(y))
+        left_child = self._build_tree(X_left, y_left, depth + 1)
+        right_child = self._build_tree(X_right, y_right, depth + 1)
+        self.tree_depth = max(self.tree_depth, depth + 1)
+        return Node(
+            feature_idx=best_feature,
+            threshold=best_threshold,
+            left=left_child,
+            right=right_child,
+            reduction=best_reduction
+        )
+    def _find_best_split(self, X: np.ndarray, y: np.ndarray) -> Tuple[Optional[int], Optional[float], float]:
+        best_feature = None
+        best_threshold = None
+        best_reduction = 0.0
+        n_samples, n_features = X.shape
+        for feature_idx in range(n_features):
+            thresholds = np.unique(X[:, feature_idx])
+            if len(thresholds) > 20: thresholds = np.percentile(X[:, feature_idx], np.linspace(10, 90, 20))
+            for threshold in thresholds:
+                left_mask = X[:, feature_idx] <= threshold
+                right_mask = ~left_mask
+                y_left, y_right = y[left_mask], y[right_mask]
+                if len(y_left) == 0 or len(y_right) == 0: continue
+                reduction = mse_reduction(y, y_left, y_right)
+                if reduction > best_reduction:
+                    best_feature = feature_idx
+                    best_threshold = threshold
+                    best_reduction = reduction
+        return best_feature, best_threshold, best_reduction
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        if self.root is None: raise ValueError("Modelo não foi treinado. Chame fit() primeiro.")
+        X = np.array(X, dtype=float)
+        return np.array([self._predict_single(x, self.root) for x in X])
+    def _predict_single(self, x: np.ndarray, node: Node) -> float:
+        if node.is_leaf(): return node.value
+        if x[node.feature_idx] <= node.threshold: return self._predict_single(x, node.left)
+        else: return self._predict_single(x, node.right)
+    def score(self, X: np.ndarray, y: np.ndarray) -> float:
+        predictions = self.predict(X)
+        ss_res = np.sum((y - predictions) ** 2)
+        ss_tot = np.sum((y - np.mean(y)) ** 2)
+        return 1 - (ss_res / ss_tot) if ss_tot > 0 else 0.0
+    def get_params(self) -> dict:
+        return {
+            'max_depth': self.max_depth,
+            'min_samples_split': self.min_samples_split,
+            'min_impurity_decrease': self.min_impurity_decrease,
+            'n_features': self.n_features,
+            'tree_depth': self.tree_depth
+        }
+if __name__ == "__main__":
+    print("[TESTE] Iniciando verificação do Decision Tree...")
+    print("\n[TESTE 1] Classificação XOR (não-linear)")
+    try:
+        X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+        y = np.array([0, 1, 1, 0])
+        tree = DecisionTreeClassifier(max_depth=3, random_state=42)
+        tree.fit(X, y)
+        predictions = tree.predict(X)
+        accuracy = tree.score(X, y)
+        print(f"  Predições: {predictions}")
+        print(f"  Esperado:  {y}")
+        print(f"  Acurácia: {accuracy*100:.1f}%")
+        print(f"  Profundidade da árvore: {tree.tree_depth}")
+        assert accuracy >= 0.75, f"[ER] Acurácia muito baixa: {accuracy*100:.1f}%"
+        print("[OK] Teste 1 passou (XOR resolvido)")
+    except Exception as e:
+        print(f"[FALHA] Teste 1: {e}")
+        import traceback
+        traceback.print_exc()
+    print("\n[TESTE 2] Classificação linear (2 classes gaussianas)")
+    try:
+        np.random.seed(42)
+        X0 = np.random.randn(50, 2) + np.array([-2, -2])
+        y0 = np.zeros(50)
+        X1 = np.random.randn(50, 2) + np.array([2, 2])
+        y1 = np.ones(50)
+        X_train = np.vstack([X0, X1])
+        y_train = np.concatenate([y0, y1])
+        tree = DecisionTreeClassifier(max_depth=5, random_state=42)
+        tree.fit(X_train, y_train)
+        accuracy = tree.score(X_train, y_train)
+        print(f"  Acurácia: {accuracy*100:.1f}%")
+        print(f"  Profundidade da árvore: {tree.tree_depth}")
+        assert accuracy >= 0.95, f"[ER] Acurácia muito baixa: {accuracy*100:.1f}%"
+        print("[OK] Teste 2 passou")
+    except Exception as e:
+        print(f"[FALHA] Teste 2: {e}")
+        import traceback
+        traceback.print_exc()
+    print("\n[TESTE 3] Regressão (função linear y = 2x + noise)")
+    try:
+        np.random.seed(42)
+        X_train = np.random.rand(100, 1) * 10
+        y_train = 2 * X_train.flatten() + np.random.randn(100) * 0.5
+        tree = DecisionTreeRegressor(max_depth=5, random_state=42)
+        tree.fit(X_train, y_train)
+        X_test = np.array([[1.0], [5.0], [9.0]])
+        y_test = np.array([2.0, 10.0, 18.0])
+        predictions = tree.predict(X_test)
+        r2 = tree.score(X_test, y_test)
+        print(f"  Predições: {predictions}")
+        print(f"  Esperado:  {y_test}")
+        print(f"  R² score: {r2:.4f}")
+        print(f"  Profundidade da árvore: {tree.tree_depth}")
+        assert r2 > 0.5, f"[ER] R² muito baixo: {r2:.4f}"
+        print("[OK] Teste 3 passou")
+    except Exception as e:
+        print(f"[FALHA] Teste 3: {e}")
+        import traceback
+        traceback.print_exc()
+    print("\n[TESTE 4] Validação de parâmetros")
+    try:
+        tree = DecisionTreeClassifier(max_depth=0)
+        tree.fit(np.array([[1, 2], [3, 4]]), np.array([0, 1]))
+        assert tree.tree_depth == 0, f"[ER] tree_depth deveria ser 0, foi {tree.tree_depth}"
+        print("[OK] Teste 4 passou (validações funcionando)")
+    except Exception as e: print(f"[FALHA] Teste 4: {e}")
+    print("\n[INFO] Todos os testes inline concluídos.")
+```
+
+### ⚡ [Poseidon] `doxoade/research/machine_learning/ml_core/from_scratch/logistic_regression.py`
+- **Complexity:** 14 | **Status:** stable
+- **Functions:** sigmoid, cross_entropy_loss, __init__, fit, predict_proba, predict, accuracy, coefficients, decision_boundary
+- **⚠️ Technical Debt:** 0 tags, 1 ProDeNov violations
+
+```python
+import numpy as np
+from typing import Optional, Tuple
+def sigmoid(x: np.ndarray) -> np.ndarray:
+    x = np.clip(x, -500, 500)
+    return 1.0 / (1.0 + np.exp(-x))
+def cross_entropy_loss(y_true: np.ndarray, y_pred: np.ndarray) -> float:
+    eps = 1e-15
+    y_pred = np.clip(y_pred, eps, 1 - eps)
+    return -np.mean(y_true * np.log(y_pred) + (1 - y_true) * np.log(1 - y_pred))
+class LogisticRegression:
+    def __init__(self, learning_rate: float = 0.01, n_iterations: int = 1000, 
+                 tol: float = 1e-6, fit_intercept: bool = True, 
+                 random_state: Optional[int] = None):
+        if learning_rate <= 0: raise ValueError(f"learning_rate deve ser > 0, recebido: {learning_rate}")
+        if n_iterations < 1: raise ValueError(f"n_iterations deve ser >= 1, recebido: {n_iterations}")
+        self.learning_rate = learning_rate
+        self.n_iterations = n_iterations
+        self.tol = tol
+        self.fit_intercept = fit_intercept
+        self.random_state = random_state
+        self.weights = None
+        self.bias = None
+        self.loss_history = []
+        self.n_features = None
+    def fit(self, X: np.ndarray, y: np.ndarray, verbose: bool = False) -> 'LogisticRegression':
+        X = np.array(X, dtype=float)
+        y = np.array(y, dtype=float).flatten()
+        if X.shape[0] != y.shape[0]: raise ValueError(f"X e y devem ter mesmo n_samples: {X.shape[0]} vs {y.shape[0]}")
+        unique_classes = np.unique(y)
+        if not np.array_equal(unique_classes, [0, 1]): raise ValueError(f"y deve conter apenas 0 e 1, encontrado: {unique_classes}")
+        n_samples, n_features = X.shape
+        self.n_features = n_features
+        if self.random_state is not None: np.random.seed(self.random_state)
+        self.weights = np.zeros(n_features)
+        self.bias = 0.0
+        self.loss_history = []
+        prev_loss = float('inf')
+        for i in range(self.n_iterations):
+            z = np.dot(X, self.weights) + self.bias
+            y_pred = sigmoid(z)
+            loss = cross_entropy_loss(y, y_pred)
+            self.loss_history.append(loss)
+            if abs(prev_loss - loss) < self.tol and i > 10:
+                if verbose: print(f"[INFO] Convergiu na iteração {i} (loss: {loss:.6f})")
+                break
+            prev_loss = loss
+            error = y_pred - y
+            grad_w = np.dot(X.T, error) / n_samples
+            grad_b = np.mean(error) if self.fit_intercept else 0.0
+            self.weights -= self.learning_rate * grad_w
+            self.bias -= self.learning_rate * grad_b
+            if verbose and i % 100 == 0: print(f"Iteration {i}/{self.n_iterations} - loss: {loss:.6f}")
+        return self
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        if self.weights is None: raise ValueError("Modelo não foi treinado. Chame fit() primeiro.")
+        X = np.array(X, dtype=float)
+        z = np.dot(X, self.weights) + self.bias
+        return sigmoid(z)
+    def predict(self, X: np.ndarray, threshold: float = 0.5) -> np.ndarray:
+        probas = self.predict_proba(X)
+        return (probas >= threshold).astype(int)
+    def accuracy(self, X: np.ndarray, y: np.ndarray) -> float:
+        predictions = self.predict(X)
+        return np.mean(predictions == y)
+    def coefficients(self) -> dict:
+        if self.weights is None: raise ValueError("Modelo não foi treinado. Chame fit() primeiro.")
+        return {
+            'weights': self.weights.copy(),
+            'bias': self.bias,
+            'n_features': self.n_features
+        }
+    def decision_boundary(self, X_range: Tuple[float, float], n_points: int = 100) -> np.ndarray:
+        if self.n_features != 2: raise ValueError("decision_boundary só funciona para 2 features")
+        if self.weights[1] == 0: raise ValueError("Peso da feature 1 é zero, fronteira indefinida")
+        x_values = np.linspace(X_range[0], X_range[1], n_points)
+        y_values = -(self.weights[0] * x_values + self.bias) / self.weights[1]
+        return np.column_stack([x_values, y_values])
+if __name__ == "__main__":
+    print("[TESTE] Iniciando verificação do LogisticRegression...")
+    print("\n[TESTE 1] Classificação linear (2 classes gaussianas)")
+    try:
+        np.random.seed(42)
+        X0 = np.random.randn(50, 2) + np.array([-2, -2])
+        y0 = np.zeros(50)
+        X1 = np.random.randn(50, 2) + np.array([2, 2])
+        y1 = np.ones(50)
+        X_train = np.vstack([X0, X1])
+        y_train = np.concatenate([y0, y1])
+        model = LogisticRegression(learning_rate=0.1, n_iterations=1000, random_state=42)
+        model.fit(X_train, y_train)
+        accuracy = model.accuracy(X_train, y_train)
+        final_loss = model.loss_history[-1]
+        print(f"  Acurácia: {accuracy*100:.1f}%")
+        print(f"  Loss final: {final_loss:.6f}")
+        print(f"  Coeficientes: w={model.weights}, b={model.bias:.4f}")
+        assert accuracy >= 0.95, f"[ER] Acurácia muito baixa: {accuracy*100:.1f}%"
+        assert final_loss < 0.5, f"[ER] Loss muito alto: {final_loss:.6f}"
+        print("[OK] Teste 1 passou")
+    except Exception as e:
+        print(f"[FALHA] Teste 1: {e}")
+        import traceback
+        traceback.print_exc()
+    print("\n[TESTE 2] Validação de parâmetros")
+    try:
+        try:
+            LogisticRegression(learning_rate=-0.1)
+            print("[FALHA] Teste 2: Deveria lançar ValueError para lr negativo")
+        except ValueError: pass
+        try:
+            model = LogisticRegression()
+            model.fit(np.array([[1], [2]]), np.array([0, 2]))
+            print("[FALHA] Teste 2: Deveria lançar ValueError para y com classe 2")
+        except ValueError: pass
+        print("[OK] Teste 2 passou (validações funcionando)")
+    except Exception as e: print(f"[FALHA] Teste 2: {e}")
+    print("\n[TESTE 3] Predict_proba")
+    try:
+        np.random.seed(42)
+        X = np.random.randn(100, 2)
+        y = (X[:, 0] + X[:, 1] > 0).astype(int)
+        model = LogisticRegression(learning_rate=0.1, n_iterations=500, random_state=42)
+        model.fit(X, y)
+        probas = model.predict_proba(X)
+        assert probas.shape == (100,), f"[ER] Shape errado: {probas.shape}"
+        assert np.all((probas >= 0) & (probas <= 1)), "[ER] Probabilidades fora de [0, 1]"
+        print(f"  Probabilidades: min={probas.min():.3f}, max={probas.max():.3f}, mean={probas.mean():.3f}")
+        print("[OK] Teste 3 passou")
+    except Exception as e:
+        print(f"[FALHA] Teste 3: {e}")
+        import traceback
+        traceback.print_exc()
+    print("\n[INFO] Todos os testes inline concluídos.")
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_core/from_scratch/random_forest.py`
+- **Complexity:** 15 | **Status:** stable
+- **Functions:** __init__, _get_n_features_split, fit, predict, score, get_params, __init__, fit, predict, score, get_params
+
+```python
+import sys
+import numpy as np
+from pathlib import Path
+from typing import Optional, List
+from collections import Counter
+_project_root = Path(__file__).resolve().parents[2]
+if str(_project_root) not in sys.path: sys.path.insert(0, str(_project_root))
+from ml_core.from_scratch.decision_tree import DecisionTreeClassifier, DecisionTreeRegressor
+class RandomForestClassifier:
+    def __init__(self, n_estimators: int = 10, max_depth: Optional[int] = None,
+                 min_samples_split: int = 2, min_impurity_decrease: float = 0.0,
+                 max_features: Optional[str] = "sqrt", random_state: Optional[int] = None):
+        self.n_estimators = n_estimators
+        self.max_depth = max_depth
+        self.min_samples_split = min_samples_split
+        self.min_impurity_decrease = min_impurity_decrease
+        self.max_features = max_features
+        self.random_state = random_state
+        self.trees: List[DecisionTreeClassifier] = []
+        self.n_classes = None
+        self.n_features = None
+    def _get_n_features_split(self, n_features: int) -> int:
+        if self.max_features == "sqrt": return int(np.sqrt(n_features))
+        elif self.max_features == "log2": return int(np.log2(n_features))
+        elif isinstance(self.max_features, int): return self.max_features
+        elif isinstance(self.max_features, float): return int(self.max_features * n_features)
+        return n_features
+    def fit(self, X: np.ndarray, y: np.ndarray) -> 'RandomForestClassifier':
+        X = np.array(X, dtype=float)
+        y = np.array(y)
+        n_samples, n_features = X.shape
+        self.n_features = n_features
+        self.n_classes = len(np.unique(y))
+        self.trees = []
+        if self.random_state is not None: np.random.seed(self.random_state)
+        n_features_split = self._get_n_features_split(n_features)
+        for i in range(self.n_estimators):
+            bootstrap_idx = np.random.choice(n_samples, size=n_samples, replace=True)
+            X_bootstrap = X[bootstrap_idx]
+            y_bootstrap = y[bootstrap_idx]
+            tree = DecisionTreeClassifier(
+                max_depth=self.max_depth,
+                min_samples_split=self.min_samples_split,
+                min_impurity_decrease=self.min_impurity_decrease,
+                random_state=self.random_state + i if self.random_state is not None else None
+            )
+            tree.fit(X_bootstrap, y_bootstrap)
+            self.trees.append(tree)
+        return self
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        if not self.trees: raise ValueError("Modelo não foi treinado. Chame fit() primeiro.")
+        X = np.array(X, dtype=float)
+        n_samples = X.shape[0]
+        predictions = np.zeros((n_samples, self.n_estimators))
+        for i, tree in enumerate(self.trees): predictions[:, i] = tree.predict(X)
+        final_predictions = np.zeros(n_samples)
+        for i in range(n_samples):
+            tree_preds = predictions[i, :]
+            most_common = Counter(tree_preds).most_common(1)[0][0]
+            final_predictions[i] = most_common
+        return final_predictions
+    def score(self, X: np.ndarray, y: np.ndarray) -> float:
+        predictions = self.predict(X)
+        return np.mean(predictions == y)
+    def get_params(self) -> dict:
+        return {
+            'n_estimators': self.n_estimators,
+            'max_depth': self.max_depth,
+            'min_samples_split': self.min_samples_split,
+            'n_classes': self.n_classes,
+            'n_features': self.n_features
+        }
+class RandomForestRegressor:
+    def __init__(self, n_estimators: int = 10, max_depth: Optional[int] = None,
+                 min_samples_split: int = 2, min_impurity_decrease: float = 0.0,
+                 random_state: Optional[int] = None):
+        self.n_estimators = n_estimators
+        self.max_depth = max_depth
+        self.min_samples_split = min_samples_split
+        self.min_impurity_decrease = min_impurity_decrease
+        self.random_state = random_state
+        self.trees: List[DecisionTreeRegressor] = []
+        self.n_features = None
+    def fit(self, X: np.ndarray, y: np.ndarray) -> 'RandomForestRegressor':
+        X = np.array(X, dtype=float)
+        y = np.array(y, dtype=float)
+        n_samples, n_features = X.shape
+        self.n_features = n_features
+        self.trees = []
+        if self.random_state is not None: np.random.seed(self.random_state)
+        for i in range(self.n_estimators):
+            bootstrap_idx = np.random.choice(n_samples, size=n_samples, replace=True)
+            X_bootstrap = X[bootstrap_idx]
+            y_bootstrap = y[bootstrap_idx]
+            tree = DecisionTreeRegressor(
+                max_depth=self.max_depth,
+                min_samples_split=self.min_samples_split,
+                min_impurity_decrease=self.min_impurity_decrease,
+                random_state=self.random_state + i if self.random_state is not None else None
+            )
+            tree.fit(X_bootstrap, y_bootstrap)
+            self.trees.append(tree)
+        return self
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        if not self.trees: raise ValueError("Modelo não foi treinado. Chame fit() primeiro.")
+        X = np.array(X, dtype=float)
+        n_samples = X.shape[0]
+        predictions = np.zeros((n_samples, self.n_estimators))
+        for i, tree in enumerate(self.trees): predictions[:, i] = tree.predict(X)
+        return np.mean(predictions, axis=1)
+    def score(self, X: np.ndarray, y: np.ndarray) -> float:
+        predictions = self.predict(X)
+        ss_res = np.sum((y - predictions) ** 2)
+        ss_tot = np.sum((y - np.mean(y)) ** 2)
+        return 1 - (ss_res / ss_tot) if ss_tot > 0 else 0.0
+    def get_params(self) -> dict:
+        return {
+            'n_estimators': self.n_estimators,
+            'max_depth': self.max_depth,
+            'min_samples_split': self.min_samples_split,
+            'n_features': self.n_features
+        }
+if __name__ == "__main__":
+    print("[TESTE] Iniciando verificação do Random Forest...")
+    print("\n[TESTE 1] Classificação: Árvore Única vs Random Forest")
+    try:
+        np.random.seed(42)
+        X0 = np.random.randn(50, 5) + np.array([-2, -2, 0, 0, 0])
+        y0 = np.zeros(50)
+        X1 = np.random.randn(50, 5) + np.array([2, 2, 0, 0, 0])
+        y1 = np.ones(50)
+        X_train = np.vstack([X0, X1])
+        y_train = np.concatenate([y0, y1])
+        tree = DecisionTreeClassifier(max_depth=5, random_state=42)
+        tree.fit(X_train, y_train)
+        tree_acc = tree.score(X_train, y_train)
+        rf = RandomForestClassifier(n_estimators=10, max_depth=5, random_state=42)
+        rf.fit(X_train, y_train)
+        rf_acc = rf.score(X_train, y_train)
+        print(f"  Acurácia Árvore Única: {tree_acc*100:.1f}%")
+        print(f"  Acurácia Random Forest: {rf_acc*100:.1f}%")
+        assert rf_acc >= 0.95, f"[ER] Acurácia do RF muito baixa: {rf_acc*100:.1f}%"
+        print("[OK] Teste 1 passou (Random Forest funcional)")
+    except Exception as e:
+        print(f"[FALHA] Teste 1: {e}")
+        import traceback
+        traceback.print_exc()
+    print("\n[TESTE 2] Regressão: Random Forest Regressor")
+    try:
+        np.random.seed(42)
+        X_train = np.random.rand(100, 2) * 10
+        y_train = X_train[:, 0]**2 + X_train[:, 1] + np.random.randn(100) * 0.5
+        X_test = np.array([[1.0, 1.0], [2.0, 2.0], [3.0, 3.0]])
+        y_test = np.array([2.0, 6.0, 12.0]) 
+        rf_reg = RandomForestRegressor(n_estimators=10, max_depth=5, random_state=42)
+        rf_reg.fit(X_train, y_train)
+        predictions = rf_reg.predict(X_test)
+        r2 = rf_reg.score(X_test, y_test)
+        print(f"  Predições: {np.round(predictions, 2)}")
+        print(f"  Esperado:  {y_test}")
+        print(f"  R² score: {r2:.4f}")
+        assert r2 > 0.5, f"[ER] R² muito baixo: {r2:.4f}"
+        print("[OK] Teste 2 passou")
+    except Exception as e:
+        print(f"[FALHA] Teste 2: {e}")
+        import traceback
+        traceback.print_exc()
+    print("\n[TESTE 3] Validação de parâmetros")
+    try:
+        rf = RandomForestClassifier(n_estimators=5, max_depth=3)
+        params = rf.get_params()
+        assert params['n_estimators'] == 5, "[ER] n_estimators incorreto"
+        assert params['max_depth'] == 3, "[ER] max_depth incorreto"
+        print("[OK] Teste 3 passou (get_params funcional)")
+    except Exception as e: print(f"[FALHA] Teste 3: {e}")
+    print("\n[INFO] Todos os testes inline concluídos.")
 ```

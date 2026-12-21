@@ -1,8 +1,7 @@
 # doxoade/tools/benzaiten_gui/templates/web_app/backend/app.py
 """
 Template de backend para faces Benzaiten.
-HermesRouter + FacesDiagBridge + ações ping/app:info/doxoade:diag.
-Integração completa com observabilidade (ProDeNov §3.1.4).
+HermesRouter + FacesDiagBridge + JS Adapter Universal.
 """
 import json
 import sys
@@ -39,7 +38,7 @@ def create_router(window, app_name):
     def _on_diag(payload):
         return bridge.handle_diag(payload)
 
-    # register_action NÃO é decorador — chamada direta (hermes_router.py:38)
+    # ⚠️ register_action NÃO é decorador — chamada direta (nome, função)
     router.register_action("ping", _ping)
     router.register_action("app:info", _info)
     router.register_action("doxoade:diag", _on_diag)
@@ -51,14 +50,13 @@ def create_router(window, app_name):
 def run_face(title="{{APP_NAME}}", width=900, height=650, mode="web"):
     """Entry point para executar a face via Benzaiten WebView2."""
     from doxoade.tools.benzaiten_gui.core import BenzaitenWindow
-    from doxoade.tools.benzaiten_gui.faces_diag import build_js_adapter
+    from doxoade.commands.web_systems.serve import serve_app, stop_server
 
     app_name = "{{APP_NAME}}"
     window = BenzaitenWindow(title=title, width=width, height=height, mode=mode)
     router, bridge = create_router(window, app_name)
 
     # Serve frontend local
-    from doxoade.commands.web_systems.serve import serve_app
     server, url = serve_app(
         app=app_name,
         host="127.0.0.1",
@@ -67,6 +65,7 @@ def run_face(title="{{APP_NAME}}", width=900, height=650, mode="web"):
         open_browser=False,
     )
 
+    # ── JS Adapter Universal (Detecta WebView2, Browser e Android) ─────────────
     js_adapter = f"""
     (function() {{
         'use strict';
@@ -118,7 +117,6 @@ def run_face(title="{{APP_NAME}}", width=900, height=650, mode="web"):
     except KeyboardInterrupt:
         log.info("Interrupção recebida.")
     finally:
-        from doxoade.commands.web_systems.serve import stop_server
         stop_server(server)
         log.info("Servidor encerrado. Eventos diag capturados: %d", bridge.count)
 

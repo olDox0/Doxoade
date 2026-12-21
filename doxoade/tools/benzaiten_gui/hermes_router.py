@@ -8,7 +8,7 @@ Qualquer projeto Doxoade pode usar este router para comunicar com o WebView2.
 import json
 import logging
 import traceback
-
+from typing import Any, Optional
 
 class HermesRouter:
     def __init__(self, window):
@@ -77,23 +77,57 @@ class HermesRouter:
             logging.error(f"[HERMES] Erro no handler '{action}': {tb}")
             self._send_response(req_id, "error", {"message": str(e)})
 
-    def _send_response(self, req_id: str, sts: str, payload: dict):
-        response = {"id": req_id, "status": sts, "payload": payload}
-        json_str = json.dumps(response, ensure_ascii=False)
-        safe_json = (json_str.replace("\\", "\\\\")
-                     .replace("'", "\\'")
-                     .replace("\n", "\\n")
-                     .replace("\r", "\\r"))
-        js_code = f"window.__dx_receive__('{safe_json}');"
-
-        # ── T-DIAG-4: Log do payload Python→JS ───────────────────────────
-        logging.info("[HERMES] -> PY->JS id=%s status=%s len=%d", req_id, sts, len(js_code))
-        logging.debug("[HERMES] JS_CODE_EXACTO: %s", js_code[:500])
-        logging.debug("[HERMES] SAFE_JSON_RAW: %s", safe_json[:300])
-        # ──────────────────────────────────────────────────────────────────
-
+    def _send_response(self, req_id: str, payload: Any, error: Optional[str] = None):
+        """
+        Envia resposta Python -> JS via eval_js.
+        Formato: window.__dx_receive__({id, status, result/error})
+        """
+        import json
+        import logging
+        
+        logger = logging.getLogger(__name__)
+        
+        if error:
+            response_obj = {
+                "id": req_id,
+                "status": "error",
+                "error": str(error)
+            }
+        else:
+            response_obj = {
+                "id": req_id,
+                "status": "success",
+                "result": payload
+            }
+        
+        # Serializar JSON
         try:
-            self.window.eval_js(js_code)
-            logging.info("[HERMES] eval_js OK id=%s", req_id)
+            json_str = json.dumps(response_obj, ensure_ascii=False)
+            logger.debug(f"[HERMES] 📦 JSON serializado: {json_str[:200]}...")
         except Exception as e:
-            logging.error("[HERMES] eval_js FALHOU id=%s: %s", req_id, e, exc_info=True)
+            logger.error(f"[HERMES] ❌ Falha ao serializar JSON: {e}")
+            return
+        
+        # Escapar aspas para JavaScript
+        escaped_json = json_str.replace("\\", "\\\\").replace("'", "\\'")
+        
+        # Construir código JS
+        js_code = f"window.__dx_receive__('{escaped_json}');"
+        
+        logger.info(f"[HERMES] 📤 ENVIANDO RESPOSTA")
+        logger.info(f"[HERMES] 🆔 Request ID: {req_id}")
+        logger.info(f"[HERMES] 📏 Tamanho JS: {len(js_code)} bytes")
+        logger.debug(f"[HERMES] 📄 JS Code: {js_code[:300]}...")
+        
+        # Enviar via eval_js
+        if self.window:
+            try:
+                logger.debug(f"[HERMES] 🚀 Chamando window.eval_js()...")
+                self.window.eval_js(js_code)
+                logger.info(f"[HERMES] ✅ eval_js() chamado com sucesso")
+            except Exception as e:
+                logger.error(f"[HERMES] ❌ Erro ao chamar eval_js: {e}")
+                import traceback
+                logger.error(traceback.format_exc())
+        else:
+            logger.error(f"[HERMES] ❌ window é None, não é possível enviar resposta")

@@ -17,6 +17,7 @@ local keymap  = require "core.keymap"
 local Doc     = require "core.doc"
 local DocView = require "core.docview"
 local syntax  = require "core.syntax"
+local Waste = _G._DOXOADE_H0_WASTE
 
 -- =============================================================================
 -- 1. POLYFILLS DE RENDERIZAÇÃO SEGURA
@@ -39,6 +40,27 @@ local function draw_text_safe(font, text, x, y, color)
   elseif native_renderer and native_renderer.draw_text then
     native_renderer.draw_text(font, text, x, y, color)
   end
+end
+
+-- [H0 PROBE] Marca linha como dirty em insert/remove
+local Doc = require "core.doc"
+local _orig_insert = Doc.insert
+Doc.insert = function(self, line, col, text, ...)
+  local res = _orig_insert(self, line, col, text, ...)
+  if Waste then
+    local n = select(2, text:gsub("\n", "\n")) + 1
+    for _ = 0, n - 1 do Waste.count_dirty() end
+  end
+  return res
+end
+local _orig_remove = Doc.remove
+Doc.remove = function(self, line, col, text, ...)
+  local res = _orig_remove(self, line, col, text, ...)
+  if Waste then
+    local n = select(2, text:gsub("\n", "\n")) + 1
+    for _ = 0, n - 1 do Waste.count_dirty() end
+  end
+  return res
 end
 
 -- =============================================================================
@@ -233,6 +255,8 @@ local _color_cache = {}
 local _color_cache_size = 0
 
 local function parse_colors_in_line(line_text)
+  if Waste then Waste.count_tokenized() end
+--  if Waste then Waste.editor.tokenized = Waste.editor.tokenized + 1 end
   if not line_text or line_text == "" or (not line_text:find("#") and not line_text:find("rgb") and not line_text:find("{")) then
     return nil
   end

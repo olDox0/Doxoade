@@ -601,7 +601,7 @@ def _render_tactical_dossier(d: dict):
 
     # Exibir sugestão se disponível
     if sugestao:
-        out.write(f"  {G}■ SUGESTÃO   : {RST}{Y}{sugestao}{RST}\n")
+        print(f"  {G}■ SUGESTÃO   : {RST}{Y}{sugestao}{RST}\n")
 
     # --- SEÇÃO 5: CENA DO CRIME (Lazarus Protocol) ---
     print(f"\n  {C}■ CENA DO CRIME (Triangulação de Código):{RST}")

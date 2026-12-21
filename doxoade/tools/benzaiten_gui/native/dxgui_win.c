@@ -522,51 +522,46 @@ DX_EXPORT void dxgui_load_html(void* handle, const char* html) {
     webview_dispatch(g_wv, _load_html_dispatch_cb, html_copy);
 }
 
-// ── Eval JS dispatch callback (C11: função nomeada, sem lambda) ──────────────
+// ── Callback de avaliação JS (executado na thread da UI) ─────────────────────
 static void _eval_dispatch_cb(webview_t wv, void* arg) {
     char* script = (char*)arg;
+    
+    // Chamada C correta (não é método de classe)
     int result = webview_eval(wv, script);
 
-    // DIAG LOG (T-DIAG-3)
+    // Diagnóstico DT-001
     fprintf(stderr, "[DXGUI_EVAL] webview_eval returned: %d\n", result);
     if (result != 0) {
-        fprintf(stderr, "[DXGUI_EVAL] FAILED code=%d\n", result);
+        fprintf(stderr, "[DXGUI_EVAL] ❌ FAILED code=%d\n", result);
         fprintf(stderr, "[DXGUI_EVAL] SCRIPT: %.500s\n", script);
     } else {
-        fprintf(stderr, "[DXGUI_EVAL] OK\n");
+        fprintf(stderr, "[DXGUI_EVAL] ✔ OK\n");
     }
     fflush(stderr);
 
     free(script);
 }
 
+// ── Exportação: Avaliar JS ────────────────────────────────────────────────────
 DX_EXPORT void dxgui_eval_js(void* handle, const char* js) {
-    if (!g_wv || !js) return;
-
-    // Buffer stack para o wrapper (4KB seguro para maioria dos payloads)
-    char wrapped[4096];
-    int n = snprintf(wrapped, sizeof(wrapped),
-        "(function(){try{"
-        "if(document.readyState==='loading'){"
-        "document.addEventListener('DOMContentLoaded',function(){"
-        "try{%s}catch(e){console.error('[DXGUI Eval Error]:',e);}"
-        "});"
-        "}else{"
-        "try{%s}catch(e){console.error('[DXGUI Eval Error]:',e);}"
-        "}"
-        "}catch(e){console.error('[DXGUI Wrapper Error]:',e);}})();",
-        js, js);
-
-    if (n <= 0 || n >= (int)sizeof(wrapped)) {
-        fprintf(stderr, "[DXGUI_EVAL] JS muito longo (%d chars), truncado.\n", n);
+    if (!g_wv || !js) {
+        fprintf(stderr, "[DXGUI_EVAL] ⚠️ SKIP: g_wv=%p, js=%p\n", (void*)g_wv, (void*)js);
+        fflush(stderr);
         return;
     }
 
-    // Alocação heap para dispatch assíncrono (webview_dispatch exige)
-    char* js_copy = (char*)malloc(n + 1);
-    if (!js_copy) return;
-    memcpy(js_copy, wrapped, n + 1);
+    size_t len = strlen(js);
+    fprintf(stderr, "[DXGUI_EVAL] 📥 RECEBIDO (%zu bytes)\n", len);
+    fprintf(stderr, "[DXGUI_EVAL] 📄 CONTEÚDO: %.200s%s\n", 
+            js, len > 200 ? "..." : "");
+    fflush(stderr);
 
+    // Cópia para o heap (webview_dispatch exige que o ponteiro sobreviva até a execução)
+    char* js_copy = (char*)malloc(len + 1);
+    if (!js_copy) return;
+    memcpy(js_copy, js, len + 1);
+
+    // Enfileira na thread da UI (Thread-safe)
     webview_dispatch(g_wv, _eval_dispatch_cb, js_copy);
 }
 

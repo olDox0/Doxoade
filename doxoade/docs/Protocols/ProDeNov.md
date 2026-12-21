@@ -131,7 +131,7 @@ Timeout por config: 300s
       5.7.1.5. recomenda-se que o modelo faça primeiro a implementacao do codigo sem pausa, ou no seu ambiente de sandbox naqual ele pode fazer as operações internamente ou enviando codigo por pacote dentro do limite de tokens qe ele pode enviar na IU do usuario, os testes e execução de self-teste podem vir depois num pacote ou sem pausa. depois das implmentações. recomendo fortemente que deixe o modelo fazer as coisas internamente primeiro. depois pode solicitar os arquivos em partes, exemplo 1/4 depois 2/4 e afins
       5.7.1.6. se o modelo forma mais autonomo e tiver acesso a github recomenda-se fazer um branch para aquele trabalho que esta sendo feito para evitar problemas no main/master.
       5.7.1.7. passar os arquivos em 200 000 tokens de cada vez ou pedir para digerir os arquivo é recomendado.
-      5.7.1.8. para resolver problemas que estam persistindo, recomenda-se solicitar um plano antes de resolver o problema complxo que esta atrapalhando a progressão das atividades, o plano tem que ter para cada etapa um plano A, B ou C
+      5.7.1.8. para resolver problemas que estam persistindo, recomenda-se solicitar um plano antes de resolver o problema complxo que esta atrapalhando a progressão das atividades, o plano tem que ter para cada etapa um plano A, B ou C. a resolução deve ser direta e pratica
   5.8. Segurança da instlação de integrações de terceiros:
     5.8.1. script de instalação é interresante, mas recomendo instalar libs ou repositorios seguros e reconhecidos que não apresentam risco.
     5.8.1. sempre usar github para instalar repos, nunca usar githubusercontent ou outrem.
