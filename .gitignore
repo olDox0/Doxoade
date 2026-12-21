@@ -153,3 +153,9 @@ doxoade/thirdparty/
 capstone_mudancas.patch
 regression_tests/fixtures/project_syntax_error/requirements.txt
 audit_commits_diff.py
+
+doxoade/research/machine_learning/ml_clones/build-nanogpt
+doxoade/research/machine_learning/ml_clones/micrograd
+doxoade/research/machine_learning/ml_clones/ML-From-Scratch
+doxoade/research/machine_learning/ml_clones/nanoGPT
+doxoade/research/machine_learning/ml_clones/numpy-ml

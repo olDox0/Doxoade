@@ -552,6 +552,9 @@ def test_adaboost():
     print("\n[TESTE] AdaBoost Classifier")
     print("=" * 60)
     
+    # Import movido para o topo para evitar ModuleNotFoundError
+    from doxoade.research.machine_learning.ml_core.from_scratch.decision_tree import DecisionTreeClassifier
+    
     # TESTE 1: Classificação linear
     print("\n[TESTE 1] Classificação linear (2 classes gaussianas)")
     print("-" * 60)
@@ -667,8 +670,6 @@ def test_adaboost():
     # TESTE 5: Comparação com Decision Tree única
     print("\n[TESTE 5] Comparação AdaBoost vs Decision Tree única")
     print("-" * 60)
-    
-    from ml_core.from_scratch.decision_tree import DecisionTreeClassifier
     
     np.random.seed(42)
     X0 = np.random.randn(100, 5) + np.array([-2, -2, 0, 0, 0])

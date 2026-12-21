@@ -18,6 +18,18 @@ local DocView = require "core.docview"
 local user_dir = USERDIR or "."
 local sep = PATHSEP or "/"
 local diag_dir = user_dir .. sep .. ".doxoade" .. sep .. "diagnostics"
+
+--local Waste = _G._DOXOADE_H0_WASTE
+-- [H0 PROBE] Ciclo 0 — contadores de GPU
+local Waste = rawget(_G, "_DOXOADE_H0_WASTE")
+
+
+-- [H0 PROBE] Wrapper de região: mede comandos vs. idênticos
+local function draw_region_probed(name, state_hash, fn)
+  if Waste then Waste.count_gpu_cmd(name, state_hash) end
+  return fn()
+end
+
 pcall(function() system.mkdir(diag_dir) end)
 
 local telemetry_json_path = diag_dir .. sep .. "profiler_telemetry.json"
