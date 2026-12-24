@@ -21,10 +21,14 @@ except ImportError:
 try:
     from .macrothon_validate import macrothon_validate
     from .macrothon_status import macrothon_status
+    from .macrothon_outline import macrothon_outline
+    from .macrothon_autofix import macrothon_autofix
 except ImportError:
     # Fallback para execução direta (self-test)
     macrothon_validate = None
     macrothon_status = None
+    macrothon_outline = None
+    macrothon_autofix = None
 
 
 class MacrothonHouseEngine:
@@ -107,6 +111,12 @@ if macrothon_validate is not None:
 
 if macrothon_status is not None:
     macrothon_group.add_command(macrothon_status, 'status')
+
+if macrothon_outline is not None:
+    macrothon_group.add_command(macrothon_outline, 'outline')
+
+if macrothon_autofix is not None:
+    macrothon_group.add_command(macrothon_autofix, 'autofix')
 
 
 @macrothon_group.command('build')
@@ -414,6 +424,8 @@ if __name__ == "__main__":
     assert "harvest" in result.output, "[ER] Help deveria listar 'harvest'"
     assert "validate" in result.output, "[ER] Help deveria listar 'validate'"
     assert "status" in result.output, "[ER] Help deveria listar 'status'"
+    assert "outline" in result.output, "[ER] Help deveria listar 'outline'"
+    assert "autofix" in result.output, "[ER] Help deveria listar 'autofix'"
     print("[OK] Help exibe todos os comandos")
     
     # ═════════════════════════════════════════════════════════
@@ -426,6 +438,6 @@ if __name__ == "__main__":
     print("  ✔ Geração de Blueprint")
     print("  ✔ Geração de Metalcraft TOML")
     print("  ✔ MacrothonHouseEngine")
-    print("  ✔ Comandos CLI (build, run, list, sync, harvest, validate, status)")
+    print("  ✔ Comandos CLI (build, run, list, sync, harvest, validate, status, outline, autofix)")
     print("  ✔ Fallback para módulos ausentes (uroboros_engine)")
     print("=" * 70)
