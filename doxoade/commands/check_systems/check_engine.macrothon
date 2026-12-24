@@ -1,0 +1,195 @@
+MODULE doxoade.commands.check_systems.check_engine
+
+IMPORT .check_state
+    SYMBOL CheckState
+
+IMPORT doxoade.tools.analysis
+    SYMBOL _get_code_snippet
+
+IMPORT doxoade.tools.filesystem
+    SYMBOL _find_project_root
+
+IMPORT doxoade.tools.memory_pool
+    SYMBOL finding_arena
+
+IMPORT doxoade.tools.telemetry_tools.logger
+    SYMBOL chief_heartbeat
+
+DEF _extract_archaeology_symbol
+    CONTRACT msg: str
+
+DEF _get_git_root
+    CONTRACT file_path: str
+    RETURN str
+
+DEF _get_git_commit_snippet
+    CONTRACT file_path: str, commit_hash: str, line_number: int, context_lines
+
+    CALL _get_git_root
+        CONTRACT file_path
+
+    CALL_EXTERNAL _find_project_root
+        CONTRACT arg0
+
+    CALL_EXTERNAL chief_heartbeat
+        CONTRACT arg0, arg1, arg2
+
+DEF _run_integrity_check
+    CONTRACT files, project_root
+
+    IMPORT ...probes.manager
+        SYMBOL ProbeManager
+    IMPORT ..check
+        SYMBOL _get_probe_path
+
+    CALL_EXTERNAL ProbeManager
+        CONTRACT arg0, arg1
+
+DEF run_audit_engine
+    CONTRACT state, io_manager, **kwargs
+
+    IMPORT doxoade.probes.manager
+        SYMBOL ProbeManager
+    IMPORT doxoade.tools.git
+        SYMBOL _get_line_history
+        SYMBOL _find_symbol_crime_scene
+    IMPORT doxoade.tools.streamer
+        SYMBOL ufs
+
+    CALL_EXTERNAL ProbeManager
+        CONTRACT arg0, arg1
+
+    CALL _filter_by_cache
+        CONTRACT files, cache, io_manager, state, force_no_cache
+
+    CALL_EXTERNAL progressbar
+        CONTRACT arg0, label
+
+    CALL _scan_single_file
+        CONTRACT fp, manager, kwargs
+
+    CALL _extract_archaeology_symbol
+        CONTRACT msg
+
+    CALL_EXTERNAL _get_line_history
+        CONTRACT arg0, arg1
+
+    CALL _get_git_commit_snippet
+        CONTRACT file_path, commit_hash, line_number
+
+    CALL_EXTERNAL _find_symbol_crime_scene
+        CONTRACT arg0, arg1
+
+    CALL_EXTERNAL _get_code_snippet
+        CONTRACT arg0, arg1
+
+    CALL _run_clone_detection
+        CONTRACT files, manager, state
+
+DEF _scan_single_file
+    CONTRACT fp, manager, kwargs
+
+    IMPORT doxoade.tools.governor
+        SYMBOL governor
+
+    CALL _run_c_cpp_checks
+        CONTRACT fp
+
+    CALL _run_lua_checks
+        CONTRACT fp
+
+    CALL _run_syntax_check
+        CONTRACT fp, manager, kwargs
+
+DEF _run_syntax_check
+    CONTRACT fp, manager, kwargs
+
+DEF _run_lua_checks
+    CONTRACT fp: str
+    RETURN list
+
+    IMPORT doxoade.commands.lite_xl_systems.lite_xl_init_builder
+        SYMBOL LiteXLInitBuilder
+
+DEF _run_style_check
+    CONTRACT f
+
+    IMPORT doxoade.tools.streamer
+        SYMBOL ufs
+
+DEF _run_static_probes
+    CONTRACT f, manager
+
+    IMPORT ..check
+        SYMBOL _get_probe_path
+    IMPORT doxoade.tools.error_info
+        SYMBOL handle_error
+
+    CALL_EXTERNAL handle_error
+        CONTRACT arg0, context, debug
+
+DEF _filter_by_cache
+    CONTRACT files, cache, io_manager, state, force_no_cache
+
+DEF _run_clone_detection
+    CONTRACT files, manager, state
+
+    IMPORT ..check
+        SYMBOL _get_probe_path
+    IMPORT doxoade.tools.error_info
+        SYMBOL handle_error
+
+    CALL_EXTERNAL handle_error
+        CONTRACT arg0, context, debug
+
+DEF run_check_logic
+    CONTRACT path: str, state, *_args, **kwargs
+
+    IMPORT .check_io
+        SYMBOL CheckIO
+    IMPORT .check_filters
+        SYMBOL apply_filters
+    IMPORT .check_refactor
+        SYMBOL analyze_refactor_opportunities
+    IMPORT doxoade.tools.genesis
+        SYMBOL _enrich_findings_with_solutions
+        SYMBOL _enrich_with_dependency_analysis
+    IMPORT doxoade.tools.doxcolors
+        SYMBOL Fore
+        SYMBOL Style
+
+    CALL_EXTERNAL chief_heartbeat
+        CONTRACT arg0, arg1, arg2
+
+    CALL_EXTERNAL CheckIO
+        CONTRACT arg0
+
+    CALL_EXTERNAL CheckState
+        CONTRACT root, target_path, is_full_power
+
+    CALL run_audit_engine
+        CONTRACT state, io_manager, **kwargs
+
+    CALL_EXTERNAL _enrich_findings_with_solutions
+        CONTRACT arg0, arg1
+
+    CALL_EXTERNAL _enrich_with_dependency_analysis
+        CONTRACT arg0, arg1
+
+    CALL_EXTERNAL apply_filters
+        CONTRACT arg0, **kwargs
+
+    CALL_EXTERNAL analyze_refactor_opportunities
+        CONTRACT arg0
+
+DEF _run_c_cpp_checks
+    CONTRACT fp
+
+    IMPORT doxoade.tools.error_info
+        SYMBOL handle_error
+
+    CALL_EXTERNAL _find_project_root
+        CONTRACT arg0
+
+    CALL_EXTERNAL handle_error
+        CONTRACT arg0, context, silent

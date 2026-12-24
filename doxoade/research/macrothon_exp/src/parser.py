@@ -1,10 +1,8 @@
 """
-Fase 2 — Parser DSL: .macrothon → estrutura interna.
-
-Pipeline:
-  1. Lê arquivo .macrothon
-  2. Parseia linha por linha (indentação de 4 espaços)
-  3. Reconstrói ModuleContract
+Fase 2.1 — Parser DSL aprimorado:
+  - Suporte a tipos genéricos com vírgulas (Dict[str, Any], Tuple[int, str])
+  - Mapeamento posicional preservado
+  - Imports relativos corrigidos para funcionar como módulo
 """
 from __future__ import annotations
 
@@ -12,8 +10,8 @@ import re
 from pathlib import Path
 from typing import List, Optional
 
-# Reutiliza modelos do extractor
-from extractor import (
+# Import relativo corrigido
+from .extractor import (
     CallSite,
     Contract,
     FuncDef,
@@ -22,9 +20,6 @@ from extractor import (
 )
 
 
-# ─────────────────────────────────────────────────────────────
-# Parser
-# ─────────────────────────────────────────────────────────────
 def parse_macrothon(source: str) -> ModuleContract:
     """Parseia texto .macrothon e retorna ModuleContract."""
     lines = source.splitlines()
@@ -33,47 +28,40 @@ def parse_macrothon(source: str) -> ModuleContract:
     current_func: Optional[FuncDef] = None
     current_call: Optional[CallSite] = None
     current_import: Optional[ImportBlock] = None
-    in_local_import = False
     
     i = 0
     while i < len(lines):
         line = lines[i]
         stripped = line.strip()
         
-        # Ignora linhas vazias e comentários
         if not stripped or stripped.startswith('#'):
             i += 1
             continue
         
-        # Calcula indentação
         indent = len(line) - len(line.lstrip())
         
-        # ── MODULE ───────────────────────────────────────────
+        # MODULE
         if stripped.startswith('MODULE '):
             model.module_name = stripped[7:].strip()
             i += 1
             continue
         
-        # ── IMPORT (nível 0 ou 4) ────────────────────────────
+        # IMPORT
         if stripped.startswith('IMPORT '):
             module = stripped[7:].strip()
             imp = ImportBlock(module=module, symbols=[])
             
             if indent == 0:
-                # Import de módulo
                 model.imports.append(imp)
                 current_import = imp
-                in_local_import = False
             elif indent == 4 and current_func is not None:
-                # Import local (dentro de DEF)
                 current_func.local_imports.append(imp)
                 current_import = imp
-                in_local_import = True
             
             i += 1
             continue
         
-        # ── SYMBOL (nível 4 ou 8) ────────────────────────────
+        # SYMBOL
         if stripped.startswith('SYMBOL '):
             symbol = stripped[7:].strip()
             if current_import is not None:
@@ -81,33 +69,30 @@ def parse_macrothon(source: str) -> ModuleContract:
             i += 1
             continue
         
-        # ── DEF (nível 0) ────────────────────────────────────
+        # DEF
         if stripped.startswith('DEF '):
             func_name = stripped[4:].strip()
             current_func = FuncDef(name=func_name)
             model.functions.append(current_func)
             current_call = None
             current_import = None
-            in_local_import = False
             i += 1
             continue
         
-        # ── CONTRACT (nível 4 ou 8) ──────────────────────────
+        # CONTRACT
         if stripped.startswith('CONTRACT '):
             contracts_str = stripped[9:].strip()
             contracts = _parse_contracts(contracts_str)
             
             if indent == 4 and current_func is not None:
-                # Contrato da função
                 current_func.contracts = contracts
             elif indent == 8 and current_call is not None:
-                # Contrato da chamada
                 current_call.contracts = contracts
             
             i += 1
             continue
         
-        # ── RETURN (nível 4) ─────────────────────────────────
+        # RETURN
         if stripped.startswith('RETURN '):
             return_type = stripped[7:].strip()
             if current_func is not None:
@@ -115,7 +100,7 @@ def parse_macrothon(source: str) -> ModuleContract:
             i += 1
             continue
         
-        # ── CALL / CALL_EXTERNAL (nível 4) ───────────────────
+        # CALL / CALL_EXTERNAL
         if stripped.startswith('CALL_EXTERNAL '):
             target = stripped[14:].strip()
             current_call = CallSite(target=target, is_external=True)
@@ -132,28 +117,68 @@ def parse_macrothon(source: str) -> ModuleContract:
             i += 1
             continue
         
-        # Linha desconhecida
         i += 1
     
     return model
 
 
 def _parse_contracts(contracts_str: str) -> List[Contract]:
-    """Parseia string de contratos: 'arg1, arg2: str, **kwargs'."""
+    """
+    Parseia string de contratos respeitando tipos genéricos.
+    Ex: 'user_id: str, data: Dict[str, Any], pretty: bool'
+    """
     if not contracts_str:
         return []
     
     contracts = []
-    parts = [p.strip() for p in contracts_str.split(',')]
+    
+    # Split por vírgula, mas ignora vírgulas dentro de colchetes
+    parts = _split_contracts(contracts_str)
     
     for part in parts:
+        part = part.strip()
+        if not part:
+            continue
+        
         if ':' in part:
-            name, type_hint = part.split(':', 1)
-            contracts.append(Contract(name=name.strip(), type_hint=type_hint.strip()))
+            # Tem tipo
+            colon_idx = part.index(':')
+            name = part[:colon_idx].strip()
+            type_hint = part[colon_idx+1:].strip()
+            contracts.append(Contract(name=name, type_hint=type_hint))
         else:
+            # Sem tipo
             contracts.append(Contract(name=part))
     
     return contracts
+
+
+def _split_contracts(s: str) -> List[str]:
+    """
+    Split por vírgula respeitando colchetes (para tipos genéricos).
+    Ex: 'a: Dict[str, Any], b: int' -> ['a: Dict[str, Any]', 'b: int']
+    """
+    parts = []
+    current = []
+    bracket_depth = 0
+    
+    for char in s:
+        if char == '[':
+            bracket_depth += 1
+            current.append(char)
+        elif char == ']':
+            bracket_depth -= 1
+            current.append(char)
+        elif char == ',' and bracket_depth == 0:
+            parts.append(''.join(current))
+            current = []
+        else:
+            current.append(char)
+    
+    if current:
+        parts.append(''.join(current))
+    
+    return parts
 
 
 def parse_file(path: Path) -> ModuleContract:
@@ -162,9 +187,6 @@ def parse_file(path: Path) -> ModuleContract:
     return parse_macrothon(source)
 
 
-# ─────────────────────────────────────────────────────────────
-# CLI mínimo para teste
-# ─────────────────────────────────────────────────────────────
 if __name__ == "__main__":
     import sys
     if len(sys.argv) < 2:
@@ -180,8 +202,10 @@ if __name__ == "__main__":
     
     for func in model.functions:
         print(f"\n  DEF {func.name}")
-        print(f"    CONTRACT: {[c.render() for c in func.contracts]}")
+        print(f"    Contratos: {len(func.contracts)}")
+        for c in func.contracts:
+            print(f"      - {c.render()}")
         if func.return_type:
             print(f"    RETURN: {func.return_type}")
-        print(f"    LOCAL IMPORTS: {len(func.local_imports)}")
-        print(f"    CALLS: {len(func.calls)}")
+        print(f"    Calls: {len(func.calls)}")
+        print(f"    Local imports: {len(func.local_imports)}")

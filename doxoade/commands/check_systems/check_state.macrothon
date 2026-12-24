@@ -1,0 +1,6 @@
+MODULE doxoade.commands.check_systems.check_state
+
+DEF register_finding
+    CONTRACT f: Dict[str, Any]
+
+DEF sync_summary
