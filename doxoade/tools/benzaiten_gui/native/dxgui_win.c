@@ -231,10 +231,20 @@ static LRESULT CALLBACK SoftWndProc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     return DefWindowProcW(hwnd, msg, wp, lp);
 }
 
-// ── __dx_send__ callback (C11: função nomeada, sem lambda) ───────────────────
+// ── Callback __dx_send__ com DIAG LOG ────────────────────────────────────────
 static void _dx_send_cb(const char* seq, const char* req, void* arg) {
+    // DIAG LOG: Confirma que o JS chamou a bridge C
+    fprintf(stderr, "[DXGUI_BIND] 📥 RECEBIDO de JS via __dx_send__\n");
+    fprintf(stderr, "[DXGUI_BIND] 📄 PAYLOAD: %.300s\n", req ? req : "NULL");
+    fflush(stderr);
+
     dxgui_msg_cb cb = (dxgui_msg_cb)arg;
-    if (cb) cb(req);
+    if (cb) {
+        cb(req);
+    } else {
+        fprintf(stderr, "[DXGUI_BIND] ❌ ERRO: g_msg_cb é NULL!\n");
+        fflush(stderr);
+    }
 }
 
 // ── dxgui_create_window ───────────────────────────────────────────────────────

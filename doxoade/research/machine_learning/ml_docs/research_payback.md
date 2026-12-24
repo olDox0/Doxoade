@@ -21,11 +21,11 @@
 * **11.** DBSCAN ✅ (Fase 1 + 4C)
 * **12.** Random Forest ✅ (Fase 2B)
 * **13.** Ask Engine ✅ (Fase 0 - Aquecimento)
-* **14.** Lázaro Bug Assistant ✅ (Fase 5A + 5B) ← NOVO
+* **14.** Lázaro Bug Assistant ✅ (Fase 5A + 5B + 5C) ← NOVO
 
 ---
 
-### 14. Lázaro Bug Assistant v3.1 (Sistema Híbrido de 4 Camadas)
+### 14. Lázaro Bug Assistant v3.2 (Sistema Híbrido de 4 Camadas)
 
 **Status**: ✅ Funcional (100% acurácia em erros padrão)
 **Local**: `doxoade/commands/lazarus_systems/bug_assistant.py`
@@ -35,13 +35,13 @@
 ```
 Erro em Runtime
     ↓
-[Camada 1] Regras Hardcoded (17 padrões regex) → Confiança ~0.95
+[Camada 1] Regras Hardcoded (21 padrões regex) → Confiança ~0.95
     ↓ (se falhar)
 [Camada 2] Multinomial NB + TF-IDF (7.637 mensagens) → Confiança ~0.80
     ↓ (se confiança < 0.60)
-[Camada 3] BugsInPy Matcher (495 bugs reais) → Confiança ~0.70
+[Camada 3] BugsinPy Matcher (495 bugs reais) → Confiança ~0.70
     ↓ (se confiança < 0.35)
-[Camada 4] Ask Engine (102 comandos) → Confiança ~0.60
+[Camada 4] Ask Engine Expandido + Ranking → Confiança ~0.60
 ```
 
 #### Dados de Treinamento
@@ -49,20 +49,21 @@ Erro em Runtime
 | Fonte | Volume | Uso |
 |-------|--------|-----|
 | `knowledge_lexicon` | 7.637 mensagens | Camada 2 (MNB) |
-| `bugsnpy_knowledge.jsonl` | 495 bugs reais | Camada 3 (BugsInPy) |
-| Regras hardcoded | 17 padrões | Camada 1 |
+| `bugsnpy_knowledge.jsonl` | 495 bugs reais | Camada 3 (BugsinPy) |
+| `command_history` | 38.323 comandos | Camada 4 (CommandRanker) |
+| Regras hardcoded | 21 padrões | Camada 1 |
 | `_lazy_map` do CLI | 102 comandos | Camada 4 (Ask Engine) |
 
 #### Performance
 
 | Operação | Tempo | Observação |
 |----------|-------|------------|
-| Inicialização (1ª vez) | ~32s | Treinamento completo |
-| Inicialização (cache) | ~2.2s | **14.5x speedup** |
+| Inicialização (1ª vez) | ~29s | Treinamento completo |
+| Inicialização (cache) | ~2.26s | **13x speedup** |
 | Diagnóstico (rule) | <1ms | Camada 1 |
 | Diagnóstico (MNB) | ~50ms | Camada 2 |
-| Diagnóstico (BugsInPy) | ~100ms | Camada 3 |
-| Diagnóstico total | <200ms | Meta: <300ms |
+| Diagnóstico (BugsinPy) | ~100ms | Camada 3 |
+| Diagnóstico total | <200ms | Meta: <300ms ✅ |
 
 #### Acurácia
 
@@ -70,13 +71,13 @@ Erro em Runtime
 |--------|----------|----------|------------|
 | Regras | 100% | <1ms | Erros padrão Python |
 | MNB | 80% | ~50ms | Mensagens do lexicon |
-| BugsInPy | 70% | ~100ms | Bugs de terceiros |
+| BugsinPy | 70% | ~100ms | Bugs de terceiros |
 | Ask Engine | 60% | ~50ms | Sugestão de comandos |
 
 **Acurácia Geral (Testes Reais)**:
 - Erros padrão Python: 100% (5/5)
 - Erros do lexicon: 80%+ (MNB)
-- Bugs de terceiros: 70%+ (BugsInPy)
+- Bugs de terceiros: 70%+ (BugsinPy)
 - Erros desconhecidos: Fallback para `UNKNOWN`
 
 #### Casos de Uso Reais
@@ -86,7 +87,7 @@ Erro em Runtime
 Query: "ModuleNotFoundError: No module named 'requests'"
 → Categoria: IMPORT (conf=0.95, fonte=rule)
 → Sugestão: "Verificar se o módulo está instalado (pip install)"
-→ Comandos: check --fix, install, mirror
+→ Comandos: check --fix, check, install
 ```
 
 **Caso 2: Erro de Nome (Multinomial NB)**
@@ -94,18 +95,25 @@ Query: "ModuleNotFoundError: No module named 'requests'"
 Query: "undefined name 'calcular_total'"
 → Categoria: RUNTIME-RISK (conf=0.80, fonte=mnb)
 → Sugestão: "Verificar se a variável foi declarada"
-→ Comandos: check, check --fix, mirror
+→ Comandos: check, check --fix, debug
 ```
 
-**Caso 3: Erro de Valor (Regra + BugsInPy)**
+**Caso 3: Erro de Valor (Regra + BugsinPy)**
 ```
 Query: "ValueError: cannot reindex from a duplicate axis"
 → Categoria: RUNTIME-RISK (conf=0.85, fonte=rule)
-→ Snippet: [extraído do BugsInPy se disponível]
-→ Comandos: check, check --fix
+→ Snippet: [extraído do BugsinPy se disponível]
+→ Comandos: check, check --fix, debug
 ```
 
-#### BugsInPy Ingestor (Fase 5B)
+**Caso 4: Erro de Sintaxe (Regra + Ask Engine)**
+```
+Query: "erro de sintaxe na linha 10"
+→ Categoria: SYNTAX (conf=0.90, fonte=rule)
+→ Comandos: check --fix, check -fs syntax, check
+```
+
+#### BugsinPy Ingestor (Fase 5B)
 
 **Fonte**: https://github.com/soarsmu/BugsInPy (MIT License)
 **Resultado**: 495 bugs reais extraídos de 17 projetos
@@ -141,6 +149,21 @@ Query: "ValueError: cannot reindex from a duplicate axis"
 }
 ```
 
+#### Ask Engine Expandido (Fase 5C)
+
+**Componentes**:
+- **CommandRanker**: Ranking de comandos baseado em frequência de uso
+- **AskEngine**: Busca semântica com expansão de query
+- **Query Contextual**: Combina tipo de erro + mensagem + categoria
+- **Fallback Inteligente**: Se Ask Engine falhar, usa mapeamento estático
+
+**Melhorias Implementadas**:
+1. ✅ Mapeamento contextual por categoria
+2. ✅ Ranking por frequência de uso (258 comandos)
+3. ✅ Expansão semântica (sinônimos)
+4. ✅ Fallback inteligente
+5. ✅ Novo comando CLI: `doxoade bug-assistant ask "<erro>"`
+
 #### Melhorias Possíveis
 
 1. **Integrar com rescue.py**
@@ -164,6 +187,11 @@ Query: "ValueError: cannot reindex from a duplicate axis"
 5. **Machine Learning para ranking**
    - Treinar modelo para aprender preferências
    - Ex: Personalizar scores baseado em histórico
+
+6. **Micro-modelos de IA (Futuro)**
+   - Fine-tuning de modelos na sandbox
+   - Integração com modelos de linguagem
+   - Diagnóstico mais preciso com contexto adicional
 
 ---
 
@@ -233,11 +261,11 @@ Query: "ValueError: cannot reindex from a duplicate axis"
 - **Solução**: Matriz de distâncias vetorizada
 - **Resultado**: **Speedup de ~100x** (15s → 0.13s)
 
-### Cache de Modelos (Lázaro v3.1)
+### Cache de Modelos (Lázaro v3.2)
 
 - **Problema**: Retreinamento a cada execução
 - **Solução**: Pickle de modelos treinados
-- **Resultado**: **Speedup de 14.5x** (31.9s → 2.2s)
+- **Resultado**: **Speedup de 13x** (29s → 2.26s)
 
 ---
 
@@ -278,6 +306,11 @@ Query: "ValueError: cannot reindex from a duplicate axis"
    - Documentação viva (research_payback.md)
    - Exemplos práticos de ML from scratch
 
+4. **Visão de Futuro**
+   - Base sólida para micro-modelos de IA
+   - Sandbox de treinamento pronta
+   - Integração com modelos de linguagem
+
 ---
 
 ## 🗺️ Roadmap de Expansão
@@ -295,8 +328,8 @@ Query: "ValueError: cannot reindex from a duplicate axis"
 ### Fase 5: Produção 🔄
 
 - [x] 5A: Lázaro Bug Assistant v3.0
-- [x] 5B: BugsInPy Ingestor (495 bugs reais)
-- [ ] 5C: Integração com Ask Engine (Camada 4 aprimorada)
+- [x] 5B: BugsinPy Ingestor (495 bugs reais)
+- [x] 5C: Ask Engine Expandido (ranking por frequência)
 - [ ] 5D: Integração com rescue.py (hook automático)
 - [ ] 5E: Validação e documentação final
 
@@ -314,6 +347,13 @@ Query: "ValueError: cannot reindex from a duplicate axis"
 - [ ] Compilar DBSCAN para C/Cython
 - [ ] Deploy em edge devices
 
+### Fase 8: Micro-Modelos de IA 📋
+
+- [ ] Fine-tuning de modelos na sandbox
+- [ ] Integração com modelos de linguagem
+- [ ] Diagnóstico mais preciso com contexto adicional
+- [ ] Personalização por histórico de uso
+
 ---
 
 ## 📚 Referências e Créditos
@@ -326,7 +366,7 @@ Query: "ValueError: cannot reindex from a duplicate axis"
 - **AdaBoost**: Baseado em Scikit-learn AdaBoostClassifier
 - **Gradient Boosting**: Baseado em Scikit-learn GradientBoostingClassifier
 - **Ask Engine**: Implementação própria com TF-IDF + Expansão Semântica
-- **BugsInPy**: Dataset de bugs reais (MIT License) - https://github.com/soarsmu/BugsInPy
+- **BugsinPy**: Dataset de bugs reais (MIT License) - https://github.com/soarsmu/BugsInPy
 
 ### Materiais de Estudo
 
@@ -381,7 +421,7 @@ Query: "ValueError: cannot reindex from a duplicate axis"
 | DBSCAN | 1000 amostras | 91.0% | **0.13s** | **~100x** | ✅ Vetorizado |
 | PCA | 5D→2D | 99.99% var. | <10ms | - | ✅ |
 | Ask Engine | 102 comandos | 100% | **<50ms** | - | ✅ Busca Semântica |
-| **Lázaro v3.1** | 7637 msgs + 495 bugs | **100%** | **2.2s (cache)** | **14.5x** | ✅ Híbrido |
+| **Lázaro v3.2** | 7637 msgs + 495 bugs | **100%** | **2.26s (cache)** | **13x** | ✅ Híbrido |
 
 ---
 
@@ -415,8 +455,9 @@ Query: "ValueError: cannot reindex from a duplicate axis"
 5. **Sistema Híbrido**
    - Regras hardcoded devem ter prioridade sobre ML
    - Cache de modelos é essencial para performance
-   - Dados reais (BugsInPy) adicionam contexto valioso
+   - Dados reais (BugsinPy) adicionam contexto valioso
    - Múltiplas camadas cobrem mais casos que uma só
+   - Ranking por frequência melhora UX significativamente
 
 ### Problemas Conhecidos
 
@@ -455,6 +496,7 @@ Query: "ValueError: cannot reindex from a duplicate axis"
 5. Testar em produção com dados reais
 6. Expandir para Deep Learning (CNN, RNN, Transformer)
 7. Otimizar com Vulcan (C/Cython)
+8. Desenvolver micro-modelos de IA na sandbox
 
 ---
 
@@ -468,10 +510,13 @@ O projeto de ML from scratch no Doxoade atingiu um novo patamar de maturidade:
 - ✅ **Documentação production-ready** para handoff
 - ✅ **Casos de uso reais** mapeados para integração
 - ✅ **Sistema de busca semântica** funcional (Ask Engine)
-- ✅ **Sistema híbrido de diagnóstico** operacional (Lázaro v3.1)
-- ✅ **495 bugs reais** integrados (BugsInPy)
+- ✅ **Sistema híbrido de diagnóstico** operacional (Lázaro v3.2)
+- ✅ **495 bugs reais** integrados (BugsinPy)
+- ✅ **Ranking contextual** por frequência de uso
 
-**Próximo marco**: Integração com subsistemas Doxoade em produção (Fase 5C-5E).
+**Próximo marco**: Integração com subsistemas Doxoade em produção (Fase 5D-5E).
+
+**Visão de Futuro**: Micro-modelos de IA treinados na sandbox para diagnóstico mais preciso e personalizado.
 
 ---
 

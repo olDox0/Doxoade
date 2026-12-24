@@ -36,7 +36,9 @@ def create_router(window, app_name):
 
     # ── Ação doxoade:diag (recebe eventos do shadow runtime JS) ───────────────
     def _on_diag(payload):
-        return bridge.handle_diag(payload)
+        bridge.handle_diag(payload)
+        # Retorno simples e inequívoco para o HermesRouter empacotar como "success"
+        return {"ok": True, "count": bridge.count}
 
     # ⚠️ register_action NÃO é decorador — chamada direta (nome, função)
     router.register_action("ping", _ping)
@@ -70,31 +72,34 @@ def run_face(title="notepad_dx", width=900, height=650, mode="web"):
     (function() {{
         'use strict';
         var APP = {json.dumps(app_name)};
+        var attempts = 0;
+        var MAX_ATTEMPTS = 40; // 40 * 50ms = 2 segundos de timeout
+        
         var setupBridge = function() {{
-            if (!window.__doxoade) return setTimeout(setupBridge, 50);
-            var originalEmit = window.__doxoade.emit;
-            window.__doxoade.emit = function(kind, data) {{
-                originalEmit(kind, data);
-                var reqId = 'diag_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
-                var msg = JSON.stringify({{
-                    id: reqId,
-                    action: 'doxoade:diag',
-                    payload: {{ kind: kind, data: data, app: APP }}
-                }});
-                try {{
-                    if (window.__dx_send__) {{
-                        // Modo browser com dx_hermes.js
-                        window.__dx_send__(msg);
-                    }} else if (window.chrome && window.chrome.webview) {{
-                        // Modo WebView2 nativo (Benzaiten Desktop)
-                        window.chrome.webview.postMessage(msg);
-                    }} else if (window.__dx_native__ && window.__dx_native__.send) {{
-                        // Modo Android (@JavascriptInterface)
-                        window.__dx_native__.send(msg);
-                    }}
-                }} catch(e) {{}}
-            }};
-            console.info('[FacesDiag] Ponte conectada para:', APP);
+            if (window.__doxoade && typeof window.__doxoade.emit === 'function') {{
+                var originalEmit = window.__doxoade.emit;
+                window.__doxoade.emit = function(kind, data) {{
+                    try {{ originalEmit(kind, data); }} catch(e) {{}}
+                    var reqId = 'diag_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+                    var msg = JSON.stringify({{
+                        id: reqId,
+                        action: 'doxoade:diag',
+                        payload: {{ kind: kind, data: data, app: APP }}
+                    }});
+                    try {{
+                        if (window.__dx_send__) {{
+                            window.__dx_send__(msg);
+                        }} else if (window.chrome && window.chrome.webview) {{
+                            window.chrome.webview.postMessage(msg);
+                        }}
+                    }} catch(e) {{}}
+                }};
+                console.info('[FacesDiag] Ponte conectada para:', APP);
+            }} else if (attempts++ < MAX_ATTEMPTS) {{
+                setTimeout(setupBridge, 50);
+            }} else {{
+                console.warn('[FacesDiag] Timeout: window.__doxoade não encontrado após 2s.');
+            }}
         }};
         setupBridge();
     }})();

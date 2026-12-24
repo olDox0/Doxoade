@@ -1,36 +1,61 @@
-"use strict";
+// doxoade/tools/benzaiten_gui/templates/web_app/frontend/script.js
 (function() {
-    const statusEl = document.getElementById("status");
-    const pingBtn = document.getElementById("ping-btn");
+    'use strict';
 
-    function setStatus(msg, state) {
-        statusEl.textContent = msg;
-        statusEl.className = state || "";
-    }
+    const STATUS_EL_ID = 'status';
+    const PING_BTN_ID = 'ping-btn';
 
-    pingBtn.addEventListener("click", async () => {
-        setStatus("Enviando ping...", "");
-        try {
-            if (window.dx_send) {
-                const res = await window.dx_send("ping", { ts: Date.now() });
-                if (res && res.status === "success") {
-                    setStatus("✔ Conectado (" + (res.payload?.ts || "") + ")", "connected");
-                } else {
-                    setStatus("✖ Resposta inválida", "error");
-                }
-            } else {
-                setStatus("⚠ dx_send não disponível (modo browser?)", "error");
-            }
-        } catch (e) {
-            setStatus("✖ Erro: " + e.message, "error");
+    function updateStatus(msg, color = '#26BC5F') {
+        const el = document.getElementById(STATUS_EL_ID);
+        if (el) {
+            el.textContent = msg;
+            el.style.color = color;
+            el.style.fontWeight = 'bold';
         }
-    });
-
-    if (window.dx_ready) {
-        setStatus("✔ Pronto", "connected");
-    } else {
-        setStatus("Aguardando bridge...", "");
     }
 
-    console.info("[App] {{APP_NAME}} inicializado");
+    function initApp() {
+        console.log('[Script] App inicializado.');
+        updateStatus('Pronto. Clique para testar.', '#A8A8B3');
+
+        const btn = document.getElementById(PING_BTN_ID);
+        if (!btn) {
+            console.error('[Script] Botão ping-btn não encontrado!');
+            return;
+        }
+
+        btn.addEventListener('click', async () => {
+            console.log('[Script] Botão clicado!');
+            updateStatus('Enviando ping...', '#00B37E');
+            btn.disabled = true;
+
+            try {
+                if (!window.dx_send) {
+                    throw new Error('window.dx_send não está definido!');
+                }
+                
+                const response = await window.dx_send('ping', { 
+                    ts: Date.now(), 
+                    origin: 'ui' 
+                });
+                
+                console.log('[Ping] Resposta recebida:', response);
+                const serverTime = response.ts ? new Date(response.ts).toLocaleTimeString() : 'N/A';
+                updateStatus(`✔ Conectado (${serverTime})`, '#26BC5F');
+
+            } catch (err) {
+                console.error('[Ping] Falha:', err);
+                updateStatus(`✘ Erro: ${err.message || 'Falha na ponte'}`, '#B32E2E');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    }
+
+    // Inicia imediatamente ou aguarda DOM
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+        initApp();
+    }
 })();

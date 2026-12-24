@@ -3,7 +3,7 @@
 Lázaro Bug Assistant - Sistema Híbrido de Diagnóstico de Erros (v3.2)
 
 Arquitetura de 4 camadas para diagnóstico de erros em runtime:
-1. Regras Hardcoded: 17 padrões regex conhecidos (confiança ~0.95)
+1. Regras Hardcoded: 21 padrões regex conhecidos (confiança ~0.95)
 2. Multinomial NB + TF-IDF: Classificação por similaridade textual (confiança ~0.85)
 3. BugsinPy Matcher: Busca vetorial em bugs reais de projetos Python públicos (confiança ~0.70)
 4. Ask Engine Expandido: Sugestão contextual de comandos Doxoade com ranking por frequência
@@ -13,6 +13,7 @@ Otimizações v3.2:
 - Ranking por frequência de uso (command_history)
 - Cache de modelos treinados (pickle)
 - Integração com knowledge_lexicon para snippets
+- Mapeamento direto de comandos por categoria (mais preciso)
 
 Dados de Treinamento:
 - knowledge_lexicon: 7.637 mensagens categorizadas
@@ -134,6 +135,11 @@ class AskEngine:
             "bug": "check debug diagnose",
             "problema": "check debug diagnose",
             "falha": "check debug diagnose",
+            "sintaxe": "check syntax erro",
+            "syntax": "check syntax erro",
+            "import": "install check module",
+            "modulo": "install check module",
+            "module": "install check module",
         }
     
     def _load_command_knowledge_base(self) -> List[Dict]:
@@ -150,13 +156,15 @@ class AskEngine:
                 # Enriquece com palavras-chave baseadas no nome
                 keywords = cmd_name.replace('-', ' ')
                 if "check" in cmd_name:
-                    keywords += " verificar validar auditoria erro problema"
+                    keywords += " verificar validar auditoria erro problema sintaxe syntax"
                 if "clean" in cmd_name or "purge" in cmd_name:
                     keywords += " limpar apagar remover"
                 if "metal" in cmd_name or "vulcan" in cmd_name:
                     keywords += " compilar c cython build"
                 if "debug" in cmd_name or "diagnose" in cmd_name:
                     keywords += " debugar erro problema falha"
+                if "install" in cmd_name:
+                    keywords += " instalar modulo module import"
                 
                 kb.append({
                     'name': cmd_name,
@@ -292,7 +300,38 @@ class LazaroBugAssistant:
         (r"redefinition of unused '([^']+)' from line (\d+)", 
          'DEADCODE', 0.90, 'Redefinição de variável não utilizada',
          'Remover a primeira definição ou renomear a variável'),
+        
+        # Novas regras para linguagem natural
+        (r"erro de sintaxe", 
+         'SYNTAX', 0.90, 'Erro de sintaxe no código',
+         'Verificar a sintaxe da linha indicada'),
+        
+        (r"syntax error", 
+         'SYNTAX', 0.90, 'Erro de sintaxe no código',
+         'Verificar a sintaxe da linha indicada'),
+        
+        (r"módulo não encontrado", 
+         'IMPORT', 0.90, 'Módulo não encontrado no ambiente',
+         'Verificar se o módulo está instalado (pip install)'),
+        
+        (r"module not found", 
+         'IMPORT', 0.90, 'Módulo não encontrado no ambiente',
+         'Verificar se o módulo está instalado (pip install)'),
     ]
+    
+    # Mapeamento direto de categorias para comandos (mais preciso que Ask Engine)
+    CATEGORY_COMMANDS = {
+        'SYNTAX': ['check --fix', 'check -fs syntax', 'check'],
+        'STYLE': ['check -o STYLE', 'style', 'check'],
+        'IMPORT': ['install', 'check --fix', 'check'],
+        'CONTRACT': ['check --fix', 'check -o CONTRACT', 'check'],
+        'RUNTIME-RISK': ['check', 'check --fix', 'debug'],
+        'DEADCODE': ['check -o DEADCODE', 'check --fix', 'check'],
+        'RESOURCE': ['check', 'health', 'debug'],
+        'PERMISSION': ['check', 'health', 'debug'],
+        'THIRDPARTY-BUG': ['check', 'consult', 'debug'],
+        'UNKNOWN': ['check', 'consult', 'debug'],
+    }
     
     def __init__(self, db_path: Optional[Path] = None, cache_dir: Optional[Path] = None):
         """
@@ -431,6 +470,7 @@ class LazaroBugAssistant:
             return False
         
         try:
+            import json
             messages = []
             snippets = []
             projects = []
@@ -597,51 +637,45 @@ class LazaroBugAssistant:
     
     def _suggest_commands_expanded(self, error_msg: str, error_type: str, category: str) -> List[str]:
         """
-        Camada 4: Sugere comandos Doxoade usando Ask Engine expandido + ranking por frequência.
+        Camada 4: Sugere comandos Doxoade usando mapeamento direto + Ask Engine + ranking.
         
         Estratégia:
-        1. Constrói query contextual (tipo de erro + mensagem + categoria)
-        2. Busca comandos relevantes via Ask Engine
+        1. Mapeamento direto por categoria (prioridade máxima)
+        2. Busca contextual via Ask Engine (fallback)
         3. Ranqueia por frequência de uso
         4. Retorna top 3
         """
-        # Constrói query contextual
-        query_parts = []
+        # Mapeamento direto por categoria (mais confiável)
+        commands = self.CATEGORY_COMMANDS.get(category, [])
         
-        # Adiciona tipo de erro
-        if error_type and error_type != 'UNKNOWN':
-            query_parts.append(error_type.lower())
-        
-        # Adiciona palavras-chave da mensagem
-        keywords = re.findall(r'\b\w{4,}\b', error_msg.lower())
-        query_parts.extend(keywords[:5])  # Top 5 palavras
-        
-        # Adiciona categoria
-        if category:
-            query_parts.append(category.lower())
-        
-        query = " ".join(query_parts)
-        
-        # Busca comandos via Ask Engine
-        results = self.ask_engine.search(query, top_k=5)
-        
-        if not results:
-            # Fallback: mapeamento estático por categoria
-            category_commands = {
-                'SYNTAX': ['check --fix', 'check -fs syntax'],
-                'STYLE': ['check -o STYLE', 'style'],
-                'IMPORT': ['check --fix', 'install'],
-                'CONTRACT': ['check --fix', 'check -o CONTRACT'],
-                'RUNTIME-RISK': ['check', 'check --fix'],
-                'DEADCODE': ['check -o DEADCODE', 'check --fix'],
-                'RESOURCE': ['check', 'health'],
-                'PERMISSION': ['check', 'health'],
-                'THIRDPARTY-BUG': ['check', 'consult'],
-            }
-            commands = category_commands.get(category, ['check', 'consult'])
-        else:
-            # Extrai nomes dos comandos
-            commands = [doc['name'] for doc, score in results]
+        # Se não encontrou mapeamento direto, usa Ask Engine
+        if not commands:
+            # Constrói query contextual
+            query_parts = []
+            
+            # Adiciona tipo de erro
+            if error_type and error_type != 'UNKNOWN':
+                query_parts.append(error_type.lower())
+            
+            # Adiciona palavras-chave da mensagem
+            keywords = re.findall(r'\b\w{4,}\b', error_msg.lower())
+            query_parts.extend(keywords[:5])  # Top 5 palavras
+            
+            # Adiciona categoria
+            if category:
+                query_parts.append(category.lower())
+            
+            query = " ".join(query_parts)
+            
+            # Busca comandos via Ask Engine
+            results = self.ask_engine.search(query, top_k=5)
+            
+            if results:
+                # Extrai nomes dos comandos
+                commands = [doc['name'] for doc, score in results]
+            else:
+                # Fallback genérico
+                commands = ['check', 'consult']
         
         # Ranqueia por frequência de uso
         ranked = self.command_ranker.rank_commands(commands)
@@ -752,6 +786,7 @@ def test_bug_assistant():
     print(f"  → Comandos sugeridos: {result.related_commands}")
     assert result.source == 'rule' and result.category == 'IMPORT'
     assert result.related_commands is not None and len(result.related_commands) > 0
+    assert 'install' in result.related_commands or 'check' in result.related_commands
     print("  ✅ Teste 1 passou")
     
     print("\n[TESTE 2] Camada 2 - Multinomial NB")
@@ -783,6 +818,7 @@ def test_bug_assistant():
     assert result.related_commands is not None and len(result.related_commands) > 0
     # Verifica se 'check' está entre os sugeridos (deveria estar por causa de 'sintaxe')
     assert any('check' in cmd for cmd in result.related_commands)
+    assert result.category == 'SYNTAX', f"Esperado SYNTAX, obtido {result.category}"
     print("  ✅ Teste 4 passou")
     
     print("\n" + "=" * 70)
