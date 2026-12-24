@@ -1,0 +1,11 @@
+MODULE doxoade.commands.check_systems.check_cli_integrity
+
+DEF audit_cli_lazy_map
+
+    IMPORT doxoade.cli
+        SYMBOL DoxoadeCLI
+
+    CALL_EXTERNAL DoxoadeCLI
+
+    CALL_EXTERNAL import_module
+        CONTRACT arg0

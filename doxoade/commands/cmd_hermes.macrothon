@@ -1,0 +1,235 @@
+MODULE doxoade.commands.cmd_hermes
+
+IMPORT doxoade.tools.doxcolors
+    SYMBOL Fore
+    SYMBOL Style
+
+IMPORT doxoade.tools.hermes_systems.hermes_scanner
+    SYMBOL run_hermes_reconnaissance
+
+IMPORT doxoade.tools.hermes_systems.hermes_dict.hermes_builder
+    SYMBOL HermesDictionaryBuilder
+
+IMPORT doxoade.tools.hermes_systems.hermes_compress
+    SYMBOL HermesCompressor
+
+IMPORT doxoade.tools.error_info
+    SYMBOL formated_traceback
+
+IMPORT doxoade.commands.git_systems.save
+    SYMBOL save
+
+DEF hermes_group
+
+DEF scan
+    CONTRACT target
+
+    CALL_EXTERNAL run_hermes_reconnaissance
+        CONTRACT arg0
+
+DEF build
+    CONTRACT file, target, optimize, dynamic, hbc4, hbc5, build_all, workers, max_tokens
+
+    IMPORT doxoade.tools.hermes_systems.hermes_loader
+        SYMBOL HermesLoader
+        SYMBOL verify_lossless
+    IMPORT doxoade.tools.hermes_systems.hermes_compress
+        SYMBOL HermesCompressor
+
+    CALL _run_batch_build
+        CONTRACT project_root, optimize, dynamic, workers, hbc4, hbc5
+
+    CALL _run_single_build
+        CONTRACT file, project_root, optimize, dynamic, hbc4, hbc5
+
+    CALL_EXTERNAL run_hermes_reconnaissance
+        CONTRACT arg0, max_tokens
+
+    CALL_EXTERNAL HermesDictionaryBuilder
+        CONTRACT arg0
+
+    CALL_EXTERNAL HermesCompressor
+        CONTRACT arg0
+
+    CALL_EXTERNAL Path
+        CONTRACT arg0
+
+DEF process_file
+    CONTRACT py_file: Path
+
+    CALL_EXTERNAL HermesCompressor
+        CONTRACT arg0
+
+DEF _run_batch_build
+    CONTRACT project_root: Path, optimize: bool, dynamic: bool, workers: int, hbc4: bool, hbc5: bool
+
+    CALL_EXTERNAL HermesCompressor
+        CONTRACT arg0
+
+DEF _run_single_build
+    CONTRACT file: str, project_root: Path, optimize: bool, dynamic: bool, hbc4: bool, hbc5: bool
+
+    IMPORT doxoade.tools.hermes_systems.hermes_preprocessor
+        SYMBOL preprocess_for_hermes
+    IMPORT doxoade.tools.hermes_systems.hermes_compress
+        SYMBOL HermesCompressor
+    IMPORT doxoade.tools.hermes_systems.hermes_loader
+        SYMBOL HermesLoader
+        SYMBOL verify_lossless
+    IMPORT doxoade.tools.error_info
+        SYMBOL formated_traceback
+
+    CALL_EXTERNAL preprocess_for_hermes
+        CONTRACT arg0, arg1
+
+    CALL_EXTERNAL run_hermes_reconnaissance
+        CONTRACT arg0
+
+    CALL_EXTERNAL HermesDictionaryBuilder
+        CONTRACT arg0
+
+    CALL_EXTERNAL HermesCompressor
+        CONTRACT arg0
+
+    CALL_EXTERNAL HermesLoader
+        CONTRACT arg0
+
+    CALL_EXTERNAL verify_lossless
+        CONTRACT arg0, arg1, arg2, arg3
+
+    CALL_EXTERNAL formated_traceback
+        CONTRACT arg0, arg1
+
+DEF run
+    CONTRACT module_name
+
+    IMPORT doxoade.tools.hermes_systems.hermes_loader
+        SYMBOL HermesLoader
+
+    CALL_EXTERNAL HermesLoader
+        CONTRACT arg0
+
+    CALL_EXTERNAL dis
+        CONTRACT arg0
+
+DEF report
+    CONTRACT target, save
+
+    IMPORT doxoade.tools.hermes_systems.hermes_metrics
+        SYMBOL HermesMetricsCollector
+    IMPORT doxoade.tools.hermes_systems.hermes_dict.hermes_builder
+        SYMBOL HermesDictionaryBuilder
+
+    CALL_EXTERNAL HermesDictionaryBuilder
+        CONTRACT arg0
+
+    CALL_EXTERNAL HermesMetricsCollector
+        CONTRACT arg0
+
+DEF hermes_benchmark
+    CONTRACT module, runs, output_json
+
+    IMPORT doxoade.tools.hermes_systems.hermes_benchmark_compare
+        SYMBOL run_benchmark_compare
+
+    CALL_EXTERNAL run_benchmark_compare
+        CONTRACT arg0, arg1, runs
+
+DEF purge
+    CONTRACT lib, purge_all, force
+
+    IMPORT doxoade.tools.doxcolors
+        SYMBOL Fore
+        SYMBOL Style
+
+DEF build_native
+    CONTRACT force, metalcraft
+
+    IMPORT doxoade.tools.hermes_systems.native.build_auto
+        SYMBOL HermesNativeBuilder
+    IMPORT doxoade.tools.doxcolors
+        SYMBOL Fore
+        SYMBOL Style
+
+    CALL_EXTERNAL HermesNativeBuilder
+        CONTRACT arg0
+
+DEF hermes_graph
+    CONTRACT verbose, save, preload
+
+    IMPORT doxoade.tools.hermes_systems.hermes_dependency_graph
+        SYMBOL HermesDependencyGraph
+
+    CALL_EXTERNAL HermesDependencyGraph
+        CONTRACT arg0
+
+DEF hermes_auto_benchmark
+    CONTRACT runs, modules
+
+    IMPORT doxoade.tools.hermes_systems.hermes_benchmark_auto
+        SYMBOL benchmark_and_update
+        SYMBOL benchmark_critical_modules
+
+    CALL_EXTERNAL benchmark_and_update
+        CONTRACT arg0, runs
+
+    CALL_EXTERNAL benchmark_critical_modules
+        CONTRACT runs
+
+DEF hermes_preload
+    CONTRACT verbose, modules
+
+    IMPORT doxoade.tools.hermes_systems.hermes_auto_preload
+        SYMBOL auto_preload
+
+    CALL_EXTERNAL auto_preload
+        CONTRACT arg0, arg1, verbose
+
+DEF hermes_lab
+    CONTRACT mode, target, top, min_freq, min_files
+
+    IMPORT doxoade.tools.hermes_systems.hermes_lab
+        SYMBOL BytecodeNgramScanner
+
+    CALL_EXTERNAL BytecodeNgramScanner
+        CONTRACT arg0, n_sizes
+
+DEF hermes_test
+    CONTRACT target
+
+    IMPORT doxoade.tools.hermes_systems.hermes_test
+        SYMBOL run_hermes_test
+
+    CALL_EXTERNAL run_hermes_test
+        CONTRACT arg0, arg1
+
+DEF build_logger_cmd
+
+    CALL_EXTERNAL Path
+        CONTRACT arg0
+
+DEF hermes_deadzone_scan
+    CONTRACT apply
+
+    IMPORT doxoade.tools.hermes_systems.hermes_deadzone
+        SYMBOL scan_project
+        SYMBOL update_deadzone_file
+        SYMBOL DEADZONE_TRIGGERS
+    IMPORT doxoade.tools.doxcolors
+        SYMBOL Fore
+        SYMBOL Style
+
+    CALL_EXTERNAL scan_project
+        CONTRACT arg0
+
+    CALL_EXTERNAL update_deadzone_file
+        CONTRACT arg0
+
+DEF hermes_profile_cmd
+    CONTRACT module_name: str
+
+    IMPORT doxoade.tools.hermes_systems.hermes_profiler
+        SYMBOL HermesProfiler
+
+    CALL_EXTERNAL HermesProfiler
+        CONTRACT arg0

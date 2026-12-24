@@ -1,0 +1,19 @@
+MODULE doxoade.commands.check_systems.check_notepadpp
+
+IMPORT doxoade.tools.doxcolors
+    SYMBOL Fore
+
+IMPORT doxoade.tools.npp_integration
+    SYMBOL signal_notepadpp
+
+IMPORT doxoade.commands.check
+    SYMBOL run_check_logic
+
+DEF run_npp_workflow
+    CONTRACT path: str, **kwargs
+
+    CALL_EXTERNAL run_check_logic
+        CONTRACT arg0, **kwargs
+
+    CALL_EXTERNAL signal_notepadpp
+        CONTRACT arg0, arg1, arg2

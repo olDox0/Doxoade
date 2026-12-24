@@ -1,0 +1,74 @@
+MODULE doxoade.commands.diff
+
+IMPORT doxoade.tools.doxcolors
+    SYMBOL Fore
+    SYMBOL Style
+
+IMPORT doxoade.tools.git
+    SYMBOL _run_git_command
+
+IMPORT doxoade.tools.display
+    SYMBOL _present_diff_output
+
+IMPORT doxoade.tools.filesystem
+    SYMBOL _find_project_root
+
+IMPORT doxoade.tools.telemetry_tools.logger
+    SYMBOL ExecutionLogger
+
+DEF diff
+    CONTRACT path, revision_hash, show_legacy, limit, show_legacy_code, search_moved
+
+    CALL_EXTERNAL ExecutionLogger
+        CONTRACT arg0, arg1, arg2
+
+    CALL_EXTERNAL _run_git_command
+        CONTRACT arg0, capture_output, silent_fail
+
+    CALL _run_legacy_audit
+        CONTRACT rel_path, limit, show_code, search_moved
+
+    CALL _run_standard_diff
+        CONTRACT rel_path, revision
+
+DEF _run_standard_diff
+    CONTRACT rel_path: str, revision: str
+
+    CALL_EXTERNAL _run_git_command
+        CONTRACT arg0, capture_output
+
+    CALL_EXTERNAL _present_diff_output
+        CONTRACT arg0
+
+DEF _run_legacy_audit
+    CONTRACT rel_path: str, limit: int, show_code: bool, search_moved: bool
+
+    IMPORT doxoade.tools.git
+        SYMBOL _get_file_history_metadata
+        SYMBOL _get_historical_content
+    IMPORT doxoade.tools.analysis
+        SYMBOL _extract_function_signatures
+        SYMBOL _get_function_source
+    IMPORT .search
+        SYMBOL _search_in_code_stream
+
+    CALL_EXTERNAL Path
+        CONTRACT arg0
+
+    CALL_EXTERNAL _find_project_root
+        CONTRACT arg0
+
+    CALL_EXTERNAL _extract_function_signatures
+        CONTRACT arg0
+
+    CALL_EXTERNAL _get_file_history_metadata
+        CONTRACT arg0, limit
+
+    CALL_EXTERNAL _get_historical_content
+        CONTRACT arg0, arg1
+
+    CALL_EXTERNAL _get_function_source
+        CONTRACT arg0, arg1
+
+    CALL_EXTERNAL _search_in_code_stream
+        CONTRACT arg0, arg1, limit
