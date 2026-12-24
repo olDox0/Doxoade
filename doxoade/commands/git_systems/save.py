@@ -411,33 +411,45 @@ def save(ctx, message, local, archives, remove_commit, branch_target, merge_targ
                 for l in leaks:
                     subprocess.run(['git', 'rm', '--cached', os.path.join(git_root, l)], capture_output=True)
                 staged_prod = _get_staged_python_files(git_root)
-        # ── GATE DE CONTRATOS (Fase 5) ────────────────────
+        # ═══════════════════════════════════════════════════════════════════════════════
+        # 🔍 [MACROTHON GUARD] — Sensor de Contratos via DSL (Cross & Intra Module)
+        # ═══════════════════════════════════════════════════════════════════════════════
         if staged_prod and (not force) and (not skip_contracts):
-            console.print("   > [MA'AT-CONTRACTS] Auditando contratos públicos...")
-            contract_violations = _check_contract_violations(staged_prod, git_root)
-            if contract_violations:
-                total = sum(len(r['violations']) for r in contract_violations)
+            console.print("[bold cyan]🔍 [MACROTHON] Auditando contratos cross-module e intra-module...[/bold cyan]")
+            from doxoade.tools.macrothon_guard import macrothon_check_staged
+            
+            macrothon_results = macrothon_check_staged(staged_prod, git_root)
+            
+            if macrothon_results:
+                total_violations = sum(len(r['violations']) for r in macrothon_results)
                 console.print(
-                    f"\n[bold red]⚖ [MA'AT-CONTRACTS] {total} violação(ões) em "
-                    f"{len(contract_violations)} arquivo(s):[/bold red]"
+                    f"\n[bold red]⚖ [MACROTHON] {total_violations} violação(ões) de contrato detectada(s) "
+                    f"em {len(macrothon_results)} arquivo(s):[/bold red]"
                 )
-                for r in contract_violations:
-                    console.print(f"\n   [yellow]📄 {os.path.relpath(r['file'], git_root)}[/yellow]")
+                for r in macrothon_results:
+                    rel_file = os.path.relpath(r['file'], git_root).replace('\\', '/')
+                    console.print(f"\n   [yellow]📄 {rel_file}[/yellow]")
                     for v in r['violations']:
-                        sev_color = "red" if v['type'] in ('MISSING_ARGS', 'UNEXPECTED_KWARG') else "yellow"
+                        sev_color = "red" if v['severity'] == 'ERROR' else "yellow"
+                        icon = "✘" if v['severity'] == 'ERROR' else "⚠"
+                        
+                        # Formata a linha do erro de forma limpa
+                        line_info = f"L{v['line']}" if v['line'] > 0 else "L?"
+                        callee_info = f"→ {v['callee']}" if v['callee'] else ""
+                        
                         console.print(
-                            f"     [{sev_color}]✘ [{v['type']}][/{sev_color}] "
-                            f"L{v['line']} → {v['callee']} "
-                            f"({v['detail']})"
+                            f"     [{sev_color}]{icon} [{v['type']}][/{sev_color}] "
+                            f"{line_info} {callee_info} ({v['detail']})"
                         )
+                
                 if not click.confirm(
-                    '\nContinuar commit mesmo com violações de contrato?'
+                    '\nContinuar commit mesmo com violações de contrato detectadas pelo Macrothon?'
                 ):
-                    console.print('[bold red]Commit cancelado pelo usuário.[/bold red]')
+                    console.print('[bold red]✖ Commit cancelado pelo usuário.[/bold red]')
                     sys.exit(1)
                 console.print('[yellow]⚠ Prosseguindo com violações (usuário confirmou).[/yellow]')
             else:
-                console.print('[bold green]✔ Nenhuma violação de contrato detectada.[/bold green]')
+                console.print('[bold green]✔ [MACROTHON] Nenhuma violação de contrato detectada.[/bold green]')
 
         if not _run_git_command(['commit', '-m', message]):
             click.echo(Fore.RED + "[ERRO] Falha ao executar 'git commit'.")

@@ -1,6 +1,6 @@
 """
 Teste de cenário complexo: dois módulos acoplados com contrato alterado.
-Demonstra detecção de violação em cascata.
+Demonstra detecção de violação cross-module.
 """
 from pathlib import Path
 import sys
@@ -8,13 +8,12 @@ import sys
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 from extractor import extract_file
-from validator import validate
-from cascade import analyze_cascade
+from cross_validator import validate_cross_module
 
 
 def main():
     print("=" * 70)
-    print("CENÁRIO COMPLEXO: Dois módulos acoplados com contrato alterado")
+    print("CENÁRIO COMPLEXO: Cross-module validation")
     print("=" * 70)
     
     base_path = Path(__file__).parent.parent / "cases" / "complex"
@@ -26,7 +25,6 @@ def main():
     service_macrothon = extract_file(service_py, "cases.complex.service")
     print(service_macrothon)
     
-    # Salva em arquivo temporário
     service_macrothon_path = base_path / "service.macrothon"
     service_macrothon_path.write_text(service_macrothon, encoding='utf-8')
     
@@ -38,38 +36,30 @@ def main():
     handler_macrothon_path = base_path / "handler.macrothon"
     handler_macrothon_path.write_text(handler_macrothon, encoding='utf-8')
     
-    # 3. Valida handler.macrothon contra handler.py
-    print("\n[3] Validando handler.macrothon vs handler.py...")
-    report = validate(handler_macrothon_path, handler_py)
+    # 3. Validação cross-module
+    print("\n[3] Validando cross-module (service + handler)...")
+    report = validate_cross_module([service_macrothon_path, handler_macrothon_path])
     print(report.render())
     
-    # 4. Analisa cascata no handler.macrothon
-    print("\n[4] Analisando cascata em handler.macrothon...")
-    cascade_report = analyze_cascade(handler_macrothon_path)
-    print(cascade_report.render())
-    
-    # 5. Análise
+    # 4. Análise
     print("\n" + "=" * 70)
     print("ANÁLISE DO CENÁRIO")
     print("=" * 70)
     
     if report.has_errors():
-        print("\n✘ Validação detectou violações DSL vs código:")
+        print("\n✘ Cross-validator detectou violações:")
         for v in report.violations:
-            if v.severity == 'ERROR':
-                print(f"  - {v.render()}")
+            print(f"  {v.render()}")
+        
+        print("\n" + "=" * 70)
+        print("CONCLUSÃO")
+        print("=" * 70)
+        print("O DSL detectou que handler.py chama process_user_data com contrato")
+        print("antigo (sem 'verbose'), mas service.py agora exige esse parâmetro.")
+        print("Isso previne bugs em produção antes do runtime.")
+    else:
+        print("\n✔ Nenhuma violação cross-module detectada.")
     
-    if cascade_report.has_errors():
-        print("\n✘ Cascata detectou incompatibilidades internas:")
-        for v in cascade_report.violations:
-            print(f"  - {v.render()}")
-    
-    print("\n" + "=" * 70)
-    print("CONCLUSÃO")
-    print("=" * 70)
-    print("O DSL detectou que handler.py chama process_user_data com contrato")
-    print("antigo (sem 'verbose'), mas service.py agora exige esse parâmetro.")
-    print("Isso previne bugs em produção antes do runtime.")
     print("=" * 70)
 
 
