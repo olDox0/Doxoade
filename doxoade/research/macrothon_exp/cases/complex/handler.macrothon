@@ -1,0 +1,29 @@
+MODULE cases.complex.handler
+
+IMPORT .service
+    SYMBOL process_user_data
+    SYMBOL validate_user
+    SYMBOL format_output
+
+DEF handle_user_request
+    CONTRACT user_id: str, include_history: bool
+    RETURN str
+
+    CALL_EXTERNAL validate_user
+        CONTRACT arg0, strict_mode
+
+    CALL_EXTERNAL process_user_data
+        CONTRACT arg0, arg1
+
+    CALL_EXTERNAL format_output
+        CONTRACT arg0, pretty
+
+DEF handle_bulk_request
+    CONTRACT user_ids: list, include_history: bool
+    RETURN list
+
+    CALL_EXTERNAL validate_user
+        CONTRACT arg0, strict_mode
+
+    CALL_EXTERNAL process_user_data
+        CONTRACT arg0, arg1

@@ -1,0 +1,20 @@
+MODULE cases.complex.service
+
+DEF process_user_data
+    CONTRACT user_id: str, include_history: bool, verbose: bool
+    RETURN Dict[str, Any]
+
+    CALL _fetch_history
+        CONTRACT user_id
+
+DEF _fetch_history
+    CONTRACT user_id: str
+    RETURN List[str]
+
+DEF validate_user
+    CONTRACT user_id: str, strict_mode: bool
+    RETURN bool
+
+DEF format_output
+    CONTRACT data: Dict[str, Any], pretty: bool
+    RETURN str
