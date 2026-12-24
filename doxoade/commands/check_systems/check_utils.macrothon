@@ -1,0 +1,82 @@
+MODULE doxoade.commands.check_systems.check_utils
+
+IMPORT doxoade.tools.doxcolors
+    SYMBOL Fore
+    SYMBOL Style
+
+IMPORT .check_state
+    SYMBOL CheckState
+
+DEF render_archived_view
+    CONTRACT state: CheckState
+
+    CALL_EXTERNAL echo
+        CONTRACT arg0
+
+    CALL_EXTERNAL defaultdict
+        CONTRACT arg0
+
+    CALL _render_single_file_dossier
+        CONTRACT file_path, findings
+
+    CALL _render_alb_report
+        CONTRACT alb_files
+
+DEF _render_alb_report
+    CONTRACT alb_files: List[str]
+
+    IMPORT doxoade.tools.governor
+        SYMBOL governor
+
+    CALL_EXTERNAL echo
+        CONTRACT arg0
+
+DEF _render_issue_summary
+    CONTRACT findings: list, **kwargs
+
+    CALL_EXTERNAL echo
+        CONTRACT arg0
+
+    CALL _calculate_incident_stats
+        CONTRACT findings
+
+    CALL _render_resource_report
+        CONTRACT full_power
+
+DEF _render_resource_report
+    CONTRACT full_power
+
+    IMPORT doxoade.tools.memory_pool
+        SYMBOL finding_arena
+    IMPORT doxoade.tools.streamer
+        SYMBOL ufs
+    IMPORT doxoade.tools.governor
+        SYMBOL governor
+
+    CALL_EXTERNAL echo
+        CONTRACT arg0
+
+DEF _finalize_log
+    CONTRACT findings, logger, root, excludes
+
+    IMPORT doxoade.tools.analysis
+        SYMBOL _get_code_snippet
+
+DEF _calculate_incident_stats
+    CONTRACT findings: List[Dict[str, Any]]
+    RETURN dict
+
+    CALL_EXTERNAL defaultdict
+        CONTRACT arg0
+
+DEF _render_single_file_dossier
+    CONTRACT file_path, findings
+
+    IMPORT doxoade.tools.analysis
+        SYMBOL _get_code_snippet
+
+    CALL_EXTERNAL echo
+        CONTRACT arg0
+
+    CALL_EXTERNAL _get_code_snippet
+        CONTRACT arg0, arg1

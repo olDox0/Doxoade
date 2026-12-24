@@ -1,21 +1,22 @@
 """
 📊 [MACROTHON STATUS] — Auditoria de Contratos em Tempo Real.
-Analisa arquivos staged e identifica problemas de contrato cross-module.
+Analisa arquivos staged ou específicos e identifica problemas de contrato cross-module.
 
 Arquitetura:
-  - Lista arquivos staged (.py e .macrothon)
+  - Lista arquivos staged (.py e .macrothon) OU arquivos/pastas específicos
   - Executa validação cross-module via macrothon_guard
   - Gera relatório forense com sugestões de correção
   - Integra com fluxo de commit (pre-commit gate)
 
 Uso:
-  doxoade macrothon status [OPTIONS]
+  doxoade macrothon status [OPTIONS] [TARGETS...]
 
 Exemplos:
-  doxoade macrothon status                    # Análise básica
-  doxoade macrothon status --verbose          # Detalhes completos
+  doxoade macrothon status                    # Análise de staged
+  doxoade macrothon status doxoade/tools/     # Analisa pasta específica
+  doxoade macrothon status file1.py file2.py  # Analisa arquivos específicos
   doxoade macrothon status --emit             # Gera .macrothon atualizados
-  doxoade macrothon status --fix-suggestions  # Sugere correções
+  doxoade macrothon status --verbose          # Detalhes completos
 """
 from __future__ import annotations
 
@@ -67,9 +68,46 @@ def _get_staged_files(git_root: str) -> Tuple[List[str], List[str]]:
     return py_files, macro_files
 
 
+def _collect_target_files(targets: List[str], git_root: str) -> Tuple[List[str], List[str]]:
+    """Coleta arquivos .py e .macrothon de targets (arquivos ou pastas)."""
+    py_files = []
+    macro_files = []
+    
+    for target in targets:
+        target_path = Path(target)
+        
+        # Se é caminho relativo, resolve em relação ao git_root
+        if not target_path.is_absolute():
+            target_path = Path(git_root) / target
+        
+        if target_path.is_file():
+            if target_path.suffix == '.py':
+                py_files.append(str(target_path))
+            elif target_path.suffix == '.macrothon':
+                macro_files.append(str(target_path))
+        elif target_path.is_dir():
+            # Recursivamente coleta arquivos
+            for py_file in target_path.rglob('*.py'):
+                # Ignora diretórios comuns
+                if any(ign in str(py_file) for ign in ['venv', '.git', '__pycache__', 'node_modules']):
+                    continue
+                py_files.append(str(py_file))
+            
+            for macro_file in target_path.rglob('*.macrothon'):
+                if any(ign in str(macro_file) for ign in ['venv', '.git', '__pycache__', 'node_modules']):
+                    continue
+                macro_files.append(str(macro_file))
+    
+    return py_files, macro_files
+
+
 def _analyze_macrothon_files(macro_files: List[str], git_root: str) -> Dict:
-    """Analisa arquivos .macrothon staged e extrai contratos."""
-    from doxoade.research.macrothon_exp.src.parser import parse_file
+    """Analisa arquivos .macrothon e extrai contratos."""
+    try:
+        from doxoade.research.macrothon_exp.src.parser import parse_file
+    except ImportError:
+        console.print(f"{Fore.RED}✘ Erro: parser do Macrothon não disponível.{Style.RESET_ALL}")
+        return {}
     
     contracts = {}
     for macro_file in macro_files:
@@ -90,16 +128,24 @@ def _analyze_macrothon_files(macro_files: List[str], git_root: str) -> Dict:
 
 
 @click.command('status')
+@click.argument('targets', nargs=-1, type=click.Path(exists=True))
 @click.option('--verbose', '-v', is_flag=True, help='Mostra detalhes completos.')
-@click.option('--emit', '-e', is_flag=True, help='Gera .macrothon atualizados para arquivos .py staged.')
+@click.option('--emit', '-e', is_flag=True, help='Gera .macrothon atualizados para arquivos .py.')
 @click.option('--fix-suggestions', '-f', is_flag=True, help='Sugere correções automáticas.')
 @click.pass_context
-def macrothon_status(ctx, verbose: bool, emit: bool, fix_suggestions: bool):
-    """📊 Analisa contratos cross-module nos arquivos staged."""
+def macrothon_status(ctx, targets: Tuple[str, ...], verbose: bool, emit: bool, fix_suggestions: bool):
+    """📊 Analisa contratos cross-module nos arquivos staged ou específicos."""
     
     with ExecutionLogger('macrothon_status', os.getcwd(), ctx.params) as logger:
         console.print(f"\n{Fore.CYAN}{Style.BRIGHT}--- [MACROTHON STATUS] ---{Style.RESET_ALL}")
-        console.print(f"{Fore.WHITE}Auditoria de contratos em tempo real...{Style.RESET_ALL}\n")
+        
+        # Determina modo de operação
+        if targets:
+            console.print(f"{Fore.WHITE}Auditoria de contratos em targets específicos...{Style.RESET_ALL}\n")
+            mode = "targets"
+        else:
+            console.print(f"{Fore.WHITE}Auditoria de contratos em tempo real...{Style.RESET_ALL}\n")
+            mode = "staged"
         
         # 1. Obtém git root
         from doxoade.tools.git import _run_git_command
@@ -110,16 +156,22 @@ def macrothon_status(ctx, verbose: bool, emit: bool, fix_suggestions: bool):
         
         git_root = git_root.strip()
         
-        # 2. Obtém arquivos staged
-        py_files, macro_files = _get_staged_files(git_root)
+        # 2. Obtém arquivos para análise
+        if mode == "targets":
+            py_files, macro_files = _collect_target_files(list(targets), git_root)
+        else:
+            py_files, macro_files = _get_staged_files(git_root)
         
         if not py_files and not macro_files:
-            console.print(f"{Fore.YELLOW}⚠ Nenhum arquivo staged encontrado.{Style.RESET_ALL}")
-            console.print(f"{Fore.DIM}  Use 'git add <arquivo>' para stagear arquivos antes de analisar.{Style.RESET_ALL}")
+            if mode == "targets":
+                console.print(f"{Fore.YELLOW}⚠ Nenhum arquivo .py ou .macrothon encontrado nos targets.{Style.RESET_ALL}")
+            else:
+                console.print(f"{Fore.YELLOW}⚠ Nenhum arquivo staged encontrado.{Style.RESET_ALL}")
+                console.print(f"{Fore.DIM}  Use 'git add <arquivo>' para stagear arquivos antes de analisar.{Style.RESET_ALL}")
             return
         
-        # 3. Resumo de arquivos staged
-        console.print(f"{Fore.CYAN}📊 Arquivos staged:{Style.RESET_ALL}")
+        # 3. Resumo de arquivos
+        console.print(f"{Fore.CYAN}📊 Arquivos para análise:{Style.RESET_ALL}")
         console.print(f"   {Fore.WHITE}• Python: {len(py_files)} arquivo(s){Style.RESET_ALL}")
         console.print(f"   {Fore.WHITE}• Macrothon: {len(macro_files)} arquivo(s){Style.RESET_ALL}")
         
@@ -138,12 +190,12 @@ def macrothon_status(ctx, verbose: bool, emit: bool, fix_suggestions: bool):
         
         console.print()
         
-        # 4. Analisa arquivos .macrothon staged
+        # 4. Analisa arquivos .macrothon
         if macro_files:
             console.print(f"{Fore.CYAN}🔍 Analisando contratos .macrothon...{Style.RESET_ALL}")
             contracts = _analyze_macrothon_files(macro_files, git_root)
             
-            table = Table(title="Contratos Macrothon Staged")
+            table = Table(title="Contratos Macrothon")
             table.add_column("Arquivo", style="cyan")
             table.add_column("Módulo", style="white")
             table.add_column("Funções", justify="right", style="green")
@@ -172,7 +224,7 @@ def macrothon_status(ctx, verbose: bool, emit: bool, fix_suggestions: bool):
             
             if not results:
                 console.print(f"\n{Fore.GREEN}{Style.BRIGHT}✔ Nenhuma violação de contrato detectada.{Style.RESET_ALL}")
-                console.print(f"{Fore.DIM}  Os módulos staged estão consistentemente acoplados.{Style.RESET_ALL}")
+                console.print(f"{Fore.DIM}  Os módulos estão consistentemente acoplados.{Style.RESET_ALL}")
             else:
                 # Relatório de violações
                 total_violations = sum(len(r['violations']) for r in results)
@@ -223,7 +275,7 @@ def macrothon_status(ctx, verbose: bool, emit: bool, fix_suggestions: bool):
                 console.print(f"   3. Use {Fore.CYAN}--fix-suggestions{Style.RESET_ALL} para sugestões de correção")
                 console.print(f"   4. Use {Fore.CYAN}--emit{Style.RESET_ALL} para gerar .macrothon atualizados")
                 
-                if errors > 0:
+                if errors > 0 and mode == "staged":
                     console.print(
                         f"\n{Fore.RED}{Style.BRIGHT}⚠ Validação encontrou {errors} erro(s) de contrato.{Style.RESET_ALL}"
                     )
@@ -271,26 +323,30 @@ def _generate_fix_suggestion(violation: dict) -> Optional[str]:
 
 
 def _emit_macrothon_files(py_files: List[str], git_root: str):
-    """Gera arquivos .macrothon para cada arquivo .py staged."""
-    from doxoade.research.macrothon_exp.src.extractor import extract_file
+    """Gera arquivos .macrothon para cada arquivo .py."""
+    try:
+        from doxoade.tools.macrothon_emit import emit_macrothon
+    except ImportError:
+        console.print(f"{Fore.RED}✘ Erro: módulo macrothon_emit não disponível.{Style.RESET_ALL}")
+        return
     
     generated = 0
     for py_file in py_files:
         try:
-            # Determina nome do módulo
-            rel_path = os.path.relpath(py_file, git_root).replace('\\', '/')
-            module_name = rel_path.replace('/', '.').replace('.py', '')
+            result = emit_macrothon(py_file, git_root)
             
-            # Extrai contrato
-            macrothon_content = extract_file(Path(py_file), module_name)
-            
-            # Salva .macrothon ao lado do .py
-            macro_path = Path(py_file).with_suffix('.macrothon')
-            macro_path.write_text(macrothon_content, encoding='utf-8')
-            
-            rel_macro = os.path.relpath(macro_path, git_root).replace('\\', '/')
-            console.print(f"   {Fore.GREEN}✔{Style.RESET_ALL} Gerado: {rel_macro}")
-            generated += 1
+            if result.success:
+                rel_macro = os.path.relpath(result.macro_file, git_root).replace('\\', '/')
+                console.print(f"   {Fore.GREEN}✔{Style.RESET_ALL} Gerado: {rel_macro}")
+                
+                if result.warnings:
+                    for warning in result.warnings:
+                        console.print(f"     {Fore.YELLOW}⚠ {warning}{Style.RESET_ALL}")
+                
+                generated += 1
+            else:
+                rel_path = os.path.relpath(py_file, git_root).replace('\\', '/')
+                console.print(f"   {Fore.RED}✘{Style.RESET_ALL} Falha em {rel_path}: {result.error}")
             
         except Exception as e:
             rel_path = os.path.relpath(py_file, git_root).replace('\\', '/')
@@ -317,10 +373,11 @@ if __name__ == "__main__":
     result = runner.invoke(macrothon_status, ['--help'])
     assert result.exit_code == 0, "[ER] Help deveria retornar 0"
     assert "Analisa contratos" in result.output, "[ER] Help deveria conter descrição"
+    assert "TARGETS" in result.output, "[ER] Help deveria mencionar TARGETS"
     print("[OK] Help exibido corretamente")
     
-    # Teste 2: Comando sem arquivos staged (simulado)
-    print("\n[TESTE 2] Comando sem arquivos staged")
+    # Teste 2: Comando sem argumentos (modo staged)
+    print("\n[TESTE 2] Comando sem argumentos (modo staged)")
     result = runner.invoke(macrothon_status, [])
     # Em um diretório sem git, deve falhar graciosamente
     assert result.exit_code in (0, 1), f"[ER] Exit code inesperado: {result.exit_code}"

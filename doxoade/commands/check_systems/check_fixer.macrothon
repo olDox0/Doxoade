@@ -1,0 +1,22 @@
+MODULE doxoade.commands.check_systems.check_fixer
+
+IMPORT doxoade.tools.doxcolors
+    SYMBOL Fore
+
+IMPORT doxoade.tools.telemetry_tools.logger
+    SYMBOL ExecutionLogger
+
+DEF apply_fixes_to_state
+    CONTRACT state, fix_specify
+
+    IMPORT .fixer
+        SYMBOL AutoFixer
+
+    CALL_EXTERNAL ExecutionLogger
+        CONTRACT arg0, arg1, arg2
+
+    CALL_EXTERNAL AutoFixer
+        CONTRACT arg0
+
+    CALL_EXTERNAL echo
+        CONTRACT arg0
