@@ -103,6 +103,7 @@ class DoxoadeLazyGroup(click.Group):
             'janus': 'doxoade.commands.janus_cmd:janus_group',
             'kvcheck': 'doxoade.commands.kvcheck:kvcheck',
             'lan-git': 'doxoade.commands.lan_git.cli_lan_git:lan_git_cli',
+            'libs': 'doxoade.commands.libs_sys.libs_command:libs_group',
             'linux': 'doxoade.commands.linux_systems.linux_cmd:linux_group',
             'lite-xl': 'doxoade.commands.lite_xl_systems.cmd_lite_xl:cmd_open',
             'log': 'doxoade.commands.utils:log',
