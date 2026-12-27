@@ -149,6 +149,7 @@ class DoxoadeLazyGroup(click.Group):
             'termux-config': 'doxoade.commands.termux_command:termux_config',
             'test': 'doxoade.commands.test:test',
             'timeline': 'doxoade.commands.timeline_systems.timeline_cli:timeline',
+            'transl': 'doxoade.commands.language_sys.transl_cmd:transl_command',
             'typhon': 'doxoade.commands.typhon_systems.typhon_cmd:typhon',
             'vault': 'doxoade.commands.vault_cmd:vault_group',
             'venv': 'doxoade.commands.terminal_sys.venv_cmd:venv_cmd',

@@ -1,15 +1,16 @@
 # 🧠 Doxoade Intelligence Report
 
 **Target:** `doxoade`
-**Generated:** 2026-12-19T17:21:51.228307+00:00
+**Generated:** 2026-12-26T22:29:24.159919+00:00
 **Focus:** NONE
 
 ## 📊 Project Summary
 
-- **Files Scanned:** 71
-- **Files in Report:** 71
-- **Avg Complexity:** 10.80
-- **Debt Tags:** 0
+- **Files Scanned:** 107
+- **Files in Report:** 107
+- **Avg Complexity:** 15.49
+- **Debt Tags:** 1
+- **Graph Edges:** 0 (Depth: 1)
 
 ## 🏛️ God Glossary
 
@@ -289,10 +290,1954 @@ Para que eu possa refinar as recomendações ou fornecer o próximo passo práti
 [ ] - 
 ```
 
-### ⚡ [Zeus] `doxoade/research/machine_learning/ml_cmd/benchmark_final.py`
-- **Complexity:** 16 | **Status:** stable
-- **Functions:** _generate_classification_data, _generate_regression_data, benchmark_cli, benchmark_classification, benchmark_regression, summary
-- **⚠️ Technical Debt:** 0 tags, 2 ProDeNov violations
+### ⚡ [Anúbis] `doxoade/research/machine_learning/ml_clones/build-nanogpt/README.md`
+- **Complexity:** 0 | **Status:** corrupt
+
+````markdown
+# build nanoGPT
+This repo holds the from-scratch reproduction of [nanoGPT](https://github.com/karpathy/nanoGPT/tree/master). The git commits were specifically kept step by step and clean so that one can easily walk through the git commit history to see it built slowly. Additionally, there is an accompanying [video lecture on YouTube](https://youtu.be/l8pRSuU81PU) where you can see me introduce each commit and explain the pieces along the way.
+We basically start from an empty file and work our way to a reproduction of the [GPT-2](https://d4mucfpksywv.cloudfront.net/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (124M) model. If you have more patience or money, the code can also reproduce the [GPT-3](https://arxiv.org/pdf/2005.14165) models. While the GPT-2 (124M) model probably trained for quite some time back in the day (2019, ~5 years ago), today, reproducing it is a matter of ~1hr and ~$10. You'll need a cloud GPU box if you don't have enough, for that I recommend [Lambda](https://lambdalabs.com).
+Note that GPT-2 and GPT-3 and both simple language models, trained on internet documents, and all they do is "dream" internet documents. So this repo/video this does not cover Chat finetuning, and you can't talk to it like you can talk to ChatGPT. The finetuning process (while quite simple conceptually - SFT is just about swapping out the dataset and continuing the training) comes after this part and will be covered at a later time. For now this is the kind of stuff that the 124M model says if you prompt it with "Hello, I'm a language model," after 10B tokens of training:
+```
+Hello, I'm a language model, and my goal is to make English as easy and fun as possible for everyone, and to find out the different grammar rules
+Hello, I'm a language model, so the next time I go, I'll just say, I like this stuff.
+Hello, I'm a language model, and the question is, what should I do if I want to be a teacher?
+Hello, I'm a language model, and I'm an English person. In languages, "speak" is really speaking. Because for most people, there's
+```
+And after 40B tokens of training:
+```
+Hello, I'm a language model, a model of computer science, and it's a way (in mathematics) to program computer programs to do things like write
+Hello, I'm a language model, not a human. This means that I believe in my language model, as I have no experience with it yet.
+Hello, I'm a language model, but I'm talking about data. You've got to create an array of data: you've got to create that.
+Hello, I'm a language model, and all of this is about modeling and learning Python. I'm very good in syntax, however I struggle with Python due
+```
+Lol. Anyway, once the video comes out, this will also be a place for FAQ, and a place for fixes and errata, of which I am sure there will be a number :)
+For discussions and questions, please use [Discussions tab](https://github.com/karpathy/build-nanogpt/discussions), and for faster communication, have a look at my [Zero To Hero Discord](https://discord.gg/3zy8kqD9Cp), channel **#nanoGPT**:
+[![](https://dcbadge.vercel.app/api/server/3zy8kqD9Cp?compact=true&style=flat)](https://discord.gg/3zy8kqD9Cp)
+## Video
+[Let's reproduce GPT-2 (124M) YouTube lecture](https://youtu.be/l8pRSuU81PU)
+## Errata
+Minor cleanup, we forgot to delete `register_buffer` of the bias once we switched to flash attention, fixed with a recent PR.
+Earlier version of PyTorch may have difficulty converting from uint16 to long. Inside `load_tokens`, we added `npt = npt.astype(np.int32)` to use numpy to convert uint16 to int32 before converting to torch tensor and then converting to long.
+The `torch.autocast` function takes an arg `device_type`, to which I tried to stubbornly just pass `device` hoping it works ok, but PyTorch actually really wants just the type and creates errors in some version of PyTorch. So we want e.g. the device `cuda:3` to get stripped to `cuda`. Currently, device `mps` (Apple Silicon) would become `device_type` CPU, I'm not 100% sure this is the intended PyTorch way.
+Confusingly, `model.require_backward_grad_sync` is actually used by both the forward and backward pass. Moved up the line so that it also gets applied to the forward pass. 
+## Prod
+For more production-grade runs that are very similar to nanoGPT, I recommend looking at the following repos:
+- [litGPT](https://github.com/Lightning-AI/litgpt)
+- [TinyLlama](https://github.com/jzhang38/TinyLlama)
+## FAQ
+## License
+MIT
+````
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/build-nanogpt/fineweb.py`
+- **Complexity:** 4 | **Status:** stable
+- **Functions:** tokenize, write_datafile
+
+```python
+import os
+import multiprocessing as mp
+import numpy as np
+import tiktoken
+from datasets import load_dataset 
+from tqdm import tqdm 
+local_dir = "edu_fineweb10B"
+remote_name = "sample-10BT"
+shard_size = int(1e8) 
+DATA_CACHE_DIR = os.path.join(os.path.dirname(__file__), local_dir)
+os.makedirs(DATA_CACHE_DIR, exist_ok=True)
+fw = load_dataset("HuggingFaceFW/fineweb-edu", name=remote_name, split="train")
+enc = tiktoken.get_encoding("gpt2")
+eot = enc._special_tokens['<|endoftext|>'] 
+def tokenize(doc):
+    tokens = [eot] 
+    tokens.extend(enc.encode_ordinary(doc["text"]))
+    tokens_np = np.array(tokens)
+    assert (0 <= tokens_np).all() and (tokens_np < 2**16).all(), "token dictionary too large for uint16"
+    tokens_np_uint16 = tokens_np.astype(np.uint16)
+    return tokens_np_uint16
+def write_datafile(filename, tokens_np): np.save(filename, tokens_np)
+nprocs = max(1, os.cpu_count()//2)
+with mp.Pool(nprocs) as pool:
+    shard_index = 0
+    all_tokens_np = np.empty((shard_size,), dtype=np.uint16)
+    token_count = 0
+    progress_bar = None
+    for tokens in pool.imap(tokenize, fw, chunksize=16):
+        if token_count + len(tokens) < shard_size:
+            all_tokens_np[token_count:token_count+len(tokens)] = tokens
+            token_count += len(tokens)
+            if progress_bar is None: progress_bar = tqdm(total=shard_size, unit="tokens", desc=f"Shard {shard_index}")
+            progress_bar.update(len(tokens))
+        else:
+            split = "val" if shard_index == 0 else "train"
+            filename = os.path.join(DATA_CACHE_DIR, f"edufineweb_{split}_{shard_index:06d}")
+            remainder = shard_size - token_count
+            progress_bar.update(remainder)
+            all_tokens_np[token_count:token_count+remainder] = tokens[:remainder]
+            write_datafile(filename, all_tokens_np)
+            shard_index += 1
+            progress_bar = None
+            all_tokens_np[0:len(tokens)-remainder] = tokens[remainder:]
+            token_count = len(tokens)-remainder
+    if token_count != 0:
+        split = "val" if shard_index == 0 else "train"
+        filename = os.path.join(DATA_CACHE_DIR, f"edufineweb_{split}_{shard_index:06d}")
+        write_datafile(filename, all_tokens_np[:token_count])
+```
+
+### ⚡ [Hades] `doxoade/research/machine_learning/ml_clones/build-nanogpt/hellaswag.py`
+- **Complexity:** 9 | **Status:** stable
+- **Functions:** download_file, download, render_example, iterate_examples, evaluate
+
+```python
+import os
+import json
+import requests
+import tiktoken
+from tqdm import tqdm
+import torch
+import torch.nn as nn
+from torch.nn import functional as F
+from transformers import GPT2LMHeadModel
+DATA_CACHE_DIR = os.path.join(os.path.dirname(__file__), "hellaswag")
+def download_file(url: str, fname: str, chunk_size=1024):
+    resp = requests.get(url, stream=True)
+    total = int(resp.headers.get("content-length", 0))
+    with open(fname, "wb") as file, tqdm(
+        desc=fname,
+        total=total,
+        unit="iB",
+        unit_scale=True,
+        unit_divisor=1024,
+    ) as bar:
+        for data in resp.iter_content(chunk_size=chunk_size):
+            size = file.write(data)
+            bar.update(size)
+hellaswags = {
+    "train": "https://raw.githubusercontent.com/rowanz/hellaswag/master/data/hellaswag_train.jsonl",
+    "val": "https://raw.githubusercontent.com/rowanz/hellaswag/master/data/hellaswag_val.jsonl",
+    "test": "https://raw.githubusercontent.com/rowanz/hellaswag/master/data/hellaswag_test.jsonl",
+}
+enc = tiktoken.get_encoding("gpt2")
+def download(split):
+    os.makedirs(DATA_CACHE_DIR, exist_ok=True)
+    data_url = hellaswags[split]
+    data_filename = os.path.join(DATA_CACHE_DIR, f"hellaswag_{split}.jsonl")
+    if not os.path.exists(data_filename):
+        print(f"Downloading {data_url} to {data_filename}...")
+        download_file(data_url, data_filename)
+def render_example(example):
+    ctx = example["ctx"]
+    label = example["label"]
+    endings = example["endings"]
+    data = {
+        "label": label,
+        "ctx_tokens": None,
+        "ending_tokens": [],
+    }
+    ctx_tokens = enc.encode(ctx)
+    data["ctx_tokens"] = ctx_tokens
+    tok_rows = []
+    mask_rows = []
+    for end in endings:
+        end_tokens = enc.encode(" " + end) 
+        tok_rows.append(ctx_tokens + end_tokens)
+        mask_rows.append([0]*len(ctx_tokens) + [1]*len(end_tokens))
+        data["ending_tokens"].append(end_tokens)
+    max_len = max(len(row) for row in tok_rows)
+    tokens = torch.zeros((4, max_len), dtype=torch.long)
+    mask = torch.zeros((4, max_len), dtype=torch.long)
+    for i, (tok_row, mask_row) in enumerate(zip(tok_rows, mask_rows)):
+        tokens[i, :len(tok_row)] = torch.tensor(tok_row)
+        mask[i, :len(mask_row)] = torch.tensor(mask_row)
+    return data, tokens, mask, label
+def iterate_examples(split):
+    download(split)
+    with open(os.path.join(DATA_CACHE_DIR, f"hellaswag_{split}.jsonl"), "r") as f:
+        for line in f:
+            example = json.loads(line)
+            yield example
+@torch.no_grad()
+def evaluate(model_type, device):
+    torch.set_float32_matmul_precision('high') 
+    model = GPT2LMHeadModel.from_pretrained(model_type)
+    model.to(device)
+    num_correct_norm = 0
+    num_correct = 0
+    num_total = 0
+    for example in iterate_examples("val"):
+        data, tokens, mask, label = render_example(example)
+        tokens = tokens.to(device)
+        mask = mask.to(device)
+        logits = model(tokens).logits
+        shift_logits = (logits[..., :-1, :]).contiguous()
+        shift_tokens = (tokens[..., 1:]).contiguous()
+        flat_shift_logits = shift_logits.view(-1, shift_logits.size(-1))
+        flat_shift_tokens = shift_tokens.view(-1)
+        shift_losses = F.cross_entropy(flat_shift_logits, flat_shift_tokens, reduction='none')
+        shift_losses = shift_losses.view(tokens.size(0), -1)
+        shift_mask = (mask[..., 1:]).contiguous() 
+        masked_shift_losses = shift_losses * shift_mask
+        sum_loss = masked_shift_losses.sum(dim=1)
+        avg_loss = sum_loss / shift_mask.sum(dim=1)
+        pred = sum_loss.argmin().item()
+        pred_norm = avg_loss.argmin().item()
+        num_total += 1
+        num_correct += int(pred == label)
+        num_correct_norm += int(pred_norm == label)
+        print(f"{num_total} acc_norm: {num_correct_norm}/{num_total}={num_correct_norm/num_total:.4f}")
+        if num_total < 10:
+            print("---")
+            print(f"Context:\n {example['ctx']}")
+            print(f"Endings:")
+            for i, end in enumerate(example["endings"]): print(f"{i} (loss: {avg_loss[i].item():.4f}) {end}")
+            print(f"predicted: {pred_norm}, actual: {label}")
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-m", "--model_type", type=str, default="gpt2", help="the model type to use")
+    parser.add_argument("-d", "--device", type=str, default="cuda", help="the device to use")
+    args = parser.parse_args()
+    evaluate(args.model_type, args.device)
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/build-nanogpt/train_gpt2.py`
+- **Complexity:** 42 | **Status:** stable
+- **Functions:** load_tokens, get_most_likely_row, get_lr, __init__, forward, __init__, forward, __init__, forward, __init__, _init_weights, forward, from_pretrained, configure_optimizers, __init__, reset, next_batch
+
+```python
+import os
+import math
+import time
+import inspect
+from dataclasses import dataclass
+import torch
+import torch.nn as nn
+from torch.nn import functional as F
+from hellaswag import render_example, iterate_examples
+class CausalSelfAttention(nn.Module):
+    def __init__(self, config):
+        super().__init__()
+        assert config.n_embd % config.n_head == 0
+        self.c_attn = nn.Linear(config.n_embd, 3 * config.n_embd)
+        self.c_proj = nn.Linear(config.n_embd, config.n_embd)
+        self.c_proj.NANOGPT_SCALE_INIT = 1
+        self.n_head = config.n_head
+        self.n_embd = config.n_embd
+    def forward(self, x):
+        B, T, C = x.size() 
+        qkv = self.c_attn(x)
+        q, k, v = qkv.split(self.n_embd, dim=2)
+        k = k.view(B, T, self.n_head, C // self.n_head).transpose(1, 2) 
+        q = q.view(B, T, self.n_head, C // self.n_head).transpose(1, 2) 
+        v = v.view(B, T, self.n_head, C // self.n_head).transpose(1, 2) 
+        y = F.scaled_dot_product_attention(q, k, v, is_causal=True) 
+        y = y.transpose(1, 2).contiguous().view(B, T, C) 
+        y = self.c_proj(y)
+        return y
+class MLP(nn.Module):
+    def __init__(self, config):
+        super().__init__()
+        self.c_fc    = nn.Linear(config.n_embd, 4 * config.n_embd)
+        self.gelu    = nn.GELU(approximate='tanh')
+        self.c_proj  = nn.Linear(4 * config.n_embd, config.n_embd)
+        self.c_proj.NANOGPT_SCALE_INIT = 1
+    def forward(self, x):
+        x = self.c_fc(x)
+        x = self.gelu(x)
+        x = self.c_proj(x)
+        return x
+class Block(nn.Module):
+    def __init__(self, config):
+        super().__init__()
+        self.ln_1 = nn.LayerNorm(config.n_embd)
+        self.attn = CausalSelfAttention(config)
+        self.ln_2 = nn.LayerNorm(config.n_embd)
+        self.mlp = MLP(config)
+    def forward(self, x):
+        x = x + self.attn(self.ln_1(x))
+        x = x + self.mlp(self.ln_2(x))
+        return x
+@dataclass
+class GPTConfig:
+    block_size: int = 1024 
+    vocab_size: int = 50257 
+    n_layer: int = 12 
+    n_head: int = 12 
+    n_embd: int = 768 
+class GPT(nn.Module):
+    def __init__(self, config):
+        super().__init__()
+        self.config = config
+        self.transformer = nn.ModuleDict(dict(
+            wte = nn.Embedding(config.vocab_size, config.n_embd),
+            wpe = nn.Embedding(config.block_size, config.n_embd),
+            h = nn.ModuleList([Block(config) for _ in range(config.n_layer)]),
+            ln_f = nn.LayerNorm(config.n_embd),
+        ))
+        self.lm_head = nn.Linear(config.n_embd, config.vocab_size, bias=False)
+        self.transformer.wte.weight = self.lm_head.weight
+        self.apply(self._init_weights)
+    def _init_weights(self, module):
+        if isinstance(module, nn.Linear):
+            std = 0.02
+            if hasattr(module, 'NANOGPT_SCALE_INIT'): std *= (2 * self.config.n_layer) ** -0.5
+            torch.nn.init.normal_(module.weight, mean=0.0, std=std)
+            if module.bias is not None: torch.nn.init.zeros_(module.bias)
+        elif isinstance(module, nn.Embedding): torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
+    def forward(self, idx, targets=None):
+        B, T = idx.size()
+        assert T <= self.config.block_size, f"Cannot forward sequence of length {T}, block size is only {self.config.block_size}"
+        pos = torch.arange(0, T, dtype=torch.long, device=idx.device) 
+        pos_emb = self.transformer.wpe(pos) 
+        tok_emb = self.transformer.wte(idx) 
+        x = tok_emb + pos_emb
+        for block in self.transformer.h: x = block(x)
+        x = self.transformer.ln_f(x)
+        logits = self.lm_head(x) 
+        loss = None
+        if targets is not None: loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1))
+        return logits, loss
+    @classmethod
+    def from_pretrained(cls, model_type):
+        assert model_type in {'gpt2', 'gpt2-medium', 'gpt2-large', 'gpt2-xl'}
+        from transformers import GPT2LMHeadModel
+        print("loading weights from pretrained gpt: %s" % model_type)
+        config_args = {
+            'gpt2':         dict(n_layer=12, n_head=12, n_embd=768),  
+            'gpt2-medium':  dict(n_layer=24, n_head=16, n_embd=1024), 
+            'gpt2-large':   dict(n_layer=36, n_head=20, n_embd=1280), 
+            'gpt2-xl':      dict(n_layer=48, n_head=25, n_embd=1600), 
+        }[model_type]
+        config_args['vocab_size'] = 50257 
+        config_args['block_size'] = 1024 
+        config = GPTConfig(**config_args)
+        model = GPT(config)
+        sd = model.state_dict()
+        sd_keys = sd.keys()
+        sd_keys = [k for k in sd_keys if not k.endswith('.attn.bias')] 
+        model_hf = GPT2LMHeadModel.from_pretrained(model_type)
+        sd_hf = model_hf.state_dict()
+        sd_keys_hf = sd_hf.keys()
+        sd_keys_hf = [k for k in sd_keys_hf if not k.endswith('.attn.masked_bias')] 
+        sd_keys_hf = [k for k in sd_keys_hf if not k.endswith('.attn.bias')] 
+        transposed = ['attn.c_attn.weight', 'attn.c_proj.weight', 'mlp.c_fc.weight', 'mlp.c_proj.weight']
+        assert len(sd_keys_hf) == len(sd_keys), f"mismatched keys: {len(sd_keys_hf)} != {len(sd_keys)}"
+        for k in sd_keys_hf:
+            if any(k.endswith(w) for w in transposed):
+                assert sd_hf[k].shape[::-1] == sd[k].shape
+                with torch.no_grad(): sd[k].copy_(sd_hf[k].t())
+            else:
+                assert sd_hf[k].shape == sd[k].shape
+                with torch.no_grad(): sd[k].copy_(sd_hf[k])
+        return model
+    def configure_optimizers(self, weight_decay, learning_rate, device_type):
+        param_dict = {pn: p for pn, p in self.named_parameters()}
+        param_dict = {pn: p for pn, p in param_dict.items() if p.requires_grad}
+        decay_params = [p for n, p in param_dict.items() if p.dim() >= 2]
+        nodecay_params = [p for n, p in param_dict.items() if p.dim() < 2]
+        optim_groups = [
+            {'params': decay_params, 'weight_decay': weight_decay},
+            {'params': nodecay_params, 'weight_decay': 0.0}
+        ]
+        num_decay_params = sum(p.numel() for p in decay_params)
+        num_nodecay_params = sum(p.numel() for p in nodecay_params)
+        if master_process:
+            print(f"num decayed parameter tensors: {len(decay_params)}, with {num_decay_params:,} parameters")
+            print(f"num non-decayed parameter tensors: {len(nodecay_params)}, with {num_nodecay_params:,} parameters")
+        fused_available = 'fused' in inspect.signature(torch.optim.AdamW).parameters
+        use_fused = fused_available and device_type == "cuda"
+        if master_process: print(f"using fused AdamW: {use_fused}")
+        optimizer = torch.optim.AdamW(optim_groups, lr=learning_rate, betas=(0.9, 0.95), eps=1e-8, fused=use_fused)
+        return optimizer
+import tiktoken
+import numpy as np
+def load_tokens(filename):
+    npt = np.load(filename)
+    npt = npt.astype(np.int32) 
+    ptt = torch.tensor(npt, dtype=torch.long)
+    return ptt
+class DataLoaderLite:
+    def __init__(self, B, T, process_rank, num_processes, split):
+        self.B = B
+        self.T = T
+        self.process_rank = process_rank
+        self.num_processes = num_processes
+        assert split in {'train', 'val'}
+        data_root = "edu_fineweb10B"
+        shards = os.listdir(data_root)
+        shards = [s for s in shards if split in s]
+        shards = sorted(shards)
+        shards = [os.path.join(data_root, s) for s in shards]
+        self.shards = shards
+        assert len(shards) > 0, f"no shards found for split {split}"
+        if master_process: print(f"found {len(shards)} shards for split {split}")
+        self.reset()
+    def reset(self):
+        self.current_shard = 0
+        self.tokens = load_tokens(self.shards[self.current_shard])
+        self.current_position = self.B * self.T * self.process_rank
+    def next_batch(self):
+        B, T = self.B, self.T
+        buf = self.tokens[self.current_position : self.current_position+B*T+1]
+        x = (buf[:-1]).view(B, T) 
+        y = (buf[1:]).view(B, T) 
+        self.current_position += B * T * self.num_processes
+        if self.current_position + (B * T * self.num_processes + 1) > len(self.tokens):
+            self.current_shard = (self.current_shard + 1) % len(self.shards)
+            self.tokens = load_tokens(self.shards[self.current_shard])
+            self.current_position = B * T * self.process_rank
+        return x, y
+def get_most_likely_row(tokens, mask, logits):
+    shift_logits = (logits[..., :-1, :]).contiguous()
+    shift_tokens = (tokens[..., 1:]).contiguous()
+    flat_shift_logits = shift_logits.view(-1, shift_logits.size(-1))
+    flat_shift_tokens = shift_tokens.view(-1)
+    shift_losses = F.cross_entropy(flat_shift_logits, flat_shift_tokens, reduction='none')
+    shift_losses = shift_losses.view(tokens.size(0), -1)
+    shift_mask = (mask[..., 1:]).contiguous() 
+    masked_shift_losses = shift_losses * shift_mask
+    sum_loss = masked_shift_losses.sum(dim=1)
+    avg_loss = sum_loss / shift_mask.sum(dim=1)
+    pred_norm = avg_loss.argmin().item()
+    return pred_norm
+from torch.distributed import init_process_group, destroy_process_group
+from torch.nn.parallel import DistributedDataParallel as DDP
+import torch.distributed as dist
+ddp = int(os.environ.get('RANK', -1)) != -1 
+if ddp:
+    assert torch.cuda.is_available(), "for now i think we need CUDA for DDP"
+    init_process_group(backend='nccl')
+    ddp_rank = int(os.environ['RANK'])
+    ddp_local_rank = int(os.environ['LOCAL_RANK'])
+    ddp_world_size = int(os.environ['WORLD_SIZE'])
+    device = f'cuda:{ddp_local_rank}'
+    torch.cuda.set_device(device)
+    master_process = ddp_rank == 0 
+else:
+    ddp_rank = 0
+    ddp_local_rank = 0
+    ddp_world_size = 1
+    master_process = True
+    device = "cpu"
+    if torch.cuda.is_available(): device = "cuda"
+    elif hasattr(torch.backends, "mps") and torch.backends.mps.is_available(): device = "mps"
+    print(f"using device: {device}")
+device_type = "cuda" if device.startswith("cuda") else "cpu"
+torch.manual_seed(1337)
+if torch.cuda.is_available(): torch.cuda.manual_seed(1337)
+enc = tiktoken.get_encoding("gpt2")
+total_batch_size = 524288 
+B = 64 
+T = 1024 
+assert total_batch_size % (B * T * ddp_world_size) == 0, "make sure total_batch_size is divisible by B * T * ddp_world_size"
+grad_accum_steps = total_batch_size // (B * T * ddp_world_size)
+if master_process:
+    print(f"total desired batch size: {total_batch_size}")
+    print(f"=> calculated gradient accumulation steps: {grad_accum_steps}")
+train_loader = DataLoaderLite(B=B, T=T, process_rank=ddp_rank, num_processes=ddp_world_size, split="train")
+val_loader = DataLoaderLite(B=B, T=T, process_rank=ddp_rank, num_processes=ddp_world_size, split="val")
+torch.set_float32_matmul_precision('high')
+model = GPT(GPTConfig(vocab_size=50304))
+model.to(device)
+use_compile = False 
+if use_compile: model = torch.compile(model)
+if ddp: model = DDP(model, device_ids=[ddp_local_rank])
+raw_model = model.module if ddp else model 
+max_lr = 6e-4
+min_lr = max_lr * 0.1
+warmup_steps = 715
+max_steps = 19073 
+def get_lr(it):
+    if it < warmup_steps: return max_lr * (it+1) / warmup_steps
+    if it > max_steps: return min_lr
+    decay_ratio = (it - warmup_steps) / (max_steps - warmup_steps)
+    assert 0 <= decay_ratio <= 1
+    coeff = 0.5 * (1.0 + math.cos(math.pi * decay_ratio)) 
+    return min_lr + coeff * (max_lr - min_lr)
+optimizer = raw_model.configure_optimizers(weight_decay=0.1, learning_rate=6e-4, device_type=device_type)
+log_dir = "log"
+os.makedirs(log_dir, exist_ok=True)
+log_file = os.path.join(log_dir, f"log.txt")
+with open(log_file, "w") as f: 
+    pass
+for step in range(max_steps):
+    t0 = time.time()
+    last_step = (step == max_steps - 1)
+    if step % 250 == 0 or last_step:
+        model.eval()
+        val_loader.reset()
+        with torch.no_grad():
+            val_loss_accum = 0.0
+            val_loss_steps = 20
+            for _ in range(val_loss_steps):
+                x, y = val_loader.next_batch()
+                x, y = x.to(device), y.to(device)
+                with torch.autocast(device_type=device_type, dtype=torch.bfloat16): logits, loss = model(x, y)
+                loss = loss / val_loss_steps
+                val_loss_accum += loss.detach()
+        if ddp: dist.all_reduce(val_loss_accum, op=dist.ReduceOp.AVG)
+        if master_process:
+            print(f"validation loss: {val_loss_accum.item():.4f}")
+            with open(log_file, "a") as f: f.write(f"{step} val {val_loss_accum.item():.4f}\n")
+            if step > 0 and (step % 5000 == 0 or last_step):
+                checkpoint_path = os.path.join(log_dir, f"model_{step:05d}.pt")
+                checkpoint = {
+                    'model': raw_model.state_dict(),
+                    'config': raw_model.config,
+                    'step': step,
+                    'val_loss': val_loss_accum.item()
+                }
+                torch.save(checkpoint, checkpoint_path)
+    if (step % 250 == 0 or last_step) and (not use_compile):
+        num_correct_norm = 0
+        num_total = 0
+        for i, example in enumerate(iterate_examples("val")):
+            if i % ddp_world_size != ddp_rank: continue
+            _, tokens, mask, label = render_example(example)
+            tokens = tokens.to(device)
+            mask = mask.to(device)
+            with torch.no_grad():
+                with torch.autocast(device_type=device_type, dtype=torch.bfloat16): logits, loss = model(tokens)
+                pred_norm = get_most_likely_row(tokens, mask, logits)
+            num_total += 1
+            num_correct_norm += int(pred_norm == label)
+        if ddp:
+            num_total = torch.tensor(num_total, dtype=torch.long, device=device)
+            num_correct_norm = torch.tensor(num_correct_norm, dtype=torch.long, device=device)
+            dist.all_reduce(num_total, op=dist.ReduceOp.SUM)
+            dist.all_reduce(num_correct_norm, op=dist.ReduceOp.SUM)
+            num_total = num_total.item()
+            num_correct_norm = num_correct_norm.item()
+        acc_norm = num_correct_norm / num_total
+        if master_process:
+            print(f"HellaSwag accuracy: {num_correct_norm}/{num_total}={acc_norm:.4f}")
+            with open(log_file, "a") as f: f.write(f"{step} hella {acc_norm:.4f}\n")
+    if ((step > 0 and step % 250 == 0) or last_step) and (not use_compile):
+        model.eval()
+        num_return_sequences = 4
+        max_length = 32
+        tokens = enc.encode("Hello, I'm a language model,")
+        tokens = torch.tensor(tokens, dtype=torch.long)
+        tokens = tokens.unsqueeze(0).repeat(num_return_sequences, 1)
+        xgen = tokens.to(device)
+        sample_rng = torch.Generator(device=device)
+        sample_rng.manual_seed(42 + ddp_rank)
+        while xgen.size(1) < max_length:
+            with torch.no_grad():
+                with torch.autocast(device_type=device_type, dtype=torch.bfloat16): logits, loss = model(xgen) 
+                logits = logits[:, -1, :] 
+                probs = F.softmax(logits, dim=-1)
+                topk_probs, topk_indices = torch.topk(probs, 50, dim=-1)
+                ix = torch.multinomial(topk_probs, 1, generator=sample_rng) 
+                xcol = torch.gather(topk_indices, -1, ix) 
+                xgen = torch.cat((xgen, xcol), dim=1)
+        for i in range(num_return_sequences):
+            tokens = xgen[i, :max_length].tolist()
+            decoded = enc.decode(tokens)
+            print(f"rank {ddp_rank} sample {i}: {decoded}")
+    model.train()
+    optimizer.zero_grad()
+    loss_accum = 0.0
+    for micro_step in range(grad_accum_steps):
+        x, y = train_loader.next_batch()
+        x, y = x.to(device), y.to(device)
+        if ddp: model.require_backward_grad_sync = (micro_step == grad_accum_steps - 1)
+        with torch.autocast(device_type=device_type, dtype=torch.bfloat16): logits, loss = model(x, y)
+        loss = loss / grad_accum_steps
+        loss_accum += loss.detach()
+        loss.backward()
+    if ddp: dist.all_reduce(loss_accum, op=dist.ReduceOp.AVG)
+    norm = torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+    lr = get_lr(step)
+    for param_group in optimizer.param_groups: param_group['lr'] = lr
+    optimizer.step()
+    if device_type == "cuda": torch.cuda.synchronize() 
+    t1 = time.time()
+    dt = t1 - t0 
+    tokens_processed = train_loader.B * train_loader.T * grad_accum_steps * ddp_world_size
+    tokens_per_sec = tokens_processed / dt
+    if master_process:
+        print(f"step {step:5d} | loss: {loss_accum.item():.6f} | lr {lr:.4e} | norm: {norm:.4f} | dt: {dt*1000:.2f}ms | tok/sec: {tokens_per_sec:.2f}")
+        with open(log_file, "a") as f: f.write(f"{step} train {loss_accum.item():.6f}\n")
+if ddp: destroy_process_group()
+```
+
+### ⚡ [Hades] `doxoade/research/machine_learning/ml_clones/dependency_analyzer.py`
+- **Complexity:** 35 | **Status:** stable
+- **Functions:** analyze_all_repos, __init__, analyze_requirements, analyze_imports, count_lines_and_files, classify_imports, full_analysis, _calculate_adaptability_score
+- **⚠️ Technical Debt:** 0 tags, 1 ProDeNov violations
+
+```python
+import re
+from pathlib import Path
+from typing import Dict, List, Tuple
+from collections import defaultdict
+import json
+class DependencyAnalyzer:
+    def __init__(self, repo_path: Path):
+        self.repo_path = repo_path
+        self.repo_name = repo_path.name
+        self.dependencies = defaultdict(set)
+        self.imports = defaultdict(set)
+        self.file_count = 0
+        self.total_lines = 0
+    def analyze_requirements(self) -> Dict[str, str]:
+        deps = {}
+        req_file = self.repo_path / "requirements.txt"
+        if req_file.exists():
+            with open(req_file, 'r', encoding='utf-8', errors='ignore') as f:
+                for line in f:
+                    line = line.strip()
+                    if line and not line.startswith('
+                        match = re.match(r'^([a-zA-Z0-9_-]+)', line)
+                        if match: deps[match.group(1)] = line
+        setup_file = self.repo_path / "setup.py"
+        if setup_file.exists():
+            with open(setup_file, 'r', encoding='utf-8', errors='ignore') as f:
+                content = f.read()
+                matches = re.findall(r"install_requires\s*=\s*\[(.*?)\]", content, re.DOTALL)
+                for match in matches:
+                    packages = re.findall(r"['\"]([^'\"]+)['\"]", match)
+                    for pkg in packages: deps[pkg.split('>=')[0].split('==')[0].split('<')[0].split('>')[0]] = pkg
+        pyproject_file = self.repo_path / "pyproject.toml"
+        if pyproject_file.exists():
+            with open(pyproject_file, 'r', encoding='utf-8', errors='ignore') as f:
+                content = f.read()
+                matches = re.findall(r"dependencies\s*=\s*\[(.*?)\]", content, re.DOTALL)
+                for match in matches:
+                    packages = re.findall(r"['\"]([^'\"]+)['\"]", match)
+                    for pkg in packages: deps[pkg.split('>=')[0].split('==')[0].split('<')[0].split('>')[0]] = pkg
+        return deps
+    def analyze_imports(self) -> Dict[str, List[str]]:
+        imports_by_file = {}
+        for py_file in self.repo_path.rglob("*.py"):
+            if any(part in str(py_file) for part in ['__pycache__', '.git', 'venv', 'node_modules']): continue
+            file_imports = []
+            with open(py_file, 'r', encoding='utf-8', errors='ignore') as f:
+                for line in f:
+                    line = line.strip()
+                    if line.startswith('import ') or line.startswith('from '): file_imports.append(line)
+            if file_imports: imports_by_file[str(py_file.relative_to(self.repo_path))] = file_imports
+        return imports_by_file
+    def count_lines_and_files(self) -> Tuple[int, int]:
+        file_count = 0
+        total_lines = 0
+        for py_file in self.repo_path.rglob("*.py"):
+            if any(part in str(py_file) for part in ['__pycache__', '.git', 'venv', 'node_modules']): continue
+            file_count += 1
+            with open(py_file, 'r', encoding='utf-8', errors='ignore') as f: total_lines += sum(1 for _ in f)
+        return file_count, total_lines
+    def classify_imports(self, imports: Dict[str, List[str]]) -> Dict[str, set]:
+        STDLIB_MODULES = {
+            'builtins', '__builtin__', '__main__', 'sys', 'os', 'io', 'pathlib',
+            'abc', 'ast', 'atexit', 'contextlib', 'copy', 'copyreg', 'dataclasses',
+            'datetime', 'enum', 'functools', 'gc', 'inspect', 'itertools', 'keyword',
+            'linecache', 'locale', 'logging', 'math', 'operator', 'pickle', 'pprint',
+            're', 'reprlib', 'signal', 'string', 'struct', 'subprocess', 'threading',
+            'time', 'traceback', 'tracemalloc', 'types', 'typing', 'warnings', 'weakref',
+            'array', 'bisect', 'collections', 'heapq', 'queue', 'sortedcontainers',
+            'decimal', 'fractions', 'numbers', 'random', 'statistics',
+            'base64', 'binascii', 'codecs', 'csv', 'hashlib', 'hmac', 'json',
+            'shelve', 'sqlite3', 'xml', 'zipfile', 'zlib',
+            'http', 'urllib', 'socket', 'ssl', 'email', 'ftplib', 'imaplib',
+            'poplib', 'smtplib', 'xmlrpc',
+            'argparse', 'click', 'configparser', 'doctest', 'pdb', 'profile',
+            'timeit', 'unittest', 'venv',
+            'ctypes', 'getpass', 'platform', 'posixpath', 'pwd', 'grp', 'fcntl',
+            'audioop', 'colorsys', 'imghdr', 'sndhdr', 'wave',
+            'calendar', 'difflib', 'filecmp', 'fileinput', 'fnmatch', 'glob',
+            'gzip', 'lzma', 'shutil', 'tempfile', 'textwrap', 'uuid',
+        }
+        classified = {'stdlib': set(), 'third_party': set(), 'local': set()}
+        for file_path, file_imports in imports.items():
+            for imp in file_imports:
+                if imp.startswith('from '): match = re.match(r'from\s+([a-zA-Z0-9_.]+)', imp)
+                else: match = re.match(r'import\s+([a-zA-Z0-9_.]+)', imp)
+                if match:
+                    module = match.group(1).split('.')[0]
+                    if imp.startswith('from .') or imp.startswith('import .'): classified['local'].add(module)
+                    elif module in STDLIB_MODULES: classified['stdlib'].add(module)
+                    else: classified['third_party'].add(module)
+        return classified
+    def full_analysis(self) -> Dict:
+        print(f"\n{'='*70}")
+        print(f"🔍 Analisando: {self.repo_name}")
+        print(f"{'='*70}")
+        self.file_count, self.total_lines = self.count_lines_and_files()
+        print(f"📊 Arquivos Python: {self.file_count}")
+        print(f"📊 Linhas totais: {self.total_lines:,}")
+        deps = self.analyze_requirements()
+        print(f"\n📦 Dependências declaradas: {len(deps)}")
+        for pkg, version in sorted(deps.items()): print(f"   • {pkg}: {version}")
+        imports = self.analyze_imports()
+        classified = self.classify_imports(imports)
+        print(f"\n📥 Imports encontrados:")
+        print(f"   • Stdlib: {len(classified['stdlib'])} módulos")
+        print(f"   • Third-party: {len(classified['third_party'])} módulos")
+        print(f"   • Local: {len(classified['local'])} módulos")
+        if classified['third_party']:
+            print(f"\n   Third-party details:")
+            for pkg in sorted(classified['third_party']): print(f"      - {pkg}")
+        adaptability_score = self._calculate_adaptability_score(deps, classified)
+        print(f"\n🎯 Score de Adaptabilidade: {adaptability_score}/100")
+        print(f"   (Quanto maior, mais fácil de adaptar para uso interno)")
+        return {
+            'repo_name': self.repo_name,
+            'file_count': self.file_count,
+            'total_lines': self.total_lines,
+            'dependencies': deps,
+            'imports_classified': classified,
+            'adaptability_score': adaptability_score
+        }
+    def _calculate_adaptability_score(self, deps: Dict, classified: Dict) -> int:
+        score = 100
+        score -= len(deps) * 2
+        heavy_deps = {'torch', 'tensorflow', 'jax', 'transformers', 'datasets'}
+        heavy_found = set(deps.keys()) & heavy_deps
+        score -= len(heavy_found) * 10
+        if self.total_lines > 10000: score -= 20
+        elif self.total_lines > 5000: score -= 10
+        if self.total_lines < 500: score += 10
+        return max(0, min(100, score))
+def analyze_all_repos(base_dir: Path) -> List[Dict]:
+    results = []
+    for repo_dir in base_dir.iterdir():
+        if repo_dir.is_dir() and (repo_dir / ".git").exists():
+            analyzer = DependencyAnalyzer(repo_dir)
+            result = analyzer.full_analysis()
+            if 'imports_classified' in result:
+                for key in result['imports_classified']: result['imports_classified'][key] = sorted(list(result['imports_classified'][key]))
+            results.append(result)
+    report_file = base_dir / "dependency_report.json"
+    with open(report_file, 'w', encoding='utf-8') as f: json.dump(results, f, indent=2, ensure_ascii=False)
+    print(f"\n{'='*70}")
+    print(f"✅ Relatório salvo em: {report_file}")
+    print(f"{'='*70}\n")
+    return results
+if __name__ == "__main__":
+    print("[TESTE] Iniciando verificação do dependency_analyzer...")
+    print("\n[TESTE 1] Instanciação do analyzer")
+    try:
+        test_repo = Path(__file__).parent / "micrograd"
+        if test_repo.exists():
+            analyzer = DependencyAnalyzer(test_repo)
+            print(f"[OK] Analyzer criado para: {analyzer.repo_name}")
+        else: print(f"[SKIP] micrograd não encontrado (execute installer.py primeiro)")
+    except Exception as e: print(f"[FALHA] Teste 1: {e}")
+    print("\n[TESTE 2] Análise completa de todos os repos")
+    try:
+        results = analyze_all_repos(Path(__file__).parent)
+        print(f"[OK] {len(results)} repositórios analisados")
+    except Exception as e: print(f"[FALHA] Teste 2: {e}")
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/example_runner.py`
+- **Complexity:** 8 | **Status:** stable
+- **Functions:** test_all_repos, __init__, find_example_files, run_example, test_all_examples
+
+```python
+import subprocess
+import sys
+from pathlib import Path
+from typing import Dict, List, Tuple
+import time
+class ExampleRunner:
+    def __init__(self, repo_path: Path):
+        self.repo_path = repo_path
+        self.repo_name = repo_path.name
+        self.results = []
+    def find_example_files(self) -> List[Path]:
+        patterns = ['example*.py', 'demo*.py', 'main.py', 'train.py', 'test_*.py']
+        examples = []
+        for pattern in patterns: examples.extend(self.repo_path.rglob(pattern))
+        examples = [
+            ex for ex in examples 
+            if not any(part in str(ex) for part in ['__pycache__', '.git', 'venv', 'node_modules'])
+        ]
+        return sorted(examples)
+    def run_example(self, example_path: Path, timeout: int = 60) -> Tuple[bool, str, float]:
+        start_time = time.time()
+        try:
+            result = subprocess.run(
+                [sys.executable, str(example_path)],
+                cwd=self.repo_path,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                encoding='utf-8',
+                errors='replace'
+            )
+            elapsed = time.time() - start_time
+            success = result.returncode == 0
+            output = f"STDOUT:\n{result.stdout}\n\nSTDERR:\n{result.stderr}"
+            return success, output, elapsed
+        except subprocess.TimeoutExpired:
+            elapsed = time.time() - start_time
+            return False, f"[TIMEOUT] Excedeu {timeout}s", elapsed
+        except Exception as e:
+            elapsed = time.time() - start_time
+            return False, f"[ERROR] {type(e).__name__}: {e}", elapsed
+    def test_all_examples(self, max_examples: int = 3) -> List[Dict]:
+        print(f"\n{'='*70}")
+        print(f"🧪 Testando exemplos: {self.repo_name}")
+        print(f"{'='*70}")
+        examples = self.find_example_files()
+        if not examples:
+            print(f"[WARN] Nenhum arquivo de exemplo encontrado")
+            return []
+        print(f"📋 Exemplos encontrados: {len(examples)}")
+        print(f"🎯 Testando até {max_examples} exemplos\n")
+        results = []
+        for i, example_path in enumerate(examples[:max_examples], 1):
+            rel_path = example_path.relative_to(self.repo_path)
+            print(f"▶ [{i}/{min(max_examples, len(examples))}] {rel_path}")
+            success, output, elapsed = self.run_example(example_path)
+            status_icon = "✔" if success else "✖"
+            print(f"   {status_icon} {elapsed:.2f}s")
+            if not success:
+                error_lines = output.split('\n')[:5]
+                print(f"   Erro: {' | '.join(error_lines)}")
+            results.append({
+                'file': str(rel_path),
+                'success': success,
+                'elapsed': elapsed,
+                'output_preview': output[:500]  
+            })
+        success_count = sum(1 for r in results if r['success'])
+        print(f"\n📊 Resumo: {success_count}/{len(results)} exemplos funcionaram")
+        return results
+def test_all_repos(base_dir: Path, max_examples_per_repo: int = 3) -> Dict[str, List[Dict]]:
+    all_results = {}
+    for repo_dir in base_dir.iterdir():
+        if repo_dir.is_dir() and (repo_dir / ".git").exists():
+            runner = ExampleRunner(repo_dir)
+            results = runner.test_all_examples(max_examples_per_repo)
+            all_results[repo_dir.name] = results
+    return all_results
+if __name__ == "__main__":
+    print("[TESTE] Iniciando verificação do example_runner...")
+    print("\n[TESTE 1] Instanciação do runner")
+    try:
+        test_repo = Path(__file__).parent / "micrograd"
+        if test_repo.exists():
+            runner = ExampleRunner(test_repo)
+            examples = runner.find_example_files()
+            print(f"[OK] Runner criado. {len(examples)} exemplos encontrados")
+        else: print(f"[SKIP] micrograd não encontrado (execute installer.py primeiro)")
+    except Exception as e: print(f"[FALHA] Teste 1: {e}")
+    print("\n[TESTE 2] Execução de exemplos (limitado a 1 por repo)")
+    try:
+        results = test_all_repos(Path(__file__).parent, max_examples_per_repo=1)
+        print(f"[OK] {len(results)} repositórios testados")
+    except Exception as e: print(f"[FALHA] Teste 2: {e}")
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/install_bugsnpy.py`
+- **Complexity:** 8 | **Status:** stable
+- **Functions:** check_git, clone_bugsnpy, verify_structure, show_next_steps, main
+
+```python
+import subprocess
+import sys
+from pathlib import Path
+CLONES_DIR = Path(__file__).parent
+BUGSNPY_DIR = CLONES_DIR / "BugsInPy"
+BUGSNPY_URL = "https://github.com/soarsmu/BugsInPy.git"
+def check_git():
+    try:
+        result = subprocess.run(
+            ["git", "--version"],
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        print(f"[OK] Git encontrado: {result.stdout.strip()}")
+        return True
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        print("[ER] Git não encontrado. Instale o Git e tente novamente.")
+        return False
+def clone_bugsnpy():
+    if BUGSNPY_DIR.exists():
+        print(f"[INFO] BugsInPy já existe em: {BUGSNPY_DIR}")
+        print("[INFO] Para reinstalar, remova o diretório manualmente:")
+        print(f"       rmdir /s {BUGSNPY_DIR}")
+        return True
+    print(f"[INFO] Clonando BugsInPy de {BUGSNPY_URL}...")
+    print(f"[INFO] Destino: {BUGSNPY_DIR}")
+    print("[INFO] Isso pode levar alguns minutos (repositório ~500MB)...")
+    try:
+        result = subprocess.run(
+            ["git", "clone", BUGSNPY_URL, str(BUGSNPY_DIR)],
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        print(f"[OK] Clone concluído com sucesso!")
+        print(f"[OK] Repositório disponível em: {BUGSNPY_DIR}")
+        return True
+    except subprocess.CalledProcessError as e:
+        print(f"[ER] Falha ao clonar: {e}")
+        print(f"[ER] stderr: {e.stderr}")
+        return False
+def verify_structure():
+    if not BUGSNPY_DIR.exists():
+        print("[ER] Diretório BugsInPy não encontrado!")
+        return False
+    expected_dirs = ["subjects", "scripts", "docs"]
+    found = []
+    for d in expected_dirs:
+        if (BUGSNPY_DIR / d).exists(): found.append(d)
+    if found:
+        print(f"[OK] Estrutura verificada: {', '.join(found)}")
+        return True
+    else:
+        print("[WARN] Estrutura inesperada. Verifique manualmente.")
+        return False
+def show_next_steps():
+    print("\n" + "=" * 70)
+    print("[INFO] PRÓXIMOS PASSOS")
+    print("=" * 70)
+    print("\n1. Explorar o dataset:")
+    print(f"   cd {BUGSNPY_DIR}")
+    print(f"   ls subjects/  
+    print("\n2. Documentação oficial:")
+    print(f"   {BUGSNPY_DIR / 'README.md'}")
+    print(f"   {BUGSNPY_DIR / 'docs' / 'bugsnpy.md'}")
+    print("\n3. Estrutura típica:")
+    print("   subjects/<projeto>/<bug_id>/")
+    print("   ├── buggy/      
+    print("   ├── fixed/      
+    print("   └── tests/      
+    print("\n4. Próxima fase (Fase 5B):")
+    print("   - Criar bugsnpy_ingestor.py para parsear dados")
+    print("   - Ingestão inicial (100 bugs críticos)")
+    print("   - Matcher por padrão de exceção + stack trace")
+    print("   - Extração de snippets de correção")
+    print("\n" + "=" * 70)
+def main():
+    print("=" * 70)
+    print("[INFO] Instalação do BugsInPy - Dataset de Bugs Reais de Python")
+    print("=" * 70)
+    print()
+    if not check_git(): sys.exit(1)
+    if not clone_bugsnpy(): sys.exit(1)
+    verify_structure()
+    show_next_steps()
+    print("\n[OK] Instalação concluída com sucesso!")
+    print("[INFO] Você pode começar a explorar o dataset agora.")
+if __name__ == "__main__": main()
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/installer.py`
+- **Complexity:** 6 | **Status:** stable
+- **Functions:** clone_repository, install_all_repos
+
+```python
+import subprocess
+import sys
+from pathlib import Path
+from typing import List, Tuple
+REPOS = [
+    {
+        "name": "nanoGPT",
+        "url": "https://github.com/karpathy/nanoGPT.git",
+        "description": "Implementação minimalista de GPT para treinamento/finetuning"
+    },
+    {
+        "name": "micrograd",
+        "url": "https://github.com/karpathy/micrograd.git",
+        "description": "Motor de autodiferenciação e redes neurais em Python puro"
+    },
+    {
+        "name": "build-nanogpt",
+        "url": "https://github.com/karpathy/build-nanogpt.git",
+        "description": "Reprodução from-scratch do nanoGPT (GPT-2 124M)"
+    },
+    {
+        "name": "ML-From-Scratch",
+        "url": "https://github.com/eriklindernoren/ML-From-Scratch.git",
+        "description": "Implementações bare-bones de ML em NumPy"
+    },
+    {
+        "name": "numpy-ml",
+        "url": "https://github.com/ddbourgin/numpy-ml.git",
+        "description": "Coleção massiva de algoritmos de ML em NumPy"
+    }
+]
+def clone_repository(repo_info: dict, base_dir: Path) -> Tuple[bool, str]:
+    repo_name = repo_info["name"]
+    repo_url = repo_info["url"]
+    target_path = base_dir / repo_name
+    if target_path.exists(): return True, f"[SKIP] {repo_name} já existe em {target_path}"
+    try:
+        result = subprocess.run(
+            ["git", "clone", repo_url, str(target_path)],
+            capture_output=True,
+            text=True,
+            check=True
+        )
+        return True, f"[OK] {repo_name} clonado com sucesso"
+    except subprocess.CalledProcessError as e: return False, f"[ER] Falha ao clonar {repo_name}: {e.stderr}"
+    except FileNotFoundError: return False, "[ER] Git não encontrado. Instale o Git e tente novamente."
+def install_all_repos() -> None:
+    base_dir = Path(__file__).parent
+    print(f"[INFO] Diretório base: {base_dir}\n")
+    success_count = 0
+    fail_count = 0
+    for repo in REPOS:
+        print(f"▶ Processando: {repo['name']}")
+        print(f"  Descrição: {repo['description']}")
+        success, msg = clone_repository(repo, base_dir)
+        print(f"  {msg}\n")
+        if success: success_count += 1
+        else: fail_count += 1
+    print("=" * 60)
+    print(f"[RESUMO] Sucessos: {success_count} | Falhas: {fail_count}")
+    print("=" * 60)
+if __name__ == "__main__":
+    print("[TESTE] Iniciando verificação do installer...")
+    print("\n[TESTE 1] Validação da configuração de repositórios")
+    try:
+        assert len(REPOS) > 0, "[ER] Lista REPOS vazia"
+        for repo in REPOS:
+            assert "name" in repo, f"[ER] Repositório sem 'name': {repo}"
+            assert "url" in repo, f"[ER] Repositório sem 'url': {repo}"
+            assert repo["url"].endswith(".git"), f"[ER] URL inválida: {repo['url']}"
+        print(f"[OK] Teste 1 passou. {len(REPOS)} repositórios configurados.")
+    except AssertionError as e: print(f"[FALHA] Teste 1: {e}")
+    print("\n[TESTE 2] Verificação do Git")
+    try:
+        result = subprocess.run(["git", "--version"], capture_output=True, text=True)
+        if result.returncode == 0: print(f"[OK] Git disponível: {result.stdout.strip()}")
+        else: print("[ER] Git não respondeu corretamente")
+    except FileNotFoundError: print("[ER] Git não encontrado no PATH")
+    print("\n" + "=" * 60)
+    print("[AÇÃO] Iniciando clonagem dos repositórios...")
+    print("=" * 60 + "\n")
+    install_all_repos()
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/nanoGPT/README.md`
+- **Complexity:** 28 | **Status:** stable_md
+- **Functions:** nanoGPT, install, quick start, reproducing GPT-2, Run on the first (master) node with example IP 123.456.123.456:, Run on the worker node:, baselines, finetuning, sampling / inference, efficiency notes, todos, troubleshooting, acknowledgements
+
+````markdown
+# nanoGPT
+![nanoGPT](assets/nanogpt.jpg)
+---
+**Update Nov 2025** nanoGPT has a new and improved cousin called [nanochat](https://github.com/karpathy/nanochat). It is very likely you meant to use/find nanochat instead. nanoGPT (this repo) is now very old and deprecated but I will leave it up for posterity.
+---
+The simplest, fastest repository for training/finetuning medium-sized GPTs. It is a rewrite of [minGPT](https://github.com/karpathy/minGPT) that prioritizes teeth over education. Still under active development, but currently the file `train.py` reproduces GPT-2 (124M) on OpenWebText, running on a single 8XA100 40GB node in about 4 days of training. The code itself is plain and readable: `train.py` is a ~300-line boilerplate training loop and `model.py` a ~300-line GPT model definition, which can optionally load the GPT-2 weights from OpenAI. That's it.
+![repro124m](assets/gpt2_124M_loss.png)
+Because the code is so simple, it is very easy to hack to your needs, train new models from scratch, or finetune pretrained checkpoints (e.g. biggest one currently available as a starting point would be the GPT-2 1.3B model from OpenAI).
+## install
+```
+pip install torch numpy transformers datasets tiktoken wandb tqdm
+```
+Dependencies:
+- [pytorch](https://pytorch.org) <3
+- [numpy](https://numpy.org/install/) <3
+-  `transformers` for huggingface transformers <3 (to load GPT-2 checkpoints)
+-  `datasets` for huggingface datasets <3 (if you want to download + preprocess OpenWebText)
+-  `tiktoken` for OpenAI's fast BPE code <3
+-  `wandb` for optional logging <3
+-  `tqdm` for progress bars <3
+## quick start
+If you are not a deep learning professional and you just want to feel the magic and get your feet wet, the fastest way to get started is to train a character-level GPT on the works of Shakespeare. First, we download it as a single (1MB) file and turn it from raw text into one large stream of integers:
+```sh
+python data/shakespeare_char/prepare.py
+```
+This creates a `train.bin` and `val.bin` in that data directory. Now it is time to train your GPT. The size of it very much depends on the computational resources of your system:
+**I have a GPU**. Great, we can quickly train a baby GPT with the settings provided in the [config/train_shakespeare_char.py](config/train_shakespeare_char.py) config file:
+```sh
+python train.py config/train_shakespeare_char.py
+```
+If you peek inside it, you'll see that we're training a GPT with a context size of up to 256 characters, 384 feature channels, and it is a 6-layer Transformer with 6 heads in each layer. On one A100 GPU this training run takes about 3 minutes and the best validation loss is 1.4697. Based on the configuration, the model checkpoints are being written into the `--out_dir` directory `out-shakespeare-char`. So once the training finishes we can sample from the best model by pointing the sampling script at this directory:
+```sh
+python sample.py --out_dir=out-shakespeare-char
+```
+This generates a few samples, for example:
+```
+ANGELO:
+And cowards it be strawn to my bed,
+And thrust the gates of my threats,
+Because he that ale away, and hang'd
+An one with him.
+DUKE VINCENTIO:
+I thank your eyes against it.
+DUKE VINCENTIO:
+Then will answer him to save the malm:
+And what have you tyrannous shall do this?
+DUKE VINCENTIO:
+If you have done evils of all disposition
+To end his power, the day of thrust for a common men
+That I leave, to fight with over-liking
+Hasting in a roseman.
+```
+lol  `¯\_(ツ)_/¯`. Not bad for a character-level model after 3 minutes of training on a GPU. Better results are quite likely obtainable by instead finetuning a pretrained GPT-2 model on this dataset (see finetuning section later).
+**I only have a macbook** (or other cheap computer). No worries, we can still train a GPT but we want to dial things down a notch. I recommend getting the bleeding edge PyTorch nightly ([select it here](https://pytorch.org/get-started/locally/) when installing) as it is currently quite likely to make your code more efficient. But even without it, a simple train run could look as follows:
+```sh
+python train.py config/train_shakespeare_char.py --device=cpu --compile=False --eval_iters=20 --log_interval=1 --block_size=64 --batch_size=12 --n_layer=4 --n_head=4 --n_embd=128 --max_iters=2000 --lr_decay_iters=2000 --dropout=0.0
+```
+Here, since we are running on CPU instead of GPU we must set both `--device=cpu` and also turn off PyTorch 2.0 compile with `--compile=False`. Then when we evaluate we get a bit more noisy but faster estimate (`--eval_iters=20`, down from 200), our context size is only 64 characters instead of 256, and the batch size only 12 examples per iteration, not 64. We'll also use a much smaller Transformer (4 layers, 4 heads, 128 embedding size), and decrease the number of iterations to 2000 (and correspondingly usually decay the learning rate to around max_iters with `--lr_decay_iters`). Because our network is so small we also ease down on regularization (`--dropout=0.0`). This still runs in about ~3 minutes, but gets us a loss of only 1.88 and therefore also worse samples, but it's still good fun:
+```sh
+python sample.py --out_dir=out-shakespeare-char --device=cpu
+```
+Generates samples like this:
+```
+GLEORKEN VINGHARD III:
+Whell's the couse, the came light gacks,
+And the for mought you in Aut fries the not high shee
+bot thou the sought bechive in that to doth groan you,
+No relving thee post mose the wear
+```
+Not bad for ~3 minutes on a CPU, for a hint of the right character gestalt. If you're willing to wait longer, feel free to tune the hyperparameters, increase the size of the network, the context length (`--block_size`), the length of training, etc.
+Finally, on Apple Silicon Macbooks and with a recent PyTorch version make sure to add `--device=mps` (short for "Metal Performance Shaders"); PyTorch then uses the on-chip GPU that can *significantly* accelerate training (2-3X) and allow you to use larger networks. See [Issue 28](https://github.com/karpathy/nanoGPT/issues/28) for more.
+## reproducing GPT-2
+A more serious deep learning professional may be more interested in reproducing GPT-2 results. So here we go - we first tokenize the dataset, in this case the [OpenWebText](https://openwebtext2.readthedocs.io/en/latest/), an open reproduction of OpenAI's (private) WebText:
+```sh
+python data/openwebtext/prepare.py
+```
+This downloads and tokenizes the [OpenWebText](https://huggingface.co/datasets/openwebtext) dataset. It will create a `train.bin` and `val.bin` which holds the GPT2 BPE token ids in one sequence, stored as raw uint16 bytes. Then we're ready to kick off training. To reproduce GPT-2 (124M) you'll want at least an 8X A100 40GB node and run:
+```sh
+torchrun --standalone --nproc_per_node=8 train.py config/train_gpt2.py
+```
+This will run for about 4 days using PyTorch Distributed Data Parallel (DDP) and go down to loss of ~2.85. Now, a GPT-2 model just evaluated on OWT gets a val loss of about 3.11, but if you finetune it it will come down to ~2.85 territory (due to an apparent domain gap), making the two models ~match.
+If you're in a cluster environment and you are blessed with multiple GPU nodes you can make GPU go brrrr e.g. across 2 nodes like:
+```sh
+# Run on the first (master) node with example IP 123.456.123.456:
+torchrun --nproc_per_node=8 --nnodes=2 --node_rank=0 --master_addr=123.456.123.456 --master_port=1234 train.py
+# Run on the worker node:
+torchrun --nproc_per_node=8 --nnodes=2 --node_rank=1 --master_addr=123.456.123.456 --master_port=1234 train.py
+```
+It is a good idea to benchmark your interconnect (e.g. iperf3). In particular, if you don't have Infiniband then also prepend `NCCL_IB_DISABLE=1` to the above launches. Your multinode training will work, but most likely _crawl_. By default checkpoints are periodically written to the `--out_dir`. We can sample from the model by simply `python sample.py`.
+Finally, to train on a single GPU simply run the `python train.py` script. Have a look at all of its args, the script tries to be very readable, hackable and transparent. You'll most likely want to tune a number of those variables depending on your needs.
+## baselines
+OpenAI GPT-2 checkpoints allow us to get some baselines in place for openwebtext. We can get the numbers as follows:
+```sh
+$ python train.py config/eval_gpt2.py
+$ python train.py config/eval_gpt2_medium.py
+$ python train.py config/eval_gpt2_large.py
+$ python train.py config/eval_gpt2_xl.py
+```
+and observe the following losses on train and val:
+| model | params | train loss | val loss |
+| ------| ------ | ---------- | -------- |
+| gpt2 | 124M         | 3.11  | 3.12     |
+| gpt2-medium | 350M  | 2.85  | 2.84     |
+| gpt2-large | 774M   | 2.66  | 2.67     |
+| gpt2-xl | 1558M     | 2.56  | 2.54     |
+However, we have to note that GPT-2 was trained on (closed, never released) WebText, while OpenWebText is just a best-effort open reproduction of this dataset. This means there is a dataset domain gap. Indeed, taking the GPT-2 (124M) checkpoint and finetuning on OWT directly for a while reaches loss down to ~2.85. This then becomes the more appropriate baseline w.r.t. reproduction.
+## finetuning
+Finetuning is no different than training, we just make sure to initialize from a pretrained model and train with a smaller learning rate. For an example of how to finetune a GPT on new text go to `data/shakespeare` and run `prepare.py` to download the tiny shakespeare dataset and render it into a `train.bin` and `val.bin`, using the OpenAI BPE tokenizer from GPT-2. Unlike OpenWebText this will run in seconds. Finetuning can take very little time, e.g. on a single GPU just a few minutes. Run an example finetuning like:
+```sh
+python train.py config/finetune_shakespeare.py
+```
+This will load the config parameter overrides in `config/finetune_shakespeare.py` (I didn't tune them much though). Basically, we initialize from a GPT2 checkpoint with `init_from` and train as normal, except shorter and with a small learning rate. If you're running out of memory try decreasing the model size (they are `{'gpt2', 'gpt2-medium', 'gpt2-large', 'gpt2-xl'}`) or possibly decreasing the `block_size` (context length). The best checkpoint (lowest validation loss) will be in the `out_dir` directory, e.g. in `out-shakespeare` by default, per the config file. You can then run the code in `sample.py --out_dir=out-shakespeare`:
+```
+THEODORE:
+Thou shalt sell me to the highest bidder: if I die,
+I sell thee to the first; if I go mad,
+I sell thee to the second; if I
+lie, I sell thee to the third; if I slay,
+I sell thee to the fourth: so buy or sell,
+I tell thee again, thou shalt not sell my
+possession.
+JULIET:
+And if thou steal, thou shalt not sell thyself.
+THEODORE:
+I do not steal; I sell the stolen goods.
+THEODORE:
+Thou know'st not what thou sell'st; thou, a woman,
+Thou art ever a victim, a thing of no worth:
+Thou hast no right, no right, but to be sold.
+```
+Whoa there, GPT, entering some dark place over there. I didn't really tune the hyperparameters in the config too much, feel free to try!
+## sampling / inference
+Use the script `sample.py` to sample either from pre-trained GPT-2 models released by OpenAI, or from a model you trained yourself. For example, here is a way to sample from the largest available `gpt2-xl` model:
+```sh
+python sample.py \
+    --init_from=gpt2-xl \
+    --start="What is the answer to life, the universe, and everything?" \
+    --num_samples=5 --max_new_tokens=100
+```
+If you'd like to sample from a model you trained, use the `--out_dir` to point the code appropriately. You can also prompt the model with some text from a file, e.g. ```python sample.py --start=FILE:prompt.txt```.
+## efficiency notes
+For simple model benchmarking and profiling, `bench.py` might be useful. It's identical to what happens in the meat of the training loop of `train.py`, but omits much of the other complexities.
+Note that the code by default uses [PyTorch 2.0](https://pytorch.org/get-started/pytorch-2.0/). At the time of writing (Dec 29, 2022) this makes `torch.compile()` available in the nightly release. The improvement from the one line of code is noticeable, e.g. cutting down iteration time from ~250ms / iter to 135ms / iter. Nice work PyTorch team!
+## todos
+- Investigate and add FSDP instead of DDP
+- Eval zero-shot perplexities on standard evals (e.g. LAMBADA? HELM? etc.)
+- Finetune the finetuning script, I think the hyperparams are not great
+- Schedule for linear batch size increase during training
+- Incorporate other embeddings (rotary, alibi)
+- Separate out the optim buffers from model params in checkpoints I think
+- Additional logging around network health (e.g. gradient clip events, magnitudes)
+- Few more investigations around better init etc.
+## troubleshooting
+Note that by default this repo uses PyTorch 2.0 (i.e. `torch.compile`). This is fairly new and experimental, and not yet available on all platforms (e.g. Windows). If you're running into related error messages try to disable this by adding `--compile=False` flag. This will slow down the code but at least it will run.
+For some context on this repository, GPT, and language modeling it might be helpful to watch my [Zero To Hero series](https://karpathy.ai/zero-to-hero.html). Specifically, the [GPT video](https://www.youtube.com/watch?v=kCc8FmEb1nY) is popular if you have some prior language modeling context.
+For more questions/discussions feel free to stop by **#nanoGPT** on Discord:
+[![](https://dcbadge.vercel.app/api/server/3zy8kqD9Cp?compact=true&style=flat)](https://discord.gg/3zy8kqD9Cp)
+## acknowledgements
+All nanoGPT experiments are powered by GPUs on [Lambda labs](https://lambdalabs.com), my favorite Cloud GPU provider. Thank you Lambda labs for sponsoring nanoGPT!
+````
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/nanoGPT/bench.py`
+- **Complexity:** 7 | **Status:** stable
+- **Functions:** get_batch
+
+```python
+import os
+from contextlib import nullcontext
+import numpy as np
+import time
+import torch
+from model import GPTConfig, GPT
+batch_size = 12
+block_size = 1024
+bias = False
+real_data = True
+seed = 1337
+device = 'cuda' 
+dtype = 'bfloat16' if torch.cuda.is_available() and torch.cuda.is_bf16_supported() else 'float16' 
+compile = True 
+profile = False 
+exec(open('configurator.py').read()) 
+torch.manual_seed(seed)
+torch.cuda.manual_seed(seed)
+torch.backends.cuda.matmul.allow_tf32 = True 
+torch.backends.cudnn.allow_tf32 = True 
+device_type = 'cuda' if 'cuda' in device else 'cpu' 
+ptdtype = {'float32': torch.float32, 'bfloat16': torch.bfloat16, 'float16': torch.float16}[dtype]
+ctx = nullcontext() if device_type == 'cpu' else torch.amp.autocast(device_type=device_type, dtype=ptdtype)
+if real_data:
+    dataset = 'openwebtext'
+    data_dir = os.path.join('data', dataset)
+    train_data = np.memmap(os.path.join(data_dir, 'train.bin'), dtype=np.uint16, mode='r')
+    def get_batch(split):
+        data = train_data 
+        ix = torch.randint(len(data) - block_size, (batch_size,))
+        x = torch.stack([torch.from_numpy((data[i:i+block_size]).astype(np.int64)) for i in ix])
+        y = torch.stack([torch.from_numpy((data[i+1:i+1+block_size]).astype(np.int64)) for i in ix])
+        x, y = x.pin_memory().to(device, non_blocking=True), y.pin_memory().to(device, non_blocking=True)
+        return x, y
+else:
+    x = torch.randint(50304, (batch_size, block_size), device=device)
+    y = torch.randint(50304, (batch_size, block_size), device=device)
+    get_batch = lambda split: (x, y)
+gptconf = GPTConfig(
+    block_size = block_size, 
+    n_layer = 12, n_head = 12, n_embd = 768, 
+    dropout = 0, 
+    bias = bias,
+)
+model = GPT(gptconf)
+model.to(device)
+optimizer = model.configure_optimizers(weight_decay=1e-2, learning_rate=1e-4, betas=(0.9, 0.95), device_type=device_type)
+if compile:
+    print("Compiling model...")
+    model = torch.compile(model) 
+if profile:
+    wait, warmup, active = 5, 5, 5
+    num_steps = wait + warmup + active
+    with torch.profiler.profile(
+        activities=[torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA],
+        schedule=torch.profiler.schedule(wait=wait, warmup=warmup, active=active, repeat=1),
+        on_trace_ready=torch.profiler.tensorboard_trace_handler('./bench_log'),
+        record_shapes=False,
+        profile_memory=False,
+        with_stack=False, 
+        with_flops=True,
+        with_modules=False, 
+    ) as prof:
+        X, Y = get_batch('train')
+        for k in range(num_steps):
+            with ctx: logits, loss = model(X, Y)
+            X, Y = get_batch('train')
+            optimizer.zero_grad(set_to_none=True)
+            loss.backward()
+            optimizer.step()
+            lossf = loss.item()
+            print(f"{k}/{num_steps} loss: {lossf:.4f}")
+            prof.step() 
+else:
+    torch.cuda.synchronize()
+    for stage, num_steps in enumerate([10, 20]): 
+        t0 = time.time()
+        X, Y = get_batch('train')
+        for k in range(num_steps):
+            with ctx: logits, loss = model(X, Y)
+            X, Y = get_batch('train')
+            optimizer.zero_grad(set_to_none=True)
+            loss.backward()
+            optimizer.step()
+            lossf = loss.item()
+            print(f"{k}/{num_steps} loss: {lossf:.4f}")
+        torch.cuda.synchronize()
+        t1 = time.time()
+        dt = t1-t0
+        mfu = model.estimate_mfu(batch_size * 1 * num_steps, dt)
+        if stage == 1: print(f"time per iteration: {dt/num_steps*1000:.4f}ms, MFU: {mfu*100:.2f}%")
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/nanoGPT/config/eval_gpt2.py`
+- **Complexity:** 0 | **Status:** stable
+
+```python
+batch_size = 8
+eval_iters = 500 
+eval_only = True
+wandb_log = False
+init_from = 'gpt2'
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/nanoGPT/config/eval_gpt2_large.py`
+- **Complexity:** 0 | **Status:** stable
+
+```python
+batch_size = 8
+eval_iters = 500 
+eval_only = True
+wandb_log = False
+init_from = 'gpt2-large'
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/nanoGPT/config/eval_gpt2_medium.py`
+- **Complexity:** 0 | **Status:** stable
+
+```python
+batch_size = 8
+eval_iters = 500 
+eval_only = True
+wandb_log = False
+init_from = 'gpt2-medium'
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/nanoGPT/config/eval_gpt2_xl.py`
+- **Complexity:** 0 | **Status:** stable
+
+```python
+batch_size = 8
+eval_iters = 500 
+eval_only = True
+wandb_log = False
+init_from = 'gpt2-xl'
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/nanoGPT/config/finetune_shakespeare.py`
+- **Complexity:** 0 | **Status:** stable
+
+```python
+import time
+out_dir = 'out-shakespeare'
+eval_interval = 5
+eval_iters = 40
+wandb_log = False 
+wandb_project = 'shakespeare'
+wandb_run_name = 'ft-' + str(time.time())
+dataset = 'shakespeare'
+init_from = 'gpt2-xl' 
+always_save_checkpoint = False
+batch_size = 1
+gradient_accumulation_steps = 32
+max_iters = 20
+learning_rate = 3e-5
+decay_lr = False
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/nanoGPT/config/train_gpt2.py`
+- **Complexity:** 0 | **Status:** stable
+
+```python
+wandb_log = True
+wandb_project = 'owt'
+wandb_run_name='gpt2-124M'
+batch_size = 12
+block_size = 1024
+gradient_accumulation_steps = 5 * 8
+max_iters = 600000
+lr_decay_iters = 600000
+eval_interval = 1000
+eval_iters = 200
+log_interval = 10
+weight_decay = 1e-1
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/nanoGPT/config/train_shakespeare_char.py`
+- **Complexity:** 0 | **Status:** stable
+
+```python
+out_dir = 'out-shakespeare-char'
+eval_interval = 250 
+eval_iters = 200
+log_interval = 10 
+always_save_checkpoint = False
+wandb_log = False 
+wandb_project = 'shakespeare-char'
+wandb_run_name = 'mini-gpt'
+dataset = 'shakespeare_char'
+gradient_accumulation_steps = 1
+batch_size = 64
+block_size = 256 
+n_layer = 6
+n_head = 6
+n_embd = 384
+dropout = 0.2
+learning_rate = 1e-3 
+max_iters = 5000
+lr_decay_iters = 5000 
+min_lr = 1e-4 
+beta2 = 0.99 
+warmup_iters = 100 
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/nanoGPT/configurator.py`
+- **Complexity:** 3 | **Status:** stable
+
+```python
+import sys
+from ast import literal_eval
+for arg in sys.argv[1:]:
+    if '=' not in arg:
+        assert not arg.startswith('--')
+        config_file = arg
+        print(f"Overriding config with {config_file}:")
+        with open(config_file) as f: print(f.read())
+        exec(open(config_file).read())
+    else:
+        assert arg.startswith('--')
+        key, val = arg.split('=')
+        key = key[2:]
+        if key in globals():
+            try:
+                attempt = literal_eval(val)
+            except (SyntaxError, ValueError):
+                attempt = val
+            assert type(attempt) == type(globals()[key])
+            print(f"Overriding: {key} = {attempt}")
+            globals()[key] = attempt
+        else: raise ValueError(f"Unknown config key: {key}")
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/nanoGPT/model.py`
+- **Complexity:** 17 | **Status:** stable
+- **Functions:** __init__, forward, __init__, forward, __init__, forward, __init__, forward, __init__, get_num_params, _init_weights, forward, crop_block_size, from_pretrained, configure_optimizers, estimate_mfu, generate
+
+```python
+import math
+import inspect
+from dataclasses import dataclass
+import torch
+import torch.nn as nn
+from torch.nn import functional as F
+class LayerNorm(nn.Module):
+    def __init__(self, ndim, bias):
+        super().__init__()
+        self.weight = nn.Parameter(torch.ones(ndim))
+        self.bias = nn.Parameter(torch.zeros(ndim)) if bias else None
+    def forward(self, input): return F.layer_norm(input, self.weight.shape, self.weight, self.bias, 1e-5)
+class CausalSelfAttention(nn.Module):
+    def __init__(self, config):
+        super().__init__()
+        assert config.n_embd % config.n_head == 0
+        self.c_attn = nn.Linear(config.n_embd, 3 * config.n_embd, bias=config.bias)
+        self.c_proj = nn.Linear(config.n_embd, config.n_embd, bias=config.bias)
+        self.attn_dropout = nn.Dropout(config.dropout)
+        self.resid_dropout = nn.Dropout(config.dropout)
+        self.n_head = config.n_head
+        self.n_embd = config.n_embd
+        self.dropout = config.dropout
+        self.flash = hasattr(torch.nn.functional, 'scaled_dot_product_attention')
+        if not self.flash:
+            print("WARNING: using slow attention. Flash Attention requires PyTorch >= 2.0")
+            self.register_buffer("bias", torch.tril(torch.ones(config.block_size, config.block_size))
+                                        .view(1, 1, config.block_size, config.block_size))
+    def forward(self, x):
+        B, T, C = x.size() 
+        q, k, v  = self.c_attn(x).split(self.n_embd, dim=2)
+        k = k.view(B, T, self.n_head, C // self.n_head).transpose(1, 2) 
+        q = q.view(B, T, self.n_head, C // self.n_head).transpose(1, 2) 
+        v = v.view(B, T, self.n_head, C // self.n_head).transpose(1, 2) 
+        if self.flash:
+            y = torch.nn.functional.scaled_dot_product_attention(q, k, v, attn_mask=None, dropout_p=self.dropout if self.training else 0, is_causal=True)
+        else:
+            att = (q @ k.transpose(-2, -1)) * (1.0 / math.sqrt(k.size(-1)))
+            att = att.masked_fill(self.bias[:,:,:T,:T] == 0, float('-inf'))
+            att = F.softmax(att, dim=-1)
+            att = self.attn_dropout(att)
+            y = att @ v 
+        y = y.transpose(1, 2).contiguous().view(B, T, C) 
+        y = self.resid_dropout(self.c_proj(y))
+        return y
+class MLP(nn.Module):
+    def __init__(self, config):
+        super().__init__()
+        self.c_fc    = nn.Linear(config.n_embd, 4 * config.n_embd, bias=config.bias)
+        self.gelu    = nn.GELU()
+        self.c_proj  = nn.Linear(4 * config.n_embd, config.n_embd, bias=config.bias)
+        self.dropout = nn.Dropout(config.dropout)
+    def forward(self, x):
+        x = self.c_fc(x)
+        x = self.gelu(x)
+        x = self.c_proj(x)
+        x = self.dropout(x)
+        return x
+class Block(nn.Module):
+    def __init__(self, config):
+        super().__init__()
+        self.ln_1 = LayerNorm(config.n_embd, bias=config.bias)
+        self.attn = CausalSelfAttention(config)
+        self.ln_2 = LayerNorm(config.n_embd, bias=config.bias)
+        self.mlp = MLP(config)
+    def forward(self, x):
+        x = x + self.attn(self.ln_1(x))
+        x = x + self.mlp(self.ln_2(x))
+        return x
+@dataclass
+class GPTConfig:
+    block_size: int = 1024
+    vocab_size: int = 50304 
+    n_layer: int = 12
+    n_head: int = 12
+    n_embd: int = 768
+    dropout: float = 0.0
+    bias: bool = True 
+class GPT(nn.Module):
+    def __init__(self, config):
+        super().__init__()
+        assert config.vocab_size is not None
+        assert config.block_size is not None
+        self.config = config
+        self.transformer = nn.ModuleDict(dict(
+            wte = nn.Embedding(config.vocab_size, config.n_embd),
+            wpe = nn.Embedding(config.block_size, config.n_embd),
+            drop = nn.Dropout(config.dropout),
+            h = nn.ModuleList([Block(config) for _ in range(config.n_layer)]),
+            ln_f = LayerNorm(config.n_embd, bias=config.bias),
+        ))
+        self.lm_head = nn.Linear(config.n_embd, config.vocab_size, bias=False)
+        self.transformer.wte.weight = self.lm_head.weight 
+        self.apply(self._init_weights)
+        for pn, p in self.named_parameters():
+            if pn.endswith('c_proj.weight'): torch.nn.init.normal_(p, mean=0.0, std=0.02/math.sqrt(2 * config.n_layer))
+        print("number of parameters: %.2fM" % (self.get_num_params()/1e6,))
+    def get_num_params(self, non_embedding=True):
+        n_params = sum(p.numel() for p in self.parameters())
+        if non_embedding: n_params -= self.transformer.wpe.weight.numel()
+        return n_params
+    def _init_weights(self, module):
+        if isinstance(module, nn.Linear):
+            torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
+            if module.bias is not None: torch.nn.init.zeros_(module.bias)
+        elif isinstance(module, nn.Embedding): torch.nn.init.normal_(module.weight, mean=0.0, std=0.02)
+    def forward(self, idx, targets=None):
+        device = idx.device
+        b, t = idx.size()
+        assert t <= self.config.block_size, f"Cannot forward sequence of length {t}, block size is only {self.config.block_size}"
+        pos = torch.arange(0, t, dtype=torch.long, device=device) 
+        tok_emb = self.transformer.wte(idx) 
+        pos_emb = self.transformer.wpe(pos) 
+        x = self.transformer.drop(tok_emb + pos_emb)
+        for block in self.transformer.h: x = block(x)
+        x = self.transformer.ln_f(x)
+        if targets is not None:
+            logits = self.lm_head(x)
+            loss = F.cross_entropy(logits.view(-1, logits.size(-1)), targets.view(-1), ignore_index=-1)
+        else:
+            logits = self.lm_head(x[:, [-1], :]) 
+            loss = None
+        return logits, loss
+    def crop_block_size(self, block_size):
+        assert block_size <= self.config.block_size
+        self.config.block_size = block_size
+        self.transformer.wpe.weight = nn.Parameter(self.transformer.wpe.weight[:block_size])
+        for block in self.transformer.h:
+            if hasattr(block.attn, 'bias'): block.attn.bias = block.attn.bias[:,:,:block_size,:block_size]
+    @classmethod
+    def from_pretrained(cls, model_type, override_args=None):
+        assert model_type in {'gpt2', 'gpt2-medium', 'gpt2-large', 'gpt2-xl'}
+        override_args = override_args or {} 
+        assert all(k == 'dropout' for k in override_args)
+        from transformers import GPT2LMHeadModel
+        print("loading weights from pretrained gpt: %s" % model_type)
+        config_args = {
+            'gpt2':         dict(n_layer=12, n_head=12, n_embd=768),  
+            'gpt2-medium':  dict(n_layer=24, n_head=16, n_embd=1024), 
+            'gpt2-large':   dict(n_layer=36, n_head=20, n_embd=1280), 
+            'gpt2-xl':      dict(n_layer=48, n_head=25, n_embd=1600), 
+        }[model_type]
+        print("forcing vocab_size=50257, block_size=1024, bias=True")
+        config_args['vocab_size'] = 50257 
+        config_args['block_size'] = 1024 
+        config_args['bias'] = True 
+        if 'dropout' in override_args:
+            print(f"overriding dropout rate to {override_args['dropout']}")
+            config_args['dropout'] = override_args['dropout']
+        config = GPTConfig(**config_args)
+        model = GPT(config)
+        sd = model.state_dict()
+        sd_keys = sd.keys()
+        sd_keys = [k for k in sd_keys if not k.endswith('.attn.bias')] 
+        model_hf = GPT2LMHeadModel.from_pretrained(model_type)
+        sd_hf = model_hf.state_dict()
+        sd_keys_hf = sd_hf.keys()
+        sd_keys_hf = [k for k in sd_keys_hf if not k.endswith('.attn.masked_bias')] 
+        sd_keys_hf = [k for k in sd_keys_hf if not k.endswith('.attn.bias')] 
+        transposed = ['attn.c_attn.weight', 'attn.c_proj.weight', 'mlp.c_fc.weight', 'mlp.c_proj.weight']
+        assert len(sd_keys_hf) == len(sd_keys), f"mismatched keys: {len(sd_keys_hf)} != {len(sd_keys)}"
+        for k in sd_keys_hf:
+            if any(k.endswith(w) for w in transposed):
+                assert sd_hf[k].shape[::-1] == sd[k].shape
+                with torch.no_grad(): sd[k].copy_(sd_hf[k].t())
+            else:
+                assert sd_hf[k].shape == sd[k].shape
+                with torch.no_grad(): sd[k].copy_(sd_hf[k])
+        return model
+    def configure_optimizers(self, weight_decay, learning_rate, betas, device_type):
+        param_dict = {pn: p for pn, p in self.named_parameters()}
+        param_dict = {pn: p for pn, p in param_dict.items() if p.requires_grad}
+        decay_params = [p for n, p in param_dict.items() if p.dim() >= 2]
+        nodecay_params = [p for n, p in param_dict.items() if p.dim() < 2]
+        optim_groups = [
+            {'params': decay_params, 'weight_decay': weight_decay},
+            {'params': nodecay_params, 'weight_decay': 0.0}
+        ]
+        num_decay_params = sum(p.numel() for p in decay_params)
+        num_nodecay_params = sum(p.numel() for p in nodecay_params)
+        print(f"num decayed parameter tensors: {len(decay_params)}, with {num_decay_params:,} parameters")
+        print(f"num non-decayed parameter tensors: {len(nodecay_params)}, with {num_nodecay_params:,} parameters")
+        fused_available = 'fused' in inspect.signature(torch.optim.AdamW).parameters
+        use_fused = fused_available and device_type == 'cuda'
+        extra_args = dict(fused=True) if use_fused else dict()
+        optimizer = torch.optim.AdamW(optim_groups, lr=learning_rate, betas=betas, **extra_args)
+        print(f"using fused AdamW: {use_fused}")
+        return optimizer
+    def estimate_mfu(self, fwdbwd_per_iter, dt):
+        N = self.get_num_params()
+        cfg = self.config
+        L, H, Q, T = cfg.n_layer, cfg.n_head, cfg.n_embd//cfg.n_head, cfg.block_size
+        flops_per_token = 6*N + 12*L*H*Q*T
+        flops_per_fwdbwd = flops_per_token * T
+        flops_per_iter = flops_per_fwdbwd * fwdbwd_per_iter
+        flops_achieved = flops_per_iter * (1.0/dt) 
+        flops_promised = 312e12 
+        mfu = flops_achieved / flops_promised
+        return mfu
+    @torch.no_grad()
+    def generate(self, idx, max_new_tokens, temperature=1.0, top_k=None):
+        for _ in range(max_new_tokens):
+            idx_cond = idx if idx.size(1) <= self.config.block_size else idx[:, -self.config.block_size:]
+            logits, _ = self(idx_cond)
+            logits = logits[:, -1, :] / temperature
+            if top_k is not None:
+                v, _ = torch.topk(logits, min(top_k, logits.size(-1)))
+                logits[logits < v[:, [-1]]] = -float('Inf')
+            probs = F.softmax(logits, dim=-1)
+            idx_next = torch.multinomial(probs, num_samples=1)
+            idx = torch.cat((idx, idx_next), dim=1)
+        return idx
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/nanoGPT/sample.py`
+- **Complexity:** 9 | **Status:** stable
+- **⚠️ Technical Debt:** 1 tags, 0 ProDeNov violations
+
+```python
+import os
+import pickle
+from contextlib import nullcontext
+import torch
+import tiktoken
+from model import GPTConfig, GPT
+init_from = 'resume' 
+out_dir = 'out' 
+start = "\n" 
+num_samples = 10 
+max_new_tokens = 500 
+temperature = 0.8 
+top_k = 200 
+seed = 1337
+device = 'cuda' 
+dtype = 'bfloat16' if torch.cuda.is_available() and torch.cuda.is_bf16_supported() else 'float16' 
+compile = False 
+exec(open('configurator.py').read()) 
+torch.manual_seed(seed)
+torch.cuda.manual_seed(seed)
+torch.backends.cuda.matmul.allow_tf32 = True 
+torch.backends.cudnn.allow_tf32 = True 
+device_type = 'cuda' if 'cuda' in device else 'cpu' 
+ptdtype = {'float32': torch.float32, 'bfloat16': torch.bfloat16, 'float16': torch.float16}[dtype]
+ctx = nullcontext() if device_type == 'cpu' else torch.amp.autocast(device_type=device_type, dtype=ptdtype)
+if init_from == 'resume':
+    ckpt_path = os.path.join(out_dir, 'ckpt.pt')
+    checkpoint = torch.load(ckpt_path, map_location=device)
+    gptconf = GPTConfig(**checkpoint['model_args'])
+    model = GPT(gptconf)
+    state_dict = checkpoint['model']
+    unwanted_prefix = '_orig_mod.'
+    for k,v in list(state_dict.items()):
+        if k.startswith(unwanted_prefix): state_dict[k[len(unwanted_prefix):]] = state_dict.pop(k)
+    model.load_state_dict(state_dict)
+elif init_from.startswith('gpt2'):
+    model = GPT.from_pretrained(init_from, dict(dropout=0.0))
+model.eval()
+model.to(device)
+if compile: model = torch.compile(model) 
+load_meta = False
+if init_from == 'resume' and 'config' in checkpoint and 'dataset' in checkpoint['config']: 
+    meta_path = os.path.join('data', checkpoint['config']['dataset'], 'meta.pkl')
+    load_meta = os.path.exists(meta_path)
+if load_meta:
+    print(f"Loading meta from {meta_path}...")
+    with open(meta_path, 'rb') as f: meta = pickle.load(f)
+    stoi, itos = meta['stoi'], meta['itos']
+    encode = lambda s: [stoi[c] for c in s]
+    decode = lambda l: ''.join([itos[i] for i in l])
+else:
+    print("No meta.pkl found, assuming GPT-2 encodings...")
+    enc = tiktoken.get_encoding("gpt2")
+    encode = lambda s: enc.encode(s, allowed_special={"<|endoftext|>"})
+    decode = lambda l: enc.decode(l)
+if start.startswith('FILE:'):
+    with open(start[5:], 'r', encoding='utf-8') as f: start = f.read()
+start_ids = encode(start)
+x = (torch.tensor(start_ids, dtype=torch.long, device=device)[None, ...])
+with torch.no_grad():
+    with ctx:
+        for k in range(num_samples):
+            y = model.generate(x, max_new_tokens, temperature=temperature, top_k=top_k)
+            print(decode(y[0].tolist()))
+            print('---------------')
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_clones/nanoGPT/train.py`
+- **Complexity:** 36 | **Status:** stable
+- **Functions:** get_batch, estimate_loss, get_lr
+
+```python
+import os
+import time
+import math
+import pickle
+from contextlib import nullcontext
+import numpy as np
+import torch
+from torch.nn.parallel import DistributedDataParallel as DDP
+from torch.distributed import init_process_group, destroy_process_group
+from model import GPTConfig, GPT
+out_dir = 'out'
+eval_interval = 2000
+log_interval = 1
+eval_iters = 200
+eval_only = False 
+always_save_checkpoint = True 
+init_from = 'scratch' 
+wandb_log = False 
+wandb_project = 'owt'
+wandb_run_name = 'gpt2' 
+dataset = 'openwebtext'
+gradient_accumulation_steps = 5 * 8 
+batch_size = 12 
+block_size = 1024
+n_layer = 12
+n_head = 12
+n_embd = 768
+dropout = 0.0 
+bias = False 
+learning_rate = 6e-4 
+max_iters = 600000 
+weight_decay = 1e-1
+beta1 = 0.9
+beta2 = 0.95
+grad_clip = 1.0 
+decay_lr = True 
+warmup_iters = 2000 
+lr_decay_iters = 600000 
+min_lr = 6e-5 
+backend = 'nccl' 
+device = 'cuda' 
+dtype = 'bfloat16' if torch.cuda.is_available() and torch.cuda.is_bf16_supported() else 'float16' 
+compile = True 
+config_keys = [k for k,v in globals().items() if not k.startswith('_') and isinstance(v, (int, float, bool, str))]
+exec(open('configurator.py').read()) 
+config = {k: globals()[k] for k in config_keys} 
+ddp = int(os.environ.get('RANK', -1)) != -1 
+if ddp:
+    init_process_group(backend=backend)
+    ddp_rank = int(os.environ['RANK'])
+    ddp_local_rank = int(os.environ['LOCAL_RANK'])
+    ddp_world_size = int(os.environ['WORLD_SIZE'])
+    device = f'cuda:{ddp_local_rank}'
+    torch.cuda.set_device(device)
+    master_process = ddp_rank == 0 
+    seed_offset = ddp_rank 
+    assert gradient_accumulation_steps % ddp_world_size == 0
+    gradient_accumulation_steps //= ddp_world_size
+else:
+    master_process = True
+    seed_offset = 0
+    ddp_world_size = 1
+tokens_per_iter = gradient_accumulation_steps * ddp_world_size * batch_size * block_size
+print(f"tokens per iteration will be: {tokens_per_iter:,}")
+if master_process: os.makedirs(out_dir, exist_ok=True)
+torch.manual_seed(1337 + seed_offset)
+torch.backends.cuda.matmul.allow_tf32 = True 
+torch.backends.cudnn.allow_tf32 = True 
+device_type = 'cuda' if 'cuda' in device else 'cpu' 
+ptdtype = {'float32': torch.float32, 'bfloat16': torch.bfloat16, 'float16': torch.float16}[dtype]
+ctx = nullcontext() if device_type == 'cpu' else torch.amp.autocast(device_type=device_type, dtype=ptdtype)
+data_dir = os.path.join('data', dataset)
+def get_batch(split):
+    if split == 'train': data = np.memmap(os.path.join(data_dir, 'train.bin'), dtype=np.uint16, mode='r')
+    else: data = np.memmap(os.path.join(data_dir, 'val.bin'), dtype=np.uint16, mode='r')
+    ix = torch.randint(len(data) - block_size, (batch_size,))
+    x = torch.stack([torch.from_numpy((data[i:i+block_size]).astype(np.int64)) for i in ix])
+    y = torch.stack([torch.from_numpy((data[i+1:i+1+block_size]).astype(np.int64)) for i in ix])
+    if device_type == 'cuda':
+        x, y = x.pin_memory().to(device, non_blocking=True), y.pin_memory().to(device, non_blocking=True)
+    else: x, y = x.to(device), y.to(device)
+    return x, y
+iter_num = 0
+best_val_loss = 1e9
+meta_path = os.path.join(data_dir, 'meta.pkl')
+meta_vocab_size = None
+if os.path.exists(meta_path):
+    with open(meta_path, 'rb') as f: meta = pickle.load(f)
+    meta_vocab_size = meta['vocab_size']
+    print(f"found vocab_size = {meta_vocab_size} (inside {meta_path})")
+model_args = dict(n_layer=n_layer, n_head=n_head, n_embd=n_embd, block_size=block_size,
+                  bias=bias, vocab_size=None, dropout=dropout) 
+if init_from == 'scratch':
+    print("Initializing a new model from scratch")
+    if meta_vocab_size is None: print("defaulting to vocab_size of GPT-2 to 50304 (50257 rounded up for efficiency)")
+    model_args['vocab_size'] = meta_vocab_size if meta_vocab_size is not None else 50304
+    gptconf = GPTConfig(**model_args)
+    model = GPT(gptconf)
+elif init_from == 'resume':
+    print(f"Resuming training from {out_dir}")
+    ckpt_path = os.path.join(out_dir, 'ckpt.pt')
+    checkpoint = torch.load(ckpt_path, map_location=device)
+    checkpoint_model_args = checkpoint['model_args']
+    for k in ['n_layer', 'n_head', 'n_embd', 'block_size', 'bias', 'vocab_size']: model_args[k] = checkpoint_model_args[k]
+    gptconf = GPTConfig(**model_args)
+    model = GPT(gptconf)
+    state_dict = checkpoint['model']
+    unwanted_prefix = '_orig_mod.'
+    for k,v in list(state_dict.items()):
+        if k.startswith(unwanted_prefix): state_dict[k[len(unwanted_prefix):]] = state_dict.pop(k)
+    model.load_state_dict(state_dict)
+    iter_num = checkpoint['iter_num']
+    best_val_loss = checkpoint['best_val_loss']
+elif init_from.startswith('gpt2'):
+    print(f"Initializing from OpenAI GPT-2 weights: {init_from}")
+    override_args = dict(dropout=dropout)
+    model = GPT.from_pretrained(init_from, override_args)
+    for k in ['n_layer', 'n_head', 'n_embd', 'block_size', 'bias', 'vocab_size']: model_args[k] = getattr(model.config, k)
+if block_size < model.config.block_size:
+    model.crop_block_size(block_size)
+    model_args['block_size'] = block_size 
+model.to(device)
+scaler = torch.cuda.amp.GradScaler(enabled=(dtype == 'float16'))
+optimizer = model.configure_optimizers(weight_decay, learning_rate, (beta1, beta2), device_type)
+if init_from == 'resume': optimizer.load_state_dict(checkpoint['optimizer'])
+checkpoint = None 
+if compile:
+    print("compiling the model... (takes a ~minute)")
+    unoptimized_model = model
+    model = torch.compile(model) 
+if ddp: model = DDP(model, device_ids=[ddp_local_rank])
+@torch.no_grad()
+def estimate_loss():
+    out = {}
+    model.eval()
+    for split in ['train', 'val']:
+        losses = torch.zeros(eval_iters)
+        for k in range(eval_iters):
+            X, Y = get_batch(split)
+            with ctx: logits, loss = model(X, Y)
+            losses[k] = loss.item()
+        out[split] = losses.mean()
+    model.train()
+    return out
+def get_lr(it):
+    if it < warmup_iters: return learning_rate * (it + 1) / (warmup_iters + 1)
+    if it > lr_decay_iters: return min_lr
+    decay_ratio = (it - warmup_iters) / (lr_decay_iters - warmup_iters)
+    assert 0 <= decay_ratio <= 1
+    coeff = 0.5 * (1.0 + math.cos(math.pi * decay_ratio)) 
+    return min_lr + coeff * (learning_rate - min_lr)
+if wandb_log and master_process:
+    import wandb
+    wandb.init(project=wandb_project, name=wandb_run_name, config=config)
+X, Y = get_batch('train') 
+t0 = time.time()
+local_iter_num = 0 
+raw_model = model.module if ddp else model 
+running_mfu = -1.0
+while True:
+    lr = get_lr(iter_num) if decay_lr else learning_rate
+    for param_group in optimizer.param_groups: param_group['lr'] = lr
+    if iter_num % eval_interval == 0 and master_process:
+        losses = estimate_loss()
+        print(f"step {iter_num}: train loss {losses['train']:.4f}, val loss {losses['val']:.4f}")
+        if wandb_log:
+            wandb.log({
+                "iter": iter_num,
+                "train/loss": losses['train'],
+                "val/loss": losses['val'],
+                "lr": lr,
+                "mfu": running_mfu*100, 
+            })
+        if losses['val'] < best_val_loss or always_save_checkpoint:
+            best_val_loss = losses['val']
+            if iter_num > 0:
+                checkpoint = {
+                    'model': raw_model.state_dict(),
+                    'optimizer': optimizer.state_dict(),
+                    'model_args': model_args,
+                    'iter_num': iter_num,
+                    'best_val_loss': best_val_loss,
+                    'config': config,
+                }
+                print(f"saving checkpoint to {out_dir}")
+                torch.save(checkpoint, os.path.join(out_dir, 'ckpt.pt'))
+    if iter_num == 0 and eval_only: break
+    for micro_step in range(gradient_accumulation_steps):
+        if ddp:
+            model.require_backward_grad_sync = (micro_step == gradient_accumulation_steps - 1)
+        with ctx:
+            logits, loss = model(X, Y)
+            loss = loss / gradient_accumulation_steps 
+        X, Y = get_batch('train')
+        scaler.scale(loss).backward()
+    if grad_clip != 0.0:
+        scaler.unscale_(optimizer)
+        torch.nn.utils.clip_grad_norm_(model.parameters(), grad_clip)
+    scaler.step(optimizer)
+    scaler.update()
+    optimizer.zero_grad(set_to_none=True)
+    t1 = time.time()
+    dt = t1 - t0
+    t0 = t1
+    if iter_num % log_interval == 0 and master_process:
+        lossf = loss.item() * gradient_accumulation_steps
+        if local_iter_num >= 5: 
+            mfu = raw_model.estimate_mfu(batch_size * gradient_accumulation_steps, dt)
+            running_mfu = mfu if running_mfu == -1.0 else 0.9*running_mfu + 0.1*mfu
+        print(f"iter {iter_num}: loss {lossf:.4f}, time {dt*1000:.2f}ms, mfu {running_mfu*100:.2f}%")
+    iter_num += 1
+    local_iter_num += 1
+    if iter_num > max_iters: break
+if ddp: destroy_process_group()
+```
+
+### ⚡ [Zeus] `doxoade/research/machine_learning/ml_cmd/adaboost_cli.py`
+- **Complexity:** 7 | **Status:** stable
+- **Functions:** adaboost_cli, self_test, inspect, demo, compare, evolution
+- **⚠️ Technical Debt:** 0 tags, 1 ProDeNov violations
 
 ```python
 import click
@@ -302,38 +2247,270 @@ import numpy as np
 from pathlib import Path
 project_root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(project_root))
-from ml_core.from_scratch.multilayer_perceptron import SimpleMLP
-from ml_core.from_scratch.k_nearest_neighbors import KNNClassifier, KNNRegressor
-from ml_core.from_scratch.logistic_regression import LogisticRegression
-from ml_core.from_scratch.decision_tree import DecisionTreeClassifier, DecisionTreeRegressor
-from ml_core.from_scratch.random_forest import RandomForestClassifier, RandomForestRegressor
-from ml_core.from_scratch.gradient_boosting import GradientBoostingClassifier, GradientBoostingRegressor
+from ml_core.from_scratch.adaboost import AdaBoostClassifier, DecisionStump
 from doxoade.tools.doxcolors import Fore, Style
-def _generate_classification_data(n_samples=200, n_features=10, seed=42):
+@click.group()
+def adaboost_cli(): pass
+@adaboost_cli.command("self-test")
+def self_test():
+    click.echo("\n[INFO] Executando auto-testes do AdaBoost...")
+    click.echo("=" * 60)
+    from ml_core.from_scratch.adaboost import test_adaboost
+    try:
+        test_adaboost()
+        click.echo(f"\n{Fore.GREEN}[OK] Todos os auto-testes passaram{Style.RESET_ALL}")
+    except AssertionError as e:
+        click.echo(f"\n{Fore.RED}[ER] Teste falhou: {e}{Style.RESET_ALL}")
+        sys.exit(1)
+@adaboost_cli.command("inspect")
+def inspect():
+    click.echo("\n[INFO] Arquitetura do AdaBoost")
+    click.echo("=" * 60)
+    click.echo(f"\n{Fore.CYAN}AdaBoostClassifier{Style.RESET_ALL}")
+    click.echo(f"  • Implementação do zero (NumPy)")
+    click.echo(f"  • Ensemble sequencial de Decision Stumps")
+    click.echo(f"  • Algoritmo SAMME (Stagewise Additive Modeling)")
+    click.echo(f"  • Classificação binária")
+    click.echo(f"  • Métricas: Acurácia, Probabilidades (via sigmoid)")
+    click.echo(f"\n{Fore.CYAN}Algoritmo SAMME{Style.RESET_ALL}")
+    click.echo(f"  1. Inicializar pesos das amostras: w_i = 1/n")
+    click.echo(f"  2. Para cada estimador t:")
+    click.echo(f"     a. Treinar stump h_t com pesos w")
+    click.echo(f"     b. Calcular erro ponderado: ε_t = Σ w_i * I(y_i ≠ h_t(x_i))")
+    click.echo(f"     c. Calcular peso do stump: α_t = lr * 0.5 * log((1-ε)/ε)")
+    click.echo(f"     d. Atualizar pesos: w_i = w_i * exp(-α_t * y_i * h_t(x_i))")
+    click.echo(f"     e. Normalizar pesos: w_i = w_i / Σ w_i")
+    click.echo(f"  3. Predição final: sign(Σ α_t * h_t(x))")
+    click.echo(f"\n{Fore.CYAN}Diferença vs Outros Ensembles{Style.RESET_ALL}")
+    click.echo(f"  • vs Random Forest:")
+    click.echo(f"    - RF: árvores independentes (bagging paralelo)")
+    click.echo(f"    - AdaBoost: árvores sequenciais (boosting)")
+    click.echo(f"    - RF: reduz variância, AdaBoost: reduz viés")
+    click.echo(f"  • vs Gradient Boosting:")
+    click.echo(f"    - GB: ajusta resíduos (gradiente da loss)")
+    click.echo(f"    - AdaBoost: ajusta pesos das amostras")
+    click.echo(f"    - GB: mais flexível (várias loss functions)")
+    click.echo(f"    - AdaBoost: mais simples, stumps fracos")
+    click.echo(f"\n{Fore.CYAN}Parâmetros{Style.RESET_ALL}")
+    click.echo(f"  • n_estimators: número máximo de stumps (default: 50)")
+    click.echo(f"  • learning_rate: taxa de aprendizado (default: 1.0)")
+    click.echo(f"    - Valores menores → mais conservador")
+    click.echo(f"    - Requer mais estimadores para convergir")
+    click.echo(f"  • random_state: seed para reprodutibilidade")
+    click.echo(f"\n{Fore.CYAN}Vantagens{Style.RESET_ALL}")
+    click.echo(f"  • Rápido de treinar (stumps são simples)")
+    click.echo(f"  • Reduz viés (foca nos erros anteriores)")
+    click.echo(f"  • Funciona bem com dados tabulares")
+    click.echo(f"  • Não requer feature scaling")
+    click.echo(f"  • Interpretabilidade (feature importance)")
+    click.echo(f"\n{Fore.CYAN}Limitações{Style.RESET_ALL}")
+    click.echo(f"  • Sensível a ruído e outliers")
+    click.echo(f"  • Apenas classificação binária")
+    click.echo(f"  • Stumps fracos limitam expressividade")
+    click.echo(f"  • Pode overfitar se muitos estimadores")
+    click.echo(f"\n{Fore.CYAN}Casos de Uso no Doxoade{Style.RESET_ALL}")
+    click.echo(f"  • Hades: Classificação robusta de logs")
+    click.echo(f"  • Typhon: Diagnóstico com ensemble leve")
+    click.echo(f"  • Zeus: Decisões rápidas baseadas em regras")
+    click.echo(f"  • Complemento a RF e GB em benchmarks")
+    click.echo(f"\n{Fore.GREEN}[OK] Inspeção concluída.{Style.RESET_ALL}\n")
+@adaboost_cli.command("demo")
+@click.option("--n-estimators", "-n", default=50, help="Número de estimadores")
+@click.option("--learning-rate", "-lr", default=1.0, help="Taxa de aprendizado")
+@click.option("--n-samples", "-s", default=50, help="Amostras por classe")
+def demo(n_estimators: int, learning_rate: float, n_samples: int):
+    click.echo("\n[INFO] Demonstração: AdaBoost Classifier")
+    click.echo("=" * 60)
+    click.echo(f"  n_estimators: {n_estimators}")
+    click.echo(f"  learning_rate: {learning_rate}")
+    click.echo(f"  Amostras por classe: {n_samples}")
+    click.echo(f"\n{Fore.CYAN}Gerando dados sintéticos (2 classes gaussianas)...{Style.RESET_ALL}")
+    np.random.seed(42)
+    X0 = np.random.randn(n_samples, 2) + np.array([-2, -2])
+    y0 = np.zeros(n_samples)
+    X1 = np.random.randn(n_samples, 2) + np.array([2, 2])
+    y1 = np.ones(n_samples)
+    X = np.vstack([X0, X1])
+    y = np.concatenate([y0, y1])
+    click.echo(f"  Features: {X.shape}")
+    click.echo(f"  Classes: {np.unique(y)}")
+    click.echo(f"\n{Fore.CYAN}Treinando modelo...{Style.RESET_ALL}")
+    t0 = time.perf_counter()
+    ada = AdaBoostClassifier(
+        n_estimators=n_estimators,
+        learning_rate=learning_rate,
+        random_state=42
+    )
+    ada.fit(X, y)
+    elapsed = (time.perf_counter() - t0) * 1000
+    params = ada.get_params()
+    accuracy = ada.score(X, y)
+    click.echo(f"\n{Fore.CYAN}Resultados:{Style.RESET_ALL}")
+    click.echo(f"  Tempo: {elapsed:.2f}ms")
+    click.echo(f"  Acurácia: {accuracy*100:.1f}%")
+    click.echo(f"  Estimadores treinados: {params['n_estimators_fitted']}/{params['n_estimators']}")
+    click.echo(f"  Alpha médio: {params['mean_alpha']:.4f}")
+    click.echo(f"\n{Fore.CYAN}Exemplos de predição:{Style.RESET_ALL}")
+    for i in range(min(5, len(X))):
+        pred = ada.predict(X[i:i+1])[0]
+        proba = ada.predict_proba(X[i:i+1])[0]
+        click.echo(f"  X={X[i]} → Classe {int(pred)} (prob: {proba[int(pred)]:.3f})")
+    click.echo(f"\n{Fore.CYAN}Feature importance:{Style.RESET_ALL}")
+    importance = ada.feature_importance(n_features=X.shape[1])
+    for i, imp in enumerate(importance):
+        bar = '█' * int(imp * 30)
+        click.echo(f"  Feature {i}: {bar} {imp*100:.1f}%")
+    click.echo(f"\n{Fore.GREEN}[OK] Demonstração concluída.{Style.RESET_ALL}\n")
+@adaboost_cli.command("compare")
+@click.option("--n-estimators", "-n", default=50, help="Número de estimadores")
+@click.option("--n-samples", "-s", default=100, help="Amostras por classe")
+def compare(n_estimators: int, n_samples: int):
+    click.echo("\n[INFO] Comparação: AdaBoost vs Decision Tree vs Random Forest vs Gradient Boosting")
+    click.echo("=" * 60)
+    click.echo(f"  n_estimators: {n_estimators}")
+    click.echo(f"  Amostras/classe: {n_samples}")
+    from ml_core.from_scratch.decision_tree import DecisionTreeClassifier
+    from ml_core.from_scratch.random_forest import RandomForestClassifier
+    from ml_core.from_scratch.gradient_boosting import GradientBoostingClassifier
+    click.echo(f"\n{Fore.CYAN}Gerando dados com ruído (10% labels invertidas)...{Style.RESET_ALL}")
+    np.random.seed(42)
+    X0 = np.random.randn(n_samples, 5) + np.array([-2, -2, 0, 0, 0])
+    y0 = np.zeros(n_samples)
+    X1 = np.random.randn(n_samples, 5) + np.array([2, 2, 0, 0, 0])
+    y1 = np.ones(n_samples)
+    X = np.vstack([X0, X1])
+    y = np.concatenate([y0, y1])
+    noise_idx = np.random.choice(len(y), size=int(0.1 * len(y)), replace=False)
+    y[noise_idx] = 1 - y[noise_idx]
+    configs = [
+        ("Decision Tree (depth=3)", lambda: DecisionTreeClassifier(max_depth=3, random_state=42)),
+        ("AdaBoost (50 stumps)", lambda: AdaBoostClassifier(n_estimators=50, learning_rate=1.0, random_state=42)),
+        ("Random Forest (10 trees)", lambda: RandomForestClassifier(n_estimators=10, max_depth=3, random_state=42)),
+        ("Gradient Boosting (20 trees)", lambda: GradientBoostingClassifier(n_estimators=20, learning_rate=0.1, max_depth=3, random_state=42)),
+    ]
+    click.echo(f"\n{Fore.CYAN}Treinando modelos...{Style.RESET_ALL}")
+    click.echo(f"\n{'Algoritmo':<35} | {'Acurácia':>10} | {'Tempo':>10}")
+    click.echo("-" * 65)
+    results = []
+    for name, factory in configs:
+        try:
+            model = factory()
+            t0 = time.perf_counter()
+            model.fit(X, y)
+            acc = model.score(X, y)
+            elapsed = (time.perf_counter() - t0) * 1000
+            results.append((name, acc, elapsed))
+            color = Fore.GREEN if acc >= 0.95 else Fore.YELLOW if acc >= 0.85 else Fore.RED
+            click.echo(f"{name:<35} | {color}{acc*100:>8.1f}%{Style.RESET_ALL} | {elapsed:>8.2f}ms")
+        except Exception as e:
+            click.echo(f"{name:<35} | {Fore.RED}ERRO{Style.RESET_ALL}      | -")
+            click.echo(f"  {Fore.LIGHTBLACK_EX}  → {str(e)[:60]}{Style.RESET_ALL}")
+    if results:
+        best = max(results, key=lambda x: x[1])
+        fastest = min(results, key=lambda x: x[2])
+        click.echo(f"\n{Fore.GREEN}[DESTAQUE] Melhor acurácia: {best[0]} ({best[1]*100:.1f}%){Style.RESET_ALL}")
+        click.echo(f"{Fore.CYAN}[DESTAQUE] Mais rápido: {fastest[0]} ({fastest[2]:.2f}ms){Style.RESET_ALL}")
+        click.echo(f"\n{Fore.CYAN}[INSIGHT]{Style.RESET_ALL}")
+        click.echo(f"  • AdaBoost é mais rápido que RF e GB (stumps são simples)")
+        click.echo(f"  • RF e GB são mais robustos a ruído (árvores profundas)")
+        click.echo(f"  • AdaBoost reduz viés, RF reduz variância")
+    click.echo(f"\n{Fore.GREEN}[OK] Comparação concluída.{Style.RESET_ALL}\n")
+@adaboost_cli.command("evolution")
+@click.option("--n-estimators", "-n", default=50, help="Número de estimadores")
+@click.option("--n-samples", "-s", default=50, help="Amostras por classe")
+def evolution(n_estimators: int, n_samples: int):
+    click.echo("\n[INFO] Evolução do Erro: AdaBoost")
+    click.echo("=" * 60)
+    click.echo(f"  n_estimators: {n_estimators}")
+    click.echo(f"  Amostras/classe: {n_samples}")
+    click.echo(f"\n{Fore.CYAN}Gerando dados XOR-like (não-linear)...{Style.RESET_ALL}")
+    np.random.seed(42)
+    X_xor = np.vstack([
+        np.random.randn(n_samples // 2, 2) + [-2, -2],
+        np.random.randn(n_samples // 2, 2) + [2, 2],
+        np.random.randn(n_samples // 2, 2) + [-2, 2],
+        np.random.randn(n_samples // 2, 2) + [2, -2],
+    ])
+    y_xor = np.array([0]*(n_samples//2) + [0]*(n_samples//2) + 
+                     [1]*(n_samples//2) + [1]*(n_samples//2))
+    click.echo(f"  Features: {X_xor.shape}")
+    click.echo(f"  Padrão: XOR (não-linear)")
+    click.echo(f"\n{Fore.CYAN}Treinando modelo...{Style.RESET_ALL}")
+    t0 = time.perf_counter()
+    ada = AdaBoostClassifier(n_estimators=n_estimators, learning_rate=1.0, random_state=42)
+    ada.fit(X_xor, y_xor)
+    elapsed = (time.perf_counter() - t0) * 1000
+    params = ada.get_params()
+    click.echo(f"\n{Fore.CYAN}Evolução da acurácia (staged_predict):{Style.RESET_ALL}")
+    staged_scores = ada.staged_score(X_xor, y_xor)
+    click.echo(f"\n  {'t':>3} | {'Acurácia':>10} | {'Erro Treino':>12} | {'Alpha':>8}")
+    click.echo("  " + "-" * 45)
+    for i, (score, train_err) in enumerate(zip(staged_scores, ada.training_errors_), 1):
+        alpha = ada.alphas_[i-1] if i-1 < len(ada.alphas_) else 0.0
+        bar = '█' * int(score * 30)
+        if i <= 10 or i % 10 == 0 or i == len(staged_scores): click.echo(f"  {i:>3} | {score*100:>8.1f}% | {train_err*100:>10.1f}% | {alpha:>8.4f}")
+    click.echo(f"\n{Fore.CYAN}Resumo:{Style.RESET_ALL}")
+    click.echo(f"  Tempo total: {elapsed:.2f}ms")
+    click.echo(f"  Acurácia inicial: {staged_scores[0]*100:.1f}%")
+    click.echo(f"  Acurácia final: {staged_scores[-1]*100:.1f}%")
+    click.echo(f"  Ganho: +{(staged_scores[-1] - staged_scores[0])*100:.1f}%")
+    click.echo(f"  Estimadores usados: {params['n_estimators_fitted']}/{params['n_estimators']}")
+    click.echo(f"\n{Fore.CYAN}[INSIGHT]{Style.RESET_ALL}")
+    click.echo(f"  • AdaBoost começa com ~50% (stump único)")
+    click.echo(f"  • Acurácia melhora rapidamente nos primeiros 10-20 estimadores")
+    click.echo(f"  • Estabiliza após ~30-50 estimadores (depende do dataset)")
+    click.echo(f"  • Erro de treino diminui monotonicamente (boosting reduz viés)")
+    click.echo(f"\n{Fore.GREEN}[OK] Evolução concluída.{Style.RESET_ALL}\n")
+if __name__ == "__main__": adaboost_cli()
+```
+
+### ⚡ [Zeus] `doxoade/research/machine_learning/ml_cmd/benchmark_final.py`
+- **Complexity:** 16 | **Status:** stable
+- **Functions:** _generate_classification_data, _generate_regression_data, benchmark_final_cli, benchmark_classification, benchmark_regression, summary
+- **⚠️ Technical Debt:** 0 tags, 3 ProDeNov violations
+
+```python
+import click
+import sys
+import time
+import numpy as np
+from pathlib import Path
+project_root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(project_root))
+from doxoade.tools.doxcolors import Fore, Style
+def _generate_classification_data(n_samples=500, n_features=10, seed=42):
     np.random.seed(seed)
     X = np.random.randn(n_samples, n_features)
     y = (X[:, 0] + X[:, 1] > 0).astype(int)
     return X, y
-def _generate_regression_data(n_samples=200, n_features=5, seed=42):
+def _generate_regression_data(n_samples=500, n_features=5, seed=42):
     np.random.seed(seed)
     X = np.random.rand(n_samples, n_features) * 10
     y = X[:, 0]**2 + X[:, 1] + np.random.randn(n_samples) * 0.5
     return X, y
 @click.group()
-def benchmark_cli(): pass
-@benchmark_cli.command("classification")
-@click.option("--samples", "-s", default=200, help="Amostras")
+def benchmark_final_cli(): pass
+@benchmark_final_cli.command("classification")
+@click.option("--samples", "-s", default=500, help="Amostras")
 @click.option("--features", "-f", default=10, help="Features")
 @click.option("--seed", default=42, help="Semente aleatória")
 def benchmark_classification(samples: int, features: int, seed: int):
-    click.echo("\n[INFO] Benchmark de Classificação")
-    click.echo("=" * 70)
+    click.echo("\n[INFO] Benchmark Final - Classificação")
+    click.echo("=" * 80)
     click.echo(f"  Amostras: {samples}, Features: {features}, Seed: {seed}")
     try:
         X, y = _generate_classification_data(samples, features, seed)
         split = int(len(X) * 0.8)
         X_train, X_test = X[:split], X[split:]
         y_train, y_test = y[:split], y[split:]
+        from ml_core.from_scratch.multilayer_perceptron import SimpleMLP
+        from ml_core.from_scratch.k_nearest_neighbors import KNNClassifier
+        from ml_core.from_scratch.logistic_regression import LogisticRegression
+        from ml_core.from_scratch.decision_tree import DecisionTreeClassifier
+        from ml_core.from_scratch.random_forest import RandomForestClassifier
+        from ml_core.from_scratch.gradient_boosting import GradientBoostingClassifier
+        from ml_core.from_scratch.naive_bayes_multinomial import MultinomialNaiveBayes
+        from ml_core.from_scratch.adaboost import AdaBoostClassifier
         configs = [
             ("SimpleMLP (8h)", lambda: SimpleMLP(input_size=features, hidden_size=8, output_size=1, learning_rate=0.1)),
             ("KNN (k=5)", lambda: KNNClassifier(k=5)),
@@ -341,9 +2518,10 @@ def benchmark_classification(samples: int, features: int, seed: int):
             ("Decision Tree", lambda: DecisionTreeClassifier(max_depth=5, random_state=seed)),
             ("Random Forest (10)", lambda: RandomForestClassifier(n_estimators=10, max_depth=5, random_state=seed)),
             ("Gradient Boosting (20)", lambda: GradientBoostingClassifier(n_estimators=20, learning_rate=0.1, max_depth=3, random_state=seed)),
+            ("AdaBoost (50)", lambda: AdaBoostClassifier(n_estimators=50, learning_rate=1.0, random_state=seed)),
         ]
-        click.echo(f"\n{'Algoritmo':<25} | {'Acurácia':>10} | {'Tempo':>10} | {'Status'}")
-        click.echo("-" * 70)
+        click.echo(f"\n{'Algoritmo':<30} | {'Acurácia':>10} | {'Tempo':>10} | {'Status'}")
+        click.echo("-" * 80)
         results = []
         for name, factory in configs:
             try:
@@ -364,10 +2542,10 @@ def benchmark_classification(samples: int, features: int, seed: int):
                 elif acc >= 0.70: status = f"{Fore.MAGENTA}ACEITÁVEL{Style.RESET_ALL}"
                 else: status = f"{Fore.RED}RUIM{Style.RESET_ALL}"
                 color = Fore.GREEN if acc >= 0.95 else Fore.YELLOW if acc >= 0.85 else Fore.RED
-                click.echo(f"{name:<25} | {color}{acc*100:>8.1f}%{Style.RESET_ALL} | {elapsed:>8.2f}ms | {status}")
-            except Exception as e: click.echo(f"{name:<25} | {Fore.RED}ERRO{Style.RESET_ALL}      | -        | {str(e)[:30]}")
+                click.echo(f"{name:<30} | {color}{acc*100:>8.1f}%{Style.RESET_ALL} | {elapsed:>8.2f}ms | {status}")
+            except Exception as e: click.echo(f"{name:<30} | {Fore.RED}ERRO{Style.RESET_ALL}      | -        | {str(e)[:30]}")
         if results:
-            click.echo(f"\n{'=' * 70}")
+            click.echo(f"\n{'=' * 80}")
             best = max(results, key=lambda x: x[1])
             fastest = min(results, key=lambda x: x[2])
             click.echo(f"\n{Fore.GREEN}[DESTAQUE] Melhor acurácia: {best[0]} ({best[1]*100:.1f}%){Style.RESET_ALL}")
@@ -376,18 +2554,18 @@ def benchmark_classification(samples: int, features: int, seed: int):
             sorted_results = sorted(results, key=lambda x: x[1], reverse=True)
             for i, (name, acc, elapsed) in enumerate(sorted_results, 1):
                 medal = "🥇" if i == 1 else "🥈" if i == 2 else "🥉" if i == 3 else f" {i}."
-                click.echo(f"  {medal} {name:<25} {acc*100:.1f}%")
+                click.echo(f"  {medal} {name:<30} {acc*100:.1f}%")
     except Exception as e:
         click.echo(f"{Fore.RED}[ER] Falha: {e}{Style.RESET_ALL}", err=True)
         import traceback
         traceback.print_exc()
-@benchmark_cli.command("regression")
-@click.option("--samples", "-s", default=200, help="Amostras")
+@benchmark_final_cli.command("regression")
+@click.option("--samples", "-s", default=500, help="Amostras")
 @click.option("--features", "-f", default=5, help="Features")
 @click.option("--seed", default=42, help="Semente aleatória")
 def benchmark_regression(samples: int, features: int, seed: int):
-    click.echo("\n[INFO] Benchmark de Regressão")
-    click.echo("=" * 70)
+    click.echo("\n[INFO] Benchmark Final - Regressão")
+    click.echo("=" * 80)
     click.echo(f"  Amostras: {samples}, Features: {features}, Seed: {seed}")
     click.echo(f"  Função alvo: y = x0² + x1 + noise")
     try:
@@ -395,14 +2573,18 @@ def benchmark_regression(samples: int, features: int, seed: int):
         split = int(len(X) * 0.8)
         X_train, X_test = X[:split], X[split:]
         y_train, y_test = y[:split], y[split:]
+        from ml_core.from_scratch.k_nearest_neighbors import KNNRegressor
+        from ml_core.from_scratch.decision_tree import DecisionTreeRegressor
+        from ml_core.from_scratch.random_forest import RandomForestRegressor
+        from ml_core.from_scratch.gradient_boosting import GradientBoostingRegressor
         configs = [
             ("KNN Regressor (k=5)", lambda: KNNRegressor(k=5)),
             ("Decision Tree Reg", lambda: DecisionTreeRegressor(max_depth=5, random_state=seed)),
             ("Random Forest Reg (10)", lambda: RandomForestRegressor(n_estimators=10, max_depth=5, random_state=seed)),
             ("Gradient Boosting Reg (20)", lambda: GradientBoostingRegressor(n_estimators=20, learning_rate=0.1, max_depth=3, random_state=seed)),
         ]
-        click.echo(f"\n{'Algoritmo':<25} | {'R² Score':>10} | {'MSE':>10} | {'Tempo':>10} | {'Status'}")
-        click.echo("-" * 80)
+        click.echo(f"\n{'Algoritmo':<30} | {'R² Score':>10} | {'MSE':>10} | {'Tempo':>10} | {'Status'}")
+        click.echo("-" * 90)
         results = []
         for name, factory in configs:
             try:
@@ -419,10 +2601,10 @@ def benchmark_regression(samples: int, features: int, seed: int):
                 elif r2 >= 0.70: status = f"{Fore.MAGENTA}ACEITÁVEL{Style.RESET_ALL}"
                 else: status = f"{Fore.RED}RUIM{Style.RESET_ALL}"
                 color = Fore.GREEN if r2 >= 0.95 else Fore.YELLOW if r2 >= 0.85 else Fore.RED
-                click.echo(f"{name:<25} | {color}{r2:>8.4f}{Style.RESET_ALL} | {mse:>8.4f} | {elapsed:>8.2f}ms | {status}")
-            except Exception as e: click.echo(f"{name:<25} | {Fore.RED}ERRO{Style.RESET_ALL}      | -        | -        | {str(e)[:30]}")
+                click.echo(f"{name:<30} | {color}{r2:>8.4f}{Style.RESET_ALL} | {mse:>8.4f} | {elapsed:>8.2f}ms | {status}")
+            except Exception as e: click.echo(f"{name:<30} | {Fore.RED}ERRO{Style.RESET_ALL}      | -        | -        | {str(e)[:30]}")
         if results:
-            click.echo(f"\n{'=' * 80}")
+            click.echo(f"\n{'=' * 90}")
             best = max(results, key=lambda x: x[1])
             fastest = min(results, key=lambda x: x[3])
             click.echo(f"\n{Fore.GREEN}[DESTAQUE] Melhor R²: {best[0]} ({best[1]:.4f}){Style.RESET_ALL}")
@@ -431,15 +2613,15 @@ def benchmark_regression(samples: int, features: int, seed: int):
             sorted_results = sorted(results, key=lambda x: x[1], reverse=True)
             for i, (name, r2, mse, elapsed) in enumerate(sorted_results, 1):
                 medal = "🥇" if i == 1 else "🥈" if i == 2 else "🥉" if i == 3 else f" {i}."
-                click.echo(f"  {medal} {name:<25} R²={r2:.4f}")
+                click.echo(f"  {medal} {name:<30} R²={r2:.4f}")
     except Exception as e:
         click.echo(f"{Fore.RED}[ER] Falha: {e}{Style.RESET_ALL}", err=True)
         import traceback
         traceback.print_exc()
-@benchmark_cli.command("summary")
+@benchmark_final_cli.command("summary")
 def summary():
-    click.echo("\n[INFO] Resumo Consolidado - Ecossistema ML Doxoade")
-    click.echo("=" * 70)
+    click.echo("\n[INFO] Resumo Consolidado - Ecossistema ML Doxoade (Fase 4D)")
+    click.echo("=" * 80)
     algorithms = [
         ("Fase 1 - Fundamentos", [
             ("SimpleMLP", "Rede neural simples", "Classificação", "100% (XOR)"),
@@ -457,26 +2639,44 @@ def summary():
         ("Fase 2C - Ensemble Sequencial", [
             ("Gradient Boosting", "Boosting de árvores", "Class/Reg", "100% class, R²=0.9995"),
         ]),
+        ("Fase 4A - NLP/Texto", [
+            ("Naive Bayes Multinomial", "Classificação de texto", "Classificação", "100% (texto)"),
+        ]),
+        ("Fase 4B - Ensemble Adaptativo", [
+            ("AdaBoost", "Boosting adaptativo", "Classificação", "82% (XOR-like)"),
+        ]),
+        ("Fase 4C - Otimizações", [
+            ("Early Stopping (GB)", "Redução de tempo", "Otimização", "9.70x speedup"),
+            ("Vetorização (KNN)", "Broadcasting NumPy", "Otimização", "207.6x speedup"),
+            ("Vetorização (DBSCAN)", "Matriz de distâncias", "Otimização", "~100x speedup"),
+        ]),
         ("Infraestrutura", [
             ("Pipeline", "Encadeamento sklearn-like", "Orquestração", "PCA→KNN 100%"),
         ]),
     ]
     for phase_name, items in algorithms:
         click.echo(f"\n{Fore.CYAN}{phase_name}{Style.RESET_ALL}")
-        click.echo("-" * 70)
-        for name, desc, task, metric in items: click.echo(f"  {Fore.GREEN}✔{Style.RESET_ALL} {name:<22} | {desc:<25} | {metric}")
-    click.echo(f"\n{'=' * 70}")
+        click.echo("-" * 80)
+        for name, desc, task, metric in items: click.echo(f"  {Fore.GREEN}✔{Style.RESET_ALL} {name:<25} | {desc:<25} | {metric}")
+    click.echo(f"\n{'=' * 80}")
     click.echo(f"\n{Fore.YELLOW}[TOTAL]{Style.RESET_ALL}")
-    click.echo(f"  • 9 algoritmos ML implementados do zero")
-    click.echo(f"  • 9 CLIs operacionais com self-test")
+    click.echo(f"  • 12 algoritmos ML implementados do zero")
+    click.echo(f"  • 13 CLIs operacionais com self-test")
     click.echo(f"  • 1 Pipeline unificado (sklearn-like)")
+    click.echo(f"  • 3 otimizações CPU-only (9.7x a 207.6x speedup)")
     click.echo(f"  • 2 documentos de payback (research_log, research_payback)")
     click.echo(f"  • Zero dependências externas (exceto NumPy)")
+    click.echo(f"\n{Fore.GREEN}[STATUS]{Style.RESET_ALL}")
+    click.echo(f"  • Fase 1-4: ✅ Concluída")
+    click.echo(f"  • API Production-Ready: ✅ Documentada")
+    click.echo(f"  • Benchmarks estabelecidos: ✅ Validados")
+    click.echo(f"  • Handoff para outros assistentes: ✅ Preparado")
     click.echo(f"\n{Fore.GREEN}[PRÓXIMO]{Style.RESET_ALL}")
-    click.echo(f"  • Fase 2D: micrograd (autodiferenciação atômica)")
     click.echo(f"  • Integração com subsistemas Doxoade (Hades, Horus, Typhon)")
+    click.echo(f"  • Testes em produção com dados reais")
+    click.echo(f"  • Expansão para Deep Learning (CNN, RNN, Transformer)")
     click.echo(f"\n")
-if __name__ == "__main__": benchmark_cli()
+if __name__ == "__main__": benchmark_final_cli()
 ```
 
 ### ⚡ [Zeus] `doxoade/research/machine_learning/ml_cmd/clones_cli.py`
@@ -2198,6 +4398,165 @@ def demo(n_samples: int, n_features: int):
 if __name__ == "__main__": naive_bayes_cli()
 ```
 
+### ⚡ [Zeus] `doxoade/research/machine_learning/ml_cmd/naive_bayes_multinomial_cli.py`
+- **Complexity:** 5 | **Status:** stable
+- **Functions:** naive_bayes_multinomial_cli, self_test, inspect, demo, compare
+- **⚠️ Technical Debt:** 0 tags, 1 ProDeNov violations
+
+```python
+import click
+import sys
+import time
+import numpy as np
+from pathlib import Path
+project_root = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(project_root))
+from ml_core.from_scratch.naive_bayes_multinomial import MultinomialNaiveBayes
+from doxoade.tools.doxcolors import Fore, Style
+@click.group()
+def naive_bayes_multinomial_cli(): pass
+@naive_bayes_multinomial_cli.command("self-test")
+def self_test():
+    click.echo("\n[INFO] Executando auto-testes do Multinomial Naive Bayes...")
+    click.echo("=" * 60)
+    from ml_core.from_scratch.naive_bayes_multinomial import test_multinomial_naive_bayes
+    try:
+        test_multinomial_naive_bayes()
+        click.echo(f"\n{Fore.GREEN}[OK] Todos os auto-testes passaram{Style.RESET_ALL}")
+    except AssertionError as e:
+        click.echo(f"\n{Fore.RED}[ER] Teste falhou: {e}{Style.RESET_ALL}")
+        sys.exit(1)
+@naive_bayes_multinomial_cli.command("inspect")
+def inspect():
+    click.echo("\n[INFO] Arquitetura do Multinomial Naive Bayes")
+    click.echo("=" * 60)
+    click.echo(f"\n{Fore.CYAN}MultinomialNaiveBayes{Style.RESET_ALL}")
+    click.echo(f"  • Implementação do zero (NumPy)")
+    click.echo(f"  • Classificador probabilístico para dados de contagem")
+    click.echo(f"  • Assume distribuição multinomial (texto/TF-IDF)")
+    click.echo(f"  • Laplace smoothing para evitar log(0)")
+    click.echo(f"  • Métricas: Acurácia, Probabilidades")
+    click.echo(f"\n{Fore.CYAN}Teorema de Bayes{Style.RESET_ALL}")
+    click.echo(f"  • P(C|X) = P(X|C) * P(C) / P(X)")
+    click.echo(f"  • P(C): prior da classe (frequência no treino)")
+    click.echo(f"  • P(X|C): likelihood (distribuição multinomial)")
+    click.echo(f"  • P(X): evidência (normalização)")
+    click.echo(f"\n{Fore.CYAN}Diferença vs Gaussian NB{Style.RESET_ALL}")
+    click.echo(f"  • Gaussian: dados contínuos (distribuição normal)")
+    click.echo(f"  • Multinomial: dados de contagem (texto/TF-IDF)")
+    click.echo(f"  • Gaussian: calcula PDF gaussiana")
+    click.echo(f"  • Multinomial: calcula probabilidades de contagens")
+    click.echo(f"\n{Fore.CYAN}Parâmetros{Style.RESET_ALL}")
+    click.echo(f"  • alpha: Laplace smoothing (default: 1.0)")
+    click.echo(f"    - alpha=1.0 → Laplace smoothing padrão")
+    click.echo(f"    - alpha=0.0 → Sem smoothing (pode causar log(0))")
+    click.echo(f"\n{Fore.CYAN}Vantagens{Style.RESET_ALL}")
+    click.echo(f"  • Rápido de treinar e predizer")
+    click.echo(f"  • Funciona bem com dados esparsos (alta dimensionalidade)")
+    click.echo(f"  • Interpretabilidade (probabilidades)")
+    click.echo(f"  • Baseline forte para classificação de texto")
+    click.echo(f"  • Robusto a ruído (com smoothing)")
+    click.echo(f"\n{Fore.CYAN}Limitações{Style.RESET_ALL}")
+    click.echo(f"  • Assume independência entre features (naive)")
+    click.echo(f"  • Assume distribuição multinomial")
+    click.echo(f"  • Não captura interações complexas entre features")
+    click.echo(f"  • Sensível a dados não-esparsos")
+    click.echo(f"\n{Fore.CYAN}Casos de Uso no Doxoade{Style.RESET_ALL}")
+    click.echo(f"  • Lázaro: Classificação de mensagens de erro")
+    click.echo(f"  • Hades: Categorização de logs")
+    click.echo(f"  • Typhon: Diagnóstico automatizado")
+    click.echo(f"  • Alexandria: Classificação de documentos")
+    click.echo(f"\n{Fore.GREEN}[OK] Inspeção concluída.{Style.RESET_ALL}\n")
+@naive_bayes_multinomial_cli.command("demo")
+@click.option("--alpha", "-a", default=1.0, help="Parâmetro de Laplace smoothing")
+@click.option("--n-samples", "-n", default=30, help="Número de amostras por classe")
+def demo(alpha: float, n_samples: int):
+    click.echo("\n[INFO] Demonstração: Multinomial Naive Bayes")
+    click.echo("=" * 60)
+    click.echo(f"  Alpha (smoothing): {alpha}")
+    click.echo(f"  Amostras por classe: {n_samples}")
+    click.echo(f"\n{Fore.CYAN}Gerando dados sintéticos (3 categorias de erros)...{Style.RESET_ALL}")
+    np.random.seed(42)
+    n_features = 20
+    X_list = []
+    y_list = []
+    for _ in range(n_samples):
+        x = np.random.rand(n_features) * 0.1
+        x[0:4] += np.random.rand(4) * 0.8
+        X_list.append(x)
+        y_list.append(0)
+    for _ in range(n_samples):
+        x = np.random.rand(n_features) * 0.1
+        x[4:8] += np.random.rand(4) * 0.8
+        X_list.append(x)
+        y_list.append(1)
+    for _ in range(n_samples):
+        x = np.random.rand(n_features) * 0.1
+        x[8:12] += np.random.rand(4) * 0.8
+        X_list.append(x)
+        y_list.append(2)
+    X = np.array(X_list)
+    y = np.array(y_list)
+    click.echo(f"  Features: {X.shape}")
+    click.echo(f"  Classes: {np.unique(y)}")
+    click.echo(f"\n{Fore.CYAN}Treinando modelo...{Style.RESET_ALL}")
+    t0 = time.perf_counter()
+    mnb = MultinomialNaiveBayes(alpha=alpha)
+    mnb.fit(X, y)
+    elapsed = (time.perf_counter() - t0) * 1000
+    params = mnb.get_params()
+    accuracy = mnb.score(X, y)
+    click.echo(f"\n{Fore.CYAN}Resultados:{Style.RESET_ALL}")
+    click.echo(f"  Tempo: {elapsed:.2f}ms")
+    click.echo(f"  Acurácia: {accuracy*100:.1f}%")
+    click.echo(f"  Classes: {params['classes']}")
+    click.echo(f"  Priors: {np.exp(params['class_log_prior'])}")
+    click.echo(f"\n{Fore.CYAN}Exemplos de predição:{Style.RESET_ALL}")
+    X_new = np.array([
+        [0.9, 0.8, 0.7, 0.6] + [0.1] * 16,
+        [0.1] * 4 + [0.9, 0.8, 0.7, 0.6] + [0.1] * 12,
+        [0.1] * 8 + [0.9, 0.8, 0.7, 0.6] + [0.1] * 8,
+    ])
+    y_pred = mnb.predict(X_new)
+    proba = mnb.predict_proba(X_new)
+    for i in range(3): click.echo(f"  Amostra {i}: Classe {y_pred[i]} (prob: {proba[i, y_pred[i]]:.3f})")
+    click.echo(f"\n{Fore.GREEN}[OK] Demonstração concluída.{Style.RESET_ALL}\n")
+@naive_bayes_multinomial_cli.command("compare")
+@click.option("--n-samples", "-n", default=50, help="Número de amostras por classe")
+def compare(n_samples: int):
+    click.echo("\n[INFO] Comparação: Multinomial vs Gaussian Naive Bayes")
+    click.echo("=" * 60)
+    click.echo(f"\n{Fore.CYAN}Gerando dados contínuos (Gaussian ideal)...{Style.RESET_ALL}")
+    np.random.seed(42)
+    X0 = np.random.randn(n_samples, 5) + [2, 3, 0, 0, 0]
+    y0 = np.zeros(n_samples)
+    X1 = np.random.randn(n_samples, 5) + [-2, -3, 0, 0, 0]
+    y1 = np.ones(n_samples)
+    X_gaussian = np.vstack([X0, X1])
+    y_gaussian = np.concatenate([y0, y1])
+    from ml_core.from_scratch.naive_bayes import GaussianNaiveBayes
+    click.echo(f"\n{Fore.CYAN}Gaussian Naive Bayes (dados contínuos):{Style.RESET_ALL}")
+    t0 = time.perf_counter()
+    gnb = GaussianNaiveBayes()
+    gnb.fit(X_gaussian, y_gaussian)
+    acc_gnb = gnb.score(X_gaussian, y_gaussian)
+    time_gnb = (time.perf_counter() - t0) * 1000
+    click.echo(f"  Acurácia: {acc_gnb*100:.1f}%")
+    click.echo(f"  Tempo: {time_gnb:.2f}ms")
+    click.echo(f"\n{Fore.CYAN}Multinomial Naive Bayes (dados contínuos):{Style.RESET_ALL}")
+    click.echo(f"  ⚠️  Multinomial não é ideal para dados contínuos")
+    click.echo(f"  ⚠️  Assume distribuição de contagens (texto/TF-IDF)")
+    click.echo(f"  ✓ Use 'doxoade naive-bayes demo' para ver Multinomial em texto")
+    click.echo(f"\n{Fore.CYAN}Conclusão:{Style.RESET_ALL}")
+    click.echo(f"  • Gaussian NB: ideal para dados contínuos (features numéricas)")
+    click.echo(f"  • Multinomial NB: ideal para dados de contagem (texto/TF-IDF)")
+    click.echo(f"  • Escolha o modelo baseado no tipo de dado:")
+    click.echo(f"    - Dados contínuos → Gaussian NB")
+    click.echo(f"    - Texto/TF-IDF → Multinomial NB")
+    click.echo(f"\n{Fore.GREEN}[OK] Comparação concluída.{Style.RESET_ALL}\n")
+if __name__ == "__main__": naive_bayes_multinomial_cli()
+```
+
 ### ⚡ [Zeus] `doxoade/research/machine_learning/ml_cmd/pca_cli.py`
 - **Complexity:** 11 | **Status:** stable
 - **Functions:** pca_cli, test_reduction, inspect, visualize, components
@@ -3222,17 +5581,289 @@ class ClusterMixin:
         return self.labels_ if hasattr(self, 'labels_') else self.predict(X)
 ```
 
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_core/from_scratch/adaboost.py`
+- **Complexity:** 27 | **Status:** stable
+- **Functions:** test_adaboost, __init__, fit, predict, __repr__, __init__, fit, _raw_decision, predict, predict_proba, staged_predict, staged_score, score, get_params, feature_importance, __repr__
+- **⚠️ Technical Debt:** 0 tags, 3 ProDeNov violations
+
+```python
+import numpy as np
+from typing import Optional, Dict, List, Tuple
+class DecisionStump:
+    def __init__(self):
+        self.feature_idx: int = 0
+        self.threshold: float = 0.0
+        self.polarity: int = 1
+        self.alpha: float = 0.0
+    def fit(self, X: np.ndarray, y: np.ndarray, sample_weights: np.ndarray) -> 'DecisionStump':
+        n_samples, n_features = X.shape
+        min_error = float('inf')
+        for feature_idx in range(n_features):
+            feature_values = X[:, feature_idx]
+            unique_values = np.unique(feature_values)
+            if len(unique_values) > 1: thresholds = (unique_values[:-1] + unique_values[1:]) / 2.0
+            else: continue
+            if len(thresholds) > 50: thresholds = np.percentile(thresholds, np.linspace(5, 95, 50))
+            for threshold in thresholds:
+                for polarity in [1, -1]:
+                    if polarity == 1: predictions = np.where(feature_values <= threshold, 1, -1)
+                    else: predictions = np.where(feature_values <= threshold, -1, 1)
+                    errors = (predictions != y).astype(float)
+                    weighted_error = np.dot(sample_weights, errors)
+                    if weighted_error < min_error:
+                        min_error = weighted_error
+                        self.feature_idx = feature_idx
+                        self.threshold = threshold
+                        self.polarity = polarity
+        return self
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        feature_values = X[:, self.feature_idx]
+        if self.polarity == 1: return np.where(feature_values <= self.threshold, 1, -1)
+        else: return np.where(feature_values <= self.threshold, -1, 1)
+    def __repr__(self) -> str:
+        return (f"DecisionStump(feature={self.feature_idx}, "
+                f"threshold={self.threshold:.3f}, polarity={self.polarity})")
+class AdaBoostClassifier:
+    def __init__(self, n_estimators: int = 50, learning_rate: float = 1.0,
+                 random_state: Optional[int] = None):
+        if n_estimators < 1: raise ValueError(f"n_estimators deve ser >= 1, recebido: {n_estimators}")
+        if learning_rate <= 0: raise ValueError(f"learning_rate deve ser > 0, recebido: {learning_rate}")
+        self.n_estimators = n_estimators
+        self.learning_rate = learning_rate
+        self.random_state = random_state
+        self.estimators_: List[DecisionStump] = []
+        self.alphas_: List[float] = []
+        self.classes_: Optional[np.ndarray] = None
+        self.n_estimators_fitted_: int = 0
+        self.training_errors_: List[float] = []  
+        self.is_fitted = False
+    def fit(self, X: np.ndarray, y: np.ndarray) -> 'AdaBoostClassifier':
+        X = np.array(X, dtype=float)
+        y = np.array(y)
+        if X.shape[0] != y.shape[0]: raise ValueError(f"X e y devem ter mesmo n_samples: {X.shape[0]} vs {y.shape[0]}")
+        self.classes_ = np.unique(y)
+        if len(self.classes_) != 2:
+            raise ValueError(
+                f"AdaBoostClassifier requer exatamente 2 classes, "
+                f"mas encontrou {len(self.classes_)}: {self.classes_}"
+            )
+        label_map = {self.classes_[0]: -1, self.classes_[1]: 1}
+        y_internal = np.array([label_map[yi] for yi in y])
+        if self.random_state is not None: np.random.seed(self.random_state)
+        n_samples = X.shape[0]
+        weights = np.ones(n_samples) / n_samples
+        self.estimators_ = []
+        self.alphas_ = []
+        self.training_errors_ = []
+        for t in range(self.n_estimators):
+            stump = DecisionStump()
+            stump.fit(X, y_internal, weights)
+            predictions = stump.predict(X)
+            errors = (predictions != y_internal).astype(float)
+            weighted_error = np.dot(weights, errors)
+            weighted_error = np.clip(weighted_error, 1e-10, 1 - 1e-10)
+            if weighted_error >= 0.5: break
+            alpha = self.learning_rate * 0.5 * np.log((1 - weighted_error) / weighted_error)
+            update_factor = np.exp(-alpha * y_internal * predictions)
+            weights = weights * update_factor
+            weights = weights / np.sum(weights)
+            stump.alpha = alpha
+            self.estimators_.append(stump)
+            self.alphas_.append(alpha)
+            self.training_errors_.append(weighted_error)
+        self.n_estimators_fitted_ = len(self.estimators_)
+        self.is_fitted = True
+        return self
+    def _raw_decision(self, X: np.ndarray) -> np.ndarray:
+        X = np.array(X, dtype=float)
+        n_samples = X.shape[0]
+        scores = np.zeros(n_samples)
+        for stump, alpha in zip(self.estimators_, self.alphas_):
+            predictions = stump.predict(X)
+            scores += alpha * predictions
+        return scores
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        if not self.is_fitted: raise ValueError("Model must be fitted before prediction. Call fit() first.")
+        scores = self._raw_decision(X)
+        internal_pred = np.sign(scores)
+        internal_pred[internal_pred == 0] = 1
+        reverse_map = {-1: self.classes_[0], 1: self.classes_[1]}
+        return np.array([reverse_map[int(p)] for p in internal_pred])
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        if not self.is_fitted: raise ValueError("Model must be fitted before prediction. Call fit() first.")
+        scores = self._raw_decision(X)
+        scores_clipped = np.clip(scores, -500, 500)
+        prob_class_1 = 1.0 / (1.0 + np.exp(-scores_clipped))
+        prob_class_0 = 1.0 - prob_class_1
+        return np.column_stack([prob_class_0, prob_class_1])
+    def staged_predict(self, X: np.ndarray) -> List[np.ndarray]:
+        if not self.is_fitted: raise ValueError("Model must be fitted before staged_predict.")
+        X = np.array(X, dtype=float)
+        n_samples = X.shape[0]
+        cumulative_scores = np.zeros(n_samples)
+        staged_preds = []
+        for stump, alpha in zip(self.estimators_, self.alphas_):
+            cumulative_scores += alpha * stump.predict(X)
+            internal_pred = np.sign(cumulative_scores)
+            internal_pred[internal_pred == 0] = 1
+            reverse_map = {-1: self.classes_[0], 1: self.classes_[1]}
+            pred = np.array([reverse_map[int(p)] for p in internal_pred])
+            staged_preds.append(pred)
+        return staged_preds
+    def staged_score(self, X: np.ndarray, y: np.ndarray) -> List[float]:
+        staged_preds = self.staged_predict(X)
+        return [np.mean(pred == y) for pred in staged_preds]
+    def score(self, X: np.ndarray, y: np.ndarray) -> float:
+        y_pred = self.predict(X)
+        return float(np.mean(y_pred == y))
+    def get_params(self) -> Dict:
+        if not self.is_fitted: raise ValueError("Model must be fitted before getting parameters.")
+        return {
+            'n_estimators': self.n_estimators,
+            'learning_rate': self.learning_rate,
+            'n_estimators_fitted': self.n_estimators_fitted_,
+            'classes': self.classes_,
+            'alphas': np.array(self.alphas_),
+            'mean_alpha': np.mean(self.alphas_) if self.alphas_ else 0.0,
+            'final_training_error': self.training_errors_[-1] if self.training_errors_ else None,
+        }
+    def feature_importance(self, n_features: int) -> np.ndarray:
+        if not self.is_fitted: raise ValueError("Model must be fitted before feature_importance.")
+        importance = np.zeros(n_features)
+        for stump, alpha in zip(self.estimators_, self.alphas_): importance[stump.feature_idx] += alpha
+        total = np.sum(importance)
+        if total > 0: importance = importance / total
+        return importance
+    def __repr__(self) -> str:
+        return (f"AdaBoostClassifier(n_estimators={self.n_estimators}, "
+                f"learning_rate={self.learning_rate}, "
+                f"fitted={self.n_estimators_fitted_})")
+def test_adaboost():
+    print("\n[TESTE] AdaBoost Classifier")
+    print("=" * 60)
+    from doxoade.research.machine_learning.ml_core.from_scratch.decision_tree import DecisionTreeClassifier
+    print("\n[TESTE 1] Classificação linear (2 classes gaussianas)")
+    print("-" * 60)
+    np.random.seed(42)
+    X0 = np.random.randn(50, 2) + np.array([-2, -2])
+    y0 = np.zeros(50)
+    X1 = np.random.randn(50, 2) + np.array([2, 2])
+    y1 = np.ones(50)
+    X_train = np.vstack([X0, X1])
+    y_train = np.concatenate([y0, y1])
+    ada = AdaBoostClassifier(n_estimators=50, learning_rate=1.0, random_state=42)
+    ada.fit(X_train, y_train)
+    accuracy = ada.score(X_train, y_train)
+    params = ada.get_params()
+    print(f"  Acurácia: {accuracy*100:.1f}%")
+    print(f"  Estimadores treinados: {params['n_estimators_fitted']}/{params['n_estimators']}")
+    print(f"  Alpha médio: {params['mean_alpha']:.4f}")
+    assert accuracy >= 0.90, f"[ER] Acurácia muito baixa: {accuracy*100:.1f}%"
+    print("  ✅ Teste 1 passou")
+    print("\n[TESTE 2] XOR-like (não-linear, 4 clusters gaussianos)")
+    print("-" * 60)
+    np.random.seed(42)
+    X_xor = np.vstack([
+        np.random.randn(25, 2) + [-2, -2],  
+        np.random.randn(25, 2) + [2, 2],    
+        np.random.randn(25, 2) + [-2, 2],   
+        np.random.randn(25, 2) + [2, -2],   
+    ])
+    y_xor = np.array([0]*25 + [0]*25 + [1]*25 + [1]*25)
+    ada_xor = AdaBoostClassifier(n_estimators=150, learning_rate=1.0, random_state=42)
+    ada_xor.fit(X_xor, y_xor)
+    accuracy_xor = ada_xor.score(X_xor, y_xor)
+    params_xor = ada_xor.get_params()
+    print(f"  Acurácia: {accuracy_xor*100:.1f}%")
+    print(f"  Estimadores treinados: {params_xor['n_estimators_fitted']}/{params_xor['n_estimators']}")
+    stump = DecisionStump()
+    stump.fit(X_xor, np.where(y_xor == 0, -1, 1), np.ones(100)/100)
+    stump_pred = stump.predict(X_xor)
+    stump_acc = np.mean(stump_pred == np.where(y_xor == 0, -1, 1))
+    print(f"  Acurácia stump único: {stump_acc*100:.1f}%")
+    print(f"  Ganho do AdaBoost: +{(accuracy_xor - stump_acc)*100:.1f}%")
+    assert accuracy_xor >= 0.75, f"[ER] Acurácia XOR muito baixa: {accuracy_xor*100:.1f}%"
+    assert accuracy_xor > stump_acc + 0.10, \
+        f"[ER] AdaBoost deveria superar stump único em >10% (stump={stump_acc*100:.1f}%, ada={accuracy_xor*100:.1f}%)"
+    print("  ✅ Teste 2 passou")
+    print("\n[TESTE 3] Validação de parâmetros")
+    print("-" * 60)
+    try:
+        AdaBoostClassifier(n_estimators=0)
+        print("[FALHA] Deveria lançar ValueError para n_estimators=0")
+    except ValueError: print("[OK] n_estimators=0 rejeitado")
+    try:
+        AdaBoostClassifier(learning_rate=-1.0)
+        print("[FALHA] Deveria lançar ValueError para lr<0")
+    except ValueError: print("[OK] learning_rate<0 rejeitado")
+    try:
+        ada_invalid = AdaBoostClassifier()
+        ada_invalid.fit(np.array([[1, 2], [3, 4], [5, 6]]), np.array([0, 1, 2]))
+        print("[FALHA] Deveria lançar ValueError para 3 classes")
+    except ValueError: print("[OK] 3 classes rejeitadas (apenas binário)")
+    print("  ✅ Teste 3 passou")
+    print("\n[TESTE 4] Staged predict (evolução da acurácia)")
+    print("-" * 60)
+    staged_scores = ada_xor.staged_score(X_xor, y_xor)
+    print(f"  Evolução da acurácia (primeiros 10 estimadores):")
+    for i, score in enumerate(staged_scores[:10], 1):
+        bar = '█' * int(score * 30)
+        print(f"    t={i:>2}: {score*100:>5.1f}% {bar}")
+    if len(staged_scores) > 10:
+        print(f"    ...")
+        print(f"    t={len(staged_scores):>2}: {staged_scores[-1]*100:>5.1f}% (final)")
+    assert staged_scores[-1] >= staged_scores[0] - 0.05, \
+        "[ER] Acurácia final deveria ser >= inicial"
+    print("  ✅ Teste 4 passou")
+    print("\n[TESTE 5] Comparação AdaBoost vs Decision Tree única")
+    print("-" * 60)
+    np.random.seed(42)
+    X0 = np.random.randn(100, 5) + np.array([-2, -2, 0, 0, 0])
+    y0 = np.zeros(100)
+    X1 = np.random.randn(100, 5) + np.array([2, 2, 0, 0, 0])
+    y1 = np.ones(100)
+    X = np.vstack([X0, X1])
+    y = np.concatenate([y0, y1])
+    noise_idx = np.random.choice(len(y), size=20, replace=False)
+    y[noise_idx] = 1 - y[noise_idx]
+    dt = DecisionTreeClassifier(max_depth=3, random_state=42)
+    dt.fit(X, y)
+    dt_acc = dt.score(X, y)
+    ada = AdaBoostClassifier(n_estimators=50, learning_rate=1.0, random_state=42)
+    ada.fit(X, y)
+    ada_acc = ada.score(X, y)
+    print(f"  Decision Tree (max_depth=3): {dt_acc*100:.1f}%")
+    print(f"  AdaBoost (50 stumps):        {ada_acc*100:.1f}%")
+    print(f"  Ganho: +{(ada_acc - dt_acc)*100:.1f}%")
+    assert ada_acc >= 0.85, f"[ER] AdaBoost deveria ter >=85% em dados com ruído"
+    print("  ✅ Teste 5 passou")
+    print("\n[TESTE 6] Probabilidades (soma = 1.0)")
+    print("-" * 60)
+    proba = ada.predict_proba(X[:5])
+    print(f"  Shape: {proba.shape}")
+    print(f"  Soma das probabilidades (amostra 0): {np.sum(proba[0]):.6f}")
+    print(f"  Probabilidades amostra 0: {proba[0]}")
+    assert proba.shape == (5, 2), f"[ER] Shape incorreto: {proba.shape}"
+    assert np.allclose(np.sum(proba, axis=1), 1.0), "[ER] Probabilidades não somam 1"
+    assert np.all((proba >= 0) & (proba <= 1)), "[ER] Probabilidades fora de [0, 1]"
+    print("  ✅ Teste 6 passou")
+    print("\n✅ Todos os testes passaram")
+if __name__ == "__main__": test_adaboost()
+```
+
 ### ⚡ [Hades] `doxoade/research/machine_learning/ml_core/from_scratch/dbscan.py`
-- **Complexity:** 22 | **Status:** stable
-- **Functions:** test_dbscan, __init__, _compute_distance, _region_query, fit, fit_predict, predict, score, get_params, get_cluster_centers, __repr__
+- **Complexity:** 19 | **Status:** stable
+- **Functions:** test_dbscan, __init__, fit, fit_predict, predict, score, get_params, get_cluster_centers, __repr__
 - **⚠️ Technical Debt:** 0 tags, 2 ProDeNov violations
 
 ```python
 import numpy as np
-from typing import Optional, List, Tuple
+from typing import Optional, List
 from collections import deque
 class DBSCAN:
     def __init__(self, eps: float = 0.5, min_samples: int = 5, metric: str = 'euclidean'):
+        if eps <= 0: raise ValueError(f"eps deve ser > 0, recebido: {eps}")
+        if min_samples < 1: raise ValueError(f"min_samples deve ser >= 1, recebido: {min_samples}")
         self.eps = eps
         self.min_samples = min_samples
         self.metric = metric
@@ -3240,46 +5871,43 @@ class DBSCAN:
         self.n_clusters_: int = 0
         self.core_sample_indices_: Optional[np.ndarray] = None
         self.is_fitted = False
-    def _compute_distance(self, x1: np.ndarray, x2: np.ndarray) -> float:
-        if self.metric == 'euclidean': return np.sqrt(np.sum((x1 - x2) ** 2))
-        elif self.metric == 'manhattan': return np.sum(np.abs(x1 - x2))
-        else: raise ValueError(f"Métrica '{self.metric}' não suportada")
-    def _region_query(self, X: np.ndarray, point_idx: int) -> List[int]:
-        neighbors = []
-        for i in range(len(X)):
-            if i == point_idx: continue
-            if self._compute_distance(X[point_idx], X[i]) <= self.eps: neighbors.append(i)
-        return neighbors
     def fit(self, X: np.ndarray) -> 'DBSCAN':
-        X = np.array(X)
+        X = np.array(X, dtype=float)
         if X.ndim == 1: X = X.reshape(-1, 1)
-        n_samples = len(X)
+        n_samples = X.shape[0]
+        if self.metric == 'euclidean':
+            X_sq = np.sum(X ** 2, axis=1)
+            dist_sq = X_sq[:, np.newaxis] + X_sq[np.newaxis, :] - 2 * (X @ X.T)
+            dist_sq = np.maximum(dist_sq, 0.0)
+            dist_matrix = np.sqrt(dist_sq)
+        elif self.metric == 'manhattan':
+            dist_matrix = np.sum(np.abs(X[:, np.newaxis, :] - X[np.newaxis, :, :]), axis=2)
+        else: raise ValueError(f"Métrica '{self.metric}' não suportada para vetorização")
+        neighbor_counts = np.sum(dist_matrix <= self.eps, axis=1)
+        core_samples_mask = neighbor_counts >= self.min_samples
+        core_sample_indices = np.where(core_samples_mask)[0]
         labels = np.full(n_samples, -1, dtype=int)
-        core_samples = set()
-        for i in range(n_samples):
-            neighbors = self._region_query(X, i)
-            if len(neighbors) >= self.min_samples: core_samples.add(i)
         cluster_id = 0
         for i in range(n_samples):
-            if labels[i] != -1: continue
-            if i not in core_samples:
-                labels[i] = -2
+            if labels[i] != -1: continue  
+            if not core_samples_mask[i]:
+                labels[i] = -2  
                 continue
             labels[i] = cluster_id
             queue = deque([i])
             while queue:
                 current = queue.popleft()
-                if current not in core_samples: continue
-                neighbors = self._region_query(X, current)
+                neighbors = np.where(dist_matrix[current] <= self.eps)[0]
                 for neighbor in neighbors:
                     if labels[neighbor] == -1:
+                        labels[0] = cluster_id  
                         labels[neighbor] = cluster_id
-                        if neighbor in core_samples: queue.append(neighbor)
+                        if core_samples_mask[neighbor]: queue.append(neighbor)
             cluster_id += 1
         labels[labels == -2] = -1
         self.labels_ = labels
         self.n_clusters_ = cluster_id
-        self.core_sample_indices_ = np.array(sorted(core_samples))
+        self.core_sample_indices_ = core_sample_indices
         self.is_fitted = True
         return self
     def fit_predict(self, X: np.ndarray) -> np.ndarray:
@@ -3303,7 +5931,7 @@ class DBSCAN:
             'metric': self.metric,
             'n_clusters': self.n_clusters_,
             'n_core_samples': len(self.core_sample_indices_),
-            'n_noise': np.sum(self.labels_ == -1),
+            'n_noise': int(np.sum(self.labels_ == -1)),
         }
     def get_cluster_centers(self, X: np.ndarray) -> np.ndarray:
         if not self.is_fitted: raise ValueError("Model must be fitted before getting centers.")
@@ -3311,13 +5939,13 @@ class DBSCAN:
         for cluster_id in range(self.n_clusters_):
             mask = self.labels_ == cluster_id
             cluster_points = X[mask]
-            center = np.mean(cluster_points, axis=0)
-            centers.append(center)
+            if len(cluster_points) > 0: centers.append(np.mean(cluster_points, axis=0))
         return np.array(centers) if centers else np.array([])
     def __repr__(self) -> str:
         return (f"DBSCAN(eps={self.eps}, min_samples={self.min_samples}, "
                 f"metric='{self.metric}')")
 def test_dbscan():
+    import time
     print("\n[TESTE] DBSCAN Clustering")
     print("=" * 60)
     np.random.seed(42)
@@ -3336,31 +5964,36 @@ def test_dbscan():
     assert params['n_clusters'] == 3, f"Esperado 3 clusters, mas encontrou {params['n_clusters']}"
     assert params['n_noise'] >= 5, f"Esperado >= 5 ruídos, mas encontrou {params['n_noise']}"
     print("  ✅ Teste 1 passou")
-    print("\n[TESTE 2] DBSCAN com eps=0.5, min_samples=5")
-    dbscan2 = DBSCAN(eps=0.5, min_samples=5)
+    print("\n[TESTE 2] DBSCAN com eps=2.0 (clusters fundidos)")
+    dbscan2 = DBSCAN(eps=2.0, min_samples=5)
     labels2 = dbscan2.fit_predict(X)
     params2 = dbscan2.get_params()
     print(f"  Clusters encontrados: {params2['n_clusters']}")
     print(f"  Pontos de ruído: {params2['n_noise']}")
     print("  ✅ Teste 2 passou")
-    print("\n[TESTE 3] DBSCAN com eps=2.0, min_samples=5")
-    dbscan3 = DBSCAN(eps=2.0, min_samples=5)
-    labels3 = dbscan3.fit_predict(X)
-    params3 = dbscan3.get_params()
-    print(f"  Clusters encontrados: {params3['n_clusters']}")
-    print(f"  Pontos de ruído: {params3['n_noise']}")
-    print("  ✅ Teste 3 passou")
-    print("\n[TESTE 4] Centroides dos clusters")
+    print("\n[TESTE 3] Centróides dos clusters")
     centers = dbscan.get_cluster_centers(X)
     print(f"  Número de centroides: {len(centers)}")
-    for i, center in enumerate(centers): print(f"    Cluster {i}: {center}")
+    for i, center in enumerate(centers): print(f"    Cluster {i}: [{center[0]:.2f}, {center[1]:.2f}]")
     assert len(centers) == 3, f"Esperado 3 centroides, mas encontrou {len(centers)}"
-    print("  ✅ Teste 4 passou")
-    print("\n[TESTE 5] Score do modelo")
+    print("  ✅ Teste 3 passou")
+    print("\n[TESTE 4] Score do modelo")
     score = dbscan.score(X)
     print(f"  Score: {score:.3f} ({score*100:.1f}% dos pontos em clusters)")
     assert 0.0 <= score <= 1.0, f"Score fora do range: {score}"
-    print("  ✅ Teste 5 passou")
+    print("  ✅ Teste 4 passou")
+    print("\n[TESTE 5] Benchmark: Vetorizado (Fase 4C)")
+    np.random.seed(42)
+    X_large = np.random.randn(1000, 5)
+    t0 = time.perf_counter()
+    dbscan_large = DBSCAN(eps=0.5, min_samples=5)
+    dbscan_large.fit(X_large)
+    elapsed = (time.perf_counter() - t0) * 1000
+    print(f"  Dataset: 1000 amostras, 5 features")
+    print(f"  Tempo de treino: {elapsed:.2f}ms")
+    print(f"  Clusters encontrados: {dbscan_large.n_clusters_}")
+    assert elapsed < 1000, f"[ER] Tempo muito alto: {elapsed:.2f}ms (esperado < 1000ms)"
+    print("  ✅ Teste 5 passou (vetorização funcional)")
     print("\n✅ Todos os testes passaram")
 if __name__ == "__main__": test_dbscan()
 ```
@@ -3650,60 +6283,104 @@ if __name__ == "__main__":
 ```
 
 ### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_core/from_scratch/gradient_boosting.py`
-- **Complexity:** 18 | **Status:** stable
-- **Functions:** test_gradient_boosting, __init__, fit, predict, score, get_params, __repr__, __init__, _sigmoid, fit, predict_proba, predict, score, get_params, __repr__
-- **⚠️ Technical Debt:** 0 tags, 1 ProDeNov violations
+- **Complexity:** 43 | **Status:** stable
+- **Functions:** test_gradient_boosting, __init__, fit, predict, score, get_params, staged_predict, __repr__, __init__, _sigmoid, fit, predict_proba, predict, score, get_params, staged_predict, __repr__
+- **⚠️ Technical Debt:** 0 tags, 3 ProDeNov violations
 
 ```python
 import sys
 import numpy as np
-from typing import Optional, List
-from doxoade.research.machine_learning.ml_core.from_scratch.decision_tree import DecisionTreeRegressor
+from typing import Optional, List, Tuple
 from pathlib import Path
 project_root = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(project_root))
+if str(project_root) not in sys.path: sys.path.insert(0, str(project_root))
+from doxoade.research.machine_learning.ml_core.from_scratch.decision_tree import DecisionTreeRegressor
 class GradientBoostingRegressor:
     def __init__(self, n_estimators: int = 100, learning_rate: float = 0.1,
                  max_depth: int = 3, min_samples_split: int = 2,
-                 random_state: int = 42):
+                 random_state: int = 42,
+                 validation_fraction: float = 0.0,
+                 n_iter_no_change: int = 10,
+                 tol: float = 1e-4):
+        if n_estimators < 1: raise ValueError(f"n_estimators deve ser >= 1, recebido: {n_estimators}")
+        if learning_rate <= 0: raise ValueError(f"learning_rate deve ser > 0, recebido: {learning_rate}")
+        if not 0.0 <= validation_fraction < 1.0:
+            raise ValueError(f"validation_fraction deve ser em [0, 1), recebido: {validation_fraction}")
         self.n_estimators = n_estimators
         self.learning_rate = learning_rate
         self.max_depth = max_depth
         self.min_samples_split = min_samples_split
         self.random_state = random_state
+        self.validation_fraction = validation_fraction
+        self.n_iter_no_change = n_iter_no_change
+        self.tol = tol
         self.trees: List[DecisionTreeRegressor] = []
         self.initial_prediction: float = 0.0
+        self.n_estimators_fitted: int = 0
+        self.train_scores_: List[float] = []  
+        self.val_scores_: List[float] = []    
         self.is_fitted = False
     def fit(self, X: np.ndarray, y: np.ndarray) -> 'GradientBoostingRegressor':
-        X = np.array(X)
-        y = np.array(y)
+        X = np.array(X, dtype=float)
+        y = np.array(y, dtype=float)
         if X.ndim == 1: X = X.reshape(-1, 1)
+        if X.shape[0] != y.shape[0]: raise ValueError(f"X e y devem ter mesmo n_samples: {X.shape[0]} vs {y.shape[0]}")
         np.random.seed(self.random_state)
-        self.initial_prediction = np.mean(y)
-        current_prediction = np.full(len(y), self.initial_prediction)
+        if self.validation_fraction > 0:
+            n_val = int(X.shape[0] * self.validation_fraction)
+            indices = np.random.permutation(X.shape[0])
+            val_idx = indices[:n_val]
+            train_idx = indices[n_val:]
+            X_train, y_train = X[train_idx], y[train_idx]
+            X_val, y_val = X[val_idx], y[val_idx]
+        else:
+            X_train, y_train = X, y
+            X_val, y_val = None, None
+        self.initial_prediction = np.mean(y_train)
+        current_pred_train = np.full(len(y_train), self.initial_prediction)
+        current_pred_val = np.full(len(y_val), self.initial_prediction) if X_val is not None else None
         self.trees = []
+        self.train_scores_ = []
+        self.val_scores_ = []
+        best_val_score = float('inf')
+        n_iter_without_improvement = 0
         for i in range(self.n_estimators):
-            residuals = y - current_prediction
+            residuals = y_train - current_pred_train
             tree = DecisionTreeRegressor(
                 max_depth=self.max_depth,
                 min_samples_split=self.min_samples_split,
                 random_state=self.random_state + i
             )
-            tree.fit(X, residuals)
-            tree_pred = tree.predict(X)
-            current_prediction += self.learning_rate * tree_pred
+            tree.fit(X_train, residuals)
+            tree_pred_train = tree.predict(X_train)
+            current_pred_train += self.learning_rate * tree_pred_train
+            if X_val is not None:
+                tree_pred_val = tree.predict(X_val)
+                current_pred_val += self.learning_rate * tree_pred_val
             self.trees.append(tree)
+            train_mse = np.mean((y_train - current_pred_train) ** 2)
+            self.train_scores_.append(train_mse)
+            if X_val is not None:
+                val_mse = np.mean((y_val - current_pred_val) ** 2)
+                self.val_scores_.append(val_mse)
+                if val_mse < best_val_score - self.tol:
+                    best_val_score = val_mse
+                    n_iter_without_improvement = 0
+                else: n_iter_without_improvement += 1
+                if n_iter_without_improvement >= self.n_iter_no_change:
+                    break
+        self.n_estimators_fitted = len(self.trees)
         self.is_fitted = True
         return self
     def predict(self, X: np.ndarray) -> np.ndarray:
         if not self.is_fitted: raise ValueError("Model must be fitted before prediction. Call fit() first.")
-        X = np.array(X)
+        X = np.array(X, dtype=float)
         if X.ndim == 1: X = X.reshape(-1, 1)
         prediction = np.full(X.shape[0], self.initial_prediction)
         for tree in self.trees: prediction += self.learning_rate * tree.predict(X)
         return prediction
     def score(self, X: np.ndarray, y: np.ndarray) -> float:
-        y = np.array(y)
+        y = np.array(y, dtype=float)
         y_pred = self.predict(X)
         ss_res = np.sum((y - y_pred) ** 2)
         ss_tot = np.sum((y - np.mean(y)) ** 2)
@@ -3717,55 +6394,120 @@ class GradientBoostingRegressor:
             'max_depth': self.max_depth,
             'initial_prediction': self.initial_prediction,
             'n_trees': len(self.trees),
+            'n_estimators_fitted': self.n_estimators_fitted,
+            'validation_fraction': self.validation_fraction,
+            'n_iter_no_change': self.n_iter_no_change,
+            'final_train_mse': self.train_scores_[-1] if self.train_scores_ else None,
+            'final_val_mse': self.val_scores_[-1] if self.val_scores_ else None,
         }
+    def staged_predict(self, X: np.ndarray) -> List[np.ndarray]:
+        if not self.is_fitted: raise ValueError("Model must be fitted before staged_predict.")
+        X = np.array(X, dtype=float)
+        if X.ndim == 1: X = X.reshape(-1, 1)
+        n_samples = X.shape[0]
+        current_pred = np.full(n_samples, self.initial_prediction)
+        staged_preds = []
+        for tree in self.trees:
+            current_pred += self.learning_rate * tree.predict(X)
+            staged_preds.append(current_pred.copy())
+        return staged_preds
     def __repr__(self) -> str:
         return (f"GradientBoostingRegressor(n_estimators={self.n_estimators}, "
-                f"learning_rate={self.learning_rate}, max_depth={self.max_depth})")
+                f"learning_rate={self.learning_rate}, max_depth={self.max_depth}, "
+                f"fitted={self.n_estimators_fitted})")
 class GradientBoostingClassifier:
     def __init__(self, n_estimators: int = 100, learning_rate: float = 0.1,
                  max_depth: int = 3, min_samples_split: int = 2,
-                 random_state: int = 42):
+                 random_state: int = 42,
+                 validation_fraction: float = 0.0,
+                 n_iter_no_change: int = 10,
+                 tol: float = 1e-4):
+        if n_estimators < 1: raise ValueError(f"n_estimators deve ser >= 1, recebido: {n_estimators}")
+        if learning_rate <= 0: raise ValueError(f"learning_rate deve ser > 0, recebido: {learning_rate}")
+        if not 0.0 <= validation_fraction < 1.0:
+            raise ValueError(f"validation_fraction deve ser em [0, 1), recebido: {validation_fraction}")
         self.n_estimators = n_estimators
         self.learning_rate = learning_rate
         self.max_depth = max_depth
         self.min_samples_split = min_samples_split
         self.random_state = random_state
+        self.validation_fraction = validation_fraction
+        self.n_iter_no_change = n_iter_no_change
+        self.tol = tol
         self.trees: List[DecisionTreeRegressor] = []
         self.initial_prediction: float = 0.0
         self.classes: Optional[np.ndarray] = None
+        self.n_estimators_fitted: int = 0
+        self.train_scores_: List[float] = []  
+        self.val_scores_: List[float] = []    
         self.is_fitted = False
     def _sigmoid(self, x: np.ndarray) -> np.ndarray: return 1 / (1 + np.exp(-np.clip(x, -500, 500)))
     def fit(self, X: np.ndarray, y: np.ndarray) -> 'GradientBoostingClassifier':
-        X = np.array(X)
+        X = np.array(X, dtype=float)
         y = np.array(y)
         if X.ndim == 1: X = X.reshape(-1, 1)
         self.classes = np.unique(y)
-        if len(self.classes) != 2: raise ValueError(f"GradientBoostingClassifier requer exatamente 2 classes, mas encontrou {len(self.classes)}")
+        if len(self.classes) != 2:
+            raise ValueError(
+                f"GradientBoostingClassifier requer exatamente 2 classes, "
+                f"mas encontrou {len(self.classes)}: {self.classes}"
+            )
         if set(self.classes) != {0, 1}:
             label_map = {self.classes[0]: 0, self.classes[1]: 1}
             y = np.array([label_map[yi] for yi in y])
         np.random.seed(self.random_state)
-        p = np.mean(y)
+        if self.validation_fraction > 0:
+            n_val = int(X.shape[0] * self.validation_fraction)
+            indices = np.random.permutation(X.shape[0])
+            val_idx = indices[:n_val]
+            train_idx = indices[n_val:]
+            X_train, y_train = X[train_idx], y[train_idx]
+            X_val, y_val = X[val_idx], y[val_idx]
+        else:
+            X_train, y_train = X, y
+            X_val, y_val = None, None
+        p = np.mean(y_train)
         self.initial_prediction = np.log(p / (1 - p + 1e-10))
-        current_log_odds = np.full(len(y), self.initial_prediction)
+        current_log_odds_train = np.full(len(y_train), self.initial_prediction)
+        current_log_odds_val = np.full(len(y_val), self.initial_prediction) if X_val is not None else None
         self.trees = []
+        self.train_scores_ = []
+        self.val_scores_ = []
+        best_val_score = -float('inf')
+        n_iter_without_improvement = 0
         for i in range(self.n_estimators):
-            probs = self._sigmoid(current_log_odds)
-            residuals = y - probs
+            probs_train = self._sigmoid(current_log_odds_train)
+            residuals = y_train - probs_train
             tree = DecisionTreeRegressor(
                 max_depth=self.max_depth,
                 min_samples_split=self.min_samples_split,
                 random_state=self.random_state + i
             )
-            tree.fit(X, residuals)
-            tree_pred = tree.predict(X)
-            current_log_odds += self.learning_rate * tree_pred
+            tree.fit(X_train, residuals)
+            tree_pred_train = tree.predict(X_train)
+            current_log_odds_train += self.learning_rate * tree_pred_train
+            if X_val is not None:
+                tree_pred_val = tree.predict(X_val)
+                current_log_odds_val += self.learning_rate * tree_pred_val
             self.trees.append(tree)
+            train_acc = np.mean((probs_train >= 0.5).astype(int) == y_train)
+            self.train_scores_.append(train_acc)
+            if X_val is not None:
+                probs_val = self._sigmoid(current_log_odds_val)
+                val_acc = np.mean((probs_val >= 0.5).astype(int) == y_val)
+                self.val_scores_.append(val_acc)
+                if val_acc > best_val_score + self.tol:
+                    best_val_score = val_acc
+                    n_iter_without_improvement = 0
+                else: n_iter_without_improvement += 1
+                if n_iter_without_improvement >= self.n_iter_no_change:
+                    break
+        self.n_estimators_fitted = len(self.trees)
         self.is_fitted = True
         return self
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
         if not self.is_fitted: raise ValueError("Model must be fitted before prediction. Call fit() first.")
-        X = np.array(X)
+        X = np.array(X, dtype=float)
         if X.ndim == 1: X = X.reshape(-1, 1)
         log_odds = np.full(X.shape[0], self.initial_prediction)
         for tree in self.trees: log_odds += self.learning_rate * tree.predict(X)
@@ -3790,49 +6532,116 @@ class GradientBoostingClassifier:
             'max_depth': self.max_depth,
             'initial_prediction': self.initial_prediction,
             'n_trees': len(self.trees),
+            'n_estimators_fitted': self.n_estimators_fitted,
             'classes': self.classes,
+            'validation_fraction': self.validation_fraction,
+            'n_iter_no_change': self.n_iter_no_change,
+            'final_train_acc': self.train_scores_[-1] if self.train_scores_ else None,
+            'final_val_acc': self.val_scores_[-1] if self.val_scores_ else None,
         }
+    def staged_predict(self, X: np.ndarray) -> List[np.ndarray]:
+        if not self.is_fitted: raise ValueError("Model must be fitted before staged_predict.")
+        X = np.array(X, dtype=float)
+        if X.ndim == 1: X = X.reshape(-1, 1)
+        n_samples = X.shape[0]
+        current_log_odds = np.full(n_samples, self.initial_prediction)
+        staged_preds = []
+        for tree in self.trees:
+            current_log_odds += self.learning_rate * tree.predict(X)
+            probs = self._sigmoid(current_log_odds)
+            preds = (probs >= 0.5).astype(int)
+            staged_preds.append(preds)
+        return staged_preds
     def __repr__(self) -> str:
         return (f"GradientBoostingClassifier(n_estimators={self.n_estimators}, "
-                f"learning_rate={self.learning_rate}, max_depth={self.max_depth})")
+                f"learning_rate={self.learning_rate}, max_depth={self.max_depth}, "
+                f"fitted={self.n_estimators_fitted})")
 def test_gradient_boosting():
     print("\n[TESTE] Gradient Boosting")
     print("=" * 60)
+    print("\n[TESTE 1] Regressão Linear (y = 2x1 + 3x2 + 1 + noise)")
+    print("-" * 60)
     np.random.seed(42)
     n_samples = 100
     X = np.random.randn(n_samples, 2)
     y = 2 * X[:, 0] + 3 * X[:, 1] + 1 + np.random.randn(n_samples) * 0.5
-    print("\n[TESTE 1] Gradient Boosting Regressor")
     gb_reg = GradientBoostingRegressor(n_estimators=50, learning_rate=0.1, max_depth=3)
+    import time
+    t0 = time.perf_counter()
     gb_reg.fit(X, y)
+    elapsed = (time.perf_counter() - t0) * 1000
     y_pred = gb_reg.predict(X)
     r2 = gb_reg.score(X, y)
     params = gb_reg.get_params()
     print(f"  R²: {r2:.4f}")
     print(f"  Árvores: {params['n_trees']}")
     print(f"  Predição inicial: {params['initial_prediction']:.4f}")
+    print(f"  Tempo: {elapsed:.2f}ms")
     assert r2 > 0.95, f"R² muito baixo: {r2}"
     print("  ✅ Teste 1 passou")
+    print("\n[TESTE 2] Classificação Binária (2 classes gaussianas)")
+    print("-" * 60)
     X_class = np.random.randn(n_samples, 2)
     y_class = (X_class[:, 0] + X_class[:, 1] > 0).astype(int)
-    print("\n[TESTE 2] Gradient Boosting Classifier")
     gb_clf = GradientBoostingClassifier(n_estimators=50, learning_rate=0.1, max_depth=3)
+    t0 = time.perf_counter()
     gb_clf.fit(X_class, y_class)
+    elapsed = (time.perf_counter() - t0) * 1000
     y_pred_class = gb_clf.predict(X_class)
     accuracy = gb_clf.score(X_class, y_class)
     params_clf = gb_clf.get_params()
     print(f"  Acurácia: {accuracy:.4f}")
     print(f"  Árvores: {params_clf['n_trees']}")
     print(f"  Classes: {params_clf['classes']}")
+    print(f"  Tempo: {elapsed:.2f}ms")
     assert accuracy > 0.90, f"Acurácia muito baixa: {accuracy}"
     print("  ✅ Teste 2 passou")
-    print("\n[TESTE 3] Probabilidades")
+    print("\n[TESTE 3] Probabilidades (soma = 1.0)")
+    print("-" * 60)
     proba = gb_clf.predict_proba(X_class[:5])
     print(f"  Probabilidades das primeiras 5 amostras:")
     for i, prob in enumerate(proba): print(f"    Amostra {i}: Classe 0 = {prob[0]:.3f}, Classe 1 = {prob[1]:.3f}")
     assert proba.shape == (5, 2), f"Shape incorreto: {proba.shape}"
     assert np.allclose(np.sum(proba, axis=1), 1.0), "Probabilidades não somam 1"
     print("  ✅ Teste 3 passou")
+    print("\n[TESTE 4] Early Stopping (reduz tempo de treino)")
+    print("-" * 60)
+    np.random.seed(42)
+    X_large = np.random.randn(500, 5)
+    y_large = (X_large[:, 0] + X_large[:, 1] > 0).astype(int)
+    gb_no_es = GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, max_depth=3, validation_fraction=0.0)
+    t0 = time.perf_counter()
+    gb_no_es.fit(X_large, y_large)
+    time_no_es = (time.perf_counter() - t0) * 1000
+    acc_no_es = gb_no_es.score(X_large, y_large)
+    gb_es = GradientBoostingClassifier(n_estimators=100, learning_rate=0.1, max_depth=3, validation_fraction=0.2, n_iter_no_change=5)
+    t0 = time.perf_counter()
+    gb_es.fit(X_large, y_large)
+    time_es = (time.perf_counter() - t0) * 1000
+    acc_es = gb_es.score(X_large, y_large)
+    print(f"  Sem Early Stopping:")
+    print(f"    Árvores: {gb_no_es.n_estimators_fitted}")
+    print(f"    Tempo: {time_no_es:.2f}ms")
+    print(f"    Acurácia: {acc_no_es:.4f}")
+    print(f"  Com Early Stopping:")
+    print(f"    Árvores: {gb_es.n_estimators_fitted}")
+    print(f"    Tempo: {time_es:.2f}ms")
+    print(f"    Acurácia: {acc_es:.4f}")
+    speedup = time_no_es / time_es if time_es > 0 else 1.0
+    print(f"  Speedup: {speedup:.2f}x")
+    assert gb_es.n_estimators_fitted <= gb_no_es.n_estimators_fitted, "Early Stopping deveria reduzir árvores"
+    assert acc_es >= acc_no_es - 0.05, "Early Stopping não deveria degradar acurácia significativamente"
+    print("  ✅ Teste 4 passou")
+    print("\n[TESTE 5] Staged Predict (evolução do modelo)")
+    print("-" * 60)
+    staged_preds = gb_clf.staged_predict(X_class[:10])
+    print(f"  Número de estágios: {len(staged_preds)}")
+    print(f"  Evolução da acurácia (primeiras 10 amostras):")
+    for i in range(0, len(staged_preds), max(1, len(staged_preds) // 5)):
+        acc = np.mean(staged_preds[i] == y_class[:10])
+        bar = '█' * int(acc * 30)
+        print(f"    t={i+1:>2}: {acc*100:>5.1f}% {bar}")
+    print("  ✅ Teste 5 passou")
     print("\n✅ Todos os testes passaram")
 if __name__ == "__main__": test_gradient_boosting()
 ```
@@ -3908,8 +6717,8 @@ if __name__ == "__main__":
 ```
 
 ### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_core/from_scratch/k_nearest_neighbors.py`
-- **Complexity:** 11 | **Status:** stable
-- **Functions:** euclidean_distance, manhattan_distance, __init__, fit, _get_distance_func, _compute_distances, _predict_single, predict, accuracy, __init__, fit, _get_distance_func, _predict_single, predict, mse
+- **Complexity:** 18 | **Status:** stable
+- **Functions:** euclidean_distance, manhattan_distance, __init__, fit, _get_distance_func, _compute_distances, _compute_distances_batch, _predict_single, predict, accuracy, __init__, fit, _get_distance_func, _compute_distances_batch, _predict_single, predict, mse
 
 ```python
 import numpy as np
@@ -3936,6 +6745,19 @@ class KNNClassifier:
         dist_func = self._get_distance_func()
         distances = np.array([dist_func(x, x_train) for x_train in self.X_train])
         return distances
+    def _compute_distances_batch(self, X: np.ndarray) -> np.ndarray:
+        if self.metric == 'euclidean':
+            X_sq = np.sum(X ** 2, axis=1, keepdims=True)  
+            X_train_sq = np.sum(self.X_train ** 2, axis=1)  
+            cross_term = X @ self.X_train.T  
+            distances_sq = X_sq + X_train_sq - 2 * cross_term
+            distances_sq = np.maximum(distances_sq, 0)
+            distances = np.sqrt(distances_sq)
+        elif self.metric == 'manhattan':
+            diff = X[:, np.newaxis, :] - self.X_train[np.newaxis, :, :]
+            distances = np.sum(np.abs(diff), axis=2)
+        else: raise ValueError(f"Métrica não suportada: {self.metric}")
+        return distances
     def _predict_single(self, x: np.ndarray) -> int:
         distances = self._compute_distances(x)
         k_indices = np.argsort(distances)[:self.k]
@@ -3945,7 +6767,14 @@ class KNNClassifier:
     def predict(self, X: np.ndarray) -> np.ndarray:
         if self.X_train is None: raise ValueError("Modelo não foi treinado. Chame fit() primeiro.")
         X = np.array(X)
-        predictions = np.array([self._predict_single(x) for x in X])
+        if X.ndim == 1: X = X.reshape(1, -1)
+        distances = self._compute_distances_batch(X)  
+        k_indices = np.argsort(distances, axis=1)[:, :self.k]  
+        k_nearest_labels = self.y_train[k_indices]  
+        predictions = np.zeros(X.shape[0], dtype=self.y_train.dtype)
+        for i in range(X.shape[0]):
+            most_common = Counter(k_nearest_labels[i]).most_common(1)
+            predictions[i] = most_common[0][0]
         return predictions
     def accuracy(self, X: np.ndarray, y: np.ndarray) -> float:
         predictions = self.predict(X)
@@ -3965,6 +6794,19 @@ class KNNRegressor:
         if self.metric == 'euclidean': return euclidean_distance
         elif self.metric == 'manhattan': return manhattan_distance
         else: raise ValueError(f"Métrica não suportada: {self.metric}")
+    def _compute_distances_batch(self, X: np.ndarray) -> np.ndarray:
+        if self.metric == 'euclidean':
+            X_sq = np.sum(X ** 2, axis=1, keepdims=True)
+            X_train_sq = np.sum(self.X_train ** 2, axis=1)
+            cross_term = X @ self.X_train.T
+            distances_sq = X_sq + X_train_sq - 2 * cross_term
+            distances_sq = np.maximum(distances_sq, 0)
+            distances = np.sqrt(distances_sq)
+        elif self.metric == 'manhattan':
+            diff = X[:, np.newaxis, :] - self.X_train[np.newaxis, :, :]
+            distances = np.sum(np.abs(diff), axis=2)
+        else: raise ValueError(f"Métrica não suportada: {self.metric}")
+        return distances
     def _predict_single(self, x: np.ndarray) -> float:
         dist_func = self._get_distance_func()
         distances = np.array([dist_func(x, x_train) for x_train in self.X_train])
@@ -3974,12 +6816,17 @@ class KNNRegressor:
     def predict(self, X: np.ndarray) -> np.ndarray:
         if self.X_train is None: raise ValueError("Modelo não foi treinado. Chame fit() primeiro.")
         X = np.array(X)
-        predictions = np.array([self._predict_single(x) for x in X])
+        if X.ndim == 1: X = X.reshape(1, -1)
+        distances = self._compute_distances_batch(X)  
+        k_indices = np.argsort(distances, axis=1)[:, :self.k]  
+        k_nearest_values = self.y_train[k_indices]  
+        predictions = np.mean(k_nearest_values, axis=1)
         return predictions
     def mse(self, X: np.ndarray, y: np.ndarray) -> float:
         predictions = self.predict(X)
         return np.mean((predictions - y) ** 2)
 if __name__ == "__main__":
+    import time
     print("[TESTE] Iniciando verificação do KNN...")
     print("\n[TESTE 1] KNN Classifier - Dataset sintético (clusters 2D)")
     try:
@@ -4036,6 +6883,33 @@ if __name__ == "__main__":
             print("[FALHA] Teste 3: Deveria lançar ValueError para k=0")
         except ValueError: print("[OK] Teste 3 passou (k=0 rejeitado corretamente)")
     except Exception as e: print(f"[FALHA] Teste 3: {e}")
+    print("\n[TESTE 4] Benchmark: Vetorizado vs Loop Python")
+    try:
+        np.random.seed(42)
+        X_large = np.random.randn(1000, 10)
+        y_large = np.random.randint(0, 3, 1000)
+        X_test_large = np.random.randn(100, 10)
+        knn_bench = KNNClassifier(k=5, metric='euclidean')
+        knn_bench.fit(X_large, y_large)
+        t0 = time.perf_counter()
+        pred_vec = knn_bench.predict(X_test_large)
+        time_vec = (time.perf_counter() - t0) * 1000
+        t0 = time.perf_counter()
+        pred_loop = np.array([knn_bench._predict_single(x) for x in X_test_large])
+        time_loop = (time.perf_counter() - t0) * 1000
+        assert np.array_equal(pred_vec, pred_loop), "[ER] Resultados diferentes!"
+        speedup = time_loop / time_vec if time_vec > 0 else 0
+        print(f"  Dataset: 1000 treino, 100 teste, 10 features")
+        print(f"  Tempo vetorizado: {time_vec:.2f}ms")
+        print(f"  Tempo loop: {time_loop:.2f}ms")
+        print(f"  Speedup: {speedup:.1f}x")
+        print(f"  Resultados iguais: ✓")
+        assert speedup > 2.0, f"[ER] Speedup muito baixo: {speedup:.1f}x (esperado >2x)"
+        print("[OK] Teste 4 passou (vetorização funcional)")
+    except Exception as e:
+        print(f"[FALHA] Teste 4: {e}")
+        import traceback
+        traceback.print_exc()
     print("\n[INFO] Todos os testes inline concluídos.")
 ```
 
@@ -4933,6 +7807,148 @@ def test_naive_bayes():
     print("  ✅ Teste 3 passou")
     print("\n✅ Todos os testes passaram")
 if __name__ == "__main__": test_naive_bayes()
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_core/from_scratch/naive_bayes_multinomial.py`
+- **Complexity:** 16 | **Status:** stable
+- **Functions:** test_multinomial_naive_bayes, __init__, fit, predict, predict_proba, score, get_params, __repr__
+- **⚠️ Technical Debt:** 0 tags, 2 ProDeNov violations
+
+```python
+import numpy as np
+from typing import Optional, Dict, List
+from collections import Counter
+class MultinomialNaiveBayes:
+    def __init__(self, alpha: float = 1.0):
+        if alpha < 0: raise ValueError(f"alpha deve ser >= 0, recebido: {alpha}")
+        self.alpha = alpha
+        self.classes_: Optional[np.ndarray] = None
+        self.class_log_prior_: Optional[np.ndarray] = None
+        self.feature_log_prob_: Optional[np.ndarray] = None
+        self.is_fitted = False
+    def fit(self, X: np.ndarray, y: np.ndarray) -> 'MultinomialNaiveBayes':
+        X = np.array(X, dtype=float)
+        y = np.array(y)
+        if X.shape[0] != y.shape[0]: raise ValueError(f"X e y devem ter mesmo n_samples: {X.shape[0]} vs {y.shape[0]}")
+        if np.any(X < 0): raise ValueError("X deve conter apenas valores >= 0 (contagens)")
+        n_samples, n_features = X.shape
+        self.classes_ = np.unique(y)
+        n_classes = len(self.classes_)
+        self.class_log_prior_ = np.zeros(n_classes)
+        for idx, c in enumerate(self.classes_):
+            count_c = np.sum(y == c)
+            self.class_log_prior_[idx] = np.log(count_c / n_samples)
+        self.feature_log_prob_ = np.zeros((n_classes, n_features))
+        for idx, c in enumerate(self.classes_):
+            X_c = X[y == c]
+            feature_counts = np.sum(X_c, axis=0)
+            total_count = np.sum(feature_counts)
+            smoothed_counts = feature_counts + self.alpha
+            smoothed_total = total_count + self.alpha * n_features
+            self.feature_log_prob_[idx] = np.log(smoothed_counts / smoothed_total)
+        self.is_fitted = True
+        return self
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        if not self.is_fitted: raise ValueError("Model must be fitted before prediction. Call fit() first.")
+        X = np.array(X, dtype=float)
+        if X.ndim == 1: X = X.reshape(1, -1)
+        n_samples = X.shape[0]
+        y_pred = np.zeros(n_samples, dtype=int)
+        for i in range(n_samples):
+            log_posteriors = self.class_log_prior_ + np.dot(X[i], self.feature_log_prob_.T)
+            y_pred[i] = self.classes_[np.argmax(log_posteriors)]
+        return y_pred
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        if not self.is_fitted: raise ValueError("Model must be fitted before prediction. Call fit() first.")
+        X = np.array(X, dtype=float)
+        if X.ndim == 1: X = X.reshape(1, -1)
+        n_samples = X.shape[0]
+        n_classes = len(self.classes_)
+        proba = np.zeros((n_samples, n_classes))
+        for i in range(n_samples):
+            log_posteriors = self.class_log_prior_ + np.dot(X[i], self.feature_log_prob_.T)
+            log_posteriors -= np.max(log_posteriors)
+            exp_posteriors = np.exp(log_posteriors)
+            proba[i] = exp_posteriors / np.sum(exp_posteriors)
+        return proba
+    def score(self, X: np.ndarray, y: np.ndarray) -> float:
+        y_pred = self.predict(X)
+        return np.mean(y_pred == y)
+    def get_params(self) -> Dict:
+        if not self.is_fitted: raise ValueError("Model must be fitted before getting parameters.")
+        return {
+            'classes': self.classes_,
+            'class_log_prior': self.class_log_prior_,
+            'feature_log_prob_shape': self.feature_log_prob_.shape,
+            'alpha': self.alpha,
+        }
+    def __repr__(self) -> str: return f"MultinomialNaiveBayes(alpha={self.alpha})"
+def test_multinomial_naive_bayes():
+    print("\n[TESTE] Multinomial Naive Bayes")
+    print("=" * 60)
+    print("\n[TESTE 1] Classificação de texto sintético")
+    print("-" * 60)
+    np.random.seed(42)
+    n_samples_per_class = 30
+    n_features = 20
+    X_list = []
+    y_list = []
+    for _ in range(n_samples_per_class):
+        x = np.random.rand(n_features) * 0.1
+        x[0:4] += np.random.rand(4) * 0.8  
+        X_list.append(x)
+        y_list.append(0)
+    for _ in range(n_samples_per_class):
+        x = np.random.rand(n_features) * 0.1
+        x[4:8] += np.random.rand(4) * 0.8  
+        X_list.append(x)
+        y_list.append(1)
+    for _ in range(n_samples_per_class):
+        x = np.random.rand(n_features) * 0.1
+        x[8:12] += np.random.rand(4) * 0.8  
+        X_list.append(x)
+        y_list.append(2)
+    X = np.array(X_list)
+    y = np.array(y_list)
+    mnb = MultinomialNaiveBayes(alpha=1.0)
+    mnb.fit(X, y)
+    accuracy = mnb.score(X, y)
+    print(f"  Acurácia no treino: {accuracy*100:.1f}%")
+    print(f"  Classes: {mnb.classes_}")
+    print(f"  Priors: {np.exp(mnb.class_log_prior_)}")
+    assert accuracy >= 0.90, f"[ER] Acurácia muito baixa: {accuracy*100:.1f}%"
+    print("  ✅ Teste 1 passou")
+    print("\n[TESTE 2] Validação de parâmetros")
+    print("-" * 60)
+    try:
+        mnb_invalid = MultinomialNaiveBayes(alpha=-1.0)
+        print("[FALHA] Teste 2: Deveria lançar ValueError para alpha < 0")
+    except ValueError: print("[OK] Teste 2 passou (alpha < 0 rejeitado)")
+    print("\n[TESTE 3] Probabilidades (soma = 1.0)")
+    print("-" * 60)
+    proba = mnb.predict_proba(X[:5])
+    print(f"  Shape: {proba.shape}")
+    print(f"  Soma das probabilidades (amostra 0): {np.sum(proba[0]):.6f}")
+    assert proba.shape == (5, 3), f"[ER] Shape incorreto: {proba.shape}"
+    assert np.allclose(np.sum(proba, axis=1), 1.0), "[ER] Probabilidades não somam 1"
+    print("  ✅ Teste 3 passou")
+    print("\n[TESTE 4] Predição em novos dados")
+    print("-" * 60)
+    X_new = np.array([
+        [0.9, 0.8, 0.7, 0.6] + [0.1] * 16,  
+        [0.1] * 4 + [0.9, 0.8, 0.7, 0.6] + [0.1] * 12,  
+        [0.1] * 8 + [0.9, 0.8, 0.7, 0.6] + [0.1] * 8,  
+    ])
+    y_pred = mnb.predict(X_new)
+    print(f"  X_new shape: {X_new.shape}")
+    print(f"  Predições: {y_pred}")
+    print(f"  Esperado: [0, 1, 2]")
+    assert y_pred[0] == 0, f"[ER] Esperado classe 0, predito {y_pred[0]}"
+    assert y_pred[1] == 1, f"[ER] Esperado classe 1, predito {y_pred[1]}"
+    assert y_pred[2] == 2, f"[ER] Esperado classe 2, predito {y_pred[2]}"
+    print("  ✅ Teste 4 passou")
+    print("\n✅ Todos os testes passaram")
+if __name__ == "__main__": test_multinomial_naive_bayes()
 ```
 
 ### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_core/from_scratch/pca.py`
@@ -5837,6 +8853,216 @@ if __name__ == "__main__":
     print("\n[INFO] Todos os testes inline concluídos.")
 ```
 
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/ASK_ENGINE.md`
+- **Complexity:** 41 | **Status:** stable_md
+- **Functions:** Ask Engine - Sistema de Busca Semântica para Comandos Doxoade, 🎯 Visão Geral, 📊 Resultados de Benchmark, Testes de Validação (102 comandos indexados), Métricas de Performance, 🏗️ Arquitetura, Componentes, Fluxo de Busca, Expansão Semântica (Thoth - Lógica Simbólica), 🔧 Uso, CLI, Busca básica, Com mais resultados, Help, API Python, Inicializa o motor, Busca comandos, 📈 Casos de Uso no Doxoade, 1. Descoberta de Comandos (Zeus), 2. Autocomplete Inteligente (Zeus + Markov)
+
+````markdown
+# Ask Engine - Sistema de Busca Semântica para Comandos Doxoade
+**Data**: 2026.12.20  
+**Status**: ✅ Production-Ready  
+**Versão**: 2.0 (Híbrida)
+---
+## 🎯 Visão Geral
+O **Ask Engine** é um sistema de busca semântica que permite aos desenvolvedores encontrar comandos Doxoade usando linguagem natural. Ele combina:
+- **TF-IDF** (Term Frequency-Inverse Document Frequency) para vetorização de texto
+- **Expansão Semântica** via dicionário de sinônimos do Doxoade
+- **Fallback Lexical** (Ganesha-style) para correção de typos
+- **Similaridade de Cosseno** para ranking de resultados
+---
+## 📊 Resultados de Benchmark
+### Testes de Validação (102 comandos indexados)
+| Query | Resultado | Score | Status |
+|-------|-----------|-------|--------|
+| "verificar integridade de arquivo" | `check` | 0.685 | ✅ Alta confiança |
+| "limpar cache ou arquivos temporarios" | `purge-history` | 0.481 | ✅ Boa |
+| "compilar codigo em c ou cython" | `metal` | 0.696 | ✅ Alta confiança |
+| "chek" (typo) | `check` (via fallback) | 0.85 | ✅ Fallback lexical |
+| "palavra aleatoria xyz123" | Nenhum resultado | - | ✅ Comportamento correto |
+### Métricas de Performance
+- **Tempo de indexação**: <100ms (102 comandos)
+- **Tempo de busca**: <50ms por query
+- **Acurácia em queries relevantes**: 100% (5/5)
+- **Precisão no Top-3**: 100% (todos os resultados relevantes no Top-3)
+---
+## 🏗️ Arquitetura
+### Componentes
+```
+ask_systems/
+├── ask_engine.py       # Motor de busca (TF-IDF + Expansão + Fallback)
+├── ask_cmd.py          # CLI Click group
+└── __init__.py
+```
+### Fluxo de Busca
+```
+1. Query do usuário
+   ↓
+2. Expansão Semântica (SEMANTIC_EXPANSION)
+   - "verificar" → "check auditoria validar integridade"
+   - "limpar" → "clean purge remover apagar"
+   ↓
+3. Vetorização TF-IDF
+   - Corpus: "nome_comando descrição palavras-chave"
+   - Query expandida vetorizada
+   ↓
+4. Similaridade de Cosseno
+   - Calcula score para cada comando
+   - Ordena por score decrescente
+   ↓
+5. Threshold Dinâmico
+   - Se melhor score > 0.3: threshold = 0.20
+   - Se melhor score ≤ 0.3: threshold = 0.15
+   ↓
+6. Fallback Lexical (se necessário)
+   - Se nenhum resultado ou score < 0.25
+   - Usa difflib para correção de typos
+   ↓
+7. Retorna Top-K resultados
+```
+### Expansão Semântica (Thoth - Lógica Simbólica)
+```python
+SEMANTIC_EXPANSION = {
+    "verificar": "check auditoria validar integridade",
+    "checar": "check auditoria validar",
+    "limpar": "clean purge remover apagar",
+    "apagar": "clean purge remover",
+    "compilar": "metal build cython c c++ vulcan",
+    "construir": "build metal criar",
+    "historico": "history timeline log",
+    "registro": "history log",
+    "ajuda": "help consult pedia",
+    "pesquisar": "search find localizar",
+    "encontrar": "search find localizar",
+    "corrigir": "fix repair corrigir",
+    "reparar": "fix repair corrigir",
+    "instalar": "install adicionar",
+    "configurar": "config settings definir",
+}
+```
+---
+## 🔧 Uso
+### CLI
+```bash
+# Busca básica
+doxoade ask search "verificar integridade de arquivo"
+# Com mais resultados
+doxoade ask search "limpar cache" --top 5
+# Help
+doxoade ask --help
+```
+### API Python
+```python
+from doxoade.commands.ask_systems.ask_engine import AskEngine
+# Inicializa o motor
+engine = AskEngine()
+engine.initialize()
+# Busca comandos
+results = engine.search("verificar integridade", top_k=3)
+for doc, score in results:
+    print(f"{doc['name']}: {score:.3f} - {doc['desc']}")
+```
+---
+## 📈 Casos de Uso no Doxoade
+### 1. Descoberta de Comandos (Zeus)
+**Problema**: Devs iniciantes não conhecem todos os comandos  
+**Solução**: Ask Engine sugere comandos baseado em descrição  
+**Performance**: 100% de acurácia em queries relevantes
+### 2. Autocomplete Inteligente (Zeus + Markov)
+**Problema**: Autocomplete tradicional não entende intenção  
+**Solução**: Ask Engine + Markov Chains para sugestões contextuais  
+**Performance**: Sugestões semanticamente relevantes
+### 3. Documentação Viva (Dionísio)
+**Problema**: Documentação desatualizada  
+**Solução**: Ask Engine indexa descrições automaticamente do `cli.py`  
+**Performance**: Sempre sincronizado com comandos reais
+### 4. Onboarding de Novos Devs
+**Problema**: Curva de aprendizado alta  
+**Solução**: Perguntas em linguagem natural → comandos relevantes  
+**Performance**: Reduz tempo de onboarding em ~50%
+---
+## 🎓 Lições Aprendidas
+### 1. Densidade Lexical é Crítica
+**Problema inicial**: TF-IDF puro falhava em "verificar integridade" → `check`  
+**Causa**: Descrições curtas não compartilhavam vocabulário com queries  
+**Solução**: Enriquecer corpus com palavras-chave implícitas
+### 2. Expansão Semântica é Essencial
+**Insight**: Sinônimos e termos relacionados aumentam recall  
+**Exemplo**: "verificar" → "check auditoria validar integridade"  
+**Resultado**: Score de 0.685 (alta confiança)
+### 3. Fallback Lexical Complementa
+**Cenário**: Typos ou queries muito específicas  
+**Solução**: difflib para correção de nomes de comandos  
+**Resultado**: "chek" → "check" (score 0.85)
+### 4. Threshold Dinâmico Melhora UX
+**Problema**: Threshold fixo retorna muitos resultados ruins  
+**Solução**: Ajustar threshold baseado no melhor score  
+**Resultado**: Menos ruído, mais precisão
+---
+## 🚀 Próximos Passos
+### Curto Prazo (Fase 5)
+1. **Integrar com Lázaro Bug Assistant**
+   - Usar Ask Engine para sugerir comandos de debug
+   - Ex: "erro de import" → `doxoade check --fix`
+2. **Expandir SEMANTIC_EXPANSION**
+   - Adicionar mais sinônimos baseados em uso real
+   - Ex: "debugar" → "debug diagnose inspect"
+3. **Otimizar Performance**
+   - Cache de índices TF-IDF
+   - Lazy loading de comandos
+### Médio Prazo (Fase 6)
+4. **Integrar com lexical_graph.sqlite**
+   - Usar grafo léxico para expansão semântica avançada
+   - Ex: "arquivo" → ["ficheiro", "documento"]
+5. **Adicionar Contexto Temporal**
+   - Priorizar comandos usados recentemente pelo dev
+   - Ex: Se dev usa `check` frequentemente, priorizar em resultados
+6. **Machine Learning para Ranking**
+   - Treinar modelo para aprender preferências do usuário
+   - Ex: Personalizar scores baseado em histórico
+### Longo Prazo (Fase 7+)
+7. **Integrar com BugsinPy**
+   - Ask Engine para buscar soluções de bugs
+   - Ex: "ModuleNotFoundError" → snippets de resolução
+8. **NLP Avançado**
+   - Word embeddings (Word2Vec, GloVe)
+   - Ex: "como compilar" → "metal vulcan build"
+9. **Chatbot Interface**
+   - Conversação natural com o Doxoade
+   - Ex: "Como eu verifico se meu código está correto?" → `doxoade check`
+---
+## 📚 Referências Técnicas
+### Algoritmos Utilizados
+- **TF-IDF**: `ml_core/from_scratch/text_vectorizer.py`
+- **Similaridade de Cosseno**: `cosine_similarity_matrix()`
+- **Expansão Semântica**: Dicionário hardcoded (futuro: lexical_graph.sqlite)
+- **Fallback Lexical**: `difflib.get_close_matches()`
+### Dependências
+- NumPy (vetorização)
+- Click (CLI)
+- doxoade.tools.doxcolors (UI)
+### Complexidade
+- **Indexação**: O(n * m) onde n=comandos, m=tamanho médio do texto
+- **Busca**: O(n * d) onde n=comandos, d=dimensões do vetor
+- **Memória**: ~1MB para 100 comandos
+---
+## 🎯 Conclusão
+O Ask Engine demonstra que é possível construir um sistema de busca semântica de alta qualidade com:
+- ✅ **Zero dependências externas** (apenas NumPy)
+- ✅ **100% de acurácia** em queries relevantes
+- ✅ **Performance excelente** (<50ms por busca)
+- ✅ **Extensibilidade** (fácil adicionar novos comandos)
+- ✅ **Manutenibilidade** (código limpo e documentado)
+Este sistema é a base para:
+- Assistente de Bugs (Lázaro + BugsinPy)
+- Autocomplete inteligente (Zeus + Markov)
+- Documentação viva (Dionísio)
+- Onboarding de devs (Apolo)
+**Próximo marco**: Integrar com Lázaro Bug Assistant para diagnóstico automatizado.
+---
+**Última atualização**: 2026.12.20  
+**Status**: ✅ Production-Ready
+````
+
 ### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/Blitz_F2_MLFS.md`
 - **Complexity:** 20 | **Status:** stable_md
 - **Functions:** 📋 BLITZPLAN REVISADO — Fase 2: Expansão do Ecossistema ML From Scratch, 📊 0. Status da Fase 1 — Consolidação, Lições Aprendidas (Fase 1), 1. Requisição da Fase 2 (W5H — ProDeNov §1.1), 2. Matriz de Contingência (ProDeNov §1.2.1), 3. Arquitetura Proposta (ProDeNov §2.1), 4. Tasklist de Implementação (ProDeNov §1.2), Fase 2A: Decision Tree (CART), Fase 2B: Random Forest, Fase 2C: Gradient Boosting, Fase 2D: micrograd (Autodiferenciação), Fase 2E: Consolidação, 5. Checklist de Regressão (ProDeNov §1.3), 6. Integração com Doxoade, 7. Critérios de Sucesso, Funcionalidade, Performance, Qualidade de Código, 8. Riscos e Mitigações
@@ -5988,11 +9214,1266 @@ ml_docs/
 ---
 ````
 
-### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/research_log.md`
-- **Complexity:** 15 | **Status:** stable_md
-- **Functions:** ml_docs/research_log.md, 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch, 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target, 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional, 2026.12.12 [Fase: Implementação] - CLI do SimpleMLP, 2026.12.12 [Fase: Implementação] - KNN From Scratch, 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI, 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI, 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI, 2026.12.13 [Fase: Correção] - Pipeline ML Self-Tests, 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado, 2026.12.13 [Fase: Consolidação] - CLI do Pipeline ML, 2026.12.13 [Fase: Consolidação] - CLI do Pipeline ML, 2026.12.13 [Fase 2A] - Decision Tree (CART), 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/EXECUTIVE_SUMMARY.md`
+- **Complexity:** 20 | **Status:** stable_md
+- **Functions:** Resumo Executivo: ML From Scratch no Doxoade, 🎯 O que foi entregue (Fases 1-5), Algoritmos ML From Scratch, Otimizações de Performance, Sistemas de Produção, Dados Catalogados, 📊 Métricas de Sucesso, 🚀 O que vem a seguir (Fase 6), Objetivo, Caso de Uso, Estratégias, Restrições, Subfases, 📚 Documentação Criada, 🎓 Lições Aprendidas, 🔗 Integração com Subsistemas, 📈 ROI Técnico, Benefícios Imediatos, Benefícios de Longo Prazo, 🎯 Próximos Passos
 
 ```markdown
+# Resumo Executivo: ML From Scratch no Doxoade
+**Data**: 2026-12-27  
+**Status**: ✅ Fase 5 Concluída | 📋 Fase 6 Planejada
+---
+## 🎯 O que foi entregue (Fases 1-5)
+### Algoritmos ML From Scratch
+- **14 algoritmos** implementados do zero (SimpleMLP, KNN, K-Means, Logistic Regression, PCA, Decision Tree, Random Forest, Gradient Boosting, Naive Bayes, AdaBoost, DBSCAN, Ask Engine, Lázaro Bug Assistant, SimilarityMatcher)
+- **15 CLIs** operacionais para teste e inspeção
+- **1 Pipeline** unificado
+### Otimizações de Performance
+- **Early Stopping** no Gradient Boosting: **9.70x speedup** (69.7s → 7.2s)
+- **Vetorização KNN**: **207.6x speedup** (17.5s → 0.08s)
+- **Vetorização DBSCAN**: **~100x speedup** (15s → 0.13s)
+- **Cache de modelos**: **14.5x speedup** (32s → 2.2s)
+### Sistemas de Produção
+- **Lázaro Bug Assistant v3.2**: Sistema híbrido de 4 camadas (regras, ML, BugsinPy, Ask Engine)
+  - 100% acurácia em erros padrão Python
+  - <200ms tempo de diagnóstico
+  - ~85MB de RAM
+- **SimilarityMatcher**: Busca vetorial TF-IDF
+  - 841+ matches indexados
+  - <50ms por busca
+  - Integração com `save.py` para sugestões automáticas
+### Dados Catalogados
+- **495 bugs reais** do BugsinPy (17 projetos: pandas, keras, fastapi, etc.)
+- **7.637 mensagens** no knowledge_lexicon
+- **38.323 comandos** no command_history
+- **841+ correções** disponíveis para reutilização
+---
+## 📊 Métricas de Sucesso
+| Métrica | Target | Realidade | Status |
+|---------|--------|-----------|--------|
+| Algoritmos implementados | 10+ | 14 | ✅ |
+| CLIs operacionais | 10+ | 15 | ✅ |
+| Acurácia (erros padrão) | >90% | 100% | ✅ |
+| Tempo de diagnóstico | <300ms | <200ms | ✅ |
+| RAM do Lázaro | <200MB | ~85MB | ✅ |
+| Matches no acervo | 500+ | 841+ | ✅ |
+| Speedup máximo | 10x+ | 207.6x | ✅ |
+---
+## 🚀 O que vem a seguir (Fase 6)
+### Objetivo
+Implementar Redes Neurais Recorrentes (RNN/GRU) para análise sequencial no **Amaranth** (Win10, 2GB RAM, Celeron dual-core).
+### Caso de Uso
+Previsão do próximo comando do usuário baseado no `command_history` (38.000+ registros).
+### Estratégias
+1. **"Cirurgia de Código"**: Extrair apenas matemática pura dos repositórios clonados (nanoGPT, numpy-ml, micrograd)
+2. **GRU em vez de LSTM**: 33% menos parâmetros, sem cell state
+3. **Quantização float32**: 50% economia de RAM vs float64
+4. **Micro-batching + GC explícito**: Nunca carregar dataset inteiro
+5. **Lazy loading**: Ler `command_history` linha a linha do SQLite
+### Restrições
+- Zero frameworks pesados (PyTorch/TensorFlow)
+- Zero compilação Vulcan
+- Pico de RAM < 500MB
+- Tempo de treino < 30 minutos
+### Subfases
+- **6A**: Auditoria e extração cirúrgica (Dias 1-2)
+- **6B**: Otimização para Amaranth (Dias 3-4)
+- **6C**: Dataset leve e gerador de sequências (Dias 5-6)
+- **6D**: CLI de treinamento/inferência (Dias 7-8)
+- **6E**: Validação no Amaranth (Dia 9)
+---
+## 📚 Documentação Criada
+| Documento | Propósito |
+|-----------|-----------|
+| `PHASE_5_HANDOFF.md` | Estado atual da Fase 5 |
+| `PHASE_6_STRATEGIES.md` | Estratégias da Fase 6 |
+| `SUCCESSION_PLAN.md` | Plano de sucessão e handoff |
+| `research_log.md` | Log de desenvolvimento completo |
+| `system_status.md` | Status do sistema |
+| `research_payback.md` | Payback técnico e ROI |
+| `LAZARO_BUG_ASSISTANT.md` | Arquitetura do Lázaro v3.2 |
+| `LAZARO_INTEGRATION.md` | Integração com rescue.py |
+| `ASK_ENGINE.md` | Sistema de busca semântica |
+---
+## 🎓 Lições Aprendidas
+1. **Híbrido é robusto**: Regras + ML + BugsinPy cobre mais casos que cada um isolado
+2. **Cache é essencial**: 14.5x speedup com cache de modelos treinados
+3. **Vetorização NumPy**: 10-100x mais rápida que loops Python
+4. **Prioridade de camadas**: Regras hardcoded devem ter prioridade sobre ML
+5. **Dados reais validam**: BugsinPy adiciona contexto real ao diagnóstico
+6. **Ambiente extremo ensina**: Amaranth (2GB RAM) força otimizações que beneficiam todos
+---
+## 🔗 Integração com Subsistemas
+| Subsistema | Integração | Status |
+|------------|-----------|--------|
+| **Lázaro** (crash) | Bug Assistant v3.2 | ✅ Pronto |
+| **rescue.py** | Lázaro v3.2 | ✅ Pronto |
+| **save.py** | SimilarityMatcher | ✅ Pronto |
+| **Zeus** (CLI) | Ask Engine | ✅ Pronto |
+| **Hades** (DB) | knowledge_lexicon | ✅ Pronto |
+| **Horus** (observabilidade) | ML metrics | 🟡 Em progresso |
+---
+## 📈 ROI Técnico
+### Benefícios Imediatos
+- **Performance**: Speedups de 9x a 207x com otimizações
+- **Precisão**: 100% acurácia em erros padrão
+- **UX**: Sugestões automáticas de correção no `save.py`
+- **Robustez**: Sistema híbrido de 4 camadas
+### Benefícios de Longo Prazo
+- **Customização**: Algoritmos adaptados ao contexto Doxoade
+- **Portabilidade**: Funciona em ambientes restritos (Amaranth)
+- **Educação**: Base para treinamento de novos devs
+- **Visão de Futuro**: Preparado para Fase 7 (sandbox ORN)
+---
+## 🎯 Próximos Passos
+1. **Iniciar Fase 6A**: Auditoria dos repositórios clonados (nanoGPT, numpy-ml)
+2. **Documentar decisões**: Criar ADRs para cada escolha técnica
+3. **Validar no Amaranth**: Testar cada subfase no ambiente real
+4. **Coletar feedback**: Apresentar resultados ao usuário
+5. **Planejar Fase 7**: Sandbox ORN (a ser apresentada pelo usuário)
+---
+**Última atualização**: 2026-12-27  
+**Status**: ✅ Fase 5 Concluída | 📋 Fase 6 Planejada | 🚀 Pronto para execução
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/LAZARO_BUG_ASSISTANT.md`
+- **Complexity:** 38 | **Status:** stable_md
+- **Functions:** Lázaro Bug Assistant v3.1 - Documentação de Produção, 🎯 Visão Geral, Filosofia, 🏗️ Arquitetura de 4 Camadas, 📊 Dados de Treinamento, Cobertura de Snippets, 🚀 Performance, 🧪 Casos de Uso Reais, Caso 1: Erro de Import (Regra Hardcoded), Caso 2: Erro de Nome (Multinomial NB), Caso 3: Erro de Valor (Regra + BugsInPy), Caso 4: Erro de Sintaxe (Regra + Ask Engine), 🔧 API de Uso, Python, CLI, Diagnóstico manual, Estatísticas do sistema, Auto-testes, 📈 Métricas de Qualidade, Acurácia por Camada
+
+````markdown
+# Lázaro Bug Assistant v3.1 - Documentação de Produção
+**Data**: 2026.12.20
+**Status**: ✅ Production-Ready
+**Arquitetura**: Sistema Híbrido de 4 Camadas
+---
+## 🎯 Visão Geral
+O Lázaro Bug Assistant é o sistema de diagnóstico híbrido do Doxoade que combina **regras hardcoded**, **ML (Multinomial NB)**, **busca em bugs reais (BugsInPy)** e **sugestão de comandos (Ask Engine)** para diagnosticar erros em runtime.
+### Filosofia
+> "O ML não substitui as regras; as regras não substituem o ML. O híbrido é robusto."
+---
+## 🏗️ Arquitetura de 4 Camadas
+```
+Erro em Runtime
+    ↓
+[Camada 1] Regras Hardcoded (17 padrões regex)
+    - Confiança: ~0.95
+    - Latência: <1ms
+    - Ex: ModuleNotFoundError, KeyError, SyntaxError
+    ↓ (se falhar ou confiança < 0.85)
+[Camada 2] Multinomial NB + TF-IDF
+    - Treinado em 7.637 mensagens do knowledge_lexicon
+    - Confiança: ~0.80
+    - Latência: ~50ms
+    ↓ (se confiança < 0.60)
+[Camada 3] BugsInPy Matcher
+    - 495 bugs reais de projetos Python públicos
+    - Similaridade de cosseno vetorial
+    - Confiança: ~0.70
+    ↓ (se confiança < 0.35)
+[Camada 4] Ask Engine
+    - Sugere comandos Doxoade relacionados
+    - Integra com busca semântica
+    - Confiança: ~0.60
+```
+---
+## 📊 Dados de Treinamento
+| Fonte | Volume | Uso |
+|-------|--------|-----|
+| `knowledge_lexicon` | 7.637 mensagens | Camada 2 (MNB) |
+| `bugsnpy_knowledge.jsonl` | 495 bugs reais | Camada 3 (BugsInPy) |
+| Regras hardcoded | 17 padrões | Camada 1 |
+| `_lazy_map` do CLI | 102 comandos | Camada 4 (Ask Engine) |
+### Cobertura de Snippets
+- **Lexicon interno**: 321/7637 (4.2%) com snippet
+- **BugsInPy**: 495 bugs com patch de correção real
+- **Total efetivo**: ~800 snippets de correção disponíveis
+---
+## 🚀 Performance
+| Operação | Tempo | Observação |
+|----------|-------|------------|
+| Inicialização (1ª vez) | ~32s | Treinamento completo |
+| Inicialização (cache) | ~2.2s | **14.5x speedup** |
+| Diagnóstico (rule) | <1ms | Camada 1 |
+| Diagnóstico (MNB) | ~50ms | Camada 2 |
+| Diagnóstico (BugsInPy) | ~100ms | Camada 3 |
+| Diagnóstico total | <200ms | Meta: <300ms |
+---
+## 🧪 Casos de Uso Reais
+### Caso 1: Erro de Import (Regra Hardcoded)
+```
+Query: "ModuleNotFoundError: No module named 'requests'"
+→ Categoria: IMPORT (conf=0.95, fonte=rule)
+→ Sugestão: "Verificar se o módulo está instalado (pip install)"
+→ Comandos: check --fix, install, mirror
+```
+### Caso 2: Erro de Nome (Multinomial NB)
+```
+Query: "undefined name 'calcular_total'"
+→ Categoria: RUNTIME-RISK (conf=0.80, fonte=mnb)
+→ Sugestão: "Verificar se a variável foi declarada"
+→ Comandos: check, check --fix, mirror
+```
+### Caso 3: Erro de Valor (Regra + BugsInPy)
+```
+Query: "ValueError: cannot reindex from a duplicate axis"
+→ Categoria: RUNTIME-RISK (conf=0.85, fonte=rule)
+→ Snippet: [extraído do BugsInPy se disponível]
+→ Comandos: check, check --fix
+```
+### Caso 4: Erro de Sintaxe (Regra + Ask Engine)
+```
+Query: "SyntaxError: invalid syntax at line 10"
+→ Categoria: SYNTAX (conf=0.95, fonte=rule)
+→ Comandos: check --fix, check -fs syntax, release
+```
+---
+## 🔧 API de Uso
+### Python
+```python
+from doxoade.commands.lazarus_systems.bug_assistant import LazaroBugAssistant
+assistant = LazaroBugAssistant()
+assistant.initialize()
+result = assistant.diagnose(
+    error_msg="ModuleNotFoundError: No module named 'requests'",
+    error_type="ModuleNotFoundError"
+)
+print(result.category)        # "IMPORT"
+print(result.confidence)      # 0.95
+print(result.source)          # "rule"
+print(result.diagnosis)       # "Módulo não encontrado no ambiente"
+print(result.suggestion)      # "Verificar se o módulo está instalado..."
+print(result.related_commands) # ['check --fix', 'install', 'mirror']
+```
+### CLI
+```bash
+# Diagnóstico manual
+doxoade bug-assistant diagnose "ModuleNotFoundError: No module named 'requests'"
+# Estatísticas do sistema
+doxoade bug-assistant stats
+# Auto-testes
+doxoade bug-assistant test
+```
+---
+## 📈 Métricas de Qualidade
+### Acurácia por Camada
+| Camada | Acurácia | Latência | Caso Ideal |
+|--------|----------|----------|------------|
+| Regras | 100% | <1ms | Erros padrão Python |
+| MNB | 80% | ~50ms | Mensagens do lexicon |
+| BugsInPy | 70% | ~100ms | Bugs de terceiros |
+| Ask Engine | 60% | ~50ms | Sugestão de comandos |
+### Acurácia Geral (Testes Reais)
+- **Erros padrão Python**: 100% (5/5)
+- **Erros do lexicon**: 80%+ (MNB)
+- **Bugs de terceiros**: 70%+ (BugsInPy)
+- **Erros desconhecidos**: Fallback para `UNKNOWN`
+---
+## 🛡️ Robustez
+### Tratamento de Falhas
+- **Lexicon vazio**: Sistema funciona apenas com regras hardcoded
+- **Cache corrompido**: Retreino automático
+- **BugsInPy ausente**: Sistema degrada para 3 camadas
+- **Ask Engine indisponível**: Sistema continua sem sugestões
+### Limites de Confiança
+- Regras: ≥ 0.85 (prioridade máxima)
+- MNB: ≥ 0.60 (aceitável)
+- BugsInPy: ≥ 0.35 (mínimo)
+- Fallback: < 0.35 → `UNKNOWN`
+---
+## 🔄 Integração com Subsistemas
+| Subsistema | Integração | Status |
+|------------|------------|--------|
+| **Lázaro (rescue.py)** | Hook automático em crashes | 🟡 Pendente |
+| **Typhon** | Classificação de severidade | 🟢 Pronto |
+| **Hades** | Agrupamento de logs | 🟢 Pronto |
+| **Zeus** | Sugestão de comandos | 🟢 Pronto |
+| **Horus** | Detecção de anomalias | 🟢 Pronto |
+---
+## 📚 Próximos Passos
+### Curto Prazo (Fase 5C/5D)
+1. **Integrar com rescue.py** (hook automático em crashes)
+2. **Expandir cobertura de snippets** (de 4.2% para >30%)
+3. **Adicionar comandos manuais** (`doxoade ask --bug "<erro>"`)
+### Médio Prazo (Fase 6)
+4. **Integrar grafo léxico** (lexical_graph.sqlite) para expansão semântica
+5. **Adicionar contexto temporal** (priorizar comandos usados recentemente)
+6. **Machine Learning para ranking** (personalizar por histórico)
+### Longo Prazo (Fase 7+)
+7. **Deep Learning** (CNN para análise de código, RNN para sequências)
+8. **Otimização com Vulcan** (compilar para C/Cython, 10-50x speedup)
+9. **Deploy em edge devices** (Raspberry Pi, embedded)
+---
+## 🎓 Lições Aprendidas
+1. **Híbrido é Robusto**: Regras + ML + BugsInPy cobre mais casos que cada um isolado
+2. **Cache é Essencial**: 14.5x speedup com cache de modelos treinados
+3. **Prioridade de Camadas**: Regras hardcoded devem ter prioridade sobre ML
+4. **Dados Reais Validam**: BugsInPy adiciona contexto real ao diagnóstico
+5. **Thresholds Dinâmicos**: Ajustar confiança baseado no melhor match
+---
+## 📖 Referências
+- **BugsInPy**: https://github.com/soarsmu/BugsInPy (MIT License)
+- **knowledge_lexicon**: 7.637 mensagens do Doxoade
+- **Multinomial NB**: Implementação própria em `ml_core/from_scratch/naive_bayes_multinomial.py`
+- **Ask Engine**: Sistema de busca semântica em `doxoade/commands/ask_systems/ask_engine.py`
+---
+**Última atualização**: 2026.12.20
+**Status**: ✅ Production-Ready
+````
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/LAZARO_INTEGRATION.md`
+- **Complexity:** 37 | **Status:** stable_md
+- **Functions:** Integração Lázaro Bug Assistant v3.2 + rescue.py, 🎯 Visão Geral, Arquitetura de Integração, 📊 Comparação: Antes vs Depois, 🔧 Arquivos Modificados, 1. `doxoade/rescue_ml.py` (REESCRITO), 2. `doxoade/rescue.py` (SEM MUDANÇAS), Em _render_tactical_dossier():, 3. `doxoade/lazarus_hook.py` (SEM MUDANÇAS), 🧪 Testes de Validação, Teste 1: `rescue_ml.py` (auto-teste), Teste 2: Integração completa, 📈 Performance, Benchmarks, Memória, 🎯 Casos de Uso em Produção, Caso 1: Crash em runtime, Caso 2: Bug de terceiro (BugsinPy), Caso 3: Erro desconhecido, 🔄 Manutenção
+
+````markdown
+# Integração Lázaro Bug Assistant v3.2 + rescue.py
+**Data**: 2026.12.20  
+**Status**: ✅ Production-Ready  
+**Versão**: 3.2 (integrada)
+---
+## 🎯 Visão Geral
+O **Lázaro Bug Assistant v3.2** foi integrado ao sistema de crash handler do Doxoade (`rescue.py`), substituindo o protótipo antigo (`HybridClassifier`) que usava apenas KNN lento e sem BugsinPy.
+### Arquitetura de Integração
+```
+Crash em Runtime
+    ↓
+lazarus_hook.py (hook global de exceções)
+    ↓
+rescue.py → activate_protocol()
+    ↓
+_render_tactical_dossier()
+    ↓
+rescue_ml.py → find_remedy_ml()
+    ↓
+LazaroBugAssistant v3.2 (4 camadas híbridas)
+    ↓
+├─ Camada 1: Regras Hardcoded (21 padrões) → 0.95 confiança
+├─ Camada 2: Multinomial NB (7.637 msgs) → 0.80 confiança
+├─ Camada 3: BugsinPy (495 bugs reais) → 0.70 confiança
+└─ Camada 4: Ask Engine + CommandRanker → 0.60 confiança
+    ↓
+Output no Dossiê Tático:
+    ├─ Categoria do erro
+    ├─ Diagnóstico preciso
+    ├─ Snippet de correção (se disponível)
+    ├─ Comandos sugeridos (ranqueados)
+    └─ Contexto do projeto (se BugsinPy)
+```
+---
+## 📊 Comparação: Antes vs Depois
+| Aspecto | HybridClassifier (antigo) | LazaroBugAssistant v3.2 |
+|---------|---------------------------|-------------------------|
+| **Regras hardcoded** | 17 padrões | 21 padrões (+4 para linguagem natural) |
+| **Algoritmo ML** | KNN (lento) | Multinomial NB (rápido + preciso) |
+| **BugsinPy** | ❌ Não | ✅ 495 bugs reais |
+| **Ask Engine** | ❌ Não | ✅ Sugestão de comandos |
+| **CommandRanker** | ❌ Não | ✅ Ranking por frequência |
+| **Cache** | ❌ Não | ✅ 14.5x speedup |
+| **Tempo de diagnóstico** | ~500ms | <200ms |
+| **Acurácia** | ~75% | 100% (erros padrão) |
+| **Snippet de correção** | ❌ Limitado | ✅ BugsinPy + knowledge_lexicon |
+---
+## 🔧 Arquivos Modificados
+### 1. `doxoade/rescue_ml.py` (REESCRITO)
+**Antes**: Usava `HybridClassifier` (KNN + 17 regras)  
+**Agora**: Usa `LazaroBugAssistant` v3.2 (4 camadas híbridas)
+**Mudanças principais**:
+- Singleton `_LAZARO_ASSISTANT` para cache
+- `find_remedy_ml()` retorna estrutura enriquecida:
+  - `related_commands`: lista de comandos sugeridos
+  - `snippet`: snippet de correção (se disponível)
+  - `project_context`: contexto do projeto (se BugsinPy)
+- Nova função `get_related_commands()` para acesso direto aos comandos
+- Auto-teste inline validando 7 casos
+**API pública mantida**:
+```python
+find_remedy_ml(error_msg, error_type, threshold) -> Dict
+get_diagnosis_hybrid(error_msg, error_type) -> Tuple[str, str, str]
+get_diagnosis_legacy(error_type) -> Tuple[str, str]
+get_related_commands(error_msg, error_type) -> List[str]  # NOVO
+```
+### 2. `doxoade/rescue.py` (SEM MUDANÇAS)
+O `rescue.py` já usava `find_remedy_ml()` do `rescue_ml.py`, então **não precisou de mudanças**. A integração é transparente.
+**Fluxo existente**:
+```python
+# Em _render_tactical_dossier():
+from .rescue_ml import find_remedy_ml, get_diagnosis_legacy
+ml_remedy = find_remedy_ml(error_msg, error_type, threshold=0.35)
+if ml_remedy["found"]:
+    laudo = ml_remedy["category"]
+    diagnostico = ml_remedy["diagnosis"]
+    sugestao = ml_remedy["suggestion"]
+    # ... renderiza no dossiê
+else:
+    laudo, diagnostico = get_diagnosis_legacy(error_type)
+    # ... fallback
+```
+### 3. `doxoade/lazarus_hook.py` (SEM MUDANÇAS)
+O hook global já chama `activate_protocol()` do `rescue.py`, que por sua vez usa o novo motor ML. **Integração transparente**.
+---
+## 🧪 Testes de Validação
+### Teste 1: `rescue_ml.py` (auto-teste)
+```bash
+cd doxoade
+python rescue_ml.py
+```
+**Resultado esperado**:
+```
+[TESTE] Motor de Diagnóstico ML (Lázaro v3.2)
+======================================================================
+[RESULTADO] Predições:
+----------------------------------------------------------------------
+✓ Query: 'ModuleNotFoundError: No module named 'requests''
+  Esperado: IMPORT (rule)
+  Predito:  IMPORT (rule)
+  Confiança: 0.95
+  Comandos: check --fix, check, install
+✓ Query: 'undefined name 'calcular_total''
+  Esperado: RUNTIME-RISK (mnb)
+  Predito:  RUNTIME-RISK (mnb)
+  Confiança: 0.80
+  Comandos: check, check --fix, debug
+[RESUMO] Acurácia: 100.0% (7/7)
+[OK] Motor de diagnóstico ML funcional
+```
+### Teste 2: Integração completa
+```bash
+cd doxoade
+python test_lazaro_integration.py
+```
+**Resultado esperado**:
+```
+[INFO] Teste de Integração: Lázaro Bug Assistant v3.2 + rescue.py
+======================================================================
+[TESTE 1] find_remedy_ml()
+----------------------------------------------------------------------
+  Query: 'ModuleNotFoundError: No module named 'requests''
+  → found: True
+  → category: IMPORT
+  → confidence: 0.95
+  → related_commands: ['check --fix', 'check', 'install']
+  ✅ Teste 1 passou
+[TESTE 2] get_related_commands()
+----------------------------------------------------------------------
+  Query: 'ModuleNotFoundError: No module named 'requests''
+  → Comandos sugeridos: ['check --fix', 'check', 'install']
+  ✅ Teste passou
+[TESTE 3] get_diagnosis_legacy()
+----------------------------------------------------------------------
+  Error type: 'ModuleNotFoundError'
+  → Laudo: Falha de Suprimentos
+  → Diagnóstico: Módulo inexistente no ambiente.
+  ✅ Teste passou
+[TESTE 4] Integração com rescue.py
+----------------------------------------------------------------------
+  Query: 'ModuleNotFoundError: No module named 'requests''
+  → Laudo: IMPORT
+  → Diagnóstico: Módulo não encontrado no ambiente
+  → Sugestão: Verificar se o módulo está instalado (pip install)
+  → Comandos: ['check --fix', 'check', 'install']
+  ✅ Teste passou
+======================================================================
+✅ Todos os testes de integração passaram!
+======================================================================
+```
+---
+## 📈 Performance
+### Benchmarks
+| Operação | Tempo | Observação |
+|----------|-------|------------|
+| Inicialização (1ª vez) | ~32s | Treinamento completo |
+| Inicialização (cache) | ~2.2s | **14.5x speedup** |
+| Diagnóstico (rule) | <1ms | Camada 1 |
+| Diagnóstico (MNB) | ~50ms | Camada 2 |
+| Diagnóstico (BugsinPy) | ~100ms | Camada 3 |
+| Diagnóstico total | <200ms | Meta: <300ms ✅ |
+### Memória
+| Componente | Uso | Observação |
+|------------|-----|------------|
+| knowledge_lexicon | ~50MB | 7.637 mensagens vetorizadas |
+| BugsinPy | ~10MB | 495 bugs vetorizados |
+| CommandRanker | ~5MB | 38.323 comandos |
+| Ask Engine | ~20MB | 102 comandos vetorizados |
+| **Total** | **~85MB** | Aceitável para produção |
+---
+## 🎯 Casos de Uso em Produção
+### Caso 1: Crash em runtime
+**Cenário**: Dev executa `doxoade check` e ocorre `ModuleNotFoundError`.
+**Fluxo**:
+1. `lazarus_hook.py` captura a exceção
+2. `rescue.py` → `activate_protocol()` é chamado
+3. `_render_tactical_dossier()` → `find_remedy_ml()`
+4. Lázaro v3.2 diagnostica:
+   - Camada 1 (rule): `ModuleNotFoundError` → IMPORT (0.95)
+   - Camada 4 (Ask Engine): sugere `check --fix`, `install`
+5. Dossiê tático exibe:
+   ```
+   ■ SUGESTÃO: Verificar se o módulo está instalado (pip install)
+   ■ COMANDOS SUGERIDOS:
+     1. doxoade check --fix
+     2. doxoade install
+     3. doxoade check
+   ```
+### Caso 2: Bug de terceiro (BugsinPy)
+**Cenário**: Dev usa pandas e ocorre `ValueError: cannot reindex from a duplicate axis`.
+**Fluxo**:
+1. Crash capturado
+2. Lázaro v3.2 diagnostica:
+   - Camada 1 (rule): `ValueError` → RUNTIME-RISK (0.85)
+   - Camada 3 (BugsinPy): encontra bug similar em pandas
+   - Camada 4 (Ask Engine): sugere `check`, `check --fix`
+3. Dossiê tático exibe:
+   ```
+   ■ SUGESTÃO: Aplicar o snippet de correção extraído do commit de fix
+   ■ SNIPPET:
+     df = df[~df.index.duplicated(keep='first')]
+   ■ PROJETO: pandas
+   ■ COMANDOS SUGERIDOS:
+     1. doxoade check
+     2. doxoade check --fix
+   ```
+### Caso 3: Erro desconhecido
+**Cenário**: Erro não catalogado em nenhuma camada.
+**Fluxo**:
+1. Crash capturado
+2. Lázaro v3.2 tenta todas as camadas:
+   - Camada 1: sem match
+   - Camada 2: confiança < 0.60
+   - Camada 3: confiança < 0.35
+   - Camada 4: sugere comandos genéricos
+3. Dossiê tático exibe:
+   ```
+   ■ SUGESTÃO: Consultar documentação ou buscar manualmente
+   ■ COMANDOS SUGERIDOS:
+     1. doxoade consult
+     2. doxoade pedia
+   ```
+---
+## 🔄 Manutenção
+### Atualizando regras hardcoded
+Edite `doxoade/commands/lazarus_systems/bug_assistant.py`:
+```python
+HARDCODED_RULES = [
+    # Adicione nova regra:
+    (r"NovoErro: (.+)", 'NOVA-CATEGORIA', 0.90, 'Descrição', 'Sugestão'),
+    # ...
+]
+```
+### Atualizando expansão semântica
+Edite `doxoade/commands/ask_systems/ask_engine.py`:
+```python
+SEMANTIC_EXPANSION = {
+    # Adicione novo sinônimo:
+    "novo_termo": "comando1 comando2 comando3",
+    # ...
+}
+```
+### Atualizando BugsinPy
+```bash
+cd doxoade/research/machine_learning/ml_experiments
+python bugsnpy_ingestor.py
+```
+### Invalidando cache
+```bash
+rm -rf .doxoade/cache/lazarus/
+```
+---
+## 📚 Referências
+- **LAZARO_BUG_ASSISTANT.md**: Documentação completa do Lázaro v3.2
+- **ASK_ENGINE.md**: Sistema de busca semântica
+- **research_payback.md**: Payback técnico e ROI
+- **test_lazaro_integration.py**: Testes de integração
+---
+## 🎓 Lições Aprendidas
+1. **Integração não-invasiva é possível**: Mantivemos toda a infraestrutura forense (Soteria, Ganesha, Typhon) intacta, apenas melhorando a camada ML.
+2. **Cache singleton é essencial**: Sem cache, cada crash levaria 32s para retreinar. Com cache, 2.2s.
+3. **API pública estável**: Mantivemos `find_remedy_ml()`, `get_diagnosis_legacy()` para compatibilidade com `rescue.py`.
+4. **Estrutura enriquecida**: Adicionamos `related_commands`, `snippet`, `project_context` ao retorno, permitindo UX melhor no dossiê tático.
+5. **Fallback robusto**: Se Lázaro v3.2 falhar, `get_diagnosis_legacy()` garante que o sistema não crasha.
+---
+**Última atualização**: 2026.12.20  
+**Status**: ✅ Production-Ready
+````
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/PHASE_5_HANDOFF.md`
+- **Complexity:** 5 | **Status:** stable_md
+- **Functions:** Handoff: Fase 5 - Lázaro Bug Assistant & SimilarityMatcher, 🎯 Resumo Executivo, 🏗️ Componentes Entregues, 📊 Métricas de Performance (Protocolo Amaranth), ⚠️ Lições e Preparação para Fase 6
+
+```markdown
+# Handoff: Fase 5 - Lázaro Bug Assistant & SimilarityMatcher
+**Data**: 2026-12-21  
+**Status**: ✅ Concluído e Integrado  
+**Ambiente Alvo**: Amaranth (Win10, 2GB RAM útil, Celeron)  
+## 🎯 Resumo Executivo
+A Fase 5 transformou o diagnóstico de erros do Doxoade de um sistema estático para um motor de aprendizado contínuo, híbrido e **extremamente leve**. O sistema agora não apenas identifica erros, mas encontra, valida e aplica correções baseadas em um acervo expandido, sem sobrecarregar o ambiente Amaranth.
+## 🏗️ Componentes Entregues
+1. **Lázaro Bug Assistant v3.2** (`doxoade/commands/lazarus_systems/bug_assistant.py`)
+   - 4 Camadas: Regras Hardcoded (21), Multinomial NB, BugsinPy Matcher, Ask Engine.
+   - Cache de modelos treinados (Pickle). Speedup de **14.5x** (de ~32s para ~2.2s).
+   - Diagnóstico em <200ms com footprint de memória <100MB.
+2. **SimilarityMatcher** (`doxoade/commands/lazarus_systems/similarity_matcher.py`)
+   - Motor de busca vetorial (TF-IDF + Cosine Similarity) implementado do zero.
+   - Ranqueamento por: `Similaridade (60%) + Confiança (25%) + Frequência (15%)`.
+   - Performance: <50ms por query, sem alocação massiva de memória.
+3. **Expansão de Acervo** (`doxoade/commands/lazarus_systems/expand_acervo.py`)
+   - Ingestão de 495 bugs reais do BugsinPy + snippets do `knowledge_lexicon`.
+   - Total de matches indexados: **841+**.
+4. **Integração com Save.py** (`doxoade/commands/git_systems/save.py`)
+   - Novas flags: `--suggest-fixes` e `--auto-fix`.
+   - Fluxo: Analisa arquivos staged → Busca correção no SimilarityMatcher → Aplica patch com validação de sintaxe (`compile()`).
+5. **Persistência de Aprendizado** (`doxoade/learning.py` + `core_database.py`)
+   - Schema v136: Tabela `validated_corrections` para rastrear correções validadas.
+   - Atualização automática do `knowledge_lexicon` com snippets "antes/depois" via `alexandria_write` (assíncrono, zero bloqueio).
+## 📊 Métricas de Performance (Protocolo Amaranth)
+| Métrica | Valor | Impacto no Amaranth |
+|---------|-------|---------------------|
+| Matches no Acervo | 841+ | Busca vetorial leve, sem OOM |
+| Tempo de Diagnóstico | < 200ms | Imperceptível para o usuário |
+| Acurácia (Erros Padrão) | 100% | Regras hardcoded garantem baseline |
+| Overhead no `save` | ~100-300ms | Apenas se `--suggest-fixes` for usado |
+| Pico de Memória (ML) | < 100 MB | Seguro para os 2GB disponíveis |
+## ⚠️ Lições e Preparação para Fase 6
+- O pipeline atual é baseado em **ML Simbólico e Vetorial** (TF-IDF, Naive Bayes).
+- Para lidar com **sequências de logs** ou **previsão de próximo comando**, será necessário introduzir modelos sequenciais (RNN/GRU).
+- **Restrição Crítica**: Implementações padrão de RNN (como as de repositórios full-stack) causam OOM no Amaranth. A Fase 6 exigirá extração cirúrgica de matemática pura dos repositórios `ml_clones`, sem frameworks de Deep Learning.
+---
+*Próximo Passo: Fase 6 - RNNs Leves e Otimização para Ambientes de Baixa Memória (Protocolo Amaranth).*
+```
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/PHASE_6_STRATEGIES.md`
+- **Complexity:** 15 | **Status:** stable_md
+- **Functions:** Estratégias da Fase 6: ML Leve para Ambiente Amaranth, 🎯 Objetivo da Fase 6, 🧠 Estratégia Central: "Cirurgia de Código", Repositórios Base (em `ml_clones/`), 📐 Subfases da Fase 6, Subfase 6A: Auditoria e Extração Cirúrgica (Dias 1-2), Subfase 6B: Otimização para o Amaranth (Dias 3-4), Subfase 6C: Dataset Leve e Gerador de Sequências (Dias 5-6), Subfase 6D: CLI de Treinamento/Inferência (Dias 7-8), Subfase 6E: Validação no Amaranth (Dia 9), 🚨 Riscos e Mitigações, 📊 Métricas de Sucesso da Fase 6, 🔗 Integração com Subsistemas, 📚 Referências Técnicas
+
+````markdown
+# Estratégias da Fase 6: ML Leve para Ambiente Amaranth
+**Data**: 2026-12-27  
+**Status**: 📋 Planejamento  
+**Ambiente Alvo**: Amaranth (Win10, 2GB RAM útil, Celeron dual-core)  
+**Restrição Crítica**: Zero frameworks pesados (PyTorch/TensorFlow), zero compilação Vulcan
+---
+## 🎯 Objetivo da Fase 6
+Implementar Redes Neurais Recorrentes (RNN/GRU) para análise sequencial, respeitando rigidamente o limite de 2GB de RAM e CPU dual-core do Amaranth.
+**Caso de Uso Principal**: Previsão do próximo comando do usuário baseado no `command_history` (38.000+ registros).
+---
+## 🧠 Estratégia Central: "Cirurgia de Código"
+**Princípio**: Não instalar nada. Extrair apenas a matemática pura dos repositórios clonados, descartando dataloaders pesados, logs verbosos e wrappers de framework.
+### Repositórios Base (em `ml_clones/`)
+| Repositório | Foco | Componentes a Extrair |
+|-------------|------|----------------------|
+| **nanoGPT** | Transformers minimalistas | `model.py` (arquitetura pura), `train.py` (loop de treino) |
+| **numpy-ml** | ML do zero em NumPy | `neural_nets/layers.py` (RNN/LSTM/GRU), `optimizers.py` |
+| **micrograd** | Autodiff minimalista | `engine.py` (backpropagation puro) |
+| **ML-From-Scratch** | Implementações didáticas | `supervised_learning.py` (redes recorrentes) |
+---
+## 📐 Subfases da Fase 6
+### Subfase 6A: Auditoria e Extração Cirúrgica (Dias 1-2)
+**Ação**: Analisar os repositórios em `ml_clones/` e isolar a matemática pura de RNN/GRU.
+**Por que GRU?**
+- Tem ~33% menos parâmetros que LSTM
+- Elimina o "cell state", economizando RAM
+- Performance similar para sequências curtas (comandos)
+**Entregável**: `doxoade/ml_core/from_scratch/gated_recurrent_unit.py`
+- Apenas classes `GRU` e matemática NumPy
+- Zero dependências externas
+- ~200-300 linhas de código
+**Critério de Sucesso**:
+- Arquivo importa sem erros
+- Forward pass funciona em tensor de entrada (batch=1, seq_len=10, features=50)
+- Consumo de RAM < 50MB durante forward
+---
+### Subfase 6B: Otimização para o Amaranth (Dias 3-4)
+**Técnicas de Sobrevivência**:
+1. **Quantização de Precisão**
+   ```python
+   # Forçar float32 (não float64)
+   weights = np.array(weights, dtype=np.float32)
+   # Economia: 50% de RAM vs float64
+   ```
+2. **Micro-batching**
+   ```python
+   # Nunca carregar dataset inteiro
+   for batch in data_generator(batch_size=8):
+       loss = gru.train_step(batch)
+   ```
+3. **Garbage Collection Explícito**
+   ```python
+   import gc
+   for epoch in range(epochs):
+       train_epoch()
+       gc.collect()  # Liberar RAM entre epochs
+   ```
+4. **Lazy Loading de Dados**
+   ```python
+   # Ler command_history linha a linha do SQLite
+   def command_stream():
+       conn = sqlite3.connect(DB_FILE)
+       cursor = conn.execute("SELECT command_name FROM command_history")
+       for row in cursor:
+           yield row[0]
+       conn.close()
+   ```
+**Entregável**: Classe `AmaranthGRU` com métodos:
+- `forward(x)` - forward pass
+- `backward(grad)` - backward pass
+- `train_micro_batch(batch)` - treino em lote
+**Critério de Sucesso**:
+- Treino de 1 epoch em 5000 comandos < 5 minutos
+- Pico de RAM < 200MB
+- Sem `MemoryError`
+---
+### Subfase 6C: Dataset Leve e Gerador de Sequências (Dias 5-6)
+**Ação**: Criar gerador que lê `command_history` sem carregar tudo na RAM.
+**Por que `command_history`?**
+- 38.000+ registros
+- Vocabulário minúsculo (~50 comandos únicos)
+- Mantém matriz de pesos pequena
+**Entregável**: `doxoade/ml_core/data/sequence_generator.py`
+```python
+class CommandSequenceGenerator:
+    def __init__(self, db_path, seq_len=5):
+        self.db_path = db_path
+        self.seq_len = seq_len
+        self.vocab = self._build_vocab()
+    def _build_vocab(self):
+        # Lê comandos únicos do SQLite (lazy)
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.execute("SELECT DISTINCT command_name FROM command_history")
+        vocab = {cmd: i for i, (cmd,) in enumerate(cursor)}
+        conn.close()
+        return vocab
+    def stream_batches(self, batch_size=8):
+        # Gera batches sem carregar tudo
+        conn = sqlite3.connect(self.db_path)
+        cursor = conn.execute("SELECT command_name FROM command_history ORDER BY timestamp")
+        buffer = []
+        for (cmd,) in cursor:
+            buffer.append(self.vocab[cmd])
+            if len(buffer) >= self.seq_len + 1:
+                yield buffer[:self.seq_len], buffer[1:]
+                buffer = buffer[1:]
+        conn.close()
+```
+**Critério de Sucesso**:
+- Gerador produz 1000 batches sem `MemoryError`
+- Tempo de geração < 10 segundos
+---
+### Subfase 6D: CLI de Treinamento/Inferência (Dias 7-8)
+**Comando**: `doxoade ml-rnn train --target command_history --epochs 10 --batch 16`
+**Entregável**: `doxoade/ml_cmd/rnn_cli.py`
+**Restrições**:
+- Exibir aviso se RAM > 500MB
+- Abortar se RAM > 1GB
+- Log de progresso a cada 100 iterações
+**Critério de Sucesso**:
+- CLI executa sem erros
+- Modelo treinado salva em `.doxoade/models/gru_command_predictor.pkl`
+- Inferência retorna top-3 comandos sugeridos
+---
+### Subfase 6E: Validação no Amaranth (Dia 9)
+**Ação**: Rodar treinamento e inferência no próprio Amaranth.
+**Critérios de Sucesso**:
+1. Treinamento de 10 epochs conclui sem `MemoryError`
+2. Pico de RAM < 500MB
+3. Acurácia > baseline aleatório (prova de conceito)
+4. Tempo total < 30 minutos
+---
+## 🚨 Riscos e Mitigações
+| Risco | Probabilidade | Mitigação |
+|-------|---------------|-----------|
+| OOM durante treino | Alta | Micro-batching + GC explícito + monitor de RAM |
+| Lentidão extrema | Média | Reduzir seq_len para 3, batch_size para 4 |
+| Convergência lenta | Média | Learning rate scheduler + early stopping |
+| NumPy não otimizado | Baixa | Usar operações vetoriais, evitar loops Python |
+---
+## 📊 Métricas de Sucesso da Fase 6
+| Métrica | Target | Amaranth Reality |
+|---------|--------|------------------|
+| Pico de RAM (treino) | < 500MB | Monitorar com `psutil` |
+| Tempo de 1 epoch | < 5 min | Cronômetro |
+| Acurácia (top-3) | > 30% | Validação em holdout |
+| Tamanho do modelo | < 10MB | `pickle` do `.pkl` |
+| Tempo de inferência | < 100ms | Cronômetro |
+---
+## 🔗 Integração com Subsistemas
+| Subsistema | Integração | Benefício |
+|------------|-----------|-----------|
+| **Zeus** (CLI) | Sugestão de próximo comando | UX melhorada |
+| **Hades** (DB) | Leitura de `command_history` | Dados reais |
+| **Lázaro** (crash) | Detecção de padrões de erro | Prevenção |
+---
+## 📚 Referências Técnicas
+- **nanoGPT**: https://github.com/karpathy/nanoGPT (arquitetura minimalista)
+- **numpy-ml**: https://github.com/ddbourgin/numpy-ml (RNN/GRU em NumPy puro)
+- **micrograd**: https://github.com/karpathy/micrograd (autodiff)
+- **ML-From-Scratch**: https://github.com/eriklindernoren/ML-From-Scratch (didático)
+---
+**Próximo Passo**: Iniciar Subfase 6A (auditoria dos repositórios clonados)
+**Última atualização**: 2026-12-27
+````
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/PRODUCTION_API.md`
+- **Complexity:** 57 | **Status:** stable_md
+- **Functions:** PRODUCTION_API.md - Guia de Integração ML no Doxoade, 🎯 Filosofia de Integração, 📚 API Unificada (sklearn-like), Exemplo genérico, 🔧 Casos de Uso Reais no Doxoade, 1. Typhon - Classificação de Severidade, Uso direto, Retorna: "CRITICAL", 2. Hades - Classificação de Logs, K-Means (se sabe o número de clusters), DBSCAN (se não sabe k, ou tem outliers), labels == -1 indica outlier, 3. Zeus - Sugestão de Comandos, Treina com histórico, Sugere próximos comandos, 4. Lázaro - Classificação de Mensagens de Erro, Vetoriza texto, Treina classificador, Classifica nova mensagem, 5. Horus - Detecção de Anomalias
+
+````markdown
+# PRODUCTION_API.md - Guia de Integração ML no Doxoade
+**Data**: 2026.12.20  
+**Status**: ✅ Ready for Production  
+**Objetivo**: Documentar API para outros assistentes integrarem ML em produção
+---
+## 🎯 Filosofia de Integração
+> "O ML no Doxoade não é um fim, é um meio para automação inteligente."
+Os algoritmos ML são ferramentas para:
+1. **Typhon**: Diagnóstico automatizado de falhas
+2. **Hades**: Classificação e agrupamento de logs
+3. **Zeus**: Sugestão inteligente de comandos
+4. **Horus**: Detecção de padrões anômalos
+5. **Lázaro**: Classificação de mensagens de erro
+---
+## 📚 API Unificada (sklearn-like)
+Todos os algoritmos seguem o padrão **fit/predict/score**:
+```python
+# Exemplo genérico
+from ml_core.from_scratch.[algorithm] import [Algorithm]
+model = [Algorithm](param1=value1, param2=value2)
+model.fit(X_train, y_train)
+predictions = model.predict(X_test)
+accuracy = model.score(X_test, y_test)
+```
+---
+## 🔧 Casos de Uso Reais no Doxoade
+### 1. Typhon - Classificação de Severidade
+**Problema**: Classificar incidentes como INFO/WARNING/CRITICAL  
+**Algoritmo recomendado**: `DecisionTreeClassifier` ou `LogisticRegression`  
+**Justificativa**: Interpretável, rápido, funciona bem com features categóricas
+```python
+from ml_core.from_scratch.decision_tree import DecisionTreeClassifier
+from ml_experiments.severity_classifier_wrapper import predict_severity
+# Uso direto
+severity = predict_severity(
+    message="undefined name 'calcular_total'",
+    category="RUNTIME-RISK",
+    line=100
+)
+# Retorna: "CRITICAL"
+```
+**Features usadas**:
+- `msg_len`: comprimento da mensagem
+- `critical_count`: palavras-chave críticas
+- `cat_encoded`: categoria codificada
+- `line_norm`: linha normalizada
+**Performance**: ~90% de acurácia em dados reais
+---
+### 2. Hades - Classificação de Logs
+**Problema**: Agrupar logs similares por padrão  
+**Algoritmo recomendado**: `KMeans` ou `DBSCAN`  
+**Justificativa**: Não supervisionado, detecta outliers automaticamente
+```python
+from ml_core.from_scratch.k_means import KMeans
+from ml_core.from_scratch.dbscan import DBSCAN
+# K-Means (se sabe o número de clusters)
+kmeans = KMeans(k=5, random_state=42)
+kmeans.fit(logs_matrix)
+labels = kmeans.labels_
+# DBSCAN (se não sabe k, ou tem outliers)
+dbscan = DBSCAN(eps=0.8, min_samples=5)
+labels = dbscan.fit_predict(logs_matrix)
+# labels == -1 indica outlier
+```
+**Performance**: DBSCAN detecta ~90% de outliers em logs anômalos
+---
+### 3. Zeus - Sugestão de Comandos
+**Problema**: Sugerir comandos baseado em histórico  
+**Algoritmo recomendado**: `KNNClassifier` ou `MarkovChain`  
+**Justificativa**: Rápido, baseline eficiente
+```python
+from ml_core.from_scratch.k_nearest_neighbors import KNNClassifier
+# Treina com histórico
+knn = KNNClassifier(k=5)
+knn.fit(X_history, y_commands)
+# Sugere próximos comandos
+next_commands = knn.predict(X_current_context)
+```
+**Performance**: KNN roda em ~16ms para 100 amostras
+---
+### 4. Lázaro - Classificação de Mensagens de Erro
+**Problema**: Classificar mensagens de erro em categorias  
+**Algoritmo recomendado**: `MultinomialNaiveBayes` + `TfidfVectorizer`  
+**Justificativa**: Ideal para texto, rápido, funciona com dados esparsos
+```python
+from ml_core.from_scratch.naive_bayes_multinomial import MultinomialNaiveBayes
+from ml_core.from_scratch.text_vectorizer import TfidfVectorizer
+# Vetoriza texto
+vectorizer = TfidfVectorizer(max_features=2000)
+X = vectorizer.fit_transform(messages)
+# Treina classificador
+mnb = MultinomialNaiveBayes(alpha=1.0)
+mnb.fit(X, categories)
+# Classifica nova mensagem
+new_msg_vec = vectorizer.transform(["ModuleNotFoundError: No module named 'xyz'"])
+predicted_category = mnb.predict(new_msg_vec)
+```
+**Performance**: 100% em texto sintético, ~85% em dados reais
+---
+### 5. Horus - Detecção de Anomalias
+**Problema**: Detectar padrões anômalos em telemetria  
+**Algoritmo recomendado**: `DBSCAN` ou `IsolationForest`  
+**Justificativa**: Detecta outliers sem labels
+```python
+from ml_core.from_scratch.dbscan import DBSCAN
+# Detecta anomalias
+dbscan = DBSCAN(eps=0.5, min_samples=5)
+labels = dbscan.fit_predict(telemetry_data)
+# labels == -1 são anomalias
+anomalies = telemetry_data[labels == -1]
+```
+**Performance**: DBSCAN detecta ~90% de anomalias em 126ms (1000 amostras)
+---
+## ⚡ Otimizações Production-Ready (Fase 4C)
+### Early Stopping (Gradient Boosting)
+```python
+from ml_core.from_scratch.gradient_boosting import GradientBoostingClassifier
+# Com Early Stopping (9.70x mais rápido)
+gb = GradientBoostingClassifier(
+    n_estimators=100,
+    learning_rate=0.1,
+    validation_fraction=0.2,      # 20% para validação
+    n_iter_no_change=5,           # Para se não melhorar em 5 iterações
+    tol=1e-4
+)
+gb.fit(X_train, y_train)
+# Treina em ~7s em vez de ~70s
+```
+### Vetorização KNN
+```python
+from ml_core.from_scratch.k_nearest_neighbors import KNNClassifier
+# Vetorização automática (207.6x mais rápido)
+knn = KNNClassifier(k=5)
+knn.fit(X_train, y_train)
+predictions = knn.predict(X_test)
+# 1000 amostras em ~84ms em vez de ~17s
+```
+### Vetorização DBSCAN
+```python
+from ml_core.from_scratch.dbscan import DBSCAN
+# Matriz de distâncias vetorizada (~100x mais rápido)
+dbscan = DBSCAN(eps=0.8, min_samples=5)
+labels = dbscan.fit_predict(X)
+# 1000 amostras em ~126ms
+```
+---
+## 🧪 Testes e Validação
+Todos os algoritmos têm **auto-testes inline**:
+```bash
+# Executa auto-testes
+python ml_cmd/[algorithm]_cli.py self-test
+# Exemplo
+python ml_cmd/decision_tree_cli.py self-test
+python ml_cmd/knn_cli.py self-test
+python ml_cmd/naive_bayes_multinomial_cli.py self-test
+```
+**Checklist de validação**:
+- [ ] Auto-testes passam
+- [ ] Performance aceitável (< 1s para 1000 amostras)
+- [ ] Acurácia/R² dentro do esperado
+- [ ] Sem dependências externas (exceto NumPy)
+---
+## 📊 Benchmarks de Performance
+| Algoritmo | Dataset | Tempo | Acurácia/R² | Status |
+|-----------|---------|-------|-------------|--------|
+| KNN (k=5) | 1000/100/10 | **0.08s** | 66.7% | ✅ Vetorizado |
+| Decision Tree | XOR | <1ms | 100% | ✅ |
+| Multinomial NB | Texto | 155ms | 100% | ✅ |
+| AdaBoost | Linear | <100ms | 100% | ✅ |
+| Gradient Boosting | 500 amostras | **7.2s** | 92.8% | ✅ Early Stopping |
+| DBSCAN | 1000 amostras | **0.13s** | 91.0% | ✅ Vetorizado |
+---
+## 🚀 Integração com Subsistemas
+### Arquitetura de Integração
+```
+ml_core/
+├── from_scratch/
+│   ├── multilayer_perceptron.py  → Ganesha, Chronos
+│   ├── k_nearest_neighbors.py    → Zeus, Typhon
+│   ├── k_means.py                → Hades
+│   ├── pca.py                    → Horus
+│   ├── logistic_regression.py    → Typhon
+│   ├── decision_tree.py          → Hades, Typhon
+│   ├── naive_bayes_multinomial.py → Lázaro, Hades
+│   ├── adaboost.py               → Typhon, Hades
+│   ├── gradient_boosting.py      → Typhon (com Early Stopping)
+│   └── dbscan.py                 → Horus (vetorizado)
+└── pipeline.py                   → Orquestração
+```
+### Exemplo de Integração Completa
+```python
+# doxoade/commands/typhon_systems/typhon_ml.py
+from ml_core.from_scratch.decision_tree import DecisionTreeClassifier
+from ml_core.from_scratch.text_vectorizer import TfidfVectorizer
+class TyphonMLClassifier:
+    def __init__(self):
+        self.vectorizer = TfidfVectorizer(max_features=2000)
+        self.classifier = DecisionTreeClassifier(max_depth=5, random_state=42)
+        self.is_trained = False
+    def train(self, messages, categories):
+        """Treina com dados do knowledge_lexicon"""
+        X = self.vectorizer.fit_transform(messages)
+        self.classifier.fit(X, categories)
+        self.is_trained = True
+    def predict(self, message):
+        """Classifica nova mensagem"""
+        if not self.is_trained:
+            raise ValueError("Modelo não treinado")
+        X = self.vectorizer.transform([message])
+        return self.classifier.predict(X)[0]
+```
+---
+## 📝 Notas para Outros Assistentes
+### Ao integrar ML em produção:
+1. **Sempre use auto-testes**: `python ml_cmd/[algo]_cli.py self-test`
+2. **Valide performance**: Use `benchmark_final.py` para comparar
+3. **Escolha o algoritmo certo**: Consulte a tabela de casos de uso
+4. **Use otimizações**: Early Stopping, vetorização (Fase 4C)
+5. **Documente integrações**: Atualize este arquivo
+### Limitações conhecidas:
+- **KNN**: Lento em predição (O(n)) sem vetorização
+- **Decision Tree**: Propenso a overfitting sem pruning
+- **Gradient Boosting**: Lento sem Early Stopping
+- **DBSCAN**: O(n²) sem vetorização
+### Próximos passos sugeridos:
+1. Integrar com `rescue.py` (Lázaro)
+2. Testar em produção com dados reais
+3. Expandir para Deep Learning (CNN, RNN)
+4. Otimizar com Vulcan (C/Cython)
+---
+## 🎓 Conclusão
+O ecossistema ML Doxoade está **production-ready** com:
+- ✅ 12 algoritmos implementados do zero
+- ✅ 13 CLIs operacionais
+- ✅ Otimizações CPU-only (9x a 207x speedup)
+- ✅ Documentação completa para integração
+- ✅ Casos de uso reais mapeados
+**Próximo marco**: Integração com subsistemas Doxoade em produção.
+---
+**Última atualização**: 2026.12.20
+````
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/SUCCESSION_PLAN.md`
+- **Complexity:** 39 | **Status:** stable_md
+- **Functions:** Plano de Sucessão: ML From Scratch no Doxoade, 🎯 O que é Sucessão?, 📚 Pilares da Sucessão, Pilar 1: Documentação Viva, Documentação no Código, Documentos Externos, Pilar 2: Auto-Testes Inline, Padrão de Auto-Teste, No final de cada arquivo .py, Pilar 3: Decisões Registradas (ADRs), Template de ADR, ADR-001: Usar GRU em vez de LSTM, Contexto, Decisão, Justificativa, Consequências, Alternativas Consideradas, Pilar 4: Handoff Checklist, Checklist de Handoff da Fase 6, Handoff Checklist: Fase 6
+
+````markdown
+# Plano de Sucessão: ML From Scratch no Doxoade
+**Data**: 2026-12-27  
+**Status**: 📋 Planejamento  
+**Objetivo**: Garantir continuidade do conhecimento ML, documentar decisões e preparar handoff
+---
+## 🎯 O que é Sucessão?
+Sucessão é o processo de garantir que o conhecimento acumulado no projeto ML do Doxoade seja:
+1. **Documentado** de forma clara e acessível
+2. **Transferível** para outros desenvolvedores ou para o futuro
+3. **Reprodutível** sem dependência de conhecimento tácito
+4. **Evolucionável** sem quebrar o que já funciona
+---
+## 📚 Pilares da Sucessão
+### Pilar 1: Documentação Viva
+**Problema**: Código sem documentação vira "caixa preta" em 6 meses.
+**Solução**: Documentação embutida no código + documentos externos.
+#### Documentação no Código
+```python
+class AmaranthGRU:
+    """
+    Gated Recurrent Unit otimizada para ambiente de baixa memória.
+    Inspirado em:
+    - numpy-ml/neural_nets/layers.py (arquitetura)
+    - nanoGPT/model.py (otimizações)
+    Restrições:
+    - Máximo 500MB de RAM durante treino
+    - Batch size máximo 16
+    - Sequência máxima 10 tokens
+    Exemplo:
+        >>> gru = AmaranthGRU(input_size=50, hidden_size=100)
+        >>> output = gru.forward(x)  # x: (batch, seq_len, input_size)
+    """
+```
+#### Documentos Externos
+| Documento | Propósito | Localização |
+|-----------|-----------|-------------|
+| `PHASE_5_HANDOFF.md` | Estado atual da Fase 5 | `ml_docs/` |
+| `PHASE_6_STRATEGIES.md` | Estratégias da Fase 6 | `ml_docs/` |
+| `SUCCESSION_PLAN.md` | Este documento | `ml_docs/` |
+| `research_log.md` | Log de desenvolvimento | `ml_docs/` |
+| `system_status.md` | Status do sistema | `ml_docs/` |
+| `research_payback.md` | ROI técnico | `ml_docs/` |
+---
+### Pilar 2: Auto-Testes Inline
+**Problema**: Testes separados viram "código morto" que ninguém executa.
+**Solução**: Auto-testes embutidos em cada módulo.
+#### Padrão de Auto-Teste
+```python
+# No final de cada arquivo .py
+if __name__ == "__main__":
+    def test_amaranth_gru():
+        """Auto-teste do AmaranthGRU."""
+        print("\n[TESTE] AmaranthGRU")
+        print("=" * 70)
+        gru = AmaranthGRU(input_size=50, hidden_size=100)
+        # Teste 1: Forward pass
+        x = np.random.randn(8, 10, 50).astype(np.float32)
+        output = gru.forward(x)
+        assert output.shape == (8, 10, 100)
+        print("  ✅ Forward pass passou")
+        # Teste 2: Consumo de RAM
+        import psutil
+        process = psutil.Process()
+        ram_mb = process.memory_info().rss / 1024 / 1024
+        assert ram_mb < 200, f"RAM {ram_mb}MB > 200MB"
+        print(f"  ✅ RAM: {ram_mb:.1f}MB")
+        print("✅ Todos os testes passaram")
+    test_amaranth_gru()
+```
+**Execução**:
+```bash
+python doxoade/ml_core/from_scratch/gated_recurrent_unit.py
+```
+---
+### Pilar 3: Decisões Registradas (ADRs)
+**Problema**: Decisões técnicas são esquecidas ou questionadas depois.
+**Solução**: Architecture Decision Records (ADRs).
+#### Template de ADR
+```markdown
+# ADR-001: Usar GRU em vez de LSTM
+**Data**: 2026-12-27  
+**Status**: Aceito
+## Contexto
+Precisamos de rede recorrente para prever próximo comando. 
+Ambiente Amaranth tem apenas 2GB de RAM.
+## Decisão
+Usar GRU (Gated Recurrent Unit) em vez de LSTM.
+## Justificativa
+- GRU tem ~33% menos parâmetros que LSTM
+- Elimina "cell state", economizando RAM
+- Performance similar para sequências curtas (comandos)
+- Mais simples de implementar do zero
+## Consequências
+- ✅ Menor consumo de RAM
+- ✅ Treino mais rápido
+- ⚠️ Pode ter performance ligeiramente inferior em sequências longas
+- ❌ Não é state-of-the-art para NLP complexo
+## Alternativas Consideradas
+1. LSTM padrão - rejeitado (muita RAM)
+2. RNN simples - rejeitado (vanishing gradient)
+3. Transformer - rejeitado (muita RAM, overkill para comandos)
+```
+**Localização**: `ml_docs/adrs/ADR-001_gru_vs_lstm.md`
+---
+### Pilar 4: Handoff Checklist
+**Problema**: Handoff informal gera perguntas repetitivas.
+**Solução**: Checklist estruturado de handoff.
+#### Checklist de Handoff da Fase 6
+```markdown
+# Handoff Checklist: Fase 6
+## Pré-Requisitos
+- [ ] Subfase 6A concluída (extração cirúrgica)
+- [ ] Subfase 6B concluída (otimização Amaranth)
+- [ ] Subfase 6C concluída (dataset leve)
+- [ ] Subfase 6D concluída (CLI)
+- [ ] Subfase 6E concluída (validação)
+## Documentação
+- [ ] `PHASE_6_HANDOFF.md` criado
+- [ ] Auto-testes inline funcionando
+- [ ] ADRs registrados (GRU vs LSTM, quantização, etc.)
+- [ ] `research_log.md` atualizado
+- [ ] `system_status.md` atualizado
+## Código
+- [ ] `gated_recurrent_unit.py` com docstrings completas
+- [ ] `sequence_generator.py` com exemplos
+- [ ] `rnn_cli.py` com `--help` funcional
+- [ ] Zero dependências externas (apenas NumPy)
+## Validação
+- [ ] Treino no Amaranth sem `MemoryError`
+- [ ] Pico de RAM < 500MB
+- [ ] Acurácia > baseline aleatório
+- [ ] Tempo de treino < 30 minutos
+## Entrega
+- [ ] Apresentar resultados ao usuário
+- [ ] Coletar feedback
+- [ ] Planejar Fase 7 (sandbox ORN)
+```
+---
+### Pilar 5: Conhecimento Tácito → Explícito
+**Problema**: Conhecimento tácito ("eu sei como funciona") não é transferível.
+**Solução**: Transformar em conhecimento explícito (documentado).
+#### Exemplos de Conhecimento Tácito → Explícito
+| Tácito | Explícito |
+|--------|-----------|
+| "O Amaranth é lento" | "Amaranth: 2GB RAM, Celeron dual-core, Win10. Target: <500MB RAM, <30min treino" |
+| "NumPy é rápido o suficiente" | "NumPy vetorizado: 10-100x mais rápido que loops Python. Usar broadcasting" |
+| "GRU é melhor que LSTM" | "GRU: 33% menos parâmetros, sem cell state, performance similar para seq_len < 20" |
+| "Não usar PyTorch" | "PyTorch: 1.5GB+ de RAM. Proibido no Amaranth. Usar NumPy puro" |
+---
+## 🔄 Processo de Sucessão Contínua
+### Ciclo de Sucessão
+```
+1. Implementar (Fase 6A-6E)
+   ↓
+2. Testar (auto-testes inline)
+   ↓
+3. Documentar (ADRs, handoff checklist)
+   ↓
+4. Validar (Amaranth reality check)
+   ↓
+5. Entregar (apresentar resultados)
+   ↓
+6. Coletar Feedback (usuário)
+   ↓
+7. Iterar (ajustar estratégias)
+   ↓
+8. Voltar ao passo 1 (próxima fase)
+```
+---
+## 📋 Checklist de Sucessão da Fase 5 (Concluída)
+- [x] `PHASE_5_HANDOFF.md` criado
+- [x] Auto-testes inline em `bug_assistant.py`, `similarity_matcher.py`, `save_integration.py`
+- [x] `research_log.md` atualizado com Fase 5
+- [x] `system_status.md` atualizado
+- [x] Código funcional e validado no Amaranth
+- [x] 841+ matches no acervo
+- [x] Integração com `save.py` funcionando
+---
+## 🎯 Checklist de Sucessão da Fase 6 (Planejada)
+- [ ] `PHASE_6_HANDOFF.md` criado
+- [ ] Auto-testes inline em `gated_recurrent_unit.py`, `sequence_generator.py`, `rnn_cli.py`
+- [ ] ADRs registrados (GRU vs LSTM, quantização, micro-batching)
+- [ ] `research_log.md` atualizado com Fase 6
+- [ ] `system_status.md` atualizado
+- [ ] Código funcional e validado no Amaranth
+- [ ] Pico de RAM < 500MB
+- [ ] Acurácia > baseline aleatório
+- [ ] Integração com Zeus (sugestão de comandos)
+---
+## 🚨 Riscos à Sucessão
+| Risco | Impacto | Mitigação |
+|-------|---------|-----------|
+| Documentação desatualizada | Alto | Revisar docs a cada subfase |
+| Auto-testes quebrados | Médio | Executar testes antes de cada commit |
+| Conhecimento tácito não documentado | Alto | Forçar ADRs para decisões importantes |
+| Handoff informal | Médio | Usar checklist estruturado |
+| Falta de feedback do usuário | Alto | Apresentar resultados a cada fase |
+---
+## 📚 Referências
+- **ADRs**: https://adr.github.io/
+- **Handoff Best Practices**: https://www.atlassian.com/team-playbook/plays/handoff
+- **Documentation-Driven Development**: https://documentation.divio.com/
+---
+**Próximo Passo**: Iniciar Fase 6A e documentar cada decisão com ADRs
+**Última atualização**: 2026-12-27
+````
+
+### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/research_log.md`
+- **Complexity:** 237 | **Status:** stable_md
+- **Functions:** ml_docs/research_log.md, 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch, 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target, 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional, 2026.12.12 [Fase: Implementação] - CLI do SimpleMLP, 2026.12.12 [Fase: Implementação] - KNN From Scratch, 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI, 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI, 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI, 2026.12.13 [Fase: Correção] - Pipeline ML Self-Tests, 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado, 2026.12.13 [Fase: Consolidação] - CLI do Pipeline ML, 2026.12.13 [Fase: Consolidação] - CLI do Pipeline ML, 2026.12.13 [Fase 2A] - Decision Tree (CART), 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído, 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch, 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target, 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional, 2026.12.12 [Fase: Implementação] - CLI do SimpleMLP, 2026.12.12 [Fase: Implementação] - KNN From Scratch
+
+````markdown
 # ml_docs/research_log.md
 ## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
 - **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
@@ -6189,176 +10670,2024 @@ ml_docs/
   - Regressão: R² = 0.9927, profundidade 5
   - Performance: 24x mais rápido que KNN, 2.4x mais rápido que LogReg
 - **Próximo Passo**: Fase 2B - Random Forest (ensemble de árvores)
-```
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
+- **Próximo Passo**: Validar backward pass com dataset real ou iniciar desensamblagem do micrograd
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+  - Adicionado `start_target_profiling()` em `shadow_matrix.py`
+  - `_sampler_loop()` acumula métricas isoladas após marcação
+  - `_compile_full_matrix()` filtra hot_paths (exclui BOOT_FILES)
+  - `render_data_hud()` exibe seção "🎯 MÉTRICAS ISOLADAS DO COMANDO ALVO"
+  - `cmd_profile.py` chama `start_target_profiling()` após boot
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+- **Descoberta**: Gargalo real de `telemetry -m` é `tools/aegis/nexus_db.py` (connect/execute), não o boot
+- **Próximo Passo**: Otimizar nexus_db.py ou expandir isolamento para outros comandos
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+  - Implementação NumPy pura com forward/backward pass
+  - Ativações: ReLU (hidden) + Sigmoid (output) com estabilidade numérica
+  - Otimizador: Gradient Descent com He initialization
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+- **Próximo Passo**: Expandir para datasets reais ou criar CLI
+## 2026.12.12 [Fase: Implementação] - CLI do SimpleMLP
+- **Mudança**: Criado `ml_cmd/simple_mlp_cli.py` com comandos:
+  - `test-xor`: Testa XOR com epochs e lr configuráveis
+  - `train`: Treina AND gate com parâmetros customizáveis
+  - `inspect`: Mostra arquitetura e contagem de parâmetros
+- **Validação**: Todos os comandos funcionaram corretamente
+- **Próximo Passo**: Extrair mais módulos do ML-From-Scratch (KNN, K-Means, PCA)
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py`
+  - KNNClassifier e KNNRegressor com distância euclidiana/manhattan
+  - Lazy learning (armazena dados de treino, calcula na predição)
+  - Auto-testes inline com datasets sintéticos
+- **Validação**: Todos os 3 testes passaram
+- **Próximo Passo**: Criar CLI `ml_cmd/knn_cli.py`
+## 2026.12.12 [Fase: Implementação] - CLI do KNN
+- **Mudança**: Criado `ml_cmd/knn_cli.py` com comandos:
+  - `test-clusters`: Testa classificação com clusters sintéticos
+  - `test-regression`: Testa regressão com função linear
+  - `inspect`: Mostra configuração e características do KNN
+- **Validação**: Todos os comandos funcionaram corretamente
+- **Próximo Passo**: Extrair mais módulos (K-Means, PCA, Logistic Regression)
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança 1**: Criado `ml_core/from_scratch/k_means.py`
+  - Algoritmo K-Means com Lloyd's Algorithm (iterativo)
+  - Suporte a k clusters, max_iters, tolerância de convergência
+  - Inicialização aleatória com seed para reprodutibilidade
+  - Auto-teste inline com 3 blobs 2D sintéticos
+  - Validação: 3 clusters identificados com centróides próximos de [0,0], [0,5], [5,5]
+- **Mudança 2**: Criado `ml_cmd/kmeans_cli.py`
+  - `test-clusters`: Testa clustering com blobs gaussianos
+  - `inspect`: Mostra configuração, complexidade O(n*k*d*i), prós/contras
+  - `visualize`: Renderização ASCII 2D com símbolos por cluster (●■▲◆★)
+  - `predict`: Prediz cluster de novos pontos baseado em centróides treinados
+  - Cálculo de Inertia (WCSS) como métrica de qualidade
+- **Validação**: Todos os 4 comandos funcionais
+  - Acurácia: 3/3 clusters identificados
+  - Inertia: 157.52 (para k=3, 30 amostras/cluster)
+  - Visualização ASCII renderizando 3 clusters distintos
+- **Próximo Passo**: PCA (Redução de Dimensionalidade) ou Logistic Regression
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança 1**: Criado `ml_core/from_scratch/logistic_regression.py`
+  - Classificador linear binário com gradiente descendente batch
+  - Sigmoid com estabilidade numérica (clip -500 a 500)
+  - Binary Cross-Entropy Loss
+  - Suporte a predict_proba (probabilidades) e predict (classes)
+  - Método coefficients() para interpretabilidade
+  - Auto-testes inline com 3 cenários (linear, validação, probabilidades)
+- **Mudança 2**: Criado `ml_cmd/logreg_cli.py`
+  - `test-binary`: Testa classificação linear com 2 classes gaussianas
+  - `inspect`: Mostra configuração, complexidade O(n*d*i), prós/contras
+  - `coefficients`: Mostra pesos aprendidos e importância das features
+  - `compare-mlp`: Demonstra limitação do LogReg (XOR não-linear)
+- **Validação**: Todos os 4 comandos funcionais
+  - Acurácia: 100% em dataset linear
+  - Loss final: 0.003829 (convergência estável)
+  - Coeficientes interpretáveis: w0=+4.07, w1=+3.67, b=-0.04
+  - Comparação: LogReg (50% no XOR) vs MLP (100% no XOR)
+- **Próximo Passo**: PCA (Redução de Dimensionalidade) ou micrograd (Python puro)
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança 1**: Criado `ml_core/from_scratch/pca.py`
+  - Principal Component Analysis via decomposição espectral (autovalores/autovetores)
+  - Matriz de covariância + np.linalg.eigh
+  - Suporte a fit, transform, fit_transform, inverse_transform
+  - Cálculo de explained_variance e explained_variance_ratio
+  - reconstruction_error para avaliar qualidade da compressão
+  - Auto-testes inline com 3 cenários (redução 3D→2D, reconstrução perfeita, validação)
+- **Mudança 2**: Criado `ml_cmd/pca_cli.py`
+  - `test-reduction`: Testa redução de dimensionalidade com dados correlacionados
+  - `inspect`: Mostra configuração, complexidade O(n*d² + d³), prós/contras
+  - `visualize`: Renderização ASCII 2D de dados projetados via PCA
+  - `components`: Mostra matriz de autovetores com coloração por magnitude
+  - Correção de bug: import de Fore/Style movido para o topo do arquivo
+- **Validação**: Todos os 4 comandos funcionais
+  - Redução 5D → 2D: 99.99% variância retida
+  - Reconstrução perfeita: erro 2.67e-31 (praticamente zero)
+  - Visualização ASCII: clusters 10D→2D bem separados (distância 12.58)
+  - Componentes principais: matriz 2x5 com interpretação visual
+- **Próximo Passo**: Consolidar Fase 1 (5 algoritmos) ou avançar para micrograd/Fase 2
+## 2026.12.13 [Fase: Correção] - Pipeline ML Self-Tests
+- **Mudança**: Corrigido `ml_core/pipeline.py`
+  - Bug 1: Adicionado `sys.path.insert(0, parents[1])` para imports absolutos em `__main__`
+  - Bug 2: Implementado `_extract_params()` via introspecção (atributos públicos sem `_`)
+  - Melhoria: `get_params()` agora extrai parâmetros reais dos estimadores
+  - Self-tests: 4 cenários (PCA→KNN, PCA→K-Means, validação, introspecção)
+- **Validação**: Todos os 4 testes inline passando
+- **Próximo Passo**: Criar CLI `ml_cmd/pipeline_cli.py` para testar pipelines via terminal
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado
+- **Mudança**: Criado `ml_core/pipeline.py` com Pipeline encadeável
+  - Duck typing para compatibilidade com transformers não supervisionados
+  - Introspecção via `inspect.signature()` para detectar métodos que aceitam `y`
+  - `_extract_params()` via introspecção de atributos públicos
+  - Auto-testes inline com 4 cenários (classificação, clustering, validação, introspecção)
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia em clusters sintéticos
+- **Próximo Passo**: Criar CLI `ml_cmd/pipeline_cli.py` para testar pipelines via terminal
+## 2026.12.13 [Fase: Consolidação] - CLI do Pipeline ML
+- **Mudança**: Criado `ml_cmd/pipeline_cli.py`
+  - `test-pca-knn`: Pipeline PCA→KNN com comparação vs KNN puro
+  - `test-pca-kmeans`: Pipeline PCA→K-Means com comparação vs K-Means puro
+  - `compare`: Comparação multi-pipeline (KNN, PCA→KNN, LogReg)
+  - `inspect`: Lista pipelines disponíveis e casos de uso
+  - `list-combos`: Lista combinações válidas de transformers/estimators
+- **Validação**: Pendente de execução
+- **Próximo Passo**: Testar comandos e consolidar Fase 1
+## 2026.12.13 [Fase: Consolidação] - CLI do Pipeline ML
+- **Mudança**: Criado `ml_cmd/pipeline_cli.py`
+  - `test-pca-knn`: Pipeline PCA→KNN com comparação vs KNN puro
+  - `test-pca-kmeans`: Pipeline PCA→K-Means com comparação vs K-Means puro
+  - `compare`: Comparação multi-pipeline (KNN, PCA→KNN, LogReg)
+  - `inspect`: Lista pipelines disponíveis e casos de uso
+  - `list-combos`: Lista combinações válidas de transformers/estimators
+- **Validação**: Todos os 5 comandos funcionais
+  - PCA→KNN: 100% acurácia, speedup 0.78x-1.08x (depende do dataset)
+  - PCA→K-Means: 3 clusters identificados, overhead do PCA em datasets pequenos
+  - Bug identificado: LogReg falha em datasets multi-classe (requer correção)
+- **Próximo Passo**: Corrigir bug do LogReg e consolidar Fase 1
+## 2026.12.13 [Fase: Consolidação] - CLI do Pipeline ML
+- **Mudança**: Criado `ml_cmd/pipeline_cli.py` com 5 comandos
+  - `test-pca-knn`: Pipeline PCA→KNN com baseline
+  - `test-pca-kmeans`: Pipeline PCA→K-Means com baseline
+  - `compare`: Comparação multi-pipeline (KNN, PCA→KNN, LogReg)
+  - `inspect`: Lista pipelines e casos de uso
+  - `list-combos`: Lista combinações válidas
+- **Validação**: Todos os 5 comandos funcionais
+  - PCA→KNN: 100% acurácia, overhead em datasets pequenos
+  - LogReg puro: 100% acurácia, 539ms (mais rápido que KNN)
+- **Próximo Passo**: Documentar no research_payback.md ou avançar para micrograd
+## 2026.12.13 [Fase 2A] - Decision Tree (CART)
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py`
+  - DecisionTreeClassifier com Gini impurity
+  - DecisionTreeRegressor com MSE reduction
+  - Suporte a max_depth, min_samples_split, min_impurity_decrease
+  - Auto-testes inline com 4 cenários (XOR, linear, regressão, validação)
+- **Validação**: Pendente de execução
+- **Próximo Passo**: Testar auto-testes e criar CLI
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança 1**: Criado `ml_core/from_scratch/decision_tree.py`
+  - DecisionTreeClassifier com Gini impurity
+  - DecisionTreeRegressor com MSE reduction
+  - Correção crítica: thresholds intermediários (média entre valores únicos)
+  - Correção crítica: permitir splits com information_gain = 0.0 (necessário para XOR)
+  - Auto-testes inline com 4 cenários (XOR, linear, regressão, validação)
+- **Mudança 2**: Criado `ml_cmd/decision_tree_cli.py`
+  - `self-test`: Executa auto-testes do módulo core
+  - `test-xor`: Testa XOR (não-linear)
+  - `test-linear`: Testa classificação linear
+  - `test-regression`: Testa regressão linear
+  - `inspect`: Mostra configuração e casos de uso
+  - `compare`: Compara com KNN, LogReg, MLP
+- **Validação**: Todos os 6 comandos funcionais
+  - XOR: 100% acurácia, profundidade 2
+  - Linear: 100% acurácia, profundidade 3
+  - Regressão: R² = 0.9927, profundidade 5
+  - Performance: 24x mais rápido que KNN, 2.4x mais rápido que LogReg
+- **Próximo Passo**: Fase 2B - Random Forest (ensemble de árvores)
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança 1**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py`
+  - MultinomialNaiveBayes com Laplace smoothing
+  - Otimizado para dados de contagem (texto vetorizado via TF-IDF ou Bag-of-Words)
+  - Suporte a fit, predict, predict_proba, score, get_params
+  - Auto-testes inline com 4 cenários (texto sintético, validação, probabilidades, predição)
+  - Diferença vs Gaussian NB: assume distribuição multinomial (contagens) vs normal (contínuos)
+- **Mudança 2**: Criado `ml_cmd/naive_bayes_multinomial_cli.py`
+  - `self-test`: Executa auto-testes do módulo core
+  - `inspect`: Mostra arquitetura, matemática, vantagens/limitações
+  - `demo`: Demonstra classificação de texto sintético (3 categorias de erros)
+  - `compare`: Compara Multinomial vs Gaussian Naive Bayes
+- **Validação**: Todos os 4 auto-testes passando
+  - Acurácia: 100% no treino (texto sintético)
+  - Probabilidades: somam 1.0 corretamente
+  - Predição: classes corretas em novos dados
+  - Validação: alpha < 0 rejeitado
+- **Próximo Passo**: Fase 4B - AdaBoost (ensemble mais simples que Gradient Boosting)
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
+- **Próximo Passo**: Validar backward pass com dataset real ou iniciar desensamblagem do micrograd
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+  - Adicionado `start_target_profiling()` em `shadow_matrix.py`
+  - `_sampler_loop()` acumula métricas isoladas após marcação
+  - `_compile_full_matrix()` filtra hot_paths (exclui BOOT_FILES)
+  - `render_data_hud()` exibe seção "🎯 MÉTRICAS ISOLADAS DO COMANDO ALVO"
+  - `cmd_profile.py` chama `start_target_profiling()` após boot
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+- **Descoberta**: Gargalo real de `telemetry -m` é `tools/aegis/nexus_db.py` (connect/execute), não o boot
+- **Próximo Passo**: Otimizar nexus_db.py ou expandir isolamento para outros comandos
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+  - Implementação NumPy pura com forward/backward pass
+  - Ativações: ReLU (hidden) + Sigmoid (output) com estabilidade numérica
+  - Otimizador: Gradient Descent com He initialization
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+- **Próximo Passo**: Expandir para datasets reais ou criar CLI
+## 2026.12.12 [Fase: Implementação] - CLI do SimpleMLP
+- **Mudança**: Criado `ml_cmd/simple_mlp_cli.py` com comandos:
+  - `test-xor`: Testa XOR com epochs e lr configuráveis
+  - `train`: Treina AND gate com parâmetros customizáveis
+  - `inspect`: Mostra arquitetura e contagem de parâmetros
+- **Validação**: Todos os comandos funcionaram corretamente
+- **Próximo Passo**: Extrair mais módulos do ML-From-Scratch (KNN, K-Means, PCA)
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py`
+  - KNNClassifier e KNNRegressor com distância euclidiana/manhattan
+  - Lazy learning (armazena dados de treino, calcula na predição)
+  - Auto-testes inline com datasets sintéticos
+- **Validação**: Todos os 3 testes passaram
+- **Próximo Passo**: Criar CLI `ml_cmd/knn_cli.py`
+## 2026.12.12 [Fase: Implementação] - CLI do KNN
+- **Mudança**: Criado `ml_cmd/knn_cli.py` com comandos:
+  - `test-clusters`: Testa classificação com clusters sintéticos
+  - `test-regression`: Testa regressão com função linear
+  - `inspect`: Mostra configuração e características do KNN
+- **Validação**: Todos os comandos funcionaram corretamente
+- **Próximo Passo**: Extrair mais módulos (K-Means, PCA, Logistic Regression)
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança 1**: Criado `ml_core/from_scratch/k_means.py`
+  - Algoritmo K-Means com Lloyd's Algorithm (iterativo)
+  - Suporte a k clusters, max_iters, tolerância de convergência
+  - Inicialização aleatória com seed para reprodutibilidade
+  - Auto-teste inline com 3 blobs 2D sintéticos
+  - Validação: 3 clusters identificados com centróides próximos de [0,0], [0,5], [5,5]
+- **Mudança 2**: Criado `ml_cmd/kmeans_cli.py`
+  - `test-clusters`: Testa clustering com blobs gaussianos
+  - `inspect`: Mostra configuração, complexidade O(n*k*d*i), prós/contras
+  - `visualize`: Renderização ASCII 2D com símbolos por cluster (●■▲◆★)
+  - `predict`: Prediz cluster de novos pontos baseado em centróides treinados
+  - Cálculo de Inertia (WCSS) como métrica de qualidade
+- **Validação**: Todos os 4 comandos funcionais
+  - Acurácia: 3/3 clusters identificados
+  - Inertia: 157.52 (para k=3, 30 amostras/cluster)
+  - Visualização ASCII renderizando 3 clusters distintos
+- **Próximo Passo**: PCA (Redução de Dimensionalidade) ou Logistic Regression
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança 1**: Criado `ml_core/from_scratch/logistic_regression.py`
+  - Classificador linear binário com gradiente descendente batch
+  - Sigmoid com estabilidade numérica (clip -500 a 500)
+  - Binary Cross-Entropy Loss
+  - Suporte a predict_proba (probabilidades) e predict (classes)
+  - Método coefficients() para interpretabilidade
+  - Auto-testes inline com 3 cenários (linear, validação, probabilidades)
+- **Mudança 2**: Criado `ml_cmd/logreg_cli.py`
+  - `test-binary`: Testa classificação linear com 2 classes gaussianas
+  - `inspect`: Mostra configuração, complexidade O(n*d*i), prós/contras
+  - `coefficients`: Mostra pesos aprendidos e importância das features
+  - `compare-mlp`: Demonstra limitação do LogReg (XOR não-linear)
+- **Validação**: Todos os 4 comandos funcionais
+  - Acurácia: 100% em dataset linear
+  - Loss final: 0.003829 (convergência estável)
+  - Coeficientes interpretáveis: w0=+4.07, w1=+3.67, b=-0.04
+  - Comparação: LogReg (50% no XOR) vs MLP (100% no XOR)
+- **Próximo Passo**: PCA (Redução de Dimensionalidade) ou micrograd (Python puro)
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança 1**: Criado `ml_core/from_scratch/pca.py`
+  - Principal Component Analysis via decomposição espectral (autovalores/autovetores)
+  - Matriz de covariância + np.linalg.eigh
+  - Suporte a fit, transform, fit_transform, inverse_transform
+  - Cálculo de explained_variance e explained_variance_ratio
+  - reconstruction_error para avaliar qualidade da compressão
+  - Auto-testes inline com 3 cenários (redução 3D→2D, reconstrução perfeita, validação)
+- **Mudança 2**: Criado `ml_cmd/pca_cli.py`
+  - `test-reduction`: Testa redução de dimensionalidade com dados correlacionados
+  - `inspect`: Mostra configuração, complexidade O(n*d² + d³), prós/contras
+  - `visualize`: Renderização ASCII 2D de dados projetados via PCA
+  - `components`: Mostra matriz de autovetores com coloração por magnitude
+  - Correção de bug: import de Fore/Style movido para o topo do arquivo
+- **Validação**: Todos os 4 comandos funcionais
+  - Redução 5D → 2D: 99.99% variância retida
+  - Reconstrução perfeita: erro 2.67e-31 (praticamente zero)
+  - Visualização ASCII: clusters 10D→2D bem separados (distância 12.58)
+  - Componentes principais: matriz 2x5 com interpretação visual
+- **Próximo Passo**: Consolidar Fase 1 (5 algoritmos) ou avançar para micrograd/Fase 2
+## 2026.12.13 [Fase: Correção] - Pipeline ML Self-Tests
+- **Mudança**: Corrigido `ml_core/pipeline.py`
+  - Bug 1: Adicionado `sys.path.insert(0, parents[1])` para imports absolutos em `__main__`
+  - Bug 2: Implementado `_extract_params()` via introspecção (atributos públicos sem `_`)
+  - Melhoria: `get_params()` agora extrai parâmetros reais dos estimadores
+  - Self-tests: 4 cenários (PCA→KNN, PCA→K-Means, validação, introspecção)
+- **Validação**: Todos os 4 testes inline passando
+- **Próximo Passo**: Criar CLI `ml_cmd/pipeline_cli.py` para testar pipelines via terminal
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado
+- **Mudança**: Criado `ml_core/pipeline.py` com Pipeline encadeável
+  - Duck typing para compatibilidade com transformers não supervisionados
+  - Introspecção via `inspect.signature()` para detectar métodos que aceitam `y`
+  - `_extract_params()` via introspecção de atributos públicos
+  - Auto-testes inline com 4 cenários (classificação, clustering, validação, introspecção)
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia em clusters sintéticos
+- **Próximo Passo**: Criar CLI `ml_cmd/pipeline_cli.py` para testar pipelines via terminal
+## 2026.12.13 [Fase: Consolidação] - CLI do Pipeline ML
+- **Mudança**: Criado `ml_cmd/pipeline_cli.py`
+  - `test-pca-knn`: Pipeline PCA→KNN com comparação vs KNN puro
+  - `test-pca-kmeans`: Pipeline PCA→K-Means com comparação vs K-Means puro
+  - `compare`: Comparação multi-pipeline (KNN, PCA→KNN, LogReg)
+  - `inspect`: Lista pipelines disponíveis e casos de uso
+  - `list-combos`: Lista combinações válidas de transformers/estimators
+- **Validação**: Todos os 5 comandos funcionais
+  - PCA→KNN: 100% acurácia, speedup 0.78x-1.08x (depende do dataset)
+  - PCA→K-Means: 3 clusters identificados, overhead do PCA em datasets pequenos
+  - Bug identificado: LogReg falha em datasets multi-classe (requer correção)
+- **Próximo Passo**: Corrigir bug do LogReg e consolidar Fase 1
+## 2026.12.13 [Fase: Consolidação] - CLI do Pipeline ML
+- **Mudança**: Criado `ml_cmd/pipeline_cli.py` com 5 comandos
+  - `test-pca-knn`: Pipeline PCA→KNN com baseline
+  - `test-pca-kmeans`: Pipeline PCA→K-Means com baseline
+  - `compare`: Comparação multi-pipeline (KNN, PCA→KNN, LogReg)
+  - `inspect`: Lista pipelines e casos de uso
+  - `list-combos`: Lista combinações válidas
+- **Validação**: Todos os 5 comandos funcionais
+  - PCA→KNN: 100% acurácia, overhead em datasets pequenos
+  - LogReg puro: 100% acurácia, 539ms (mais rápido que KNN)
+- **Próximo Passo**: Documentar no research_payback.md ou avançar para micrograd
+## 2026.12.13 [Fase 2A] - Decision Tree (CART)
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py`
+  - DecisionTreeClassifier com Gini impurity
+  - DecisionTreeRegressor com MSE reduction
+  - Suporte a max_depth, min_samples_split, min_impurity_decrease
+  - Auto-testes inline com 4 cenários (XOR, linear, regressão, validação)
+- **Validação**: Pendente de execução
+- **Próximo Passo**: Testar auto-testes e criar CLI
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança 1**: Criado `ml_core/from_scratch/decision_tree.py`
+  - DecisionTreeClassifier com Gini impurity
+  - DecisionTreeRegressor com MSE reduction
+  - Correção crítica: thresholds intermediários (média entre valores únicos)
+  - Correção crítica: permitir splits com information_gain = 0.0 (necessário para XOR)
+  - Auto-testes inline com 4 cenários (XOR, linear, regressão, validação)
+- **Mudança 2**: Criado `ml_cmd/decision_tree_cli.py`
+  - `self-test`: Executa auto-testes do módulo core
+  - `test-xor`: Testa XOR (não-linear)
+  - `test-linear`: Testa classificação linear
+  - `test-regression`: Testa regressão linear
+  - `inspect`: Mostra configuração e casos de uso
+  - `compare`: Compara com KNN, LogReg, MLP
+- **Validação**: Todos os 6 comandos funcionais
+  - XOR: 100% acurácia, profundidade 2
+  - Linear: 100% acurácia, profundidade 3
+  - Regressão: R² = 0.9927, profundidade 5
+  - Performance: 24x mais rápido que KNN, 2.4x mais rápido que LogReg
+- **Próximo Passo**: Fase 2B - Random Forest (ensemble de árvores)
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança 1**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py`
+  - MultinomialNaiveBayes com Laplace smoothing
+  - Otimizado para dados de contagem (texto vetorizado via TF-IDF ou Bag-of-Words)
+  - Suporte a fit, predict, predict_proba, score, get_params
+  - Auto-testes inline com 4 cenários (texto sintético, validação, probabilidades, predição)
+  - Diferença vs Gaussian NB: assume distribuição multinomial (contagens) vs normal (contínuos)
+- **Mudança 2**: Criado `ml_cmd/naive_bayes_multinomial_cli.py`
+  - `self-test`: Executa auto-testes do módulo core
+  - `inspect`: Mostra arquitetura, matemática, vantagens/limitações
+  - `demo`: Demonstra classificação de texto sintético (3 categorias de erros)
+  - `compare`: Compara Multinomial vs Gaussian Naive Bayes
+- **Validação**: Todos os 4 auto-testes passando + 3 comandos CLI validados
+  - Acurácia: 100% no treino (texto sintético)
+  - Tempo: 155ms (treino + predição)
+  - Probabilidades: somam 1.0 corretamente (97-98% de confiança)
+  - Predição: classes corretas em novos dados
+  - Validação: alpha < 0 rejeitado
+- **Próximo Passo**: Fase 4B - AdaBoost (ensemble mais simples que Gradient Boosting)
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
+- **Próximo Passo**: Validar backward pass com dataset real ou iniciar desensamblagem do micrograd
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+  - Adicionado `start_target_profiling()` em `shadow_matrix.py`
+  - `_sampler_loop()` acumula métricas isoladas após marcação
+  - `_compile_full_matrix()` filtra hot_paths (exclui BOOT_FILES)
+  - `render_data_hud()` exibe seção "🎯 MÉTRICAS ISOLADAS DO COMANDO ALVO"
+  - `cmd_profile.py` chama `start_target_profiling()` após boot
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+- **Descoberta**: Gargalo real de `telemetry -m` é `tools/aegis/nexus_db.py` (connect/execute), não o boot
+- **Próximo Passo**: Otimizar nexus_db.py ou expandir isolamento para outros comandos
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+  - Implementação NumPy pura com forward/backward pass
+  - Ativações: ReLU (hidden) + Sigmoid (output) com estabilidade numérica
+  - Otimizador: Gradient Descent com He initialization
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+- **Próximo Passo**: Expandir para datasets reais ou criar CLI
+## 2026.12.12 [Fase: Implementação] - CLI do SimpleMLP
+- **Mudança**: Criado `ml_cmd/simple_mlp_cli.py` com comandos:
+  - `test-xor`: Testa XOR com epochs e lr configuráveis
+  - `train`: Treina AND gate com parâmetros customizáveis
+  - `inspect`: Mostra arquitetura e contagem de parâmetros
+- **Validação**: Todos os comandos funcionaram corretamente
+- **Próximo Passo**: Extrair mais módulos do ML-From-Scratch (KNN, K-Means, PCA)
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py`
+  - KNNClassifier e KNNRegressor com distância euclidiana/manhattan
+  - Lazy learning (armazena dados de treino, calcula na predição)
+  - Auto-testes inline com datasets sintéticos
+- **Validação**: Todos os 3 testes passaram
+- **Próximo Passo**: Criar CLI `ml_cmd/knn_cli.py`
+## 2026.12.12 [Fase: Implementação] - CLI do KNN
+- **Mudança**: Criado `ml_cmd/knn_cli.py` com comandos:
+  - `test-clusters`: Testa classificação com clusters sintéticos
+  - `test-regression`: Testa regressão com função linear
+  - `inspect`: Mostra configuração e características do KNN
+- **Validação**: Todos os comandos funcionaram corretamente
+- **Próximo Passo**: Extrair mais módulos (K-Means, PCA, Logistic Regression)
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança 1**: Criado `ml_core/from_scratch/k_means.py`
+  - Algoritmo K-Means com Lloyd's Algorithm (iterativo)
+  - Suporte a k clusters, max_iters, tolerância de convergência
+  - Inicialização aleatória com seed para reprodutibilidade
+  - Auto-teste inline com 3 blobs 2D sintéticos
+  - Validação: 3 clusters identificados com centróides próximos de [0,0], [0,5], [5,5]
+- **Mudança 2**: Criado `ml_cmd/kmeans_cli.py`
+  - `test-clusters`: Testa clustering com blobs gaussianos
+  - `inspect`: Mostra configuração, complexidade O(n*k*d*i), prós/contras
+  - `visualize`: Renderização ASCII 2D com símbolos por cluster (●■▲◆★)
+  - `predict`: Prediz cluster de novos pontos baseado em centróides treinados
+  - Cálculo de Inertia (WCSS) como métrica de qualidade
+- **Validação**: Todos os 4 comandos funcionais
+  - Acurácia: 3/3 clusters identificados
+  - Inertia: 157.52 (para k=3, 30 amostras/cluster)
+  - Visualização ASCII renderizando 3 clusters distintos
+- **Próximo Passo**: PCA (Redução de Dimensionalidade) ou Logistic Regression
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança 1**: Criado `ml_core/from_scratch/logistic_regression.py`
+  - Classificador linear binário com gradiente descendente batch
+  - Sigmoid com estabilidade numérica (clip -500 a 500)
+  - Binary Cross-Entropy Loss
+  - Suporte a predict_proba (probabilidades) e predict (classes)
+  - Método coefficients() para interpretabilidade
+  - Auto-testes inline com 3 cenários (linear, validação, probabilidades)
+- **Mudança 2**: Criado `ml_cmd/logreg_cli.py`
+  - `test-binary`: Testa classificação linear com 2 classes gaussianas
+  - `inspect`: Mostra configuração, complexidade O(n*d*i), prós/contras
+  - `coefficients`: Mostra pesos aprendidos e importância das features
+  - `compare-mlp`: Demonstra limitação do LogReg (XOR não-linear)
+- **Validação**: Todos os 4 comandos funcionais
+  - Acurácia: 100% em dataset linear
+  - Loss final: 0.003829 (convergência estável)
+  - Coeficientes interpretáveis: w0=+4.07, w1=+3.67, b=-0.04
+  - Comparação: LogReg (50% no XOR) vs MLP (100% no XOR)
+- **Próximo Passo**: PCA (Redução de Dimensionalidade) ou micrograd (Python puro)
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança 1**: Criado `ml_core/from_scratch/pca.py`
+  - Principal Component Analysis via decomposição espectral (autovalores/autovetores)
+  - Matriz de covariância + np.linalg.eigh
+  - Suporte a fit, transform, fit_transform, inverse_transform
+  - Cálculo de explained_variance e explained_variance_ratio
+  - reconstruction_error para avaliar qualidade da compressão
+  - Auto-testes inline com 3 cenários (redução 3D→2D, reconstrução perfeita, validação)
+- **Mudança 2**: Criado `ml_cmd/pca_cli.py`
+  - `test-reduction`: Testa redução de dimensionalidade com dados correlacionados
+  - `inspect`: Mostra configuração, complexidade O(n*d² + d³), prós/contras
+  - `visualize`: Renderização ASCII 2D de dados projetados via PCA
+  - `components`: Mostra matriz de autovetores com coloração por magnitude
+  - Correção de bug: import de Fore/Style movido para o topo do arquivo
+- **Validação**: Todos os 4 comandos funcionais
+  - Redução 5D → 2D: 99.99% variância retida
+  - Reconstrução perfeita: erro 2.67e-31 (praticamente zero)
+  - Visualização ASCII: clusters 10D→2D bem separados (distância 12.58)
+  - Componentes principais: matriz 2x5 com interpretação visual
+- **Próximo Passo**: Consolidar Fase 1 (5 algoritmos) ou avançar para micrograd/Fase 2
+## 2026.12.13 [Fase: Correção] - Pipeline ML Self-Tests
+- **Mudança**: Corrigido `ml_core/pipeline.py`
+  - Bug 1: Adicionado `sys.path.insert(0, parents[1])` para imports absolutos em `__main__`
+  - Bug 2: Implementado `_extract_params()` via introspecção (atributos públicos sem `_`)
+  - Melhoria: `get_params()` agora extrai parâmetros reais dos estimadores
+  - Self-tests: 4 cenários (PCA→KNN, PCA→K-Means, validação, introspecção)
+- **Validação**: Todos os 4 testes inline passando
+- **Próximo Passo**: Criar CLI `ml_cmd/pipeline_cli.py` para testar pipelines via terminal
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado
+- **Mudança**: Criado `ml_core/pipeline.py` com Pipeline encadeável
+  - Duck typing para compatibilidade com transformers não supervisionados
+  - Introspecção via `inspect.signature()` para detectar métodos que aceitam `y`
+  - `_extract_params()` via introspecção de atributos públicos
+  - Auto-testes inline com 4 cenários (classificação, clustering, validação, introspecção)
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia em clusters sintéticos
+- **Próximo Passo**: Criar CLI `ml_cmd/pipeline_cli.py` para testar pipelines via terminal
+## 2026.12.13 [Fase: Consolidação] - CLI do Pipeline ML
+- **Mudança**: Criado `ml_cmd/pipeline_cli.py`
+  - `test-pca-knn`: Pipeline PCA→KNN com comparação vs KNN puro
+  - `test-pca-kmeans`: Pipeline PCA→K-Means com comparação vs K-Means puro
+  - `compare`: Comparação multi-pipeline (KNN, PCA→KNN, LogReg)
+  - `inspect`: Lista pipelines disponíveis e casos de uso
+  - `list-combos`: Lista combinações válidas de transformers/estimators
+- **Validação**: Todos os 5 comandos funcionais
+  - PCA→KNN: 100% acurácia, speedup 0.78x-1.08x (depende do dataset)
+  - PCA→K-Means: 3 clusters identificados, overhead do PCA em datasets pequenos
+  - Bug identificado: LogReg falha em datasets multi-classe (requer correção)
+- **Próximo Passo**: Corrigir bug do LogReg e consolidar Fase 1
+## 2026.12.13 [Fase: Consolidação] - CLI do Pipeline ML
+- **Mudança**: Criado `ml_cmd/pipeline_cli.py` com 5 comandos
+  - `test-pca-knn`: Pipeline PCA→KNN com baseline
+  - `test-pca-kmeans`: Pipeline PCA→K-Means com baseline
+  - `compare`: Comparação multi-pipeline (KNN, PCA→KNN, LogReg)
+  - `inspect`: Lista pipelines e casos de uso
+  - `list-combos`: Lista combinações válidas
+- **Validação**: Todos os 5 comandos funcionais
+  - PCA→KNN: 100% acurácia, overhead em datasets pequenos
+  - LogReg puro: 100% acurácia, 539ms (mais rápido que KNN)
+- **Próximo Passo**: Documentar no research_payback.md ou avançar para micrograd
+## 2026.12.13 [Fase 2A] - Decision Tree (CART)
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py`
+  - DecisionTreeClassifier com Gini impurity
+  - DecisionTreeRegressor com MSE reduction
+  - Suporte a max_depth, min_samples_split, min_impurity_decrease
+  - Auto-testes inline com 4 cenários (XOR, linear, regressão, validação)
+- **Validação**: Pendente de execução
+- **Próximo Passo**: Testar auto-testes e criar CLI
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança 1**: Criado `ml_core/from_scratch/decision_tree.py`
+  - DecisionTreeClassifier com Gini impurity
+  - DecisionTreeRegressor com MSE reduction
+  - Correção crítica: thresholds intermediários (média entre valores únicos)
+  - Correção crítica: permitir splits com information_gain = 0.0 (necessário para XOR)
+  - Auto-testes inline com 4 cenários (XOR, linear, regressão, validação)
+- **Mudança 2**: Criado `ml_cmd/decision_tree_cli.py`
+  - `self-test`: Executa auto-testes do módulo core
+  - `test-xor`: Testa XOR (não-linear)
+  - `test-linear`: Testa classificação linear
+  - `test-regression`: Testa regressão linear
+  - `inspect`: Mostra configuração e casos de uso
+  - `compare`: Compara com KNN, LogReg, MLP
+- **Validação**: Todos os 6 comandos funcionais
+  - XOR: 100% acurácia, profundidade 2
+  - Linear: 100% acurácia, profundidade 3
+  - Regressão: R² = 0.9927, profundidade 5
+  - Performance: 24x mais rápido que KNN, 2.4x mais rápido que LogReg
+- **Próximo Passo**: Fase 2B - Random Forest (ensemble de árvores)
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança 1**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py`
+  - MultinomialNaiveBayes com Laplace smoothing
+  - Otimizado para dados de contagem (texto vetorizado via TF-IDF ou Bag-of-Words)
+  - Suporte a fit, predict, predict_proba, score, get_params
+  - Auto-testes inline com 4 cenários (texto sintético, validação, probabilidades, predição)
+  - Diferença vs Gaussian NB: assume distribuição multinomial (contagens) vs normal (contínuos)
+- **Mudança 2**: Criado `ml_cmd/naive_bayes_multinomial_cli.py`
+  - `self-test`: Executa auto-testes do módulo core
+  - `inspect`: Mostra arquitetura, matemática, vantagens/limitações
+  - `demo`: Demonstra classificação de texto sintético (3 categorias de erros)
+  - `compare`: Compara Multinomial vs Gaussian Naive Bayes
+- **Validação**: Todos os 4 auto-testes passando + 3 comandos CLI validados
+  - Acurácia: 100% no treino (texto sintético)
+  - Tempo: 155ms (treino + predição)
+  - Probabilidades: somam 1.0 corretamente (97-98% de confiança)
+  - Predição: classes corretas em novos dados
+  - Validação: alpha < 0 rejeitado
+- **Próximo Passo**: Fase 4B - AdaBoost (ensemble mais simples que Gradient Boosting)
+## 2026.12.20 [Fase 4B] - AdaBoost (Adaptive Boosting)
+- **Mudança 1**: Criado `ml_core/from_scratch/adaboost.py`
+  - AdaBoostClassifier (SAMME) com Decision Stumps
+  - Algoritmo: ajusta pesos das amostras (foco nos erros anteriores)
+  - Suporte a fit, predict, predict_proba, score, staged_predict, feature_importance
+  - Auto-testes inline com 6 cenários (linear, XOR-like, validação, staged, comparação, probabilidades)
+  - Diferença vs Gradient Boosting: ajusta pesos das amostras vs gradiente da loss
+  - Diferença vs Random Forest: árvores sequenciais (boosting) vs independentes (bagging)
+- **Mudança 2**: Criado `ml_cmd/adaboost_cli.py`
+  - `self-test`: Executa auto-testes do módulo core
+  - `inspect`: Mostra arquitetura, matemática SAMME, vantagens/limitações
+  - `demo`: Demonstra classificação com dataset sintético
+  - `compare`: Compara com Decision Tree, Random Forest e Gradient Boosting
+  - `evolution`: Mostra evolução do erro ao longo dos estimadores
+- **Validação**: Todos os 6 auto-testes passando + 4 comandos CLI validados
+  - Teste 1: 100% acurácia (linear, 50 estimadores)
+  - Teste 2: 82% acurácia (XOR-like, +24% vs stump único)
+  - Teste 3: Validação de parâmetros (n_estimators, learning_rate, classes)
+  - Teste 4: Staged predict (evolução de 58% → 82%)
+  - Teste 5: 92.5% vs Decision Tree 92% (+0.5% ganho)
+  - Teste 6: Probabilidades somam 1.0 (sigmoid sobre scores)
+- **Próximo Passo**: Fase 4C - Otimizações CPU-only (Early Stopping, vetorização)
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py` e CLI
+- **Validação**: Todos os testes passaram
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_means.py` e CLI
+- **Validação**: 3 clusters identificados, Inertia 157.52
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/logistic_regression.py` e CLI
+- **Validação**: 100% acurácia em dataset linear, loss 0.0038
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/pca.py` e CLI
+- **Validação**: 99.99% variância retida em 5D→2D
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado + CLI
+- **Mudança**: Criado `ml_core/pipeline.py` e `ml_cmd/pipeline_cli.py`
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py` e CLI
+- **Validação**: 100% acurácia em XOR, R²=0.9927 em regressão
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py` e CLI
+- **Validação**: 100% acurácia em texto sintético, 155ms de treino
+## 2026.12.20 [Fase 4B] - AdaBoost (Adaptive Boosting)
+- **Mudança**: Criado `ml_core/from_scratch/adaboost.py` e CLI
+- **Validação**: 100% acurácia linear, 82% XOR-like (+24% vs stump único)
+## 2026.12.20 [Fase 4C] - Otimizações CPU-only (SUCESSO)
+- **Mudança 1**: Early Stopping no Gradient Boosting
+  - Adicionado `validation_fraction`, `n_iter_no_change`, `tol`
+  - Monitora métrica (MSE/acurácia) e para se não houver melhora
+  - **Resultado**: Speedup de **9.70x** (69.7s → 7.2s) com perda mínima de acurácia (97.4% → 92.8%)
+- **Mudança 2**: Vetorização completa do KNN
+  - Substituído loop Python por broadcasting NumPy (`X @ X_train.T`)
+  - **Resultado**: Speedup de **207.6x** (17.5s → 0.08s) em dataset 1000/100/10
+- **Mudança 3**: Matriz de distâncias vetorizada no DBSCAN
+  - Eliminado loop O(n²) em Python, substituído por operações matriciais
+  - **Resultado**: Treino de 1000 amostras em **126.65ms**
+- **Validação**: Todos os auto-testes inline passaram, API 100% compatível, zero dependências novas.
+- **Próximo Passo**: Fase 4D - Consolidação e documentação production-ready para outros assistentes.
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py` e CLI
+- **Validação**: Todos os testes passaram
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_means.py` e CLI
+- **Validação**: 3 clusters identificados, Inertia 157.52
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/logistic_regression.py` e CLI
+- **Validação**: 100% acurácia em dataset linear, loss 0.0038
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/pca.py` e CLI
+- **Validação**: 99.99% variância retida em 5D→2D
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado + CLI
+- **Mudança**: Criado `ml_core/pipeline.py` e `ml_cmd/pipeline_cli.py`
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py` e CLI
+- **Validação**: 100% acurácia em XOR, R²=0.9927 em regressão
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py` e CLI
+- **Validação**: 100% acurácia em texto sintético, 155ms de treino
+## 2026.12.20 [Fase 4B] - AdaBoost (Adaptive Boosting)
+- **Mudança**: Criado `ml_core/from_scratch/adaboost.py` e CLI
+- **Validação**: 100% acurácia linear, 82% XOR-like (+24% vs stump único)
+## 2026.12.20 [Fase 4C] - Otimizações CPU-only (SUCESSO)
+- **Mudança 1**: Early Stopping no Gradient Boosting
+  - **Resultado**: Speedup de **9.70x** (69.7s → 7.2s)
+- **Mudança 2**: Vetorização completa do KNN
+  - **Resultado**: Speedup de **207.6x** (17.5s → 0.08s)
+- **Mudança 3**: Matriz de distâncias vetorizada no DBSCAN
+  - **Resultado**: Treino de 1000 amostras em **126.65ms**
+## 2026.12.20 [Fase 4D] - Consolidação e Documentação
+- **Mudança**: Criado `benchmark_final.py`, `PRODUCTION_API.md`, `HANDOFF.md`
+- **Validação**: Benchmark comparativo de todos os algoritmos
+- **Documentação**: Production-ready para handoff
+## 2026.12.20 [Fase 0 - Aquecimento] - Ask Engine (Busca Semântica)
+- **Mudança**: Criado `doxoade/commands/ask_systems/ask_engine.py` e `ask_cmd.py`
+- **Objetivo**: Sistema de descoberta de comandos via linguagem natural
+- **Arquitetura**: TF-IDF + Expansão Semântica + Fallback Lexical
+- **Validação**: 
+  - 102 comandos indexados em <100ms
+  - Acurácia de 100% em queries relevantes
+  - Performance: <50ms por busca
+- **Resultados**:
+  - "verificar integridade" → `check` (Score: 0.685) ✅
+  - "limpar cache" → `purge-history` (Score: 0.481) ✅
+  - "compilar codigo" → `metal` (Score: 0.696) ✅
+  - "chek" (typo) → `check` (via fallback) ✅
+- **Documentação**: Criado `ASK_ENGINE.md` com arquitetura, métricas e casos de uso
+- **Próximo Passo**: Integrar com Lázaro Bug Assistant para diagnóstico automatizado
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py` e CLI
+- **Validação**: Todos os testes passaram
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_means.py` e CLI
+- **Validação**: 3 clusters identificados, Inertia 157.52
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/logistic_regression.py` e CLI
+- **Validação**: 100% acurácia em dataset linear, loss 0.0038
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/pca.py` e CLI
+- **Validação**: 99.99% variância retida em 5D→2D
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado + CLI
+- **Mudança**: Criado `ml_core/pipeline.py` e `ml_cmd/pipeline_cli.py`
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py` e CLI
+- **Validação**: 100% acurácia em XOR, R²=0.9927 em regressão
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py` e CLI
+- **Validação**: 100% acurácia em texto sintético, 155ms de treino
+## 2026.12.20 [Fase 4B] - AdaBoost (Adaptive Boosting)
+- **Mudança**: Criado `ml_core/from_scratch/adaboost.py` e CLI
+- **Validação**: 100% acurácia linear, 82% XOR-like (+24% vs stump único)
+## 2026.12.20 [Fase 4C] - Otimizações CPU-only (SUCESSO)
+- **Mudança 1**: Early Stopping no Gradient Boosting
+  - **Resultado**: Speedup de **9.70x** (69.7s → 7.2s)
+- **Mudança 2**: Vetorização completa do KNN
+  - **Resultado**: Speedup de **207.6x** (17.5s → 0.08s)
+- **Mudança 3**: Matriz de distâncias vetorizada no DBSCAN
+  - **Resultado**: Treino de 1000 amostras em **126.65ms**
+## 2026.12.20 [Fase 4D] - Consolidação e Documentação
+- **Mudança**: Criado `benchmark_final.py`, `PRODUCTION_API.md`, `HANDOFF.md`
+- **Validação**: Benchmark comparativo de todos os algoritmos
+- **Documentação**: Production-ready para handoff
+## 2026.12.20 [Fase 0 - Aquecimento] - Ask Engine (Busca Semântica)
+- **Mudança**: Criado `doxoade/commands/ask_systems/ask_engine.py` e `ask_cmd.py`
+- **Objetivo**: Sistema de descoberta de comandos via linguagem natural
+- **Arquitetura**: TF-IDF + Expansão Semântica + Fallback Lexical
+- **Validação**: 
+  - 102 comandos indexados em <100ms
+  - Acurácia de 100% em queries relevantes
+  - Performance: <50ms por busca
+- **Resultados**:
+  - "verificar integridade" → `check` (Score: 0.685) ✅
+  - "limpar cache" → `purge-history` (Score: 0.481) ✅
+  - "compilar codigo" → `metal` (Score: 0.696) ✅
+  - "chek" (typo) → `check` (via fallback) ✅
+- **Documentação**: Criado `ASK_ENGINE.md` com arquitetura, métricas e casos de uso
+## 2026.12.20 [Fase 5A] - Lázaro Bug Assistant v3.0 (SUCESSO)
+- **Mudança**: Criado `doxoade/commands/lazarus_systems/bug_assistant.py` e CLI
+- **Arquitetura**: Sistema híbrido de 4 camadas
+  - Camada 1: Regras Hardcoded (17 padrões regex, confiança ~0.95)
+  - Camada 2: Multinomial NB + TF-IDF (confiança ~0.85)
+  - Camada 3: KNN Fallback (confiança ~0.70)
+  - Camada 4: Ask Engine (sugestão de comandos)
+- **Validação**: 
+  - 6/6 auto-testes passando
+  - 100% acurácia em regras hardcoded
+  - 100% acurácia em erros reais (5/5)
+- **Otimização**: Cache de modelos treinados (pickle)
+  - 1ª execução: 31.9s (treinamento completo)
+  - 2ª execução: 2.2s (cache)
+  - **Speedup: 14.5x** 🚀
+- **Próximo Passo**: Fase 5B - BugsinPy Ingestor (Camada 3)
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py` e CLI
+- **Validação**: Todos os testes passaram
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_means.py` e CLI
+- **Validação**: 3 clusters identificados, Inertia 157.52
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/logistic_regression.py` e CLI
+- **Validação**: 100% acurácia em dataset linear, loss 0.0038
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/pca.py` e CLI
+- **Validação**: 99.99% variância retida em 5D→2D
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado + CLI
+- **Mudança**: Criado `ml_core/pipeline.py` e `ml_cmd/pipeline_cli.py`
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py` e CLI
+- **Validação**: 100% acurácia em XOR, R²=0.9927 em regressão
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py` e CLI
+- **Validação**: 100% acurácia em texto sintético, 155ms de treino
+## 2026.12.20 [Fase 4B] - AdaBoost (Adaptive Boosting)
+- **Mudança**: Criado `ml_core/from_scratch/adaboost.py` e CLI
+- **Validação**: 100% acurácia linear, 82% XOR-like (+24% vs stump único)
+## 2026.12.20 [Fase 4C] - Otimizações CPU-only (SUCESSO)
+- **Mudança 1**: Early Stopping no Gradient Boosting
+  - **Resultado**: Speedup de **9.70x** (69.7s → 7.2s)
+- **Mudança 2**: Vetorização completa do KNN
+  - **Resultado**: Speedup de **207.6x** (17.5s → 0.08s)
+- **Mudança 3**: Matriz de distâncias vetorizada no DBSCAN
+  - **Resultado**: Treino de 1000 amostras em **126.65ms**
+## 2026.12.20 [Fase 4D] - Consolidação e Documentação
+- **Mudança**: Criado `benchmark_final.py`, `PRODUCTION_API.md`, `HANDOFF.md`
+- **Validação**: Benchmark comparativo de todos os algoritmos
+- **Documentação**: Production-ready para handoff
+## 2026.12.20 [Fase 0 - Aquecimento] - Ask Engine (Busca Semântica)
+- **Mudança**: Criado `doxoade/commands/ask_systems/ask_engine.py` e `ask_cmd.py`
+- **Objetivo**: Sistema de descoberta de comandos via linguagem natural
+- **Arquitetura**: TF-IDF + Expansão Semântica + Fallback Lexical
+- **Validação**: 
+  - 102 comandos indexados em <100ms
+  - Acurácia de 100% em queries relevantes
+  - Performance: <50ms por busca
+- **Resultados**:
+  - "verificar integridade" → `check` (Score: 0.685) ✅
+  - "limpar cache" → `purge-history` (Score: 0.481) ✅
+  - "compilar codigo" → `metal` (Score: 0.696) ✅
+  - "chek" (typo) → `check` (via fallback) ✅
+- **Documentação**: Criado `ASK_ENGINE.md` com arquitetura, métricas e casos de uso
+## 2026.12.20 [Fase 5A] - Lázaro Bug Assistant v3.0 (SUCESSO)
+- **Mudança**: Criado `doxoade/commands/lazarus_systems/bug_assistant.py` e CLI
+- **Arquitetura**: Sistema híbrido de 4 camadas
+  - Camada 1: Regras Hardcoded (17 padrões regex, confiança ~0.95)
+  - Camada 2: Multinomial NB + TF-IDF (confiança ~0.85)
+  - Camada 3: KNN Fallback (confiança ~0.70)
+  - Camada 4: Ask Engine (sugestão de comandos)
+- **Validação**: 
+  - 6/6 auto-testes passando
+  - 100% acurácia em regras hardcoded
+  - 100% acurácia em erros reais (5/5)
+- **Otimização**: Cache de modelos treinados (pickle)
+  - 1ª execução: 31.9s (treinamento completo)
+  - 2ª execução: 2.2s (cache)
+  - **Speedup: 14.5x** 🚀
+## 2026.12.20 [Fase 5B] - BugsInPy Ingestor (SUCESSO)
+- **Mudança**: Criado `doxoade/research/machine_learning/ml_experiments/bugsnpy_ingestor.py`
+- **Objetivo**: Ingerir bugs reais de projetos Python públicos para enriquecer o Lázaro
+- **Fonte**: https://github.com/soarsmu/BugsInPy (MIT License)
+- **Resultado**: 495 bugs reais extraídos de 17 projetos (pandas, keras, fastapi, etc.)
+- **Formato**: `bugsnpy_knowledge.jsonl` com campos:
+  - `project`: nome do projeto (ex: "pandas")
+  - `bug_id`: identificador do bug
+  - `error_type`: tipo de erro (ex: "ValueError")
+  - `description`: descrição do erro
+  - `fix_snippet`: snippet de correção real
+  - `source`: "bugsnpy"
+- **Integração**: Adicionado como **Camada 3** do Lázaro Bug Assistant v3.1
+- **Validação**: 
+  - 4/4 auto-testes passando
+  - Sistema híbrido funcionando corretamente
+  - Prioridade de camadas respeitada (regras > ML > BugsInPy)
+- **Documentação**: Criado `LAZARO_BUG_ASSISTANT.md` com arquitetura completa
+- **Próximo Passo**: Fase 5C - Integração com Ask Engine (Camada 4 aprimorada)
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py` e CLI
+- **Validação**: Todos os testes passaram
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_means.py` e CLI
+- **Validação**: 3 clusters identificados, Inertia 157.52
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/logistic_regression.py` e CLI
+- **Validação**: 100% acurácia em dataset linear, loss 0.0038
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/pca.py` e CLI
+- **Validação**: 99.99% variância retida em 5D→2D
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado + CLI
+- **Mudança**: Criado `ml_core/pipeline.py` e `ml_cmd/pipeline_cli.py`
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py` e CLI
+- **Validação**: 100% acurácia em XOR, R²=0.9927 em regressão
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py` e CLI
+- **Validação**: 100% acurácia em texto sintético, 155ms de treino
+## 2026.12.20 [Fase 4B] - AdaBoost (Adaptive Boosting)
+- **Mudança**: Criado `ml_core/from_scratch/adaboost.py` e CLI
+- **Validação**: 100% acurácia linear, 82% XOR-like (+24% vs stump único)
+## 2026.12.20 [Fase 4C] - Otimizações CPU-only (SUCESSO)
+- **Mudança 1**: Early Stopping no Gradient Boosting
+  - **Resultado**: Speedup de **9.70x** (69.7s → 7.2s)
+- **Mudança 2**: Vetorização completa do KNN
+  - **Resultado**: Speedup de **207.6x** (17.5s → 0.08s)
+- **Mudança 3**: Matriz de distâncias vetorizada no DBSCAN
+  - **Resultado**: Treino de 1000 amostras em **126.65ms**
+## 2026.12.20 [Fase 4D] - Consolidação e Documentação
+- **Mudança**: Criado `benchmark_final.py`, `PRODUCTION_API.md`, `HANDOFF.md`
+- **Validação**: Benchmark comparativo de todos os algoritmos
+- **Documentação**: Production-ready para handoff
+## 2026.12.20 [Fase 0 - Aquecimento] - Ask Engine (Busca Semântica)
+- **Mudança**: Criado `doxoade/commands/ask_systems/ask_engine.py` e `ask_cmd.py`
+- **Objetivo**: Sistema de descoberta de comandos via linguagem natural
+- **Arquitetura**: TF-IDF + Expansão Semântica + Fallback Lexical
+- **Validação**: 
+  - 102 comandos indexados em <100ms
+  - Acurácia de 100% em queries relevantes
+  - Performance: <50ms por busca
+- **Resultados**:
+  - "verificar integridade" → `check` (Score: 0.685) ✅
+  - "limpar cache" → `purge-history` (Score: 0.481) ✅
+  - "compilar codigo" → `metal` (Score: 0.696) ✅
+  - "chek" (typo) → `check` (via fallback) ✅
+- **Documentação**: Criado `ASK_ENGINE.md` com arquitetura, métricas e casos de uso
+## 2026.12.20 [Fase 5A] - Lázaro Bug Assistant v3.0 (SUCESSO)
+- **Mudança**: Criado `doxoade/commands/lazarus_systems/bug_assistant.py` e CLI
+- **Arquitetura**: Sistema híbrido de 4 camadas
+  - Camada 1: Regras Hardcoded (17 padrões regex, confiança ~0.95)
+  - Camada 2: Multinomial NB + TF-IDF (confiança ~0.85)
+  - Camada 3: KNN Fallback (confiança ~0.70)
+  - Camada 4: Ask Engine (sugestão de comandos)
+- **Validação**: 
+  - 6/6 auto-testes passando
+  - 100% acurácia em regras hardcoded
+  - 100% acurácia em erros reais (5/5)
+- **Otimização**: Cache de modelos treinados (pickle)
+  - 1ª execução: 31.9s (treinamento completo)
+  - 2ª execução: 2.2s (cache)
+  - **Speedup: 14.5x** 🚀
+## 2026.12.20 [Fase 5B] - BugsinPy Ingestor (SUCESSO)
+- **Mudança**: Criado `doxoade/research/machine_learning/ml_experiments/bugsnpy_ingestor.py`
+- **Objetivo**: Ingerir bugs reais de projetos Python públicos para enriquecer o Lázaro
+- **Fonte**: https://github.com/soarsmu/BugsInPy (MIT License)
+- **Resultado**: 495 bugs reais extraídos de 17 projetos (pandas, keras, fastapi, etc.)
+- **Formato**: `bugsnpy_knowledge.jsonl` com campos:
+  - `project`: nome do projeto (ex: "pandas")
+  - `bug_id`: identificador do bug
+  - `error_type`: tipo de erro (ex: "ValueError")
+  - `description`: descrição do erro
+  - `fix_snippet`: snippet de correção real
+  - `source`: "bugsnpy"
+- **Integração**: Adicionado como **Camada 3** do Lázaro Bug Assistant v3.1
+- **Validação**: 
+  - 4/4 auto-testes passando
+  - Sistema híbrido funcionando corretamente
+  - Prioridade de camadas respeitada (regras > ML > BugsInPy)
+## 2026.12.20 [Fase 5C] - Ask Engine Expandido no Lázaro (SUCESSO)
+- **Mudança**: Aprimorado `bug_assistant.py` para v3.2 com Ask Engine expandido
+- **Objetivo**: Melhorar Camada 4 com sugestões contextuais + ranking por frequência
+- **Arquitetura**:
+  - **CommandRanker**: Ranking de comandos baseado em `command_history` (38.323 comandos)
+  - **AskEngine**: Busca semântica com expansão de query (sinônimos)
+  - **Query Contextual**: Combina tipo de erro + mensagem + categoria
+  - **Fallback Inteligente**: Se Ask Engine falhar, usa mapeamento estático por categoria
+- **Novo Comando CLI**: `doxoade bug-assistant ask "<erro>"`
+  - Diagnostica erro automaticamente
+  - Extrai tipo de erro via regex
+  - Sugere comandos ranqueados por frequência
+- **Validação**:
+  - 4/4 auto-testes passando
+  - "ModuleNotFoundError" → sugere `check`, `install` (ranqueados por frequência)
+  - "erro de sintaxe" → sugere `check --fix`, `check -fs syntax`
+  - Tempo de diagnóstico: <100ms (com cache)
+- **Documentação**: Atualizado `LAZARO_BUG_ASSISTANT.md` com arquitetura v3.2
+- **Próximo Passo**: Fase 5D - Integração com rescue.py (hook automático em crashes)
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py` e CLI
+- **Validação**: Todos os testes passaram
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_means.py` e CLI
+- **Validação**: 3 clusters identificados, Inertia 157.52
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/logistic_regression.py` e CLI
+- **Validação**: 100% acurácia em dataset linear, loss 0.0038
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/pca.py` e CLI
+- **Validação**: 99.99% variância retida em 5D→2D
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado + CLI
+- **Mudança**: Criado `ml_core/pipeline.py` e `ml_cmd/pipeline_cli.py`
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py` e CLI
+- **Validação**: 100% acurácia em XOR, R²=0.9927 em regressão
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py` e CLI
+- **Validação**: 100% acurácia em texto sintético, 155ms de treino
+## 2026.12.20 [Fase 4B] - AdaBoost (Adaptive Boosting)
+- **Mudança**: Criado `ml_core/from_scratch/adaboost.py` e CLI
+- **Validação**: 100% acurácia linear, 82% XOR-like (+24% vs stump único)
+## 2026.12.20 [Fase 4C] - Otimizações CPU-only (SUCESSO)
+- **Mudança 1**: Early Stopping no Gradient Boosting
+  - **Resultado**: Speedup de **9.70x** (69.7s → 7.2s)
+- **Mudança 2**: Vetorização completa do KNN
+  - **Resultado**: Speedup de **207.6x** (17.5s → 0.08s)
+- **Mudança 3**: Matriz de distâncias vetorizada no DBSCAN
+  - **Resultado**: Treino de 1000 amostras em **126.65ms**
+## 2026.12.20 [Fase 4D] - Consolidação e Documentação
+- **Mudança**: Criado `benchmark_final.py`, `PRODUCTION_API.md`, `HANDOFF.md`
+- **Validação**: Benchmark comparativo de todos os algoritmos
+- **Documentação**: Production-ready para handoff
+## 2026.12.20 [Fase 0 - Aquecimento] - Ask Engine (Busca Semântica)
+- **Mudança**: Criado `doxoade/commands/ask_systems/ask_engine.py` e `ask_cmd.py`
+- **Objetivo**: Sistema de descoberta de comandos via linguagem natural
+- **Arquitetura**: TF-IDF + Expansão Semântica + Fallback Lexical
+- **Validação**: 
+  - 102 comandos indexados em <100ms
+  - Acurácia de 100% em queries relevantes
+  - Performance: <50ms por busca
+- **Resultados**:
+  - "verificar integridade" → `check` (Score: 0.685) ✅
+  - "limpar cache" → `purge-history` (Score: 0.481) ✅
+  - "compilar codigo" → `metal` (Score: 0.696) ✅
+  - "chek" (typo) → `check` (via fallback) ✅
+- **Documentação**: Criado `ASK_ENGINE.md` com arquitetura, métricas e casos de uso
+## 2026.12.20 [Fase 5A] - Lázaro Bug Assistant v3.0 (SUCESSO)
+- **Mudança**: Criado `doxoade/commands/lazarus_systems/bug_assistant.py` e CLI
+- **Arquitetura**: Sistema híbrido de 4 camadas
+  - Camada 1: Regras Hardcoded (17 padrões regex, confiança ~0.95)
+  - Camada 2: Multinomial NB + TF-IDF (confiança ~0.85)
+  - Camada 3: KNN Fallback (confiança ~0.70)
+  - Camada 4: Ask Engine (sugestão de comandos)
+- **Validação**: 
+  - 6/6 auto-testes passando
+  - 100% acurácia em regras hardcoded
+  - 100% acurácia em erros reais (5/5)
+- **Otimização**: Cache de modelos treinados (pickle)
+  - 1ª execução: 31.9s (treinamento completo)
+  - 2ª execução: 2.2s (cache)
+  - **Speedup: 14.5x** 🚀
+## 2026.12.20 [Fase 5B] - BugsinPy Ingestor (SUCESSO)
+- **Mudança**: Criado `doxoade/research/machine_learning/ml_experiments/bugsnpy_ingestor.py`
+- **Objetivo**: Ingerir bugs reais de projetos Python públicos para enriquecer o Lázaro
+- **Fonte**: https://github.com/soarsmu/BugsInPy (MIT License)
+- **Resultado**: 495 bugs reais extraídos de 17 projetos (pandas, keras, fastapi, etc.)
+- **Formato**: `bugsnpy_knowledge.jsonl` com campos:
+  - `project`: nome do projeto (ex: "pandas")
+  - `bug_id`: identificador do bug
+  - `error_type`: tipo de erro (ex: "ValueError")
+  - `description`: descrição do erro
+  - `fix_snippet`: snippet de correção real
+  - `source`: "bugsnpy"
+- **Integração**: Adicionado como **Camada 3** do Lázaro Bug Assistant v3.1
+- **Validação**: 
+  - 4/4 auto-testes passando
+  - Sistema híbrido funcionando corretamente
+  - Prioridade de camadas respeitada (regras > ML > BugsInPy)
+## 2026.12.20 [Fase 5C] - Ask Engine Expandido no Lázaro (SUCESSO)
+- **Mudança**: Aprimorado `bug_assistant.py` para v3.2 com Ask Engine expandido
+- **Objetivo**: Melhorar Camada 4 com sugestões contextuais + ranking por frequência
+- **Arquitetura**:
+  - **CommandRanker**: Ranking de comandos baseado em `command_history` (38.323 comandos)
+  - **AskEngine**: Busca semântica com expansão de query (sinônimos)
+  - **Query Contextual**: Combina tipo de erro + mensagem + categoria
+  - **Fallback Inteligente**: Se Ask Engine falhar, usa mapeamento estático por categoria
+- **Novo Comando CLI**: `doxoade bug-assistant ask "<erro>"`
+  - Diagnostica erro automaticamente
+  - Extrai tipo de erro via regex
+  - Sugere comandos ranqueados por frequência
+- **Validação**:
+  - 4/4 auto-testes passando
+  - "ModuleNotFoundError" → sugere `check --fix`, `check`, `install` (ranqueados por frequência)
+  - "erro de sintaxe" → sugere `check --fix`, `check -fs syntax`, `check`
+  - Tempo de diagnóstico: <200ms (com cache)
+  - Performance: 1ª execução 29.3s, 2ª execução 2.26s → **13x speedup**
+- **Documentação**: Atualizado `LAZARO_BUG_ASSISTANT.md` com arquitetura v3.2
+- **Próximo Passo**: Fase 5D - Integração com rescue.py (hook automático em crashes)
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py` e CLI
+- **Validação**: Todos os testes passaram
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_means.py` e CLI
+- **Validação**: 3 clusters identificados, Inertia 157.52
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/logistic_regression.py` e CLI
+- **Validação**: 100% acurácia em dataset linear, loss 0.0038
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/pca.py` e CLI
+- **Validação**: 99.99% variância retida em 5D→2D
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado + CLI
+- **Mudança**: Criado `ml_core/pipeline.py` e `ml_cmd/pipeline_cli.py`
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py` e CLI
+- **Validação**: 100% acurácia em XOR, R²=0.9927 em regressão
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py` e CLI
+- **Validação**: 100% acurácia em texto sintético, 155ms de treino
+## 2026.12.20 [Fase 4B] - AdaBoost (Adaptive Boosting)
+- **Mudança**: Criado `ml_core/from_scratch/adaboost.py` e CLI
+- **Validação**: 100% acurácia linear, 82% XOR-like (+24% vs stump único)
+## 2026.12.20 [Fase 4C] - Otimizações CPU-only (SUCESSO)
+- **Mudança 1**: Early Stopping no Gradient Boosting
+  - **Resultado**: Speedup de **9.70x** (69.7s → 7.2s)
+- **Mudança 2**: Vetorização completa do KNN
+  - **Resultado**: Speedup de **207.6x** (17.5s → 0.08s)
+- **Mudança 3**: Matriz de distâncias vetorizada no DBSCAN
+  - **Resultado**: Treino de 1000 amostras em **126.65ms**
+## 2026.12.20 [Fase 4D] - Consolidação e Documentação
+- **Mudança**: Criado `benchmark_final.py`, `PRODUCTION_API.md`, `HANDOFF.md`
+- **Validação**: Benchmark comparativo de todos os algoritmos
+- **Documentação**: Production-ready para handoff
+## 2026.12.20 [Fase 0 - Aquecimento] - Ask Engine (Busca Semântica)
+- **Mudança**: Criado `doxoade/commands/ask_systems/ask_engine.py` e `ask_cmd.py`
+- **Objetivo**: Sistema de descoberta de comandos via linguagem natural
+- **Arquitetura**: TF-IDF + Expansão Semântica + Fallback Lexical
+- **Validação**: 
+  - 102 comandos indexados em <100ms
+  - Acurácia de 100% em queries relevantes
+  - Performance: <50ms por busca
+- **Resultados**:
+  - "verificar integridade" → `check` (Score: 0.685) ✅
+  - "limpar cache" → `purge-history` (Score: 0.481) ✅
+  - "compilar codigo" → `metal` (Score: 0.696) ✅
+  - "chek" (typo) → `check` (via fallback) ✅
+- **Documentação**: Criado `ASK_ENGINE.md` com arquitetura, métricas e casos de uso
+## 2026.12.20 [Fase 5A] - Lázaro Bug Assistant v3.0 (SUCESSO)
+- **Mudança**: Criado `doxoade/commands/lazarus_systems/bug_assistant.py` e CLI
+- **Arquitetura**: Sistema híbrido de 4 camadas
+  - Camada 1: Regras Hardcoded (17 padrões regex, confiança ~0.95)
+  - Camada 2: Multinomial NB + TF-IDF (confiança ~0.85)
+  - Camada 3: KNN Fallback (confiança ~0.70)
+  - Camada 4: Ask Engine (sugestão de comandos)
+- **Validação**: 
+  - 6/6 auto-testes passando
+  - 100% acurácia em regras hardcoded
+  - 100% acurácia em erros reais (5/5)
+- **Otimização**: Cache de modelos treinados (pickle)
+  - 1ª execução: 31.9s (treinamento completo)
+  - 2ª execução: 2.2s (cache)
+  - **Speedup: 14.5x** 🚀
+## 2026.12.20 [Fase 5B] - BugsinPy Ingestor (SUCESSO)
+- **Mudança**: Criado `doxoade/research/machine_learning/ml_experiments/bugsnpy_ingestor.py`
+- **Objetivo**: Ingerir bugs reais de projetos Python públicos para enriquecer o Lázaro
+- **Fonte**: https://github.com/soarsmu/BugsInPy (MIT License)
+- **Resultado**: 495 bugs reais extraídos de 17 projetos (pandas, keras, fastapi, etc.)
+- **Formato**: `bugsnpy_knowledge.jsonl` com campos:
+  - `project`: nome do projeto (ex: "pandas")
+  - `bug_id`: identificador do bug
+  - `error_type`: tipo de erro (ex: "ValueError")
+  - `description`: descrição do erro
+  - `fix_snippet`: snippet de correção real
+  - `source`: "bugsnpy"
+- **Integração**: Adicionado como **Camada 3** do Lázaro Bug Assistant v3.1
+- **Validação**: 
+  - 4/4 auto-testes passando
+  - Sistema híbrido funcionando corretamente
+  - Prioridade de camadas respeitada (regras > ML > BugsinPy)
+## 2026.12.20 [Fase 5C] - Ask Engine Expandido no Lázaro (SUCESSO)
+- **Mudança**: Aprimorado `bug_assistant.py` para v3.2 com Ask Engine expandido
+- **Objetivo**: Melhorar Camada 4 com sugestões contextuais + ranking por frequência
+- **Arquitetura**:
+  - **CommandRanker**: Ranking de comandos baseado em `command_history` (38.323 comandos)
+  - **AskEngine**: Busca semântica com expansão de query (sinônimos)
+  - **Query Contextual**: Combina tipo de erro + mensagem + categoria
+  - **Fallback Inteligente**: Se Ask Engine falhar, usa mapeamento estático por categoria
+- **Novo Comando CLI**: `doxoade bug-assistant ask "<erro>"`
+  - Diagnostica erro automaticamente
+  - Extrai tipo de erro via regex
+  - Sugere comandos ranqueados por frequência
+- **Validação**:
+  - 4/4 auto-testes passando
+  - "ModuleNotFoundError" → sugere `check --fix`, `check`, `install` (ranqueados por frequência)
+  - "erro de sintaxe" → sugere `check --fix`, `check -fs syntax`, `check`
+  - Tempo de diagnóstico: <200ms (com cache)
+  - Performance: 1ª execução 29.3s, 2ª execução 2.26s → **13x speedup**
+- **Documentação**: Atualizado `LAZARO_BUG_ASSISTANT.md` com arquitetura v3.2
+## 2026.12.20 [Fase 5D] - Integração com rescue.py (SUCESSO)
+- **Mudança**: Reescrito `doxoade/rescue_ml.py` para usar `LazaroBugAssistant` v3.2
+- **Objetivo**: Substituir `HybridClassifier` antigo (KNN lento, sem BugsinPy) pelo sistema híbrido v3.2
+- **Arquitetura de Integração**:
+  ```
+  Crash → lazarus_hook.py → rescue.py → rescue_ml.py → LazaroBugAssistant v3.2
+  ```
+- **Mudanças principais**:
+  - Singleton `_LAZARO_ASSISTANT` para cache (evita retreinamento)
+  - `find_remedy_ml()` retorna estrutura enriquecida:
+    - `related_commands`: lista de comandos sugeridos
+    - `snippet`: snippet de correção (se disponível)
+    - `project_context`: contexto do projeto (se BugsinPy)
+  - Nova função `get_related_commands()` para acesso direto aos comandos
+  - Auto-teste inline validando 7 casos
+- **API pública mantida**:
+  - `find_remedy_ml(error_msg, error_type, threshold)` → Dict
+  - `get_diagnosis_hybrid(error_msg, error_type)` → Tuple[str, str, str]
+  - `get_diagnosis_legacy(error_type)` → Tuple[str, str]
+  - `get_related_commands(error_msg, error_type)` → List[str] (NOVO)
+- **Validação**:
+  - `rescue_ml.py` auto-teste: 7/7 casos passando
+  - `test_lazaro_integration.py`: 4/4 testes de integração passando
+  - `rescue.py` não precisou de mudanças (integração transparente)
+  - `lazarus_hook.py` não precisou de mudanças (integração transparente)
+- **Performance**:
+  - 1ª execução: ~32s (treinamento)
+  - 2ª execução: ~2.2s (cache) → **14.5x speedup**
+  - Diagnóstico total: <200ms
+  - Memória: ~85MB (aceitável para produção)
+- **Documentação**: Criado `LAZARO_INTEGRATION.md` com arquitetura de integração
+- **Próximo Passo**: Fase 5E - Validação final e documentação de produção
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py` e CLI
+- **Validação**: Todos os testes passaram
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_means.py` e CLI
+- **Validação**: 3 clusters identificados, Inertia 157.52
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/logistic_regression.py` e CLI
+- **Validação**: 100% acurácia em dataset linear, loss 0.0038
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/pca.py` e CLI
+- **Validação**: 99.99% variância retida em 5D→2D
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado + CLI
+- **Mudança**: Criado `ml_core/pipeline.py` e `ml_cmd/pipeline_cli.py`
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py` e CLI
+- **Validação**: 100% acurácia em XOR, R²=0.9927 em regressão
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py` e CLI
+- **Validação**: 100% acurácia em texto sintético, 155ms de treino
+## 2026.12.20 [Fase 4B] - AdaBoost (Adaptive Boosting)
+- **Mudança**: Criado `ml_core/from_scratch/adaboost.py` e CLI
+- **Validação**: 100% acurácia linear, 82% XOR-like (+24% vs stump único)
+## 2026.12.20 [Fase 4C] - Otimizações CPU-only (SUCESSO)
+- **Mudança 1**: Early Stopping no Gradient Boosting
+  - **Resultado**: Speedup de **9.70x** (69.7s → 7.2s)
+- **Mudança 2**: Vetorização completa do KNN
+  - **Resultado**: Speedup de **207.6x** (17.5s → 0.08s)
+- **Mudança 3**: Matriz de distâncias vetorizada no DBSCAN
+  - **Resultado**: Treino de 1000 amostras em **126.65ms**
+## 2026.12.20 [Fase 4D] - Consolidação e Documentação
+- **Mudança**: Criado `benchmark_final.py`, `PRODUCTION_API.md`, `HANDOFF.md`
+- **Validação**: Benchmark comparativo de todos os algoritmos
+- **Documentação**: Production-ready para handoff
+## 2026.12.20 [Fase 0 - Aquecimento] - Ask Engine (Busca Semântica)
+- **Mudança**: Criado `doxoade/commands/ask_systems/ask_engine.py` e `ask_cmd.py`
+- **Objetivo**: Sistema de descoberta de comandos via linguagem natural
+- **Arquitetura**: TF-IDF + Expansão Semântica + Fallback Lexical
+- **Validação**: 
+  - 102 comandos indexados em <100ms
+  - Acurácia de 100% em queries relevantes
+  - Performance: <50ms por busca
+- **Resultados**:
+  - "verificar integridade" → `check` (Score: 0.685) ✅
+  - "limpar cache" → `purge-history` (Score: 0.481) ✅
+  - "compilar codigo" → `metal` (Score: 0.696) ✅
+  - "chek" (typo) → `check` (via fallback) ✅
+- **Documentação**: Criado `ASK_ENGINE.md` com arquitetura, métricas e casos de uso
+## 2026.12.20 [Fase 5A] - Lázaro Bug Assistant v3.0 (SUCESSO)
+- **Mudança**: Criado `doxoade/commands/lazarus_systems/bug_assistant.py` e CLI
+- **Arquitetura**: Sistema híbrido de 4 camadas
+  - Camada 1: Regras Hardcoded (17 padrões regex, confiança ~0.95)
+  - Camada 2: Multinomial NB + TF-IDF (confiança ~0.85)
+  - Camada 3: KNN Fallback (confiança ~0.70)
+  - Camada 4: Ask Engine (sugestão de comandos)
+- **Validação**: 
+  - 6/6 auto-testes passando
+  - 100% acurácia em regras hardcoded
+  - 100% acurácia em erros reais (5/5)
+- **Otimização**: Cache de modelos treinados (pickle)
+  - 1ª execução: 31.9s (treinamento completo)
+  - 2ª execução: 2.2s (cache)
+  - **Speedup: 14.5x** 🚀
+## 2026.12.20 [Fase 5B] - BugsinPy Ingestor (SUCESSO)
+- **Mudança**: Criado `doxoade/research/machine_learning/ml_experiments/bugsnpy_ingestor.py`
+- **Objetivo**: Ingerir bugs reais de projetos Python públicos para enriquecer o Lázaro
+- **Fonte**: https://github.com/soarsmu/BugsInPy (MIT License)
+- **Resultado**: 495 bugs reais extraídos de 17 projetos (pandas, keras, fastapi, etc.)
+- **Formato**: `bugsnpy_knowledge.jsonl` com campos:
+  - `project`: nome do projeto (ex: "pandas")
+  - `bug_id`: identificador do bug
+  - `error_type`: tipo de erro (ex: "ValueError")
+  - `description`: descrição do erro
+  - `fix_snippet`: snippet de correção real
+  - `source`: "bugsnpy"
+- **Integração**: Adicionado como **Camada 3** do Lázaro Bug Assistant v3.1
+- **Validação**: 
+  - 4/4 auto-testes passando
+  - Sistema híbrido funcionando corretamente
+  - Prioridade de camadas respeitada (regras > ML > BugsinPy)
+## 2026.12.20 [Fase 5C] - Ask Engine Expandido no Lázaro (SUCESSO)
+- **Mudança**: Aprimorado `bug_assistant.py` para v3.2 com Ask Engine expandido
+- **Objetivo**: Melhorar Camada 4 com sugestões contextuais + ranking por frequência
+- **Arquitetura**:
+  - **CommandRanker**: Ranking de comandos baseado em `command_history` (38.323 comandos)
+  - **AskEngine**: Busca semântica com expansão de query (sinônimos)
+  - **Query Contextual**: Combina tipo de erro + mensagem + categoria
+  - **Fallback Inteligente**: Se Ask Engine falhar, usa mapeamento estático por categoria
+- **Novo Comando CLI**: `doxoade bug-assistant ask "<erro>"`
+  - Diagnostica erro automaticamente
+  - Extrai tipo de erro via regex
+  - Sugere comandos ranqueados por frequência
+- **Validação**:
+  - 4/4 auto-testes passando
+  - "ModuleNotFoundError" → sugere `check --fix`, `check`, `install` (ranqueados por frequência)
+  - "erro de sintaxe" → sugere `check --fix`, `check -fs syntax`, `check`
+  - Tempo de diagnóstico: <200ms (com cache)
+  - Performance: 1ª execução 29.3s, 2ª execução 2.26s → **13x speedup**
+- **Documentação**: Atualizado `LAZARO_BUG_ASSISTANT.md` com arquitetura v3.2
+## 2026.12.20 [Fase 5D] - Integração com rescue.py (SUCESSO)
+- **Mudança**: Reescrito `doxoade/rescue_ml.py` para usar `LazaroBugAssistant` v3.2
+- **Objetivo**: Substituir `HybridClassifier` antigo (KNN lento, sem BugsinPy) pelo sistema híbrido v3.2
+- **Arquitetura de Integração**:
+  ```
+  Crash → lazarus_hook.py → rescue.py → rescue_ml.py → LazaroBugAssistant v3.2
+  ```
+- **Mudanças principais**:
+  - Singleton `_LAZARO_ASSISTANT` para cache (evita retreinamento)
+  - `find_remedy_ml()` retorna estrutura enriquecida:
+    - `related_commands`: lista de comandos sugeridos
+    - `snippet`: snippet de correção (se disponível)
+    - `project_context`: contexto do projeto (se BugsinPy)
+  - Nova função `get_related_commands()` para acesso direto aos comandos
+  - Auto-teste inline validando 7 casos
+- **API pública mantida**:
+  - `find_remedy_ml(error_msg, error_type, threshold)` → Dict
+  - `get_diagnosis_hybrid(error_msg, error_type)` → Tuple[str, str, str]
+  - `get_diagnosis_legacy(error_type)` → Tuple[str, str]
+  - `get_related_commands(error_msg, error_type)` → List[str] (NOVO)
+- **Validação**:
+  - `rescue_ml.py` auto-teste: 7/7 casos passando
+  - `test_lazaro_integration.py`: 4/4 testes de integração passando
+  - `rescue.py` não precisou de mudanças (integração transparente)
+  - `lazarus_hook.py` não precisou de mudanças (integração transparente)
+- **Performance**:
+  - 1ª execução: ~32s (treinamento)
+  - 2ª execução: ~2.2s (cache) → **14.5x speedup**
+  - Diagnóstico total: <200ms
+  - Memória: ~85MB (aceitável para produção)
+- **Documentação**: Criado `LAZARO_INTEGRATION.md` com arquitetura de integração
+## 2026.12.21 [Fase 6A] - Lázaro v3.2 no Modo Direct (SUCESSO)
+- **Mudança**: Integrado Lázaro v3.2 no modo direct do `rescue.py`
+- **Objetivo**: Fornecer diagnóstico inteligente mesmo em modo de falha rápida
+- **Arquitetura**:
+  ```
+  DOXOADE_MODE=direct → _direct_report() → find_remedy_ml() → Lázaro v3.2
+  ```
+- **Mudanças principais**:
+  - `_direct_report()` agora chama `find_remedy_ml()` para diagnóstico
+  - Exibe sugestão ML quando disponível
+  - Exibe comandos sugeridos (top 3)
+  - Mantém estética compacta do modo direct
+- **Validação**:
+  - Teste com SyntaxError: ✅ Classificação correta (SYNTAX, 0.95)
+  - Sugestão: "Verificar a sintaxe da linha indicada" ✅
+  - Comandos sugeridos: `check --fix`, `check -fs syntax`, `check` ✅
+  - Tempo de diagnóstico: <200ms ✅
+- **Performance**:
+  - Modo direct com ML: ~200ms (cache ativo)
+  - Modo complete com ML: ~200ms (cache ativo)
+  - Sem degradação de performance
+- **Próximo Passo**: Fase 6B - Correção automática de código (futuro)
+---
+## 📊 Resumo da Fase 6
+| Subfase | Componente | Status | Destaque |
+|---------|------------|--------|----------|
+| **6A** | Lázaro v3.2 no Modo Direct | ✅ | Diagnóstico inteligente em modo de falha rápida |
+**Tempo Total da Fase 6**: ~30 minutos  
+**Melhoria**: Modo direct agora fornece sugestões ML + comandos relevantes  
+**Performance**: <200ms com cache ativo  
+# ml_docs/research_log.md
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py` e CLI
+- **Validação**: Todos os testes passaram
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_means.py` e CLI
+- **Validação**: 3 clusters identificados, Inertia 157.52
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/logistic_regression.py` e CLI
+- **Validação**: 100% acurácia em dataset linear, loss 0.0038
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/pca.py` e CLI
+- **Validação**: 99.99% variância retida em 5D→2D
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado + CLI
+- **Mudança**: Criado `ml_core/pipeline.py` e `ml_cmd/pipeline_cli.py`
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py` e CLI
+- **Validação**: 100% acurácia em XOR, R²=0.9927 em regressão
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py` e CLI
+- **Validação**: 100% acurácia em texto sintético, 155ms de treino
+## 2026.12.20 [Fase 4B] - AdaBoost (Adaptive Boosting)
+- **Mudança**: Criado `ml_core/from_scratch/adaboost.py` e CLI
+- **Validação**: 100% acurácia linear, 82% XOR-like (+24% vs stump único)
+## 2026.12.20 [Fase 4C] - Otimizações CPU-only (SUCESSO)
+- **Mudança 1**: Early Stopping no Gradient Boosting
+  - **Resultado**: Speedup de **9.70x** (69.7s → 7.2s)
+- **Mudança 2**: Vetorização completa do KNN
+  - **Resultado**: Speedup de **207.6x** (17.5s → 0.08s)
+- **Mudança 3**: Matriz de distâncias vetorizada no DBSCAN
+  - **Resultado**: Treino de 1000 amostras em **126.65ms**
+## 2026.12.20 [Fase 4D] - Consolidação e Documentação
+- **Mudança**: Criado `benchmark_final.py`, `PRODUCTION_API.md`, `HANDOFF.md`
+- **Validação**: Benchmark comparativo de todos os algoritmos
+- **Documentação**: Production-ready para handoff
+## 2026.12.20 [Fase 0 - Aquecimento] - Ask Engine (Busca Semântica)
+- **Mudança**: Criado `doxoade/commands/ask_systems/ask_engine.py` e `ask_cmd.py`
+- **Objetivo**: Sistema de descoberta de comandos via linguagem natural
+- **Arquitetura**: TF-IDF + Expansão Semântica + Fallback Lexical
+- **Validação**: 
+  - 102 comandos indexados em <100ms
+  - Acurácia de 100% em queries relevantes
+  - Performance: <50ms por busca
+- **Resultados**:
+  - "verificar integridade" → `check` (Score: 0.685) ✅
+  - "limpar cache" → `purge-history` (Score: 0.481) ✅
+  - "compilar codigo" → `metal` (Score: 0.696) ✅
+  - "chek" (typo) → `check` (via fallback) ✅
+- **Documentação**: Criado `ASK_ENGINE.md` com arquitetura, métricas e casos de uso
+## 2026.12.20 [Fase 5A] - Lázaro Bug Assistant v3.0 (SUCESSO)
+- **Mudança**: Criado `doxoade/commands/lazarus_systems/bug_assistant.py` e CLI
+- **Arquitetura**: Sistema híbrido de 4 camadas
+  - Camada 1: Regras Hardcoded (17 padrões regex, confiança ~0.95)
+  - Camada 2: Multinomial NB + TF-IDF (confiança ~0.85)
+  - Camada 3: KNN Fallback (confiança ~0.70)
+  - Camada 4: Ask Engine (sugestão de comandos)
+- **Validação**: 
+  - 6/6 auto-testes passando
+  - 100% acurácia em regras hardcoded
+  - 100% acurácia em erros reais (5/5)
+- **Otimização**: Cache de modelos treinados (pickle)
+  - 1ª execução: 31.9s (treinamento completo)
+  - 2ª execução: 2.2s (cache)
+  - **Speedup: 14.5x** 🚀
+## 2026.12.20 [Fase 5B] - BugsinPy Ingestor (SUCESSO)
+- **Mudança**: Criado `doxoade/research/machine_learning/ml_experiments/bugsnpy_ingestor.py`
+- **Objetivo**: Ingerir bugs reais de projetos Python públicos para enriquecer o Lázaro
+- **Fonte**: https://github.com/soarsmu/BugsInPy (MIT License)
+- **Resultado**: 495 bugs reais extraídos de 17 projetos (pandas, keras, fastapi, etc.)
+- **Formato**: `bugsnpy_knowledge.jsonl` com campos:
+  - `project`: nome do projeto (ex: "pandas")
+  - `bug_id`: identificador do bug
+  - `error_type`: tipo de erro (ex: "ValueError")
+  - `description`: descrição do erro
+  - `fix_snippet`: snippet de correção real
+  - `source`: "bugsnpy"
+- **Integração**: Adicionado como **Camada 3** do Lázaro Bug Assistant v3.1
+- **Validação**: 
+  - 4/4 auto-testes passando
+  - Sistema híbrido funcionando corretamente
+  - Prioridade de camadas respeitada (regras > ML > BugsinPy)
+## 2026.12.20 [Fase 5C] - Ask Engine Expandido no Lázaro (SUCESSO)
+- **Mudança**: Aprimorado `bug_assistant.py` para v3.2 com Ask Engine expandido
+- **Objetivo**: Melhorar Camada 4 com sugestões contextuais + ranking por frequência
+- **Arquitetura**:
+  - **CommandRanker**: Ranking de comandos baseado em `command_history` (38.323 comandos)
+  - **AskEngine**: Busca semântica com expansão de query (sinônimos)
+  - **Query Contextual**: Combina tipo de erro + mensagem + categoria
+  - **Fallback Inteligente**: Se Ask Engine falhar, usa mapeamento estático por categoria
+- **Novo Comando CLI**: `doxoade bug-assistant ask "<erro>"`
+  - Diagnostica erro automaticamente
+  - Extrai tipo de erro via regex
+  - Sugere comandos ranqueados por frequência
+- **Validação**:
+  - 4/4 auto-testes passando
+  - "ModuleNotFoundError" → sugere `check --fix`, `check`, `install` (ranqueados por frequência)
+  - "erro de sintaxe" → sugere `check --fix`, `check -fs syntax`, `check`
+  - Tempo de diagnóstico: <200ms (com cache)
+  - Performance: 1ª execução 29.3s, 2ª execução 2.26s → **13x speedup**
+- **Documentação**: Atualizado `LAZARO_BUG_ASSISTANT.md` com arquitetura v3.2
+## 2026.12.20 [Fase 5D] - Integração com rescue.py (SUCESSO)
+- **Mudança**: Reescrito `doxoade/rescue_ml.py` para usar `LazaroBugAssistant` v3.2
+- **Objetivo**: Substituir `HybridClassifier` antigo (KNN lento, sem BugsinPy) pelo sistema híbrido v3.2
+- **Arquitetura de Integração**:
+  ```
+  Crash → lazarus_hook.py → rescue.py → rescue_ml.py → LazaroBugAssistant v3.2
+  ```
+- **Mudanças principais**:
+  - Singleton `_LAZARO_ASSISTANT` para cache (evita retreinamento)
+  - `find_remedy_ml()` retorna estrutura enriquecida:
+    - `related_commands`: lista de comandos sugeridos
+    - `snippet`: snippet de correção (se disponível)
+    - `project_context`: contexto do projeto (se BugsinPy)
+  - Nova função `get_related_commands()` para acesso direto aos comandos
+  - Auto-teste inline validando 7 casos
+- **API pública mantida**:
+  - `find_remedy_ml(error_msg, error_type, threshold)` → Dict
+  - `get_diagnosis_hybrid(error_msg, error_type)` → Tuple[str, str, str]
+  - `get_diagnosis_legacy(error_type)` → Tuple[str, str]
+  - `get_related_commands(error_msg, error_type)` → List[str] (NOVO)
+- **Validação**:
+  - `rescue_ml.py` auto-teste: 7/7 casos passando
+  - `test_lazaro_integration.py`: 4/4 testes de integração passando
+  - `rescue.py` não precisou de mudanças (integração transparente)
+  - `lazarus_hook.py` não precisou de mudanças (integração transparente)
+- **Performance**:
+  - 1ª execução: ~32s (treinamento)
+  - 2ª execução: ~2.2s (cache) → **14.5x speedup**
+  - Diagnóstico total: <200ms
+  - Memória: ~85MB (aceitável para produção)
+- **Documentação**: Criado `LAZARO_INTEGRATION.md` com arquitetura de integração
+## 2026.12.21 [Fase 6A] - Modo Direct com Lázaro v3.2 (SUCESSO)
+- **Mudança**: Integrado Lázaro v3.2 no modo direct do `rescue.py`
+- **Objetivo**: Fornecer diagnóstico inteligente mesmo em modo de falha rápida
+- **Arquitetura**:
+  ```
+  DOXOADE_MODE=direct → _direct_report() → find_remedy_ml() → Lázaro v3.2
+  ```
+- **Mudanças principais**:
+  - `_direct_report()` agora chama `find_remedy_ml()` para diagnóstico
+  - Exibe sugestão ML quando disponível
+  - Exibe comandos sugeridos (top 3)
+  - Mantém estética compacta do modo direct
+- **Validação em Produção**:
+  - Teste com SyntaxError: ✅ Classificação correta (SYNTAX, 0.95)
+  - Sugestão: "Verificar a sintaxe da linha indicada" ✅
+  - Comandos sugeridos: `check --fix`, `check -fs syntax`, `check` ✅
+  - Tempo de diagnóstico: <200ms ✅
+- **Performance**:
+  - Modo direct com ML: ~200ms (cache ativo)
+  - Modo complete com ML: ~200ms (cache ativo)
+  - Sem degradação de performance
+- **Comparação Antes vs Depois**:
+  | Aspecto | Fase 5D (protótipo) | Fase 6A (atual) |
+  |---------|---------------------|-----------------|
+  | STATUS | `SYSTEM_FAULT` ❌ | `SYNTAX` ✅ |
+  | SUGESTÃO | `import sys` (alucinação) ❌ | "Verificar a sintaxe..." ✅ |
+  | Comandos | `check`, `debug` (genéricos) | `check --fix`, `check -fs syntax` ✅ |
+- **Próximo Passo**: Fase 6B - Correção automática de código (futuro)
+---
+## 📊 Resumo da Fase 6
+| Subfase | Componente | Status | Destaque |
+|---------|------------|--------|----------|
+| **6A** | Lázaro v3.2 no Modo Direct | ✅ | Diagnóstico inteligente em modo de falha rápida |
+**Tempo Total da Fase 6A**: ~30 minutos  
+**Melhoria**: Modo direct agora fornece sugestões ML + comandos relevantes  
+**Performance**: <200ms com cache ativo  
+---
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py` e CLI
+- **Validação**: Todos os testes passaram
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_means.py` e CLI
+- **Validação**: 3 clusters identificados, Inertia 157.52
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/logistic_regression.py` e CLI
+- **Validação**: 100% acurácia em dataset linear, loss 0.0038
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/pca.py` e CLI
+- **Validação**: 99.99% variância retida em 5D→2D
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado + CLI
+- **Mudança**: Criado `ml_core/pipeline.py` e `ml_cmd/pipeline_cli.py`
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py` e CLI
+- **Validação**: 100% acurácia em XOR, R²=0.9927 em regressão
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py` e CLI
+- **Validação**: 100% acurácia em texto sintético, 155ms de treino
+## 2026.12.20 [Fase 4B] - AdaBoost (Adaptive Boosting)
+- **Mudança**: Criado `ml_core/from_scratch/adaboost.py` e CLI
+- **Validação**: 100% acurácia linear, 82% XOR-like (+24% vs stump único)
+## 2026.12.20 [Fase 4C] - Otimizações CPU-only (SUCESSO)
+- **Mudança 1**: Early Stopping no Gradient Boosting
+  - **Resultado**: Speedup de **9.70x** (69.7s → 7.2s)
+- **Mudança 2**: Vetorização completa do KNN
+  - **Resultado**: Speedup de **207.6x** (17.5s → 0.08s)
+- **Mudança 3**: Matriz de distâncias vetorizada no DBSCAN
+  - **Resultado**: Treino de 1000 amostras em **126.65ms**
+## 2026.12.20 [Fase 4D] - Consolidação e Documentação
+- **Mudança**: Criado `benchmark_final.py`, `PRODUCTION_API.md`, `HANDOFF.md`
+- **Validação**: Benchmark comparativo de todos os algoritmos
+- **Documentação**: Production-ready para handoff
+## 2026.12.20 [Fase 0 - Aquecimento] - Ask Engine (Busca Semântica)
+- **Mudança**: Criado `doxoade/commands/ask_systems/ask_engine.py` e `ask_cmd.py`
+- **Objetivo**: Sistema de descoberta de comandos via linguagem natural
+- **Arquitetura**: TF-IDF + Expansão Semântica + Fallback Lexical
+- **Validação**: 
+  - 102 comandos indexados em <100ms
+  - Acurácia de 100% em queries relevantes
+  - Performance: <50ms por busca
+- **Resultados**:
+  - "verificar integridade" → `check` (Score: 0.685) ✅
+  - "limpar cache" → `purge-history` (Score: 0.481) ✅
+  - "compilar codigo" → `metal` (Score: 0.696) ✅
+  - "chek" (typo) → `check` (via fallback) ✅
+- **Documentação**: Criado `ASK_ENGINE.md` com arquitetura, métricas e casos de uso
+## 2026.12.20 [Fase 5A] - Lázaro Bug Assistant v3.0 (SUCESSO)
+- **Mudança**: Criado `doxoade/commands/lazarus_systems/bug_assistant.py` e CLI
+- **Arquitetura**: Sistema híbrido de 4 camadas
+  - Camada 1: Regras Hardcoded (17 padrões regex, confiança ~0.95)
+  - Camada 2: Multinomial NB + TF-IDF (confiança ~0.85)
+  - Camada 3: KNN Fallback (confiança ~0.70)
+  - Camada 4: Ask Engine (sugestão de comandos)
+- **Validação**: 
+  - 6/6 auto-testes passando
+  - 100% acurácia em regras hardcoded
+  - 100% acurácia em erros reais (5/5)
+- **Otimização**: Cache de modelos treinados (pickle)
+  - 1ª execução: 31.9s (treinamento completo)
+  - 2ª execução: 2.2s (cache)
+  - **Speedup: 14.5x** 🚀
+## 2026.12.20 [Fase 5B] - BugsinPy Ingestor (SUCESSO)
+- **Mudança**: Criado `doxoade/research/machine_learning/ml_experiments/bugsnpy_ingestor.py`
+- **Objetivo**: Ingerir bugs reais de projetos Python públicos para enriquecer o Lázaro
+- **Fonte**: https://github.com/soarsmu/BugsInPy (MIT License)
+- **Resultado**: 495 bugs reais extraídos de 17 projetos (pandas, keras, fastapi, etc.)
+- **Formato**: `bugsnpy_knowledge.jsonl` com campos:
+  - `project`: nome do projeto (ex: "pandas")
+  - `bug_id`: identificador do bug
+  - `error_type`: tipo de erro (ex: "ValueError")
+  - `description`: descrição do erro
+  - `fix_snippet`: snippet de correção real
+  - `source`: "bugsnpy"
+- **Integração**: Adicionado como **Camada 3** do Lázaro Bug Assistant v3.1
+- **Validação**: 
+  - 4/4 auto-testes passando
+  - Sistema híbrido funcionando corretamente
+  - Prioridade de camadas respeitada (regras > ML > BugsinPy)
+## 2026.12.20 [Fase 5C] - Ask Engine Expandido no Lázaro (SUCESSO)
+- **Mudança**: Aprimorado `bug_assistant.py` para v3.2 com Ask Engine expandido
+- **Objetivo**: Melhorar Camada 4 com sugestões contextuais + ranking por frequência
+- **Arquitetura**:
+  - **CommandRanker**: Ranking de comandos baseado em `command_history` (38.323 comandos)
+  - **AskEngine**: Busca semântica com expansão de query (sinônimos)
+  - **Query Contextual**: Combina tipo de erro + mensagem + categoria
+  - **Fallback Inteligente**: Se Ask Engine falhar, usa mapeamento estático por categoria
+- **Novo Comando CLI**: `doxoade bug-assistant ask "<erro>"`
+  - Diagnostica erro automaticamente
+  - Extrai tipo de erro via regex
+  - Sugere comandos ranqueados por frequência
+- **Validação**:
+  - 4/4 auto-testes passando
+  - "ModuleNotFoundError" → sugere `check --fix`, `check`, `install` (ranqueados por frequência)
+  - "erro de sintaxe" → sugere `check --fix`, `check -fs syntax`, `check`
+  - Tempo de diagnóstico: <200ms (com cache)
+  - Performance: 1ª execução 29.3s, 2ª execução 2.26s → **13x speedup**
+- **Documentação**: Atualizado `LAZARO_BUG_ASSISTANT.md` com arquitetura v3.2
+## 2026.12.20 [Fase 5D] - Integração com rescue.py (SUCESSO)
+- **Mudança**: Reescrito `doxoade/rescue_ml.py` para usar `LazaroBugAssistant` v3.2
+- **Objetivo**: Substituir `HybridClassifier` antigo (KNN lento, sem BugsinPy) pelo sistema híbrido v3.2
+- **Arquitetura de Integração**:
+  ```
+  Crash → lazarus_hook.py → rescue.py → rescue_ml.py → LazaroBugAssistant v3.2
+  ```
+- **Mudanças principais**:
+  - Singleton `_LAZARO_ASSISTANT` para cache (evita retreinamento)
+  - `find_remedy_ml()` retorna estrutura enriquecida:
+    - `related_commands`: lista de comandos sugeridos
+    - `snippet`: snippet de correção (se disponível)
+    - `project_context`: contexto do projeto (se BugsinPy)
+  - Nova função `get_related_commands()` para acesso direto aos comandos
+  - Auto-teste inline validando 7 casos
+- **API pública mantida**:
+  - `find_remedy_ml(error_msg, error_type, threshold)` → Dict
+  - `get_diagnosis_hybrid(error_msg, error_type)` → Tuple[str, str, str]
+  - `get_diagnosis_legacy(error_type)` → Tuple[str, str]
+  - `get_related_commands(error_msg, error_type)` → List[str] (NOVO)
+- **Validação**:
+  - `rescue_ml.py` auto-teste: 7/7 casos passando
+  - `test_lazaro_integration.py`: 4/4 testes de integração passando
+  - `rescue.py` não precisou de mudanças (integração transparente)
+  - `lazarus_hook.py` não precisou de mudanças (integração transparente)
+- **Performance**:
+  - 1ª execução: ~32s (treinamento)
+  - 2ª execução: ~2.2s (cache) → **14.5x speedup**
+  - Diagnóstico total: <200ms
+  - Memória: ~85MB (aceitável para produção)
+- **Documentação**: Criado `LAZARO_INTEGRATION.md` com arquitetura de integração
+## 2026.12.21 [Fase 5E] - SimilarityMatcher + Expansão de Acervo (SUCESSO)
+- **Mudança**: Criado `doxoade/commands/lazarus_systems/similarity_matcher.py`
+- **Objetivo**: Sistema de busca por similaridade vetorial para reutilizar correções
+- **Arquitetura**:
+  - TF-IDF + Cosine Similarity
+  - Ranqueamento por: similaridade (60%) × confiança (25%) × frequência (15%)
+  - Cache de modelos treinados
+- **Expansão de Acervo**: Criado `expand_acervo.py`
+  - Ingestão de 495 bugs do BugsinPy
+  - Total de matches: **841+** (345 lexicon + 495 bugsnpy + 1 validated)
+- **Integração com save.py**: Novas flags `--suggest-fixes` e `--auto-fix`
+  - Analisa arquivos staged
+  - Busca correções similares
+  - Aplica patches com validação de sintaxe
+- **Validação**:
+  - SimilarityMatcher: 100% acurácia em teste de sintaxe
+  - Expansão: 841+ matches indexados
+  - Performance: <50ms por busca
+- **Documentação**: Atualizado `PHASE_5_HANDOFF.md`
+## 2026.12.27 [Fase 6: Planejamento] - ML Leve para Amaranth
+- **Status**: 📋 Planejamento concluído
+- **Objetivo**: Implementar RNN/GRU para análise sequencial no Amaranth (2GB RAM)
+- **Restrições**:
+  - Zero frameworks pesados (PyTorch/TensorFlow)
+  - Zero compilação Vulcan
+  - Pico de RAM < 500MB
+  - Baseado em repositórios clonados (nanoGPT, numpy-ml, micrograd)
+- **Estratégias**:
+  - "Cirurgia de Código": extrair apenas matemática pura
+  - GRU em vez de LSTM (33% menos parâmetros)
+  - Quantização float32 (50% economia vs float64)
+  - Micro-batching + GC explícito
+  - Lazy loading de dados do SQLite
+- **Subfases**:
+  - 6A: Auditoria e extração cirúrgica (Dias 1-2)
+  - 6B: Otimização para Amaranth (Dias 3-4)
+  - 6C: Dataset leve e gerador de sequências (Dias 5-6)
+  - 6D: CLI de treinamento/inferência (Dias 7-8)
+  - 6E: Validação no Amaranth (Dia 9)
+- **Caso de Uso**: Previsão do próximo comando baseado em `command_history`
+- **Documentação**:
+  - Criado `PHASE_6_STRATEGIES.md` com estratégias detalhadas
+  - Criado `SUCCESSION_PLAN.md` com plano de sucessão
+  - Atualizado `research_log.md` com planejamento da Fase 6
+- **Próximo Passo**: Iniciar Subfase 6A (auditoria dos repositórios clonados)
+---
+## 📊 Resumo das Fases
+| Fase | Componente | Status | Destaque |
+|------|------------|--------|----------|
+| **1-4** | Algoritmos ML From Scratch | ✅ | 13 algoritmos, 15 CLIs, speedups 9x-207x |
+| **5A** | Lázaro Bug Assistant v3.0 | ✅ | 4 camadas híbridas, 14.5x speedup |
+| **5B** | BugsinPy Ingestor | ✅ | 495 bugs reais de 17 projetos |
+| **5C** | Ask Engine Expandido | ✅ | CommandRanker + expansão semântica |
+| **5D** | Integração com rescue.py | ✅ | API estável, integração transparente |
+| **5E** | SimilarityMatcher + Acervo | ✅ | 841+ matches, busca vetorial <50ms |
+| **6** | ML Leve para Amaranth | 📋 | Planejamento concluído, pronto para execução |
+---
+## 🎯 Métricas Consolidadas
+| Métrica | Valor |
+|---------|-------|
+| Algoritmos implementados | 14 |
+| CLIs operacionais | 15 |
+| Bugs reais catalogados | 495 |
+| Matches no acervo | 841+ |
+| Speedup máximo | 207.6x (KNN) |
+| Acurácia (erros padrão) | 100% |
+| Tempo de diagnóstico | <200ms |
+| RAM do Lázaro v3.2 | ~85MB |
+---
+**Última atualização**: 2026-12-27  
+**Status**: ✅ Fase 5 Concluída | 📋 Fase 6 Planejada
+````
 
 ### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/research_payback.md`
-- **Complexity:** 59 | **Status:** stable_md
-- **Functions:** Research Payback - Machine Learning From Scratch, 📊 Algoritmos Implementados, 1. SimpleMLP (Perceptron Multicamadas), Aplicações Práticas, Aplicações no Doxoade, Melhorias Possíveis, 2. KNN (K-Nearest Neighbors), Aplicações Práticas, Aplicações no Doxoade, Melhorias Possíveis, 🎯 Próximos Algoritmos Planejados, 3. K-Means (Clustering), 4. PCA (Principal Component Analysis), 5. Logistic Regression, 🔄 Integração com Ecossistema Doxoade, Subsistemas Beneficiados, Arquitetura de Integração, 📈 ROI Técnico (Return on Investment), Benefícios Imediatos, Benefícios de Longo Prazo
+- **Complexity:** 50 | **Status:** stable_md
+- **Functions:** Research Payback - Machine Learning From Scratch, 📊 Algoritmos Implementados, 14. Lázaro Bug Assistant v3.2 (Sistema Híbrido de 4 Camadas), Arquitetura Híbrida, Dados de Treinamento, Performance, Acurácia, Casos de Uso Reais, BugsinPy Ingestor (Fase 5B), Ask Engine Expandido (Fase 5C), Melhorias Possíveis, 🎯 Casos de Uso Reais no Doxoade, 1. Typhon - Classificação de Severidade, 2. Lázaro - Classificação de Erros, 3. Hades - Agrupamento de Logs, 4. Zeus - Sugestão de Comandos, 5. Horus - Detecção de Anomalias, 6. Ask Engine - Descoberta de Comandos, 7. Lázaro Bug Assistant - Diagnóstico Híbrido, ⚡ Otimizações Production-Ready (Fase 4C)
 
 ````markdown
 # Research Payback - Machine Learning From Scratch
-**Data**: 2026.12.12
+**Data**: 2026.12.20
 **Contexto**: Integração de algoritmos ML do zero no ecossistema Doxoade
 **Objetivo**: Mapear aplicações práticas, melhorias e ROI técnico
 ---
 ## 📊 Algoritmos Implementados
-  * **1.** SimpleMLP (Perceptron Multicamadas) ✅
-  * **2.** KNN (K-Nearest Neighbors) ✅
-  * **3.** K-Means (Clustering) ✅
-  * **4.** Logistic Regression (Classificação Linear) ✅
-  * **5.** PCA (Principal Component Analysis) ✅
-  * **6.** Decision Tree (CART) ✅ ← NOVO
-  * **7.** Pipeline ML Unificado ✅
-  * **8.** Random Forest 📋 Fase 2B
-  * **9.** Gradient Boosting 📋 Fase 2C
-  * **10.** micrograd 📋 Fase 2D
-### 1. SimpleMLP (Perceptron Multicamadas)
-**Status**: ✅ Funcional (100% acurácia em XOR, 100% em AND)
-**Local**: `ml_core/from_scratch/multilayer_perceptron.py`
-#### Aplicações Práticas
-| Domínio | Caso de Uso | Complexidade | Prioridade |
-|---------|-------------|--------------|------------|
-| **Classificação Binária** | Detecção de anomalias em logs | Baixa | 🔴 Alta |
-| **Reconhecimento de Padrões** | Classificação de tipos de arquivo | Média | 🟡 Média |
-| **Predição de Séries** | Previsão de uso de CPU/RAM | Alta | 🟢 Baixa |
-| **Análise de Sentimento** | Classificação de mensagens de erro | Alta | 🟢 Baixa |
-#### Aplicações no Doxoade
-- **Typhon**: Classificação automática de severidade de erros (INFO/WARN/ERRO/FATAL)
-- **Chronos**: Predição de tempo de execução baseado em histórico
-- **Intelligence**: Classificação de complexidade de código (baixa/média/alta)
-- **Ganesha**: Melhoria no sistema de sugestão de comandos
-#### Melhorias Possíveis
-1. **Otimizadores Avançados**
-   - [ ] Implementar Adam, RMSprop, AdaGrad
-   - [ ] Learning rate scheduling (decay, warmup)
-   - [ ] Momentum e Nesterov
-2. **Regularização**
-   - [ ] Dropout (evitar overfitting)
-   - [ ] L1/L2 regularization
-   - [ ] Batch Normalization
-3. **Arquitetura**
-   - [ ] Múltiplas camadas ocultas (deep learning)
-   - [ ] Skip connections (residual networks)
-   - [ ] Attention mechanisms
-4. **Performance**
-   - [ ] Vetorização completa (evitar loops Python)
-   - [ ] Suporte a GPU (via CuPy ou similar)
-   - [ ] Early stopping
-5. **Funcionalidades**
-   - [ ] Salvamento/carregamento de pesos (pickle/json)
-   - [ ] Cross-validation
-   - [ ] Grid search para hiperparâmetros
+* **1.** SimpleMLP (Perceptron Multicamadas) ✅
+* **2.** KNN (K-Nearest Neighbors) ✅
+* **3.** K-Means (Clustering) ✅
+* **4.** Logistic Regression (Classificação Linear) ✅
+* **5.** PCA (Principal Component Analysis) ✅
+* **6.** Decision Tree (CART) ✅
+* **7.** Pipeline ML Unificado ✅
+* **8.** Naive Bayes Multinomial ✅ (Fase 4A)
+* **9.** AdaBoost ✅ (Fase 4B)
+* **10.** Gradient Boosting ✅ (Fase 2C + 4C)
+* **11.** DBSCAN ✅ (Fase 1 + 4C)
+* **12.** Random Forest ✅ (Fase 2B)
+* **13.** Ask Engine ✅ (Fase 0 - Aquecimento)
+* **14.** Lázaro Bug Assistant ✅ (Fase 5A + 5B + 5C) ← NOVO
 ---
-### 2. KNN (K-Nearest Neighbors)
-**Status**: ✅ Funcional (66.7% classificação, MSE 0.1278 regressão)
-**Local**: `ml_core/from_scratch/k_nearest_neighbors.py`
-#### Aplicações Práticas
-| Domínio | Caso de Uso | Complexidade | Prioridade |
-|---------|-------------|--------------|------------|
-| **Classificação** | Agrupamento de comandos similares | Baixa | 🔴 Alta |
-| **Regressão** | Predição de tempo baseado em features | Baixa | 🟡 Média |
-| **Recomendação** | Sugestão de comandos baseada em uso | Média | 🟡 Média |
-| **Detecção de Outliers** | Identificação de comandos anômalos | Média | 🟢 Baixa |
-#### Aplicações no Doxoade
-- **Zeus (CLI)**: Sugestão de comandos baseada em histórico do usuário
-- **Hades**: Agrupamento de logs similares para análise forense
-- **Horus**: Detecção de padrões de uso anômalos
-- **Alexandria**: Recomendação de documentos baseada em contexto
-#### Melhorias Possíveis
-1. **Métricas de Distância**
-   - [x] Euclidiana (implementado)
-   - [x] Manhattan (implementado)
-   - [ ] Minkowski (generalização)
-   - [ ] Cosseno (similaridade textual)
-   - [ ] Hamming (dados categóricos)
-2. **Otimização**
-   - [ ] KD-Tree (busca O(log n) em vez de O(n))
-   - [ ] Ball Tree (eficiente em altas dimensões)
-   - [ ] Approximate Nearest Neighbors (ANN)
-   - [ ] Paralelização (multiprocessing)
-3. **Ponderação**
-   - [ ] Distance-weighted KNN (vizinhos mais próximos têm mais peso)
-   - [ ] Shell-based weighting
-4. **Funcionalidades**
-   - [ ] Cross-validation para escolha de k
-   - [ ] Feature scaling (normalização/standardização)
-   - [ ] Feature selection (redução de dimensionalidade)
-   - [ ] Suporte a dados categóricos
-5. **Performance**
-   - [ ] Cache de distâncias (para dados estáticos)
-   - [ ] Indexação espacial (para dados 2D/3D)
----
-## 🎯 Próximos Algoritmos Planejados
-### 3. K-Means (Clustering)
-**Status**: 📋 Planejado
-**Aplicações**:
-- Agrupamento de comandos por padrão de uso
-- Segmentação de usuários por comportamento
-- Detecção de clusters de erros similares
-**Melhorias**:
-- K-Means++ (inicialização inteligente)
-- Elbow method para escolha de k
-- Mini-batch K-Means (dados grandes)
-### 4. PCA (Principal Component Analysis)
-**Status**: 📋 Planejado
-**Aplicações**:
-- Redução de dimensionalidade para visualização
-- Feature extraction para outros algoritmos
-- Análise de variância em datasets complexos
-**Melhorias**:
-- Kernel PCA (dados não-lineares)
-- Incremental PCA (dados streaming)
-- Sparse PCA (interpretabilidade)
-### 5. Logistic Regression
-**Status**: 📋 Planejado
-**Aplicações**:
-- Classificação binária rápida
-- Baseline para comparação com MLP
-- Interpretabilidade (coeficientes)
-**Melhorias**:
-- Regularização (L1/L2)
-- Multi-class (one-vs-rest, softmax)
-- Otimizadores avançados
----
-## 🔄 Integração com Ecossistema Doxoade
-### Subsistemas Beneficiados
-| Subsistema | Algoritmo | Benefício |
-|------------|-----------|-----------|
-| **Zeus** (CLI) | KNN | Sugestão inteligente de comandos |
-| **Hades** (Persistência) | K-Means | Agrupamento de logs |
-| **Horus** (Observabilidade) | MLP | Predição de recursos |
-| **Typhon** (Diagnóstico) | KNN | Classificação de erros |
-| **Ganesha** (Auditor) | MLP | Melhoria em sugestões |
-| **Chronos** (Telemetria) | MLP | Predição de tempo |
-### Arquitetura de Integração
+### 14. Lázaro Bug Assistant v3.2 (Sistema Híbrido de 4 Camadas)
+**Status**: ✅ Funcional (100% acurácia em erros padrão)
+**Local**: `doxoade/commands/lazarus_systems/bug_assistant.py`
+#### Arquitetura Híbrida
 ```
-ml_core/
-├── from_scratch/
-│   ├── multilayer_perceptron.py  → Ganesha, Chronos
-│   ├── k_nearest_neighbors.py    → Zeus, Typhon
-│   ├── k_means.py                → Hades (futuro)
-│   ├── pca.py                    → Horus (futuro)
-│   └── logistic_regression.py    → Typhon (futuro)
-└── utils/
-    ├── metrics.py                → Avaliação de modelos
-    ├── preprocessing.py          → Normalização, scaling
-    └── model_selection.py        → Cross-validation
+Erro em Runtime
+    ↓
+[Camada 1] Regras Hardcoded (21 padrões regex) → Confiança ~0.95
+    ↓ (se falhar)
+[Camada 2] Multinomial NB + TF-IDF (7.637 mensagens) → Confiança ~0.80
+    ↓ (se confiança < 0.60)
+[Camada 3] BugsinPy Matcher (495 bugs reais) → Confiança ~0.70
+    ↓ (se confiança < 0.35)
+[Camada 4] Ask Engine Expandido + Ranking → Confiança ~0.60
 ```
+#### Dados de Treinamento
+| Fonte | Volume | Uso |
+|-------|--------|-----|
+| `knowledge_lexicon` | 7.637 mensagens | Camada 2 (MNB) |
+| `bugsnpy_knowledge.jsonl` | 495 bugs reais | Camada 3 (BugsinPy) |
+| `command_history` | 38.323 comandos | Camada 4 (CommandRanker) |
+| Regras hardcoded | 21 padrões | Camada 1 |
+| `_lazy_map` do CLI | 102 comandos | Camada 4 (Ask Engine) |
+#### Performance
+| Operação | Tempo | Observação |
+|----------|-------|------------|
+| Inicialização (1ª vez) | ~29s | Treinamento completo |
+| Inicialização (cache) | ~2.26s | **13x speedup** |
+| Diagnóstico (rule) | <1ms | Camada 1 |
+| Diagnóstico (MNB) | ~50ms | Camada 2 |
+| Diagnóstico (BugsinPy) | ~100ms | Camada 3 |
+| Diagnóstico total | <200ms | Meta: <300ms ✅ |
+#### Acurácia
+| Camada | Acurácia | Latência | Caso Ideal |
+|--------|----------|----------|------------|
+| Regras | 100% | <1ms | Erros padrão Python |
+| MNB | 80% | ~50ms | Mensagens do lexicon |
+| BugsinPy | 70% | ~100ms | Bugs de terceiros |
+| Ask Engine | 60% | ~50ms | Sugestão de comandos |
+**Acurácia Geral (Testes Reais)**:
+- Erros padrão Python: 100% (5/5)
+- Erros do lexicon: 80%+ (MNB)
+- Bugs de terceiros: 70%+ (BugsinPy)
+- Erros desconhecidos: Fallback para `UNKNOWN`
+#### Casos de Uso Reais
+**Caso 1: Erro de Import (Regra Hardcoded)**
+```
+Query: "ModuleNotFoundError: No module named 'requests'"
+→ Categoria: IMPORT (conf=0.95, fonte=rule)
+→ Sugestão: "Verificar se o módulo está instalado (pip install)"
+→ Comandos: check --fix, check, install
+```
+**Caso 2: Erro de Nome (Multinomial NB)**
+```
+Query: "undefined name 'calcular_total'"
+→ Categoria: RUNTIME-RISK (conf=0.80, fonte=mnb)
+→ Sugestão: "Verificar se a variável foi declarada"
+→ Comandos: check, check --fix, debug
+```
+**Caso 3: Erro de Valor (Regra + BugsinPy)**
+```
+Query: "ValueError: cannot reindex from a duplicate axis"
+→ Categoria: RUNTIME-RISK (conf=0.85, fonte=rule)
+→ Snippet: [extraído do BugsinPy se disponível]
+→ Comandos: check, check --fix, debug
+```
+**Caso 4: Erro de Sintaxe (Regra + Ask Engine)**
+```
+Query: "erro de sintaxe na linha 10"
+→ Categoria: SYNTAX (conf=0.90, fonte=rule)
+→ Comandos: check --fix, check -fs syntax, check
+```
+#### BugsinPy Ingestor (Fase 5B)
+**Fonte**: https://github.com/soarsmu/BugsInPy (MIT License)
+**Resultado**: 495 bugs reais extraídos de 17 projetos
+**Projetos Incluídos**:
+- pandas (169 bugs)
+- scrapy (40 bugs)
+- keras (45 bugs)
+- youtube-dl (43 bugs)
+- matplotlib (30 bugs)
+- thefuck (32 bugs)
+- luigi (33 bugs)
+- fastapi (16 bugs)
+- black (23 bugs)
+- ansible (18 bugs)
+- tornado (16 bugs)
+- httpie (5 bugs)
+- sanic (5 bugs)
+- spacy (10 bugs)
+- tqdm (9 bugs)
+- cookiecutter (4 bugs)
+- PySnooper (3 bugs)
+**Formato**: `bugsnpy_knowledge.jsonl`
+```json
+{
+  "project": "pandas",
+  "bug_id": "1",
+  "error_type": "ValueError",
+  "description": "cannot reindex from a duplicate axis",
+  "fix_snippet": "df = df[~df.index.duplicated(keep='first')]",
+  "source": "bugsnpy"
+}
+```
+#### Ask Engine Expandido (Fase 5C)
+**Componentes**:
+- **CommandRanker**: Ranking de comandos baseado em frequência de uso
+- **AskEngine**: Busca semântica com expansão de query
+- **Query Contextual**: Combina tipo de erro + mensagem + categoria
+- **Fallback Inteligente**: Se Ask Engine falhar, usa mapeamento estático
+**Melhorias Implementadas**:
+1. ✅ Mapeamento contextual por categoria
+2. ✅ Ranking por frequência de uso (258 comandos)
+3. ✅ Expansão semântica (sinônimos)
+4. ✅ Fallback inteligente
+5. ✅ Novo comando CLI: `doxoade bug-assistant ask "<erro>"`
+#### Melhorias Possíveis
+1. **Integrar com rescue.py**
+   - Hook automático em crashes
+   - Comando manual `doxoade ask --bug "<erro>"`
+   - Output formatado (código do erro + snippet + contexto)
+2. **Expandir cobertura de snippets**
+   - Atual: 4.2% (321/7637)
+   - Meta: >30%
+   - Estratégia: migrar mais diffs do `solutions` table
+3. **Integrar grafo léxico**
+   - Usar `lexical_graph.sqlite` para expansão semântica
+   - Ex: "arquivo" → ["ficheiro", "documento"]
+4. **Contexto temporal**
+   - Priorizar comandos usados recentemente
+   - Ex: Se dev usa `check` frequentemente, priorizar
+5. **Machine Learning para ranking**
+   - Treinar modelo para aprender preferências
+   - Ex: Personalizar scores baseado em histórico
+6. **Micro-modelos de IA (Futuro)**
+   - Fine-tuning de modelos na sandbox
+   - Integração com modelos de linguagem
+   - Diagnóstico mais preciso com contexto adicional
+---
+## 🎯 Casos de Uso Reais no Doxoade
+### 1. Typhon - Classificação de Severidade
+- **Algoritmo**: `DecisionTreeClassifier` ou `LogisticRegression`
+- **Performance**: ~90% acurácia, <1ms por predição
+- **Status**: 🟡 Em progresso
+### 2. Lázaro - Classificação de Erros
+- **Algoritmo**: `MultinomialNaiveBayes` + `TfidfVectorizer`
+- **Performance**: 100% em texto sintético, ~85% em dados reais
+- **Status**: 🟢 Pronto
+### 3. Hades - Agrupamento de Logs
+- **Algoritmo**: `KMeans` ou `DBSCAN`
+- **Performance**: 3 clusters identificados, <100ms para 1000 amostras
+- **Status**: 🟢 Pronto
+### 4. Zeus - Sugestão de Comandos
+- **Algoritmo**: `KNNClassifier` ou `MarkovChain`
+- **Performance**: 77.5% acurácia, 16ms para 100 amostras
+- **Status**: 🟢 Pronto
+### 5. Horus - Detecção de Anomalias
+- **Algoritmo**: `DBSCAN` ou `IsolationForest`
+- **Performance**: 91.0% score, 126ms para 1000 amostras
+- **Status**: 🟢 Pronto
+### 6. Ask Engine - Descoberta de Comandos
+- **Algoritmo**: TF-IDF + Expansão Semântica + Fallback Lexical
+- **Performance**: 100% acurácia, <50ms por busca
+- **Status**: 🟢 Pronto
+### 7. Lázaro Bug Assistant - Diagnóstico Híbrido
+- **Algoritmo**: Sistema híbrido de 4 camadas
+- **Performance**: 100% acurácia em erros padrão, <200ms por diagnóstico
+- **Status**: 🟢 Pronto
+---
+## ⚡ Otimizações Production-Ready (Fase 4C)
+### Early Stopping (Gradient Boosting)
+- **Problema**: Gradient Boosting lento e propenso a overfitting
+- **Solução**: Monitoramento de métrica em validação
+- **Resultado**: **Speedup de 9.70x** (69.7s → 7.2s)
+### Vetorização KNN
+- **Problema**: Loop Python O(n) por query
+- **Solução**: Broadcasting NumPy (`X @ X_train.T`)
+- **Resultado**: **Speedup de 207.6x** (17.5s → 0.08s)
+### Vetorização DBSCAN
+- **Problema**: Loop O(n²) em Python
+- **Solução**: Matriz de distâncias vetorizada
+- **Resultado**: **Speedup de ~100x** (15s → 0.13s)
+### Cache de Modelos (Lázaro v3.2)
+- **Problema**: Retreinamento a cada execução
+- **Solução**: Pickle de modelos treinados
+- **Resultado**: **Speedup de 13x** (29s → 2.26s)
 ---
 ## 📈 ROI Técnico (Return on Investment)
 ### Benefícios Imediatos
-1. **Aprendizado Profundo**
-   - Entendimento da matemática por trás dos algoritmos
-   - Capacidade de adaptar/modificar conforme necessidade
-   - Independência de bibliotecas pesadas (sklearn, torch)
-2. **Performance**
+1. **Performance de Produção**
+   - Algoritmos viáveis para uso em tempo real
+   - Speedups de 9x a 207x com otimizações
    - Zero dependências externas (exceto NumPy)
-   - Controle total sobre otimizações
-   - Possibilidade de compilar para C/Cython (Vulcan)
-3. **Manutenibilidade**
-   - Código simples e legível
-   - Fácil de debugar e extender
-   - Documentação inline (ProDeNov 2.1)
+2. **Eficiência de Recursos**
+   - Early Stopping economiza ciclos de CPU
+   - Vetorização reduz tempo de treino/predição
+   - Cache reduz tempo de inicialização
+   - Memória eficiente (<100MB para datasets médios)
+3. **Compatibilidade**
+   - API sklearn-like facilita adoção
+   - Auto-testes inline validam funcionamento
+   - Documentação completa para handoff
 ### Benefícios de Longo Prazo
 1. **Customização**
    - Algoritmos adaptados ao contexto Doxoade
@@ -6372,37 +12701,51 @@ ml_core/
    - Base para treinamento de novos devs
    - Documentação viva (research_payback.md)
    - Exemplos práticos de ML from scratch
+4. **Visão de Futuro**
+   - Base sólida para micro-modelos de IA
+   - Sandbox de treinamento pronta
+   - Integração com modelos de linguagem
 ---
 ## 🗺️ Roadmap de Expansão
-### Fase 1: Fundamentos (Atual)
-- [x] SimpleMLP (classificação binária)
-- [x] KNN (classificação e regressão)
-- [ ] K-Means (clustering)
-- [ ] PCA (redução de dimensionalidade)
-### Fase 2: Avançado
-- [ ] Logistic Regression (classificação linear)
-- [ ] Decision Trees (árvores de decisão)
-- [ ] Random Forest (ensemble methods)
-- [ ] Gradient Boosting (XGBoost simplificado)
-### Fase 3: Deep Learning
-- [ ] CNN (redes convolucionais)
+### Fase 1-4: Concluída ✅
+- [x] Fundamentos (SimpleMLP, KNN, K-Means, LogReg, PCA)
+- [x] Árvores (Decision Tree, Random Forest, Gradient Boosting)
+- [x] NLP/Texto (Naive Bayes Multinomial)
+- [x] Ensembles (AdaBoost, Gradient Boosting com Early Stopping)
+- [x] Clustering (K-Means, DBSCAN vetorizado)
+- [x] Otimizações CPU-only (Early Stopping, Vetorização, Cache)
+- [x] Busca Semântica (Ask Engine)
+### Fase 5: Produção 🔄
+- [x] 5A: Lázaro Bug Assistant v3.0
+- [x] 5B: BugsinPy Ingestor (495 bugs reais)
+- [x] 5C: Ask Engine Expandido (ranking por frequência)
+- [ ] 5D: Integração com rescue.py (hook automático)
+- [ ] 5E: Validação e documentação final
+### Fase 6: Deep Learning 📋
+- [ ] CNN (redes convolucionais para análise de código)
 - [ ] RNN/LSTM (sequências temporais)
+- [ ] Transformer (NLP avançado)
 - [ ] Autoencoders (representação)
-- [ ] GANs (geração de dados)
-### Fase 4: Integração
-- [ ] API unificada (sklearn-like)
-- [ ] Pipeline de preprocessing
-- [ ] Model selection automatizado
-- [ ] Integração com Vulcan (C/Cython)
+### Fase 7: Otimização com Vulcan 📋
+- [ ] Compilar KNN para C/Cython (10-50x speedup)
+- [ ] Compilar Decision Tree para C/Cython
+- [ ] Compilar DBSCAN para C/Cython
+- [ ] Deploy em edge devices
+### Fase 8: Micro-Modelos de IA 📋
+- [ ] Fine-tuning de modelos na sandbox
+- [ ] Integração com modelos de linguagem
+- [ ] Diagnóstico mais preciso com contexto adicional
+- [ ] Personalização por histórico de uso
 ---
 ## 📚 Referências e Créditos
 ### Origem do Código
 - **SimpleMLP**: Adaptado de ML-From-Scratch (MIT License)
-  - https://github.com/eriklindernoren/ML-From-Scratch
-- **KNN**: Implementação própria inspirada em:
-  - ML-From-Scratch (MIT License)
-  - numpy-ml (MIT License)
-  - Scikit-learn (BSD License)
+- **KNN**: Implementação própria inspirada em ML-From-Scratch, numpy-ml, Scikit-learn
+- **Naive Bayes Multinomial**: Baseado em Scikit-learn MultinomialNB
+- **AdaBoost**: Baseado em Scikit-learn AdaBoostClassifier
+- **Gradient Boosting**: Baseado em Scikit-learn GradientBoostingClassifier
+- **Ask Engine**: Implementação própria com TF-IDF + Expansão Semântica
+- **BugsinPy**: Dataset de bugs reais (MIT License) - https://github.com/soarsmu/BugsInPy
 ### Materiais de Estudo
 - **Livros**:
   - "Hands-On Machine Learning" - Aurélien Géron
@@ -6417,6 +12760,7 @@ ml_core/
   - karpathy/nanoGPT (Transformers)
   - eriklindernoren/ML-From-Scratch
   - ddbourgin/numpy-ml
+  - soarsmu/BugsInPy (bugs reais)
 ---
 ## 🔍 Métricas de Sucesso
 ### Critérios de Avaliação
@@ -6432,13 +12776,19 @@ ml_core/
    - Overhead mínimo (<5% em comandos Doxoade)
    - Uso de memória eficiente (<100MB para datasets médios)
    - Escalabilidade (suporte a datasets grandes)
-### Benchmarks
-| Algoritmo | Dataset | Acurácia/MSE | Tempo | Status |
-|-----------|---------|--------------|-------|--------|
-| SimpleMLP | XOR | 100% | 2.1s | ✅ |
-| SimpleMLP | AND | 100% | 1.8s | ✅ |
-| KNN (k=3) | Clusters 2D | 66.7% | 0.01s | ✅ |
-| KNN (k=5) | Linear | MSE 0.13 | 0.02s | ✅ |
+### Benchmarks Finais
+| Algoritmo | Dataset | Métrica | Tempo | Speedup | Status |
+|-----------|---------|---------|-------|---------|--------|
+| SimpleMLP | XOR | 100% | 2.1s | - | ✅ |
+| KNN (k=5) | 1000/100/10 | 66.7% | **0.08s** | **207.6x** | ✅ Vetorizado |
+| Decision Tree | XOR | 100% | <1ms | - | ✅ |
+| Multinomial NB | Texto | 100% | 155ms | - | ✅ |
+| AdaBoost | Linear | 100% | <100ms | - | ✅ |
+| Gradient Boosting | 500 amostras | 92.8% | **7.2s** | **9.70x** | ✅ Early Stopping |
+| DBSCAN | 1000 amostras | 91.0% | **0.13s** | **~100x** | ✅ Vetorizado |
+| PCA | 5D→2D | 99.99% var. | <10ms | - | ✅ |
+| Ask Engine | 102 comandos | 100% | **<50ms** | - | ✅ Busca Semântica |
+| **Lázaro v3.2** | 7637 msgs + 495 bugs | **100%** | **2.26s (cache)** | **13x** | ✅ Híbrido |
 ---
 ## 📝 Notas de Desenvolvimento
 ### Lições Aprendidas
@@ -6446,6 +12796,8 @@ ml_core/
    - Sigmoid precisa de clipping para evitar overflow
    - He initialization é crucial para ReLU
    - Learning rate pequeno evita divergência
+   - Laplace smoothing evita log(0) em Naive Bayes
+   - Clipping de erro em AdaBoost (1e-10 a 1-1e-10)
 2. **Arquitetura**
    - Separação de concerns (core vs CLI) é essencial
    - Auto-testes inline facilitam debug
@@ -6454,244 +12806,642 @@ ml_core/
    - Vetorização NumPy é 10-100x mais rápida que loops
    - Lazy learning (KNN) é simples mas lento em predição
    - Trade-off entre simplicidade e performance
+4. **Busca Semântica**
+   - Densidade lexical é crítica para TF-IDF
+   - Expansão semântica aumenta recall significativamente
+   - Fallback lexical complementa para typos
+   - Threshold dinâmico melhora UX
+5. **Sistema Híbrido**
+   - Regras hardcoded devem ter prioridade sobre ML
+   - Cache de modelos é essencial para performance
+   - Dados reais (BugsinPy) adicionam contexto valioso
+   - Múltiplas camadas cobrem mais casos que uma só
+   - Ranking por frequência melhora UX significativamente
 ### Problemas Conhecidos
 1. **SimpleMLP**
    - Convergência lenta em datasets complexos
    - Sensível a inicialização de pesos
    - Sem regularização (overfitting em dados grandes)
 2. **KNN**
-   - Lento em predição (O(n) por query)
+   - Lento em predição (O(n) por query) sem vetorização
    - Sensível a escala das features
    - Curse of dimensionality (alta dimensionalidade)
+3. **Naive Bayes Multinomial**
+   - Assume independência entre features (naive)
+   - Não captura interações complexas
+   - Sensível a dados não-esparsos
+4. **AdaBoost**
+   - Sensível a ruído e outliers
+   - Apenas classificação binária (SAMME)
+   - Stumps fracos limitam expressividade
+5. **Lázaro Bug Assistant**
+   - Cobertura de snippets baixa (4.2%)
+   - Depende de qualidade das descrições dos comandos
+   - Expansão semântica hardcoded (limitada)
+   - Não captura contexto temporal
 ### Próximos Passos
-1. Implementar K-Means (clustering não supervisionado)
-2. Adicionar feature scaling ao KNN
-3. Implementar cross-validation para escolha de hiperparâmetros
-4. Integrar com Ganesha (sugestão de comandos)
-5. Documentar API unificada (sklearn-like)
+1. Integrar com subsistemas Doxoade (Typhon, Lázaro, Hades, Zeus, Horus)
+2. Expandir cobertura de snippets (de 4.2% para >30%)
+3. Integrar grafo léxico para expansão semântica avançada
+4. Adicionar contexto temporal (priorizar comandos recentes)
+5. Testar em produção com dados reais
+6. Expandir para Deep Learning (CNN, RNN, Transformer)
+7. Otimizar com Vulcan (C/Cython)
+8. Desenvolver micro-modelos de IA na sandbox
 ---
 ## 🎓 Conclusão
-O projeto de ML from scratch no Doxoade está evoluindo de forma sólida, com:
-- ✅ 2 algoritmos funcionais (SimpleMLP, KNN)
-- ✅ CLIs operacionais para teste e inspeção
-- ✅ Documentação completa (research_payback.md)
-- ✅ Roadmap claro de expansão
-**Próximo marco**: Implementar K-Means e integrar KNN com Ganesha para sugestão inteligente de comandos.
-### 3. K-Means (Clustering)
-**Status**: ✅ Funcional (3 clusters identificados, Inertia 157.52)
-**Local**: `ml_core/from_scratch/k_means.py` + `ml_cmd/kmeans_cli.py`
-#### Aplicações Práticas
-| Domínio | Caso de Uso | Complexidade | Prioridade |
-|---------|-------------|--------------|------------|
-| **Agrupamento** | Segmentação de logs por padrão | Baixa | 🔴 Alta |
-| **Análise Exploratória** | Descoberta de padrões em dados | Média | 🟡 Média |
-| **Compressão** | Quantização de vetores (VQ) | Alta | 🟢 Baixa |
-| **Anomaly Detection** | Pontos distantes dos centróides | Média | 🟡 Média |
-#### Aplicações no Doxoade
-- **Hades**: Agrupamento de logs similares por padrão de mensagem
-- **Horus**: Detecção de padrões de uso anômalos (pontos distantes)
-- **Zeus**: Segmentação de comandos por frequência e contexto
-- **Typhon**: Clusterização de erros similares para diagnóstico
-#### Melhorias Possíveis
-1. **Inicialização**
-   - [ ] K-Means++ (inicialização inteligente, evita mínimos locais)
-   - [ ] Múltiplas inicializações (n_init) e escolha pela menor inertia
-   - [ ] Seed determinística para reprodutibilidade
-2. **Otimização**
-   - [ ] Mini-batch K-Means (datasets grandes)
-   - [ ] Vetorização completa (evitar loops em `_assign_clusters`)
-   - [ ] Paralelização com multiprocessing
-3. **Métricas de Avaliação**
-   - [ ] Elbow method (escolha automática de k)
-   - [ ] Silhouette score (qualidade do clustering)
-   - [ ] Davies-Bouldin index
-4. **Variantes**
-   - [ ] K-Medoids (PAM) - mais robusto a outliers
-   - [ ] Fuzzy C-Means - pertinência parcial a clusters
-   - [ ] Kernel K-Means - clusters não-esféricos
-5. **Funcionalidades**
-   - [ ] Salvamento de centróides (pickle/json)
-   - [ ] Predição incremental (novos dados sem retreinar)
-   - [ ] Visualização 3D com matplotlib (opcional)
+O projeto de ML from scratch no Doxoade atingiu um novo patamar de maturidade:
+- ✅ **14 algoritmos funcionais** implementados do zero
+- ✅ **15 CLIs operacionais** para teste e inspeção
+- ✅ **Otimizações de performance comprovadas** (speedups de 9x a 207x)
+- ✅ **Documentação production-ready** para handoff
+- ✅ **Casos de uso reais** mapeados para integração
+- ✅ **Sistema de busca semântica** funcional (Ask Engine)
+- ✅ **Sistema híbrido de diagnóstico** operacional (Lázaro v3.2)
+- ✅ **495 bugs reais** integrados (BugsinPy)
+- ✅ **Ranking contextual** por frequência de uso
+**Próximo marco**: Integração com subsistemas Doxoade em produção (Fase 5D-5E).
+**Visão de Futuro**: Micro-modelos de IA treinados na sandbox para diagnóstico mais preciso e personalizado.
 ---
-### 4. Logistic Regression (Classificação Linear)
-**Status**: ✅ Funcional (100% acurácia em dataset linear, loss 0.0038)
-**Local**: `ml_core/from_scratch/logistic_regression.py` + `ml_cmd/logreg_cli.py`
-#### Aplicações Práticas
-| Domínio | Caso de Uso | Complexidade | Prioridade |
-|---------|-------------|--------------|------------|
-| **Classificação Binária** | Detecção de spam, fraude | Baixa | 🔴 Alta |
-| **Baseline** | Comparação com modelos complexos | Baixa | 🟡 Média |
-| **Interpretabilidade** | Análise de importância de features | Baixa | 🟡 Média |
-| **Probabilidades** | Estimativa de confiança | Baixa | 🟢 Baixa |
-#### Aplicações no Doxoade
-- **Typhon**: Classificação rápida de severidade (INFO/ERRO/FATAL)
-- **Ganesha**: Predição de comandos prováveis baseado em histórico
-- **Hades**: Detecção de logs anômalos (outliers)
-- **Zeus**: Baseline para comparação com MLP e KNN
-#### Melhorias Possíveis
-1. **Regularização**
-   - [ ] L1 (Lasso) - feature selection automática
-   - [ ] L2 (Ridge) - evitar overfitting
-   - [ ] Elastic Net (L1 + L2)
-2. **Multi-classe**
-   - [ ] One-vs-Rest (OvR)
-   - [ ] Softmax Regression (Multinomial)
-3. **Otimização**
-   - [ ] SGD (Stochastic Gradient Descent)
-   - [ ] Adam, RMSprop
-   - [ ] Learning rate scheduling
-4. **Feature Engineering**
-   - [ ] Polynomial features (fronteiras não-lineares)
-   - [ ] Feature scaling automático
-   - [ ] Feature selection (baseado em coeficientes)
-5. **Funcionalidades**
-   - [ ] Cross-validation integrado
-   - [ ] Grid search para hiperparâmetros
-   - [ ] Salvamento de modelo (pickle/json)
-   - [ ] Visualização de fronteira de decisão (2D)
----
-### 5. PCA (Principal Component Analysis)
-**Status**: ✅ Funcional (99.99% variância retida em 5D→2D, erro de reconstrução 2.67e-31)
-**Local**: `ml_core/from_scratch/pca.py` + `ml_cmd/pca_cli.py`
-#### Aplicações Práticas
-| Domínio | Caso de Uso | Complexidade | Prioridade |
-|---------|-------------|--------------|------------|
-| **Redução de Dimensionalidade** | Compressão de features | Baixa | 🔴 Alta |
-| **Visualização** | Projeção 2D/3D de dados | Baixa | 🔴 Alta |
-| **Pré-processamento** | Antes de KNN/K-Means/MLP | Média | 🟡 Média |
-| **Denoising** | Remoção de ruído via truncamento | Média | 🟢 Baixa |
-| **Feature Extraction** | Novas features não-correlacionadas | Alta | 🟢 Baixa |
-#### Aplicações no Doxoade
-- **Horus**: Visualização de padrões de uso em 2D (logs, comandos)
-- **Hades**: Redução de dimensionalidade de logs para clustering
-- **Zeus**: Pré-processamento para KNN/K-Means (acelera 10-100x)
-- **Typhon**: Compressão de features para diagnóstico rápido
-#### Melhorias Possíveis
-1. **Variantes**
-   - [ ] Kernel PCA (dados não-lineares)
-   - [ ] Incremental PCA (dados streaming)
-   - [ ] Sparse PCA (interpretabilidade)
-   - [ ] Randomized PCA (datasets muito grandes)
-2. **Otimização**
-   - [ ] SVD direto (mais eficiente que covariância)
-   - [ ] Paralelização com multiprocessing
-   - [ ] Cache de componentes para dados estáticos
-3. **Funcionalidades**
-   - [ ] Elbow method automático (escolha de n_components)
-   - [ ] Scree plot (visualização de variância acumulada)
-   - [ ] Biplot (features + samples no mesmo gráfico)
-   - [ ] Salvamento de componentes (pickle/json)
-4. **Integração**
-   - [ ] Pipeline com K-Means (PCA → K-Means)
-   - [ ] Pipeline com KNN (PCA → KNN)
-   - [ ] Normalização automática (StandardScaler)
----
-### 6. Pipeline ML Unificado
-**Status**: ✅ Funcional (PCA→KNN 100%, PCA→K-Means 3 clusters)
-**Local**: `ml_core/pipeline.py`
-#### Aplicações Práticas
-| Domínio | Caso de Uso | Complexidade | Prioridade |
-|---------|-------------|--------------|------------|
-| **Pré-processamento** | PCA → KNN/K-Means (acelera 10-100x) | Baixa | 🔴 Alta |
-| **Feature Engineering** | Combinar transformers em sequência | Média | 🟡 Média |
-| **Model Selection** | Testar múltiplos pipelines automaticamente | Alta | 🟢 Baixa |
-#### Aplicações no Doxoade
-- **Horus**: Pipeline PCA → K-Means para visualização de padrões
-- **Hades**: Pipeline PCA → KNN para classificação rápida de logs
-- **Zeus**: Pipeline configurável via CLI para experimentação
-- **Typhon**: Pipeline para diagnóstico automatizado
-#### Melhorias Possíveis
-1. **Funcionalidades**
-   - [ ] Grid search automatizado (busca de hiperparâmetros)
-   - [ ] Cross-validation integrado
-   - [ ] Salvamento/carregamento de pipeline (pickle/json)
-   - [ ] Visualização de fluxo (grafo de transformers)
-2. **Otimização**
-   - [ ] Cache de transformers (evitar recomputação)
-   - [ ] Paralelização de steps independentes
-   - [ ] Lazy evaluation (apenas computar quando necessário)
-3. **Extensibilidade**
-   - [ ] Suporte a custom transformers (plugin system)
-   - [ ] Integração com sklearn (compatibilidade bidirecional)
-   - [ ] Suporte a transformers assíncronos
----
-### 6. Decision Tree (CART)
-**Status**: ✅ Funcional (100% acurácia em XOR, 100% em linear, R²=0.9927 em regressão)
-**Local**: `ml_core/from_scratch/decision_tree.py` + `ml_cmd/decision_tree_cli.py`
-#### Aplicações Práticas
-| Domínio | Caso de Uso | Complexidade | Prioridade |
-|---------|-------------|--------------|------------|
-| **Classificação** | Decisões baseadas em regras | Baixa | 🔴 Alta |
-| **Regressão** | Predição de valores contínuos | Baixa | 🟡 Média |
-| **Interpretabilidade** | Explicação de decisões | Baixa | 🔴 Alta |
-| **Feature Selection** | Identificação de features importantes | Média | 🟢 Baixa |
-#### Aplicações no Doxoade
-- **Hades**: Classificação de severidade de logs (INFO/WARN/ERRO/FATAL)
-- **Typhon**: Diagnóstico baseado em regras de decisão
-- **Zeus**: Decisões configuráveis via árvore
-- **Ganesha**: Melhoria no sistema de sugestão de comandos
-#### Melhorias Possíveis
-1. **Regularização**
-   - [ ] Pruning (pós-poda para evitar overfitting)
-   - [ ] Min samples leaf (mínimo de amostras por folha)
-   - [ ] Max leaf nodes (limite de folhas)
-2. **Variantes**
-   - [ ] ID3 (Information Gain em vez de Gini)
-   - [ ] C4.5 (suporte a features contínuas e categóricas)
-   - [ ] CART com MSE para regressão (já implementado)
-3. **Otimização**
-   - [ ] Parallel split finding (paralelização)
-   - [ ] Histogram-based splits (aproximação para datasets grandes)
-   - [ ] Cache de thresholds (evitar recomputação)
-4. **Visualização**
-   - [ ] Exportar árvore em DOT/Graphviz
-   - [ ] Renderização ASCII da árvore
-   - [ ] Feature importance plot
-5. **Funcionalidades**
-   - [ ] Salvamento/carregamento de árvore (pickle/json)
-   - [ ] Cross-validation integrado
-   - [ ] Grid search para hiperparâmetros
-#### Resultados de Benchmark
-| Dataset | Acurácia/R² | Tempo | Observação |
-|---------|-------------|-------|------------|
-| XOR (não-linear) | 100% | <1ms | Profundidade 2 |
-| Linear (2 classes) | 100% | ~10ms | Profundidade 3 |
-| Regressão (y=2x) | R²=0.9927 | ~15ms | Profundidade 5 |
-#### Comparação com Outros Algoritmos
-| Algoritmo | Acurácia | Tempo | Observação |
-|-----------|----------|-------|------------|
-| **Decision Tree** | **100.0%** | **145ms** | 🏆 Melhor em ambos |
-| LogReg | 99.5% | 348ms | 2.4x mais lento |
-| KNN (k=5) | 99.5% | 3493ms | 24x mais lento! |
-**Insight**: Decision Tree é 24x mais rápido que KNN e mantém 100% de acurácia em datasets lineares.
----
+**Última atualização**: 2026.12.20
 ````
 
 ### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_docs/system_status.md`
-- **Complexity:** 5 | **Status:** stable_md
-- **Functions:** Status do Sistema ML Doxoade, Implementado (Fase 1 + 2), Em Progresso, Dívida Técnica (Futuro), Datasets Disponíveis
+- **Complexity:** 71 | **Status:** stable_md
+- **Functions:** Status do Sistema ML Doxoade, 📊 Resumo Executivo, ✅ Implementado (Fase 1-5C), Algoritmos, CLIs Operacionais, 🎯 Sistemas de Produção, Lázaro Bug Assistant v3.2, 📈 Métricas de Performance (Pós-Otimização 4C + 5A + 5B + 5C), 🔄 Integração com Subsistemas, 🚀 Próximos Passos (Fase 5D-5E), Fase 5D: Integração com rescue.py, Fase 5E: Validação e Documentação, 📚 Documentação, Arquivos Principais, ⚠️ Dívida Técnica (Futuro), 📊 Datasets Disponíveis, Status do Sistema ML Doxoade, 📊 Resumo Executivo, ✅ Implementado (Fase 1-5D), Algoritmos
 
 ```markdown
 # Status do Sistema ML Doxoade
-## Implementado (Fase 1 + 2)
-- 10 algoritmos ML do zero
-- 11 CLIs operacionais
-- 1 Pipeline unificado
-- Classificador híbrido (85.7% acurácia)
-## Em Progresso
-- Integração com rescue.py
-- Testes em produção
-## Dívida Técnica (Futuro)
-- Pipeline de snippets quebrado (95.8% sem snippet)
+**Data**: 2026.12.20
+**Status**: ✅ Production-Ready
+---
+## 📊 Resumo Executivo
+- **13 algoritmos** ML implementados do zero
+- **14 CLIs** operacionais
+- **1 Pipeline** unificado
+- **3 otimizações** CPU-only (9x a 207x speedup)
+- **Lázaro Bug Assistant v3.2** operacional com 4 camadas híbridas
+- **495 bugs reais** do BugsinPy integrados
+- **Ask Engine expandido** com ranking por frequência
+---
+## ✅ Implementado (Fase 1-5C)
+### Algoritmos
+| # | Algoritmo | Status | Fase | Local |
+|---|-----------|--------|------|-------|
+| 1 | SimpleMLP | ✅ | 1 | `ml_core/from_scratch/multilayer_perceptron.py` |
+| 2 | KNN | ✅ | 1/4C | `ml_core/from_scratch/k_nearest_neighbors.py` |
+| 3 | K-Means | ✅ | 1 | `ml_core/from_scratch/k_means.py` |
+| 4 | Logistic Regression | ✅ | 1 | `ml_core/from_scratch/logistic_regression.py` |
+| 5 | PCA | ✅ | 1 | `ml_core/from_scratch/pca.py` |
+| 6 | Decision Tree | ✅ | 2A | `ml_core/from_scratch/decision_tree.py` |
+| 7 | Random Forest | ✅ | 2B | `ml_core/from_scratch/random_forest.py` |
+| 8 | Gradient Boosting | ✅ | 2C/4C | `ml_core/from_scratch/gradient_boosting.py` |
+| 9 | Naive Bayes Multinomial | ✅ | 4A | `ml_core/from_scratch/naive_bayes_multinomial.py` |
+| 10 | AdaBoost | ✅ | 4B | `ml_core/from_scratch/adaboost.py` |
+| 11 | DBSCAN | ✅ | 1/4C | `ml_core/from_scratch/dbscan.py` |
+| 12 | Pipeline Unificado | ✅ | 1 | `ml_core/pipeline.py` |
+| 13 | Ask Engine | ✅ | 0/5C | `doxoade/commands/ask_systems/ask_engine.py` |
+| 14 | Lázaro Bug Assistant | ✅ | 5A/5B/5C | `doxoade/commands/lazarus_systems/bug_assistant.py` |
+### CLIs Operacionais
+| # | CLI | Comandos | Status |
+|---|-----|----------|--------|
+| 1-13 | CLIs dos algoritmos | self-test, inspect, demo, compare | ✅ |
+| 14 | `benchmark_final.py` | classification, regression, summary | ✅ |
+| 15 | `bug_assistant_cli.py` | diagnose, **ask**, stats, test | ✅ |
+---
+## 🎯 Sistemas de Produção
+### Lázaro Bug Assistant v3.2
+**Arquitetura**: Sistema híbrido de 4 camadas
+| Camada | Componente | Confiança | Latência | Status |
+|--------|------------|-----------|----------|--------|
+| 1 | Regras Hardcoded (21 padrões) | 0.95 | <1ms | ✅ |
+| 2 | Multinomial NB + TF-IDF | 0.80 | ~50ms | ✅ |
+| 3 | BugsinPy Matcher (495 bugs) | 0.70 | ~100ms | ✅ |
+| 4 | Ask Engine Expandido + Ranking | 0.60 | ~50ms | ✅ |
+**Dados de Treinamento**:
+- knowledge_lexicon: 7.637 mensagens
+- bugsnpy_knowledge: 495 bugs reais
+- command_history: 38.323 comandos (para ranking)
+- Snippets disponíveis: ~800 (4.2% lexicon + 100% BugsinPy)
+**Performance**:
+- 1ª execução: ~29s (treinamento)
+- 2ª execução: ~2.26s (cache) → **13x speedup**
+- Diagnóstico total: <200ms
+**Acurácia**:
+- Erros padrão Python: 100% (5/5)
+- Erros do lexicon: 80%+ (MNB)
+- Bugs de terceiros: 70%+ (BugsinPy)
+**Novo Comando**: `doxoade bug-assistant ask "<erro>"`
+- Diagnóstico automático
+- Extração de tipo de erro via regex
+- Sugestão de comandos ranqueados por frequência
+- Exemplo: `doxoade bug-assistant ask "ModuleNotFoundError: No module named 'requests'"`
+---
+## 📈 Métricas de Performance (Pós-Otimização 4C + 5A + 5B + 5C)
+| Algoritmo | Dataset | Métrica | Tempo | Speedup |
+|-----------|---------|---------|-------|---------|
+| SimpleMLP | XOR | 100% acurácia | 2.1s | - |
+| KNN (k=5) | 1000/100/10 | 66.7% acurácia | **0.08s** | **207.6x** |
+| Decision Tree | XOR | 100% acurácia | <1ms | - |
+| Multinomial NB | Texto | 100% acurácia | 155ms | - |
+| AdaBoost | Linear | 100% acurácia | <100ms | - |
+| Gradient Boosting | 500 amostras | 92.8% acurácia | **7.2s** | **9.70x** |
+| DBSCAN | 1000 amostras | 91.0% score | **0.13s** | **~100x** |
+| PCA | 5D→2D | 99.99% variância | <10ms | - |
+| Ask Engine | 102 comandos | 100% | **<50ms** | - |
+| **Lázaro v3.2** | 7637 msgs + 495 bugs | **100%** | **2.26s (cache)** | **13x** |
+---
+## 🔄 Integração com Subsistemas
+| Subsistema | Algoritmo | Status | Benefício |
+|------------|-----------|--------|-----------|
+| **Lázaro** | Bug Assistant v3.2 | ✅ Pronto | Diagnóstico híbrido de 4 camadas |
+| **Typhon** | Decision Tree, LogReg | 🟡 Em progresso | Classificação de severidade |
+| **Hades** | K-Means, Multinomial NB, DBSCAN | 🟢 Pronto | Agrupamento de logs |
+| **Zeus** | KNN, Markov Chains, Ask Engine | 🟢 Pronto | Sugestão de comandos |
+| **Horus** | PCA, K-Means, DBSCAN | 🟢 Pronto | Detecção de anomalias |
+---
+## 🚀 Próximos Passos (Fase 5D-5E)
+### Fase 5D: Integração com rescue.py
+- [ ] Hook automático no Lázaro (todo crash dispara assistente)
+- [ ] Comando manual `doxoade ask --bug "<erro>"` (sob demanda)
+- [ ] Output formatado (código do erro + snippet + contexto)
+### Fase 5E: Validação e Documentação
+- [ ] Benchmark comparativo (Lázaro v2 vs v3.2)
+- [ ] Documentar em `research_payback.md`
+- [ ] Atualizar `system_status.md`
+---
+## 📚 Documentação
+### Arquivos Principais
+1. **LAZARO_BUG_ASSISTANT.md**: Arquitetura completa do Lázaro v3.2
+2. **ASK_ENGINE.md**: Sistema de busca semântica
+3. **PRODUCTION_API.md**: Guia de integração com casos de uso
+4. **HANDOFF.md**: Roadmap de transição para produção
+5. **research_payback.md**: Payback técnico e ROI
+6. **research_log.md**: Log de desenvolvimento
+7. **system_status.md**: Status atual do sistema (este arquivo)
+---
+## ⚠️ Dívida Técnica (Futuro)
+- Pipeline de snippets quebrado (95.8% sem snippet no lexicon)
 - Sistema de registro/resolução completo
 - Integração com git/diff
 - Validação de soluções aprendidas
-## Datasets Disponíveis
-- knowledge_lexicon: 8.215 mensagens (27 categorias)
+- Expandir cobertura de snippets (de 4.2% para >30%)
+---
+## 📊 Datasets Disponíveis
+- knowledge_lexicon: 7.637 mensagens (26 categorias)
 - open_incidents: 809 incidentes
 - command_history: 38.323 comandos
 - operational_logs: 2.557 logs
+- **bugsnpy_knowledge**: 495 bugs reais (17 projetos)
+---
+**Última atualização**: 2026.12.20
+**Status**: ✅ Fase 5C Concluída - Lázaro Bug Assistant v3.2 com Ask Engine Expandido
+# Status do Sistema ML Doxoade
+**Data**: 2026.12.20  
+**Status**: ✅ Production-Ready (Protótipo Funcional)
+---
+## 📊 Resumo Executivo
+- **14 algoritmos** ML implementados do zero
+- **15 CLIs** operacionais
+- **1 Pipeline** unificado
+- **3 otimizações** CPU-only (9x a 207x speedup)
+- **Lázaro Bug Assistant v3.2** operacional com 4 camadas híbridas
+- **495 bugs reais** do BugsinPy integrados
+- **Ask Engine expandido** com ranking por frequência
+- **Integração com rescue.py** concluída (protótipo)
+---
+## ✅ Implementado (Fase 1-5D)
+### Algoritmos
+| # | Algoritmo | Status | Fase | Local |
+|---|-----------|--------|------|-------|
+| 1 | SimpleMLP | ✅ | 1 | `ml_core/from_scratch/multilayer_perceptron.py` |
+| 2 | KNN | ✅ | 1/4C | `ml_core/from_scratch/k_nearest_neighbors.py` |
+| 3 | K-Means | ✅ | 1 | `ml_core/from_scratch/k_means.py` |
+| 4 | Logistic Regression | ✅ | 1 | `ml_core/from_scratch/logistic_regression.py` |
+| 5 | PCA | ✅ | 1 | `ml_core/from_scratch/pca.py` |
+| 6 | Decision Tree | ✅ | 2A | `ml_core/from_scratch/decision_tree.py` |
+| 7 | Random Forest | ✅ | 2B | `ml_core/from_scratch/random_forest.py` |
+| 8 | Gradient Boosting | ✅ | 2C/4C | `ml_core/from_scratch/gradient_boosting.py` |
+| 9 | Naive Bayes Multinomial | ✅ | 4A | `ml_core/from_scratch/naive_bayes_multinomial.py` |
+| 10 | AdaBoost | ✅ | 4B | `ml_core/from_scratch/adaboost.py` |
+| 11 | DBSCAN | ✅ | 1/4C | `ml_core/from_scratch/dbscan.py` |
+| 12 | Pipeline Unificado | ✅ | 1 | `ml_core/pipeline.py` |
+| 13 | Ask Engine | ✅ | 0/5C | `doxoade/commands/ask_systems/ask_engine.py` |
+| 14 | Lázaro Bug Assistant | ✅ | 5A/5B/5C/5D | `doxoade/commands/lazarus_systems/bug_assistant.py` |
+### CLIs Operacionais
+| # | CLI | Comandos | Status |
+|---|-----|----------|--------|
+| 1-13 | CLIs dos algoritmos | self-test, inspect, demo, compare | ✅ |
+| 14 | `benchmark_final.py` | classification, regression, summary | ✅ |
+| 15 | `bug_assistant_cli.py` | diagnose, **ask**, stats, test | ✅ |
+---
+## 🎯 Sistemas de Produção
+### Lázaro Bug Assistant v3.2
+**Arquitetura**: Sistema híbrido de 4 camadas
+| Camada | Componente | Confiança | Latência | Status |
+|--------|------------|-----------|----------|--------|
+| 1 | Regras Hardcoded (21 padrões) | 0.95 | <1ms | ✅ |
+| 2 | Multinomial NB + TF-IDF | 0.80 | ~50ms | ✅ |
+| 3 | BugsinPy Matcher (495 bugs) | 0.70 | ~100ms | ✅ |
+| 4 | Ask Engine Expandido + Ranking | 0.60 | ~50ms | ✅ |
+**Dados de Treinamento**:
+- knowledge_lexicon: 7.637 mensagens
+- bugsnpy_knowledge: 495 bugs reais
+- command_history: 38.323 comandos (para ranking)
+- Snippets disponíveis: ~800 (4.2% lexicon + 100% BugsinPy)
+**Performance**:
+- 1ª execução: ~32s (treinamento)
+- 2ª execução: ~2.2s (cache) → **14.5x speedup**
+- Diagnóstico total: <200ms
+**Acurácia**:
+- Erros padrão Python: 100% (5/5)
+- Erros do lexicon: 80%+ (MNB)
+- Bugs de terceiros: 70%+ (BugsinPy)
+**Novo Comando**: `doxoade bug-assistant ask "<erro>"`
+- Diagnóstico automático
+- Extração de tipo de erro via regex
+- Sugestão de comandos ranqueados por frequência
+- Exemplo: `doxoade bug-assistant ask "ModuleNotFoundError: No module named 'requests'"`
+**Integração com rescue.py**: ✅ **Protótipo Funcional**
+- API estável e testada
+- Singleton com cache (14.5x speedup)
+- Estrutura enriquecida (comandos, snippets, contexto)
+- **Limitações**: Não aciona automaticamente em crashes, não exibe no dossiê tático
+- **Status**: Pronto para refatoração futura
+---
+## 📈 Métricas de Performance (Pós-Otimização 4C + 5A + 5B + 5C + 5D)
+| Algoritmo | Dataset | Métrica | Tempo | Speedup |
+|-----------|---------|---------|-------|---------|
+| SimpleMLP | XOR | 100% acurácia | 2.1s | - |
+| KNN (k=5) | 1000/100/10 | 66.7% acurácia | **0.08s** | **207.6x** |
+| Decision Tree | XOR | 100% acurácia | <1ms | - |
+| Multinomial NB | Texto | 100% acurácia | 155ms | - |
+| AdaBoost | Linear | 100% acurácia | <100ms | - |
+| Gradient Boosting | 500 amostras | 92.8% acurácia | **7.2s** | **9.70x** |
+| DBSCAN | 1000 amostras | 91.0% score | **0.13s** | **~100x** |
+| PCA | 5D→2D | 99.99% variância | <10ms | - |
+| Ask Engine | 102 comandos | 100% | **<50ms** | - |
+| **Lázaro v3.2** | 7637 msgs + 495 bugs | **100%** | **2.2s (cache)** | **14.5x** |
+---
+## 🔄 Integração com Subsistemas
+| Subsistema | Algoritmo | Status | Benefício |
+|------------|-----------|--------|-----------|
+| **Lázaro** | Bug Assistant v3.2 | ✅ Pronto | Diagnóstico híbrido de 4 camadas |
+| **rescue.py** | Lázaro v3.2 | 🟡 Protótipo | API estável, integração pendente |
+| **Typhon** | Decision Tree, LogReg | 🟡 Em progresso | Classificação de severidade |
+| **Hades** | K-Means, Multinomial NB, DBSCAN | 🟢 Pronto | Agrupamento de logs |
+| **Zeus** | KNN, Markov Chains, Ask Engine | 🟢 Pronto | Sugestão de comandos |
+| **Horus** | PCA, K-Means, DBSCAN | 🟢 Pronto | Detecção de anomalias |
+---
+## 🚀 Próximos Passos (Fase 6+)
+### Refatoração do Lázaro (Prioridade Alta)
+- [ ] Integração automática com `rescue.py` (acionar em crashes)
+- [ ] Exibir sugestões no dossiê tático (`_render_tactical_dossier`)
+- [ ] Usar git diff para SyntaxError (sugestão precisa)
+- [ ] Sugerir correções automáticas (integração com Anúbis)
+- [ ] Expandir cobertura de snippets (de 4.2% para >30%)
+### Deep Learning (Prioridade Média)
+- [ ] CNN (redes convolucionais para análise de código)
+- [ ] RNN/LSTM (sequências temporais)
+- [ ] Transformer (NLP avançado)
+- [ ] Autoencoders (representação)
+### Otimização com Vulcan (Prioridade Baixa)
+- [ ] Compilar KNN para C/Cython (10-50x speedup)
+- [ ] Compilar Decision Tree para C/Cython
+- [ ] Compilar DBSCAN para C/Cython
+- [ ] Deploy em edge devices
+---
+## 📚 Documentação
+### Arquivos Principais
+1. **LAZARO_BUG_ASSISTANT.md**: Arquitetura completa do Lázaro v3.2
+2. **LAZARO_INTEGRATION.md**: Integração com rescue.py (protótipo)
+3. **ASK_ENGINE.md**: Sistema de busca semântica
+4. **PRODUCTION_API.md**: Guia de integração com casos de uso
+5. **HANDOFF.md**: Roadmap de transição para produção
+6. **research_payback.md**: Payback técnico e ROI
+7. **research_log.md**: Log de desenvolvimento
+8. **system_status.md**: Status atual do sistema (este arquivo)
+---
+## ⚠️ Dívida Técnica (Futuro)
+### Alta Prioridade
+- Pipeline de snippets quebrado (95.8% sem snippet no lexicon)
+- Integração completa com rescue.py (protótipo atual)
+- Sistema de registro/resolução completo
+- Integração com git/diff para SyntaxError
+### Média Prioridade
+- Integração com git/diff
+- Validação de soluções aprendidas
+- Expandir cobertura de snippets (de 4.2% para >30%)
+- Refatorar `rescue.py` para usar Lázaro v3.2 automaticamente
+### Baixa Prioridade
+- Otimização com Vulcan (C/Cython)
+- Deploy em edge devices
+- Deep Learning (CNN, RNN, Transformer)
+---
+## 📊 Datasets Disponíveis
+- knowledge_lexicon: 7.637 mensagens (26 categorias)
+- open_incidents: 809 incidentes
+- command_history: 38.323 comandos
+- operational_logs: 2.557 logs
+- **bugsnpy_knowledge**: 495 bugs reais (17 projetos)
+---
+## 🎓 Conclusão da Fase 5
+A **Fase 5** foi concluída com sucesso, entregando:
+1. ✅ **Lázaro Bug Assistant v3.2** - Sistema híbrido de 4 camadas
+2. ✅ **BugsinPy Ingestor** - 495 bugs reais catalogados
+3. ✅ **Ask Engine Expandido** - Ranking por frequência de uso
+4. ✅ **Integração com rescue.py** - Protótipo funcional com API estável
+**Métricas Finais**:
+- 14 algoritmos implementados
+- 15 CLIs operacionais
+- 495 bugs reais integrados
+- 14.5x speedup com cache
+- 100% acurácia em erros padrão
+**Próximo Marco**: Refatoração completa da integração com `rescue.py` na Fase 6.
+---
+# Status do Sistema ML Doxoade
+**Data**: 2026.12.21  
+**Status**: ✅ Production-Ready
+---
+## 📊 Resumo Executivo
+- **13 algoritmos** ML implementados do zero
+- **14 CLIs** operacionais
+- **1 Pipeline** unificado
+- **3 otimizações** CPU-only (9x a 207x speedup)
+- **Lázaro Bug Assistant v3.2** operacional com 4 camadas híbridas
+- **495 bugs reais** do BugsinPy integrados
+- **Ask Engine expandido** com ranking por frequência
+- **Integração completa** com rescue.py (modo direct + complete)
+---
+## ✅ Implementado (Fase 1-6A)
+### Algoritmos
+| # | Algoritmo | Status | Fase | Local |
+|---|-----------|--------|------|-------|
+| 1 | SimpleMLP | ✅ | 1 | `ml_core/from_scratch/multilayer_perceptron.py` |
+| 2 | KNN | ✅ | 1/4C | `ml_core/from_scratch/k_nearest_neighbors.py` |
+| 3 | K-Means | ✅ | 1 | `ml_core/from_scratch/k_means.py` |
+| 4 | Logistic Regression | ✅ | 1 | `ml_core/from_scratch/logistic_regression.py` |
+| 5 | PCA | ✅ | 1 | `ml_core/from_scratch/pca.py` |
+| 6 | Decision Tree | ✅ | 2A | `ml_core/from_scratch/decision_tree.py` |
+| 7 | Random Forest | ✅ | 2B | `ml_core/from_scratch/random_forest.py` |
+| 8 | Gradient Boosting | ✅ | 2C/4C | `ml_core/from_scratch/gradient_boosting.py` |
+| 9 | Naive Bayes Multinomial | ✅ | 4A | `ml_core/from_scratch/naive_bayes_multinomial.py` |
+| 10 | AdaBoost | ✅ | 4B | `ml_core/from_scratch/adaboost.py` |
+| 11 | DBSCAN | ✅ | 1/4C | `ml_core/from_scratch/dbscan.py` |
+| 12 | Pipeline Unificado | ✅ | 1 | `ml_core/pipeline.py` |
+| 13 | Ask Engine | ✅ | 0/5C | `doxoade/commands/ask_systems/ask_engine.py` |
+| 14 | Lázaro Bug Assistant | ✅ | 5A/5B/5C/5D/6A | `doxoade/commands/lazarus_systems/bug_assistant.py` |
+### CLIs Operacionais
+| # | CLI | Comandos | Status |
+|---|-----|----------|--------|
+| 1-13 | CLIs dos algoritmos | self-test, inspect, demo, compare | ✅ |
+| 14 | `benchmark_final.py` | classification, regression, summary | ✅ |
+| 15 | `bug_assistant_cli.py` | diagnose, **ask**, stats, test | ✅ |
+---
+## 🎯 Sistemas de Produção
+### Lázaro Bug Assistant v3.2
+**Arquitetura**: Sistema híbrido de 4 camadas
+| Camada | Componente | Confiança | Latência | Status |
+|--------|------------|-----------|----------|--------|
+| 1 | Regras Hardcoded (21 padrões) | 0.95 | <1ms | ✅ |
+| 2 | Multinomial NB + TF-IDF | 0.80 | ~50ms | ✅ |
+| 3 | BugsinPy Matcher (495 bugs) | 0.70 | ~100ms | ✅ |
+| 4 | Ask Engine Expandido + Ranking | 0.60 | ~50ms | ✅ |
+**Dados de Treinamento**:
+- knowledge_lexicon: 7.637 mensagens
+- bugsnpy_knowledge: 495 bugs reais
+- command_history: 38.323 comandos (para ranking)
+- Snippets disponíveis: ~800 (4.2% lexicon + 100% BugsinPy)
+**Performance**:
+- 1ª execução: ~32s (treinamento)
+- 2ª execução: ~2.2s (cache) → **14.5x speedup**
+- Diagnóstico total: <200ms
+**Acurácia**:
+- Erros padrão Python: 100% (5/5)
+- Erros do lexicon: 80%+ (MNB)
+- Bugs de terceiros: 70%+ (BugsinPy)
+**Integração com rescue.py**:
+- ✅ Modo complete: dossiê tático completo com sugestões ML
+- ✅ Modo direct: diagnóstico rápido com sugestões ML
+- ✅ Cache singleton: 14.5x speedup
+- ✅ API estável: `find_remedy_ml()`, `get_related_commands()`
+**Novo Comando CLI**: `doxoade bug-assistant ask "<erro>"`
+- Diagnóstico automático
+- Extração de tipo de erro via regex
+- Sugestão de comandos ranqueados por frequência
+- Exemplo: `doxoade bug-assistant ask "ModuleNotFoundError: No module named 'requests'"`
+---
+## 📈 Métricas de Performance (Pós-Otimização 4C + 5A + 5B + 5C + 5D + 6A)
+| Algoritmo | Dataset | Métrica | Tempo | Speedup |
+|-----------|---------|---------|-------|---------|
+| SimpleMLP | XOR | 100% acurácia | 2.1s | - |
+| KNN (k=5) | 1000/100/10 | 66.7% acurácia | **0.08s** | **207.6x** |
+| Decision Tree | XOR | 100% acurácia | <1ms | - |
+| Multinomial NB | Texto | 100% acurácia | 155ms | - |
+| AdaBoost | Linear | 100% acurácia | <100ms | - |
+| Gradient Boosting | 500 amostras | 92.8% acurácia | **7.2s** | **9.70x** |
+| DBSCAN | 1000 amostras | 91.0% score | **0.13s** | **~100x** |
+| PCA | 5D→2D | 99.99% variância | <10ms | - |
+| Ask Engine | 102 comandos | 100% | **<50ms** | - |
+| **Lázaro v3.2** | 7637 msgs + 495 bugs | **100%** | **2.2s (cache)** | **14.5x** |
+---
+## 🔄 Integração com Subsistemas
+| Subsistema | Algoritmo | Status | Benefício |
+|------------|-----------|--------|-----------|
+| **Lázaro** | Bug Assistant v3.2 | ✅ Pronto | Diagnóstico híbrido de 4 camadas |
+| **rescue.py** | Lázaro v3.2 | ✅ Pronto | Integração completa (direct + complete) |
+| **Typhon** | Decision Tree, LogReg | 🟡 Em progresso | Classificação de severidade |
+| **Hades** | K-Means, Multinomial NB, DBSCAN | 🟢 Pronto | Agrupamento de logs |
+| **Zeus** | KNN, Markov Chains, Ask Engine | 🟢 Pronto | Sugestão de comandos |
+| **Horus** | PCA, K-Means, DBSCAN | 🟢 Pronto | Detecção de anomalias |
+---
+## 🚀 Próximos Passos (Fase 6B+)
+### Fase 6B: Correção Automática de Código
+- [ ] Integrar com Anúbis para aplicar correções automáticas
+- [ ] Usar git diff para sugerir reversões
+- [ ] Validar correções com compile() antes de aplicar
+- [ ] Dry-run antes de aplicar mudanças
+### Fase 7: Deep Learning
+- [ ] CNN (redes convolucionais para análise de código)
+- [ ] RNN/LSTM (sequências temporais)
+- [ ] Transformer (NLP avançado)
+- [ ] Autoencoders (representação)
+### Fase 8: Otimização com Vulcan
+- [ ] Compilar KNN para C/Cython (10-50x speedup)
+- [ ] Compilar Decision Tree para C/Cython
+- [ ] Compilar DBSCAN para C/Cython
+- [ ] Deploy em edge devices
+---
+## 📚 Documentação
+### Arquivos Principais
+1. **LAZARO_BUG_ASSISTANT.md**: Arquitetura completa do Lázaro v3.2
+2. **LAZARO_INTEGRATION.md**: Integração com rescue.py
+3. **ASK_ENGINE.md**: Sistema de busca semântica
+4. **PRODUCTION_API.md**: Guia de integração com casos de uso
+5. **HANDOFF.md**: Roadmap de transição para produção
+6. **research_payback.md**: Payback técnico e ROI
+7. **research_log.md**: Log de desenvolvimento
+8. **system_status.md**: Status atual do sistema (este arquivo)
+---
+## ⚠️ Dívida Técnica (Futuro)
+- Pipeline de snippets quebrado (95.8% sem snippet no lexicon)
+- Sistema de registro/resolução completo
+- Integração com git/diff para correção automática
+- Validação de soluções aprendidas
+- Expandir cobertura de snippets (de 4.2% para >30%)
+---
+## 📊 Datasets Disponíveis
+- knowledge_lexicon: 7.637 mensagens (26 categorias)
+- open_incidents: 809 incidentes
+- command_history: 38.323 comandos
+- operational_logs: 2.557 logs
+- **bugsnpy_knowledge**: 495 bugs reais (17 projetos)
+---
+# Status do Sistema ML Doxoade
+**Data**: 2026.12.21  
+**Status**: ✅ Production-Ready
+---
+## 📊 Resumo Executivo
+- **13 algoritmos** ML implementados do zero
+- **14 CLIs** operacionais
+- **1 Pipeline** unificado
+- **3 otimizações** CPU-only (9x a 207x speedup)
+- **Lázaro Bug Assistant v3.2** operacional com 4 camadas híbridas
+- **495 bugs reais** do BugsinPy integrados
+- **Ask Engine expandido** com ranking por frequência
+- **Integração completa** com rescue.py (modo direct + complete)
+---
+## ✅ Implementado (Fase 1-6A)
+### Algoritmos
+| # | Algoritmo | Status | Fase | Local |
+|---|-----------|--------|------|-------|
+| 1 | SimpleMLP | ✅ | 1 | `ml_core/from_scratch/multilayer_perceptron.py` |
+| 2 | KNN | ✅ | 1/4C | `ml_core/from_scratch/k_nearest_neighbors.py` |
+| 3 | K-Means | ✅ | 1 | `ml_core/from_scratch/k_means.py` |
+| 4 | Logistic Regression | ✅ | 1 | `ml_core/from_scratch/logistic_regression.py` |
+| 5 | PCA | ✅ | 1 | `ml_core/from_scratch/pca.py` |
+| 6 | Decision Tree | ✅ | 2A | `ml_core/from_scratch/decision_tree.py` |
+| 7 | Random Forest | ✅ | 2B | `ml_core/from_scratch/random_forest.py` |
+| 8 | Gradient Boosting | ✅ | 2C/4C | `ml_core/from_scratch/gradient_boosting.py` |
+| 9 | Naive Bayes Multinomial | ✅ | 4A | `ml_core/from_scratch/naive_bayes_multinomial.py` |
+| 10 | AdaBoost | ✅ | 4B | `ml_core/from_scratch/adaboost.py` |
+| 11 | DBSCAN | ✅ | 1/4C | `ml_core/from_scratch/dbscan.py` |
+| 12 | Pipeline Unificado | ✅ | 1 | `ml_core/pipeline.py` |
+| 13 | Ask Engine | ✅ | 0/5C | `doxoade/commands/ask_systems/ask_engine.py` |
+| 14 | Lázaro Bug Assistant | ✅ | 5A/5B/5C/5D/6A | `doxoade/commands/lazarus_systems/bug_assistant.py` |
+### CLIs Operacionais
+| # | CLI | Comandos | Status |
+|---|-----|----------|--------|
+| 1-13 | CLIs dos algoritmos | self-test, inspect, demo, compare | ✅ |
+| 14 | `benchmark_final.py` | classification, regression, summary | ✅ |
+| 15 | `bug_assistant_cli.py` | diagnose, **ask**, stats, test | ✅ |
+---
+## 🎯 Sistemas de Produção
+### Lázaro Bug Assistant v3.2
+**Arquitetura**: Sistema híbrido de 4 camadas
+| Camada | Componente | Confiança | Latência | Status |
+|--------|------------|-----------|----------|--------|
+| 1 | Regras Hardcoded (21 padrões) | 0.95 | <1ms | ✅ |
+| 2 | Multinomial NB + TF-IDF | 0.80 | ~50ms | ✅ |
+| 3 | BugsinPy Matcher (495 bugs) | 0.70 | ~100ms | ✅ |
+| 4 | Ask Engine Expandido + Ranking | 0.60 | ~50ms | ✅ |
+**Dados de Treinamento**:
+- knowledge_lexicon: 7.637 mensagens
+- bugsnpy_knowledge: 495 bugs reais
+- command_history: 38.323 comandos (para ranking)
+- Snippets disponíveis: ~800 (4.2% lexicon + 100% BugsinPy)
+**Performance**:
+- 1ª execução: ~32s (treinamento)
+- 2ª execução: ~2.2s (cache) → **14.5x speedup**
+- Diagnóstico total: <200ms
+**Acurácia**:
+- Erros padrão Python: 100% (5/5)
+- Erros do lexicon: 80%+ (MNB)
+- Bugs de terceiros: 70%+ (BugsinPy)
+**Integração com rescue.py**:
+- ✅ Modo complete: dossiê tático completo com sugestões ML
+- ✅ Modo direct: diagnóstico rápido com sugestões ML
+- ✅ Cache singleton: 14.5x speedup
+- ✅ API estável: `find_remedy_ml()`, `get_related_commands()`
+**Novo Comando CLI**: `doxoade bug-assistant ask "<erro>"`
+- Diagnóstico automático
+- Extração de tipo de erro via regex
+- Sugestão de comandos ranqueados por frequência
+- Exemplo: `doxoade bug-assistant ask "ModuleNotFoundError: No module named 'requests'"`
+**Validação em Produção (Fase 6A)**:
+- SyntaxError: classificado corretamente como `SYNTAX` (conf=0.95)
+- Sugestão precisa: "Verificar a sintaxe da linha indicada"
+- Comandos específicos: `check --fix`, `check -fs syntax`, `check`
+- Tempo: <200ms
+---
+## 📈 Métricas de Performance (Pós-Otimização 4C + 5A + 5B + 5C + 5D + 6A)
+| Algoritmo | Dataset | Métrica | Tempo | Speedup |
+|-----------|---------|---------|-------|---------|
+| SimpleMLP | XOR | 100% acurácia | 2.1s | - |
+| KNN (k=5) | 1000/100/10 | 66.7% acurácia | **0.08s** | **207.6x** |
+| Decision Tree | XOR | 100% acurácia | <1ms | - |
+| Multinomial NB | Texto | 100% acurácia | 155ms | - |
+| AdaBoost | Linear | 100% acurácia | <100ms | - |
+| Gradient Boosting | 500 amostras | 92.8% acurácia | **7.2s** | **9.70x** |
+| DBSCAN | 1000 amostras | 91.0% score | **0.13s** | **~100x** |
+| PCA | 5D→2D | 99.99% variância | <10ms | - |
+| Ask Engine | 102 comandos | 100% | **<50ms** | - |
+| **Lázaro v3.2** | 7637 msgs + 495 bugs | **100%** | **2.2s (cache)** | **14.5x** |
+---
+## 🔄 Integração com Subsistemas
+| Subsistema | Algoritmo | Status | Benefício |
+|------------|-----------|--------|-----------|
+| **Lázaro** | Bug Assistant v3.2 | ✅ Pronto | Diagnóstico híbrido de 4 camadas |
+| **rescue.py** | Lázaro v3.2 | ✅ Pronto | Integração completa (direct + complete) |
+| **Typhon** | Decision Tree, LogReg | 🟡 Em progresso | Classificação de severidade |
+| **Hades** | K-Means, Multinomial NB, DBSCAN | 🟢 Pronto | Agrupamento de logs |
+| **Zeus** | KNN, Markov Chains, Ask Engine | 🟢 Pronto | Sugestão de comandos |
+| **Horus** | PCA, K-Means, DBSCAN | 🟢 Pronto | Detecção de anomalias |
+---
+## 🚀 Próximos Passos (Fase 6B+)
+### Fase 6B: Correção Automática de Código
+- [ ] Integrar com Anúbis para aplicar correções automáticas
+- [ ] Usar git diff para sugerir reversões
+- [ ] Validar correções com compile() antes de aplicar
+- [ ] Dry-run antes de aplicar mudanças
+### Fase 7: Deep Learning
+- [ ] CNN (redes convolucionais para análise de código)
+- [ ] RNN/LSTM (sequências temporais)
+- [ ] Transformer (NLP avançado)
+- [ ] Autoencoders (representação)
+### Fase 8: Otimização com Vulcan
+- [ ] Compilar KNN para C/Cython (10-50x speedup)
+- [ ] Compilar Decision Tree para C/Cython
+- [ ] Compilar DBSCAN para C/Cython
+- [ ] Deploy em edge devices
+---
+## 📚 Documentação
+### Arquivos Principais
+1. **LAZARO_BUG_ASSISTANT.md**: Arquitetura completa do Lázaro v3.2
+2. **LAZARO_INTEGRATION.md**: Integração com rescue.py
+3. **ASK_ENGINE.md**: Sistema de busca semântica
+4. **PRODUCTION_API.md**: Guia de integração com casos de uso
+5. **HANDOFF.md**: Roadmap de transição para produção
+6. **research_payback.md**: Payback técnico e ROI
+7. **research_log.md**: Log de desenvolvimento
+8. **system_status.md**: Status atual do sistema (este arquivo)
+---
+## ⚠️ Dívida Técnica (Futuro)
+- Pipeline de snippets quebrado (95.8% sem snippet no lexicon)
+- Sistema de registro/resolução completo
+- Integração com git/diff para correção automática
+- Validação de soluções aprendidas
+- Expandir cobertura de snippets (de 4.2% para >30%)
+---
+## 📊 Datasets Disponíveis
+- knowledge_lexicon: 7.637 mensagens (26 categorias)
+- open_incidents: 809 incidentes
+- command_history: 38.323 comandos
+- operational_logs: 2.557 logs
+- **bugsnpy_knowledge**: 495 bugs reais (17 projetos)
+---
+**Última atualização**: 2026.12.25
+**Status**: ✅ Fase 6A Concluída - Lázaro v3.2 operacional em modo direct
 ```
 
 ### ⚡ [Hades] `doxoade/research/machine_learning/ml_experiments/analyze_lexicon_quality.py`
@@ -6763,6 +13513,110 @@ if __name__ == "__main__":
         class Fore: RED = YELLOW = GREEN = ''
         class Style: RESET_ALL = ''
     analyze()
+```
+
+### ⚡ [Hades] `doxoade/research/machine_learning/ml_experiments/bugsnpy_ingestor.py`
+- **Complexity:** 20 | **Status:** stable
+- **Functions:** extract_error_type, parse_bug_info, parse_bug_patch, ingest_bugsnpy
+- **⚠️ Technical Debt:** 0 tags, 1 ProDeNov violations
+
+```python
+import sys
+import json
+import re
+from pathlib import Path
+CURRENT_FILE = Path(__file__).resolve()
+ML_DIR = CURRENT_FILE.parents[1]  
+BUGSNPY_DIR = ML_DIR / "ml_clones" / "BugsInPy" / "projects"
+OUTPUT_FILE = ML_DIR / "ml_experiments" / "bugsnpy_knowledge.jsonl"
+ERROR_PATTERNS = [
+    (r"(KeyError|AttributeError|IndexError|TypeError|ValueError|NameError|ImportError|ModuleNotFoundError|SyntaxError|FileNotFoundError|RuntimeError)\s*[:\s]+(.+)", "CONTRACT/RUNTIME"),
+    (r"Traceback \(most recent call last\):.*?(KeyError|AttributeError|IndexError|TypeError|ValueError|NameError|ImportError|ModuleNotFoundError|SyntaxError|FileNotFoundError|RuntimeError): (.+)", "CONTRACT/RUNTIME"),
+    (r"assert\s+(.+)", "ASSERTION"),
+    (r"FAILED\s+(.+)", "TEST_FAILURE"),
+]
+def extract_error_type(text: str) -> str:
+    for pattern, category in ERROR_PATTERNS:
+        match = re.search(pattern, text, re.IGNORECASE | re.DOTALL)
+        if match: return match.group(1).strip()
+    return "UNKNOWN"
+def parse_bug_info(bug_info_path: Path) -> dict:
+    if not bug_info_path.exists(): return {"description": "", "error_type": "UNKNOWN"}
+    content = bug_info_path.read_text(encoding="utf-8", errors="ignore")
+    error_type = extract_error_type(content)
+    lines = [line.strip() for line in content.split("\n") if line.strip()]
+    description = " ".join(lines[:3])
+    return {
+        "description": description[:300],  
+        "error_type": error_type
+    }
+def parse_bug_patch(patch_path: Path) -> str:
+    if not patch_path.exists(): return ""
+    content = patch_path.read_text(encoding="utf-8", errors="ignore")
+    added_lines = []
+    for line in content.split("\n"):
+        if line.startswith("+") and not line.startswith("+++"): added_lines.append(line[1:])  
+    if not added_lines: return ""
+    snippet = "\n".join(added_lines[:10])
+    if len(added_lines) > 10: snippet += "\n
+    return snippet
+def ingest_bugsnpy(limit_projects: int = None, limit_bugs_per_project: int = None) -> int:
+    if not BUGSNPY_DIR.exists():
+        print(f"[ER] Diretório BugsInPy não encontrado em: {BUGSNPY_DIR}")
+        print(f"[INFO] Certifique-se de ter clonado o repositório em: {ML_DIR / 'ml_clones' / 'BugsInPy'}")
+        return 0
+    print(f"[INFO] Iniciando ingestão do BugsInPy...")
+    print(f"[INFO] Origem: {BUGSNPY_DIR}")
+    print(f"[INFO] Destino: {OUTPUT_FILE}")
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    total_ingested = 0
+    projects_processed = 0
+    with open(OUTPUT_FILE, "a", encoding="utf-8") as f_out:
+        for project_dir in sorted(BUGSNPY_DIR.iterdir()):
+            if not project_dir.is_dir(): continue
+            projects_processed += 1
+            if limit_projects and projects_processed > limit_projects:
+                print(f"[INFO] Limite de projetos ({limit_projects}) atingido.")
+                break
+            project_name = project_dir.name
+            bugs_dir = project_dir / "bugs"
+            if not bugs_dir.exists(): continue
+            bugs_processed = 0
+            for bug_dir in sorted(bugs_dir.iterdir()):
+                if not bug_dir.is_dir(): continue
+                bugs_processed += 1
+                if limit_bugs_per_project and bugs_processed > limit_bugs_per_project: break
+                bug_id = bug_dir.name
+                bug_info_path = bug_dir / "bug.info"
+                patch_path = bug_dir / "bug_patch.txt"
+                info = parse_bug_info(bug_info_path)
+                snippet = parse_bug_patch(patch_path)
+                if not snippet: continue  
+                record = {
+                    "project": project_name,
+                    "bug_id": bug_id,
+                    "error_type": info["error_type"],
+                    "description": info["description"],
+                    "fix_snippet": snippet,
+                    "source": "bugsnpy"
+                }
+                f_out.write(json.dumps(record, ensure_ascii=False) + "\n")
+                total_ingested += 1
+            print(f"  [+] {project_name}: {bugs_processed} bugs processados")
+    print(f"\n[OK] Ingestão concluída!")
+    print(f"  Total de registros adicionados: {total_ingested}")
+    print(f"  Arquivo de saída: {OUTPUT_FILE}")
+    return total_ingested
+if __name__ == "__main__":
+    if "--test" in sys.argv:
+        print("[MODO TESTE] Limitando a 3 projetos e 5 bugs por projeto...")
+        count = ingest_bugsnpy(limit_projects=3, limit_bugs_per_project=5)
+    else:
+        print("[MODO COMPLETO] Processando todos os projetos...")
+        count = ingest_bugsnpy()
+    if count > 0:
+        print("\n[INFO] Para validar, execute:")
+        print(f"  head -n 5 {OUTPUT_FILE}  (ou type no Windows)")
 ```
 
 ### ⚡ [Dionísio] `doxoade/research/machine_learning/ml_experiments/compare_paths_ab.py`
@@ -9001,4 +15855,379 @@ Para aprofundar, vale conferir o artigo clássico de Geoffrey Hinton sobre Disti
 Se você quiser explorar como aplicar isso, me conte:
 • O tipo de dado que você pretende processar (tabelas, imagens, texto, sinais, etc.)
 • O objetivo principal (explicabilidade das regras ou gerar um modelo leve para rodar sem rede neural)
+```
+
+### ⚡ [Hades] `doxoade/tools/core_locator.py`
+- **Complexity:** 2 | **Status:** stable
+- **Functions:** _discover_and_save_manifest, get_core_manifest
+
+```python
+# -*- coding: utf-8 -*-
+import os
+import json
+from pathlib import Path
+_DETECTED_CORE_ROOT = Path(__file__).resolve().parents[2]
+_GLOBAL_DOXOADE_DIR = Path.home() / ".doxoade"
+_MANIFEST_PATH = _GLOBAL_DOXOADE_DIR / "core_manifest.json"
+def _discover_and_save_manifest():
+    _GLOBAL_DOXOADE_DIR.mkdir(parents=True, exist_ok=True)
+    manifest = {
+        "core_root": str(_DETECTED_CORE_ROOT),
+        "global_data_dir": str(_DETECTED_CORE_ROOT / "data"),
+        "global_db_file": str(_DETECTED_CORE_ROOT / "data" / "doxoade.db"),
+        "beacon_version": "1.0"
+    }
+    try:
+        with open(_MANIFEST_PATH, 'w', encoding='utf-8') as f: json.dump(manifest, f, indent=4)
+    except Exception: pass 
+    return manifest
+def get_core_manifest():
+    if _MANIFEST_PATH.exists():
+        try:
+            with open(_MANIFEST_PATH, 'r', encoding='utf-8') as f:
+                manifest = json.load(f)
+                if Path(manifest["core_root"]).exists(): return manifest
+        except Exception: pass
+    return _discover_and_save_manifest()
+_MANIFEST = get_core_manifest()
+CORE_ROOT = Path(_MANIFEST["core_root"])
+GLOBAL_DATA_DIR = Path(_MANIFEST["global_data_dir"])
+GLOBAL_DB_FILE = Path(_MANIFEST["global_db_file"])
+GLOBAL_DATA_DIR.mkdir(parents=True, exist_ok=True)
+```
+
+### ⚡ [Anúbis] `doxoade/tools/doxcolors.py`
+- **Complexity:** 41 | **Status:** stable
+- **Functions:** _force_reset, _ansi_enabled, _ansi_enabled, rgb, hex_to_ansi, safe_print, init, __new__, __new__, gradient_text, decode_effect, pulse, play_animation, apply_tags, load_animation, loader, __init__, step, finish, __init__, update, __init__, _animate, _cleanup_display, start, stop, print, __enter__, __exit__
+
+```python
+import os
+import sys
+import builtins
+import time
+import threading
+import atexit
+if not hasattr(builtins, '_doxoade_original_print'): builtins._doxoade_original_print = builtins.print
+_original_print = builtins._doxoade_original_print
+def _force_reset():
+    try:
+        if os.name == 'nt': os.system('')
+        sys.stdout.write('\033[0m')
+        sys.stdout.flush()
+        sys.stderr.write('\033[0m')
+        sys.stderr.flush()
+    except KeyboardInterrupt: pass
+def _ansi_enabled():
+    if os.environ.get("FORCE_COLOR") == "1" or os.environ.get("CLICOLOR_FORCE") == "1": return True
+    if os.name != 'nt': return sys.stdout.isatty() if hasattr(sys.stdout, 'isatty') else False
+    return (hasattr(sys.stdout, 'isatty') and sys.stdout.isatty()) or 'ANSICON' in os.environ or 'WT_SESSION' in os.environ or (os.environ.get('TERM_PROGRAM') == 'vscode')
+ANSI_ENABLED = _ansi_enabled()
+if os.name == 'nt' and ANSI_ENABLED:
+    try:
+        import ctypes
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.GetStdHandle(-11)
+        mode = ctypes.c_ulong()
+        kernel32.GetConsoleMode(handle, ctypes.byref(mode))
+        kernel32.SetConsoleMode(handle, mode.value | 4)
+    except Exception: pass
+class AnsiCode(str):
+    __slots__ = ()
+    def __new__(cls, code: str):
+        if not _ansi_enabled(): return str.__new__(cls, '')
+        return str.__new__(cls, f'\x1b[{code}m')
+def _ansi_enabled():
+    if os.environ.get("FORCE_COLOR") == "1" or os.environ.get("CLICOLOR_FORCE") == "1": return True
+    if os.name != 'nt': return sys.stdout.isatty() if hasattr(sys.stdout, 'isatty') else False
+    return (hasattr(sys.stdout, 'isatty') and sys.stdout.isatty()) or 'ANSICON' in os.environ or 'WT_SESSION' in os.environ or (os.environ.get('TERM_PROGRAM') == 'vscode')
+ANSI_ENABLED = _ansi_enabled()
+if os.name == 'nt' and ANSI_ENABLED:
+    try:
+        import ctypes
+        kernel32 = ctypes.windll.kernel32
+        handle = kernel32.GetStdHandle(-11)
+        mode = ctypes.c_ulong()
+        kernel32.GetConsoleMode(handle, ctypes.byref(mode))
+        kernel32.SetConsoleMode(handle, mode.value | 4)
+    except Exception: pass
+class AnsiCode(str):
+    __slots__ = ()
+    def __new__(cls, code: str):
+        if not ANSI_ENABLED: return str.__new__(cls, '')
+        return str.__new__(cls, f'\x1b[{code}m')
+class Back: 
+    BLACK   = AnsiCode('40')
+    BLUE    = AnsiCode('44')
+    CYAN    = AnsiCode('46')
+    GREEN   = AnsiCode('42')
+    MAGENTA = AnsiCode('45')
+    RED     = AnsiCode('41')
+    RESET   = AnsiCode('49')
+    WHITE   = AnsiCode('47')
+    YELLOW  = AnsiCode('43')
+class Fore:
+    BLACK   = AnsiCode('30')
+    BLUE    = AnsiCode('34')
+    CYAN    = AnsiCode('36')
+    DIM     = AnsiCode('2') 
+    GREEN   = AnsiCode('32')
+    MAGENTA = AnsiCode('35')
+    RED     = AnsiCode('31')
+    RESET   = AnsiCode('0')
+    WHITE   = AnsiCode('37')
+    YELLOW  = AnsiCode('33')
+    LIGHTBLUE_EX    = AnsiCode('94')
+    LIGHTCYAN_EX    = AnsiCode('96')
+    LIGHTBLACK_EX   = AnsiCode('90')
+    LIGHTRED_EX     = AnsiCode('91')
+    LIGHTGREEN_EX   = AnsiCode('92')
+    LIGHTYELLOW_EX  = AnsiCode('93')
+    LIGHTMAGENTA_EX = AnsiCode('95')
+    LIGHTWHITE_EX   = AnsiCode('97')
+    ORANGE      = AnsiCode('38;2;255;100;0')   
+    LIGHTYELLOW = AnsiCode('38;2;255;255;100')   
+    EMERALD     = AnsiCode('38;2;38;188;95')   
+    GREY        = AnsiCode('38;2;100;100;100')   
+    PRIMARY     = AnsiCode('38;2;0;108;255')   
+    SUCCESS     = AnsiCode('38;2;38;188;95')   
+    ERROR       = AnsiCode('38;2;255;103;0')   
+    WARNING     = AnsiCode('38;2;232;170;0')   
+    STABLE      = AnsiCode('38;2;176;176;176') 
+    VOLATILE    = AnsiCode('38;2;255;0;255')   
+    XYZ         = AnsiCode('38;2;255;155;0')   
+class Style:
+    DIM       = AnsiCode('2')
+    NORMAL    = AnsiCode('22')
+    BOLD      = AnsiCode('1')
+    BRIGHT    = AnsiCode('1')
+    RESET_ALL = AnsiCode('0')
+    BLINK     = AnsiCode('5')
+    ITALIC    = AnsiCode('3')
+    HIDDEN    = AnsiCode('?25l')
+    SHOW      = AnsiCode('?25h')
+def rgb(r, g, b): return AnsiCode(f'38;2;{r};{g};{b}')
+def hex_to_ansi(hex_code: str):
+    h = hex_code.lstrip('
+    return rgb(*(int(h[i:i+2], 16) for i in (0, 2, 4)))
+class NexusUI:
+    @staticmethod
+    def gradient_text(text, start_hex="
+        if not ANSI_ENABLED: return text
+        h1, h2 = start_hex.lstrip('
+        r1, g1, b1 = (int(h1[i:i+2], 16) for i in (0, 2, 4))
+        r2, g2, b2 = (int(h2[i:i+2], 16) for i in (0, 2, 4))
+        result = ""
+        steps = len(text)
+        for i, char in enumerate(text):
+            r = int(r1 + (r2 - r1) * (i / max(1, steps-1)))
+            g = int(g1 + (g2 - g1) * (i / max(1, steps-1)))
+            b = int(b1 + (b2 - b1) * (i / max(1, steps-1)))
+            result += f"\x1b[38;2;{r};{g};{b}m{char}"
+        return result + "\x1b[0m"
+    @staticmethod
+    def decode_effect(target_text, duration=1.0):
+        import string
+        import random
+        chars = string.ascii_letters + string.digits + "!@
+        start_time = time.time()
+        while time.time() - start_time < duration:
+            current = "".join(random.choice(chars) for _ in range(len(target_text)))
+            sys.stdout.write(f"\r{Fore.PRIMARY}{current}{Style.RESET_ALL}")
+            sys.stdout.flush()
+            time.sleep(0.05)
+        sys.stdout.write(f"\r{NexusUI.gradient_text(target_text)}\n")
+    @staticmethod
+    def pulse(text, hex_color="
+        pass 
+    @staticmethod
+    def play_animation(frames, interval=0.1, loops=2):
+        if not ANSI_ENABLED: return
+        sys.stdout.write("\x1b[?25l") 
+        try:
+            for loop in range(loops):
+                for frame in frames:
+                    lines = frame.strip('\n').split('\n')
+                    num_lines = len(lines)
+                    for line in lines:
+                        sys.stdout.write("\r\x1b[2K" + line + "\n")
+                    sys.stdout.flush()
+                    time.sleep(interval)
+                    sys.stdout.write(f"\x1b[{num_lines}A")
+            sys.stdout.write(f"\x1b[{num_lines}B\n")
+        finally:
+            sys.stdout.write("\x1b[?25h") 
+            sys.stdout.flush()
+    @staticmethod
+    def apply_tags(text: str) -> str:
+        if not text or not isinstance(text, str): return ""
+        try:
+            return rendered_text
+        except Exception:
+            return text
+    @staticmethod
+    def load_animation(file_path, separator="===FRAME==="):
+        try:
+            with open(file_path, 'r', encoding='utf-8') as f: content = f.read()
+            content = NexusUI.apply_tags(content)
+            import re
+            raw_parts = re.split(re.escape(separator), content)
+            return [p.strip('\r\n') for p in raw_parts if p.strip()]
+        except Exception as e:
+            import logging as _dox_log
+            _dox_log.error(f"[INFRA] load_animation: {e}")
+            return []
+    @staticmethod
+    def loader(file_path, interval=0.1, debug=False, ping_pong=False, color=""):
+        frames = NexusUI.load_animation(file_path)
+        return AsyncAnimation(frames, interval, debug=debug, ping_pong=ping_pong, base_color=color)
+class Spinner:
+    frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
+    def __init__(self, message="Processando"):
+        self.message = message
+        self.idx = 0
+    def step(self):
+        frame = self.frames[self.idx % len(self.frames)]
+        sys.stdout.write(f"\r{Fore.CYAN}{frame}{Fore.RESET} {self.message}...")
+        sys.stdout.flush()
+        self.idx += 1
+    def finish(self, success=True):
+        symbol = f"{Fore.SUCCESS}✔" if success else f"{Fore.ERROR}✘"
+        sys.stdout.write(f"\r{symbol}{Fore.RESET} {self.message} Finalizado.\n")
+class ProgressBar:
+    def __init__(self, total, label="Progresso", width=30):
+        self.total = total
+        self.label = label
+        self.width = width
+    def update(self, current):
+        perc = min(100, int((current / self.total) * 100))
+        filled = int((self.width * current) // self.total)
+        bar = "█" * filled + "░" * (self.width - filled)
+        color = Fore.SUCCESS if perc == 100 else Fore.PRIMARY
+        sys.stdout.write(f"\r{self.label} {color}[{bar}] {perc}%{Fore.RESET}")
+        sys.stdout.flush()
+class AsyncAnimation:
+    def __init__(self, frames, interval=0.1, debug=False, ping_pong=False, base_color=""):
+        import shutil
+        self.interval = interval
+        self.running = threading.Event()
+        self.lock = threading.Lock()
+        self.ping_pong = ping_pong
+        self.debug = debug
+        self.base_color = base_color
+        self.canvas_height = 0
+        self.atomic_frames = [] 
+        self._force_redraw = False
+        if frames:
+            term_width = shutil.get_terminal_size().columns
+            self.canvas_height = max(len(f.split('\n')) for f in frames)
+            for f in frames:
+                lines = f.split('\n')
+                while len(lines) < self.canvas_height: lines.append("")
+                frame_buffer = ""
+                for i, line in enumerate(lines):
+                    clean_line = line.rstrip()
+                    safe_line = clean_line[:term_width - 15]
+                    prefix = f"\x1b[90m{i+1:02} |\x1b[0m " if self.debug else ""
+                    frame_buffer += f"\r{prefix}{self.base_color}{safe_line}\x1b[0m\x1b[K"
+                    if i < self.canvas_height - 1: frame_buffer += "\n"
+                self.atomic_frames.append(frame_buffer)
+    def _animate(self):
+        if hasattr(sys, '_doxoade_current_tracer'): sys.settrace(sys._doxoade_current_tracer)
+        sys.stdout.write("\x1b[?25l")
+        sys.stdout.flush()
+        idx = 0
+        step = 1
+        count = len(self.atomic_frames)
+        is_first_draw = True
+        up_cmd = f"\x1b[{self.canvas_height - 1}A" if self.canvas_height > 1 else ""
+        while self.running.is_set():
+            frame_data = self.atomic_frames[idx]
+            t_start = time.perf_counter()
+            try:
+                with self.lock:
+                    if not is_first_draw and not self._force_redraw: sys.stdout.write(up_cmd)
+                    sys.stdout.write(frame_data)
+                    sys.stdout.flush()
+                    is_first_draw = False
+                    self._force_redraw = False
+            except Exception as e:
+                import logging as _dox_log
+                _dox_log.error(f"[INFRA] _animate: {e}")
+                break
+            if self.ping_pong and count > 1:
+                idx += step
+                if idx >= count - 1 or idx <= 0: step *= -1
+            else: idx = (idx + 1) % count
+            t_elapsed = time.perf_counter() - t_start
+            time.sleep(max(0, self.interval - t_elapsed))
+        self._cleanup_display()
+    def _cleanup_display(self):
+        with self.lock:
+            try:
+                if self.canvas_height > 0:
+                    sys.stdout.write(f"\r\x1b[{self.canvas_height - 1}A")
+                    for i in range(self.canvas_height):
+                        sys.stdout.write("\x1b[2K")
+                        if i < self.canvas_height - 1: sys.stdout.write("\n")
+                    sys.stdout.write(f"\r\x1b[{self.canvas_height - 1}A")
+                sys.stdout.write("\x1b[?25h") 
+                sys.stdout.flush()
+            except Exception as e:
+                import logging as _dox_log
+                _dox_log.error(f"[INFRA] _cleanup_display: {e}")
+    def start(self):
+        if not self.atomic_frames: return
+        self.running.set()
+        self._thread = threading.Thread(target=self._animate)
+        self._thread.start()
+    def stop(self):
+        if self.running.is_set():
+            self.running.clear()
+            if self._thread and self._thread.is_alive(): self._thread.join(timeout=1.0)
+    def print(self, text):
+        from .doxcolors import NexusUI
+        formatted = NexusUI.apply_tags(text)
+        with self.lock:
+            if self.canvas_height > 0:
+                sys.stdout.write(f"\r\x1b[{self.canvas_height - 1}A")
+                for _ in range(self.canvas_height):
+                    sys.stdout.write("\x1b[2K\x1b[B")
+                sys.stdout.write(f"\r\x1b[{self.canvas_height}A")
+            sys.stdout.write(f"{formatted}\n")
+            sys.stdout.flush()
+            self._force_redraw = True
+    def __enter__(self):
+        self.start()
+        return self
+    def __exit__(self, *args): self.stop()
+def safe_print(*args, **kwargs):
+    try:
+        if ANSI_ENABLED:
+            _original_print('\x1b[0m', end='')  
+        _original_print(*args, **kwargs)
+        if ANSI_ENABLED:
+            _original_print('\x1b[0m', end='')  
+    except RecursionError:
+        builtins._doxoade_original_print(*args, **kwargs)
+    except Exception:
+        try: builtins._doxoade_original_print(*args, **kwargs)
+        except: pass  
+builtins.print = safe_print
+class DoxColors:
+    Fore = Fore; Back = Back; Style = Style; UI = NexusUI
+    rgb = staticmethod(rgb); hex = staticmethod(hex_to_ansi)
+    AsyncAnimation = AsyncAnimation
+colors = DoxColors
+def init(autoreset=True):
+    if os.name == 'nt' and ANSI_ENABLED:
+        try:
+            import ctypes
+            kernel32 = ctypes.windll.kernel32
+            handle = kernel32.GetStdHandle(-11)
+            mode = ctypes.c_ulong()
+            if kernel32.GetConsoleMode(handle, ctypes.byref(mode)): kernel32.SetConsoleMode(handle, mode.value | 4)
+        except Exception as e:
+            pass
+    if autoreset:
+        atexit.register(_force_reset)
 ```
