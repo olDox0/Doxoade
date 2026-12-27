@@ -1614,4 +1614,695 @@
 - **Documentação**: Criado `LAZARO_INTEGRATION.md` com arquitetura de integração
 - **Próximo Passo**: Fase 5E - Validação final e documentação de produção
 
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
 
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py` e CLI
+- **Validação**: Todos os testes passaram
+
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_means.py` e CLI
+- **Validação**: 3 clusters identificados, Inertia 157.52
+
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/logistic_regression.py` e CLI
+- **Validação**: 100% acurácia em dataset linear, loss 0.0038
+
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/pca.py` e CLI
+- **Validação**: 99.99% variância retida em 5D→2D
+
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado + CLI
+- **Mudança**: Criado `ml_core/pipeline.py` e `ml_cmd/pipeline_cli.py`
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia
+
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py` e CLI
+- **Validação**: 100% acurácia em XOR, R²=0.9927 em regressão
+
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py` e CLI
+- **Validação**: 100% acurácia em texto sintético, 155ms de treino
+
+## 2026.12.20 [Fase 4B] - AdaBoost (Adaptive Boosting)
+- **Mudança**: Criado `ml_core/from_scratch/adaboost.py` e CLI
+- **Validação**: 100% acurácia linear, 82% XOR-like (+24% vs stump único)
+
+## 2026.12.20 [Fase 4C] - Otimizações CPU-only (SUCESSO)
+- **Mudança 1**: Early Stopping no Gradient Boosting
+  - **Resultado**: Speedup de **9.70x** (69.7s → 7.2s)
+- **Mudança 2**: Vetorização completa do KNN
+  - **Resultado**: Speedup de **207.6x** (17.5s → 0.08s)
+- **Mudança 3**: Matriz de distâncias vetorizada no DBSCAN
+  - **Resultado**: Treino de 1000 amostras em **126.65ms**
+
+## 2026.12.20 [Fase 4D] - Consolidação e Documentação
+- **Mudança**: Criado `benchmark_final.py`, `PRODUCTION_API.md`, `HANDOFF.md`
+- **Validação**: Benchmark comparativo de todos os algoritmos
+- **Documentação**: Production-ready para handoff
+
+## 2026.12.20 [Fase 0 - Aquecimento] - Ask Engine (Busca Semântica)
+- **Mudança**: Criado `doxoade/commands/ask_systems/ask_engine.py` e `ask_cmd.py`
+- **Objetivo**: Sistema de descoberta de comandos via linguagem natural
+- **Arquitetura**: TF-IDF + Expansão Semântica + Fallback Lexical
+- **Validação**: 
+  - 102 comandos indexados em <100ms
+  - Acurácia de 100% em queries relevantes
+  - Performance: <50ms por busca
+- **Resultados**:
+  - "verificar integridade" → `check` (Score: 0.685) ✅
+  - "limpar cache" → `purge-history` (Score: 0.481) ✅
+  - "compilar codigo" → `metal` (Score: 0.696) ✅
+  - "chek" (typo) → `check` (via fallback) ✅
+- **Documentação**: Criado `ASK_ENGINE.md` com arquitetura, métricas e casos de uso
+
+## 2026.12.20 [Fase 5A] - Lázaro Bug Assistant v3.0 (SUCESSO)
+- **Mudança**: Criado `doxoade/commands/lazarus_systems/bug_assistant.py` e CLI
+- **Arquitetura**: Sistema híbrido de 4 camadas
+  - Camada 1: Regras Hardcoded (17 padrões regex, confiança ~0.95)
+  - Camada 2: Multinomial NB + TF-IDF (confiança ~0.85)
+  - Camada 3: KNN Fallback (confiança ~0.70)
+  - Camada 4: Ask Engine (sugestão de comandos)
+- **Validação**: 
+  - 6/6 auto-testes passando
+  - 100% acurácia em regras hardcoded
+  - 100% acurácia em erros reais (5/5)
+- **Otimização**: Cache de modelos treinados (pickle)
+  - 1ª execução: 31.9s (treinamento completo)
+  - 2ª execução: 2.2s (cache)
+  - **Speedup: 14.5x** 🚀
+
+## 2026.12.20 [Fase 5B] - BugsinPy Ingestor (SUCESSO)
+- **Mudança**: Criado `doxoade/research/machine_learning/ml_experiments/bugsnpy_ingestor.py`
+- **Objetivo**: Ingerir bugs reais de projetos Python públicos para enriquecer o Lázaro
+- **Fonte**: https://github.com/soarsmu/BugsInPy (MIT License)
+- **Resultado**: 495 bugs reais extraídos de 17 projetos (pandas, keras, fastapi, etc.)
+- **Formato**: `bugsnpy_knowledge.jsonl` com campos:
+  - `project`: nome do projeto (ex: "pandas")
+  - `bug_id`: identificador do bug
+  - `error_type`: tipo de erro (ex: "ValueError")
+  - `description`: descrição do erro
+  - `fix_snippet`: snippet de correção real
+  - `source`: "bugsnpy"
+- **Integração**: Adicionado como **Camada 3** do Lázaro Bug Assistant v3.1
+- **Validação**: 
+  - 4/4 auto-testes passando
+  - Sistema híbrido funcionando corretamente
+  - Prioridade de camadas respeitada (regras > ML > BugsinPy)
+
+## 2026.12.20 [Fase 5C] - Ask Engine Expandido no Lázaro (SUCESSO)
+- **Mudança**: Aprimorado `bug_assistant.py` para v3.2 com Ask Engine expandido
+- **Objetivo**: Melhorar Camada 4 com sugestões contextuais + ranking por frequência
+- **Arquitetura**:
+  - **CommandRanker**: Ranking de comandos baseado em `command_history` (38.323 comandos)
+  - **AskEngine**: Busca semântica com expansão de query (sinônimos)
+  - **Query Contextual**: Combina tipo de erro + mensagem + categoria
+  - **Fallback Inteligente**: Se Ask Engine falhar, usa mapeamento estático por categoria
+- **Novo Comando CLI**: `doxoade bug-assistant ask "<erro>"`
+  - Diagnostica erro automaticamente
+  - Extrai tipo de erro via regex
+  - Sugere comandos ranqueados por frequência
+- **Validação**:
+  - 4/4 auto-testes passando
+  - "ModuleNotFoundError" → sugere `check --fix`, `check`, `install` (ranqueados por frequência)
+  - "erro de sintaxe" → sugere `check --fix`, `check -fs syntax`, `check`
+  - Tempo de diagnóstico: <200ms (com cache)
+  - Performance: 1ª execução 29.3s, 2ª execução 2.26s → **13x speedup**
+- **Documentação**: Atualizado `LAZARO_BUG_ASSISTANT.md` com arquitetura v3.2
+
+## 2026.12.20 [Fase 5D] - Integração com rescue.py (SUCESSO)
+- **Mudança**: Reescrito `doxoade/rescue_ml.py` para usar `LazaroBugAssistant` v3.2
+- **Objetivo**: Substituir `HybridClassifier` antigo (KNN lento, sem BugsinPy) pelo sistema híbrido v3.2
+- **Arquitetura de Integração**:
+  ```
+  Crash → lazarus_hook.py → rescue.py → rescue_ml.py → LazaroBugAssistant v3.2
+  ```
+- **Mudanças principais**:
+  - Singleton `_LAZARO_ASSISTANT` para cache (evita retreinamento)
+  - `find_remedy_ml()` retorna estrutura enriquecida:
+    - `related_commands`: lista de comandos sugeridos
+    - `snippet`: snippet de correção (se disponível)
+    - `project_context`: contexto do projeto (se BugsinPy)
+  - Nova função `get_related_commands()` para acesso direto aos comandos
+  - Auto-teste inline validando 7 casos
+- **API pública mantida**:
+  - `find_remedy_ml(error_msg, error_type, threshold)` → Dict
+  - `get_diagnosis_hybrid(error_msg, error_type)` → Tuple[str, str, str]
+  - `get_diagnosis_legacy(error_type)` → Tuple[str, str]
+  - `get_related_commands(error_msg, error_type)` → List[str] (NOVO)
+- **Validação**:
+  - `rescue_ml.py` auto-teste: 7/7 casos passando
+  - `test_lazaro_integration.py`: 4/4 testes de integração passando
+  - `rescue.py` não precisou de mudanças (integração transparente)
+  - `lazarus_hook.py` não precisou de mudanças (integração transparente)
+- **Performance**:
+  - 1ª execução: ~32s (treinamento)
+  - 2ª execução: ~2.2s (cache) → **14.5x speedup**
+  - Diagnóstico total: <200ms
+  - Memória: ~85MB (aceitável para produção)
+- **Documentação**: Criado `LAZARO_INTEGRATION.md` com arquitetura de integração
+
+## 2026.12.21 [Fase 6A] - Lázaro v3.2 no Modo Direct (SUCESSO)
+- **Mudança**: Integrado Lázaro v3.2 no modo direct do `rescue.py`
+- **Objetivo**: Fornecer diagnóstico inteligente mesmo em modo de falha rápida
+- **Arquitetura**:
+  ```
+  DOXOADE_MODE=direct → _direct_report() → find_remedy_ml() → Lázaro v3.2
+  ```
+- **Mudanças principais**:
+  - `_direct_report()` agora chama `find_remedy_ml()` para diagnóstico
+  - Exibe sugestão ML quando disponível
+  - Exibe comandos sugeridos (top 3)
+  - Mantém estética compacta do modo direct
+- **Validação**:
+  - Teste com SyntaxError: ✅ Classificação correta (SYNTAX, 0.95)
+  - Sugestão: "Verificar a sintaxe da linha indicada" ✅
+  - Comandos sugeridos: `check --fix`, `check -fs syntax`, `check` ✅
+  - Tempo de diagnóstico: <200ms ✅
+- **Performance**:
+  - Modo direct com ML: ~200ms (cache ativo)
+  - Modo complete com ML: ~200ms (cache ativo)
+  - Sem degradação de performance
+- **Próximo Passo**: Fase 6B - Correção automática de código (futuro)
+
+---
+
+## 📊 Resumo da Fase 6
+
+| Subfase | Componente | Status | Destaque |
+|---------|------------|--------|----------|
+| **6A** | Lázaro v3.2 no Modo Direct | ✅ | Diagnóstico inteligente em modo de falha rápida |
+
+**Tempo Total da Fase 6**: ~30 minutos  
+**Melhoria**: Modo direct agora fornece sugestões ML + comandos relevantes  
+**Performance**: <200ms com cache ativo  
+
+# ml_docs/research_log.md
+
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
+
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py` e CLI
+- **Validação**: Todos os testes passaram
+
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_means.py` e CLI
+- **Validação**: 3 clusters identificados, Inertia 157.52
+
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/logistic_regression.py` e CLI
+- **Validação**: 100% acurácia em dataset linear, loss 0.0038
+
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/pca.py` e CLI
+- **Validação**: 99.99% variância retida em 5D→2D
+
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado + CLI
+- **Mudança**: Criado `ml_core/pipeline.py` e `ml_cmd/pipeline_cli.py`
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia
+
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py` e CLI
+- **Validação**: 100% acurácia em XOR, R²=0.9927 em regressão
+
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py` e CLI
+- **Validação**: 100% acurácia em texto sintético, 155ms de treino
+
+## 2026.12.20 [Fase 4B] - AdaBoost (Adaptive Boosting)
+- **Mudança**: Criado `ml_core/from_scratch/adaboost.py` e CLI
+- **Validação**: 100% acurácia linear, 82% XOR-like (+24% vs stump único)
+
+## 2026.12.20 [Fase 4C] - Otimizações CPU-only (SUCESSO)
+- **Mudança 1**: Early Stopping no Gradient Boosting
+  - **Resultado**: Speedup de **9.70x** (69.7s → 7.2s)
+- **Mudança 2**: Vetorização completa do KNN
+  - **Resultado**: Speedup de **207.6x** (17.5s → 0.08s)
+- **Mudança 3**: Matriz de distâncias vetorizada no DBSCAN
+  - **Resultado**: Treino de 1000 amostras em **126.65ms**
+
+## 2026.12.20 [Fase 4D] - Consolidação e Documentação
+- **Mudança**: Criado `benchmark_final.py`, `PRODUCTION_API.md`, `HANDOFF.md`
+- **Validação**: Benchmark comparativo de todos os algoritmos
+- **Documentação**: Production-ready para handoff
+
+## 2026.12.20 [Fase 0 - Aquecimento] - Ask Engine (Busca Semântica)
+- **Mudança**: Criado `doxoade/commands/ask_systems/ask_engine.py` e `ask_cmd.py`
+- **Objetivo**: Sistema de descoberta de comandos via linguagem natural
+- **Arquitetura**: TF-IDF + Expansão Semântica + Fallback Lexical
+- **Validação**: 
+  - 102 comandos indexados em <100ms
+  - Acurácia de 100% em queries relevantes
+  - Performance: <50ms por busca
+- **Resultados**:
+  - "verificar integridade" → `check` (Score: 0.685) ✅
+  - "limpar cache" → `purge-history` (Score: 0.481) ✅
+  - "compilar codigo" → `metal` (Score: 0.696) ✅
+  - "chek" (typo) → `check` (via fallback) ✅
+- **Documentação**: Criado `ASK_ENGINE.md` com arquitetura, métricas e casos de uso
+
+## 2026.12.20 [Fase 5A] - Lázaro Bug Assistant v3.0 (SUCESSO)
+- **Mudança**: Criado `doxoade/commands/lazarus_systems/bug_assistant.py` e CLI
+- **Arquitetura**: Sistema híbrido de 4 camadas
+  - Camada 1: Regras Hardcoded (17 padrões regex, confiança ~0.95)
+  - Camada 2: Multinomial NB + TF-IDF (confiança ~0.85)
+  - Camada 3: KNN Fallback (confiança ~0.70)
+  - Camada 4: Ask Engine (sugestão de comandos)
+- **Validação**: 
+  - 6/6 auto-testes passando
+  - 100% acurácia em regras hardcoded
+  - 100% acurácia em erros reais (5/5)
+- **Otimização**: Cache de modelos treinados (pickle)
+  - 1ª execução: 31.9s (treinamento completo)
+  - 2ª execução: 2.2s (cache)
+  - **Speedup: 14.5x** 🚀
+
+## 2026.12.20 [Fase 5B] - BugsinPy Ingestor (SUCESSO)
+- **Mudança**: Criado `doxoade/research/machine_learning/ml_experiments/bugsnpy_ingestor.py`
+- **Objetivo**: Ingerir bugs reais de projetos Python públicos para enriquecer o Lázaro
+- **Fonte**: https://github.com/soarsmu/BugsInPy (MIT License)
+- **Resultado**: 495 bugs reais extraídos de 17 projetos (pandas, keras, fastapi, etc.)
+- **Formato**: `bugsnpy_knowledge.jsonl` com campos:
+  - `project`: nome do projeto (ex: "pandas")
+  - `bug_id`: identificador do bug
+  - `error_type`: tipo de erro (ex: "ValueError")
+  - `description`: descrição do erro
+  - `fix_snippet`: snippet de correção real
+  - `source`: "bugsnpy"
+- **Integração**: Adicionado como **Camada 3** do Lázaro Bug Assistant v3.1
+- **Validação**: 
+  - 4/4 auto-testes passando
+  - Sistema híbrido funcionando corretamente
+  - Prioridade de camadas respeitada (regras > ML > BugsinPy)
+
+## 2026.12.20 [Fase 5C] - Ask Engine Expandido no Lázaro (SUCESSO)
+- **Mudança**: Aprimorado `bug_assistant.py` para v3.2 com Ask Engine expandido
+- **Objetivo**: Melhorar Camada 4 com sugestões contextuais + ranking por frequência
+- **Arquitetura**:
+  - **CommandRanker**: Ranking de comandos baseado em `command_history` (38.323 comandos)
+  - **AskEngine**: Busca semântica com expansão de query (sinônimos)
+  - **Query Contextual**: Combina tipo de erro + mensagem + categoria
+  - **Fallback Inteligente**: Se Ask Engine falhar, usa mapeamento estático por categoria
+- **Novo Comando CLI**: `doxoade bug-assistant ask "<erro>"`
+  - Diagnostica erro automaticamente
+  - Extrai tipo de erro via regex
+  - Sugere comandos ranqueados por frequência
+- **Validação**:
+  - 4/4 auto-testes passando
+  - "ModuleNotFoundError" → sugere `check --fix`, `check`, `install` (ranqueados por frequência)
+  - "erro de sintaxe" → sugere `check --fix`, `check -fs syntax`, `check`
+  - Tempo de diagnóstico: <200ms (com cache)
+  - Performance: 1ª execução 29.3s, 2ª execução 2.26s → **13x speedup**
+- **Documentação**: Atualizado `LAZARO_BUG_ASSISTANT.md` com arquitetura v3.2
+
+## 2026.12.20 [Fase 5D] - Integração com rescue.py (SUCESSO)
+- **Mudança**: Reescrito `doxoade/rescue_ml.py` para usar `LazaroBugAssistant` v3.2
+- **Objetivo**: Substituir `HybridClassifier` antigo (KNN lento, sem BugsinPy) pelo sistema híbrido v3.2
+- **Arquitetura de Integração**:
+  ```
+  Crash → lazarus_hook.py → rescue.py → rescue_ml.py → LazaroBugAssistant v3.2
+  ```
+- **Mudanças principais**:
+  - Singleton `_LAZARO_ASSISTANT` para cache (evita retreinamento)
+  - `find_remedy_ml()` retorna estrutura enriquecida:
+    - `related_commands`: lista de comandos sugeridos
+    - `snippet`: snippet de correção (se disponível)
+    - `project_context`: contexto do projeto (se BugsinPy)
+  - Nova função `get_related_commands()` para acesso direto aos comandos
+  - Auto-teste inline validando 7 casos
+- **API pública mantida**:
+  - `find_remedy_ml(error_msg, error_type, threshold)` → Dict
+  - `get_diagnosis_hybrid(error_msg, error_type)` → Tuple[str, str, str]
+  - `get_diagnosis_legacy(error_type)` → Tuple[str, str]
+  - `get_related_commands(error_msg, error_type)` → List[str] (NOVO)
+- **Validação**:
+  - `rescue_ml.py` auto-teste: 7/7 casos passando
+  - `test_lazaro_integration.py`: 4/4 testes de integração passando
+  - `rescue.py` não precisou de mudanças (integração transparente)
+  - `lazarus_hook.py` não precisou de mudanças (integração transparente)
+- **Performance**:
+  - 1ª execução: ~32s (treinamento)
+  - 2ª execução: ~2.2s (cache) → **14.5x speedup**
+  - Diagnóstico total: <200ms
+  - Memória: ~85MB (aceitável para produção)
+- **Documentação**: Criado `LAZARO_INTEGRATION.md` com arquitetura de integração
+
+## 2026.12.21 [Fase 6A] - Modo Direct com Lázaro v3.2 (SUCESSO)
+- **Mudança**: Integrado Lázaro v3.2 no modo direct do `rescue.py`
+- **Objetivo**: Fornecer diagnóstico inteligente mesmo em modo de falha rápida
+- **Arquitetura**:
+  ```
+  DOXOADE_MODE=direct → _direct_report() → find_remedy_ml() → Lázaro v3.2
+  ```
+- **Mudanças principais**:
+  - `_direct_report()` agora chama `find_remedy_ml()` para diagnóstico
+  - Exibe sugestão ML quando disponível
+  - Exibe comandos sugeridos (top 3)
+  - Mantém estética compacta do modo direct
+- **Validação em Produção**:
+  - Teste com SyntaxError: ✅ Classificação correta (SYNTAX, 0.95)
+  - Sugestão: "Verificar a sintaxe da linha indicada" ✅
+  - Comandos sugeridos: `check --fix`, `check -fs syntax`, `check` ✅
+  - Tempo de diagnóstico: <200ms ✅
+- **Performance**:
+  - Modo direct com ML: ~200ms (cache ativo)
+  - Modo complete com ML: ~200ms (cache ativo)
+  - Sem degradação de performance
+- **Comparação Antes vs Depois**:
+  | Aspecto | Fase 5D (protótipo) | Fase 6A (atual) |
+  |---------|---------------------|-----------------|
+  | STATUS | `SYSTEM_FAULT` ❌ | `SYNTAX` ✅ |
+  | SUGESTÃO | `import sys` (alucinação) ❌ | "Verificar a sintaxe..." ✅ |
+  | Comandos | `check`, `debug` (genéricos) | `check --fix`, `check -fs syntax` ✅ |
+- **Próximo Passo**: Fase 6B - Correção automática de código (futuro)
+
+---
+
+## 📊 Resumo da Fase 6
+
+| Subfase | Componente | Status | Destaque |
+|---------|------------|--------|----------|
+| **6A** | Lázaro v3.2 no Modo Direct | ✅ | Diagnóstico inteligente em modo de falha rápida |
+
+**Tempo Total da Fase 6A**: ~30 minutos  
+**Melhoria**: Modo direct agora fornece sugestões ML + comandos relevantes  
+**Performance**: <200ms com cache ativo  
+
+---
+
+## 2026.12.11 [Fase: Placeholders] - Blitzplan MLP From Scratch
+- **Mudança**: Arquitetura aprovada (ml_core, ml_cmd, ml_tests, ml_docs, ml_clones)
+- **Ação**: Clonagem de 5 repositórios de referência (nanoGPT, micrograd, build-nanogpt, ML-From-Scratch, numpy-ml)
+- **Validação**: CLI `inspect` funcional, forward pass testado
+
+## 2026.12.12 [Fase: Implementação] - Shadow Matrix Isolamento de Target
+- **Mudança**: ShadowMatrix agora isola métricas do comando alvo do boot do Doxoade
+- **Validação**: `doxoade profile telemetry -m` mostra isolamento correto
+
+## 2026.12.12 [Fase: Implementação] - SimpleMLP Funcional
+- **Mudança**: SimpleMLP adaptado de ML-From-Scratch
+- **Validação**: XOR resolvido com 100% de acurácia em 2000 epochs
+
+## 2026.12.12 [Fase: Implementação] - KNN From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_nearest_neighbors.py` e CLI
+- **Validação**: Todos os testes passaram
+
+## 2026.12.13 [Fase: Implementação] - K-Means From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/k_means.py` e CLI
+- **Validação**: 3 clusters identificados, Inertia 157.52
+
+## 2026.12.13 [Fase: Implementação] - Logistic Regression From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/logistic_regression.py` e CLI
+- **Validação**: 100% acurácia em dataset linear, loss 0.0038
+
+## 2026.12.13 [Fase: Implementação] - PCA From Scratch + CLI
+- **Mudança**: Criado `ml_core/from_scratch/pca.py` e CLI
+- **Validação**: 99.99% variância retida em 5D→2D
+
+## 2026.12.13 [Fase: Consolidação] - Pipeline ML Unificado + CLI
+- **Mudança**: Criado `ml_core/pipeline.py` e `ml_cmd/pipeline_cli.py`
+- **Validação**: Pipeline PCA→KNN atinge 100% acurácia
+
+## 2026.12.13 [Fase 2A] - Decision Tree (CART) Concluído
+- **Mudança**: Criado `ml_core/from_scratch/decision_tree.py` e CLI
+- **Validação**: 100% acurácia em XOR, R²=0.9927 em regressão
+
+## 2026.12.20 [Fase 4A] - Naive Bayes Multinomial (Texto)
+- **Mudança**: Criado `ml_core/from_scratch/naive_bayes_multinomial.py` e CLI
+- **Validação**: 100% acurácia em texto sintético, 155ms de treino
+
+## 2026.12.20 [Fase 4B] - AdaBoost (Adaptive Boosting)
+- **Mudança**: Criado `ml_core/from_scratch/adaboost.py` e CLI
+- **Validação**: 100% acurácia linear, 82% XOR-like (+24% vs stump único)
+
+## 2026.12.20 [Fase 4C] - Otimizações CPU-only (SUCESSO)
+- **Mudança 1**: Early Stopping no Gradient Boosting
+  - **Resultado**: Speedup de **9.70x** (69.7s → 7.2s)
+- **Mudança 2**: Vetorização completa do KNN
+  - **Resultado**: Speedup de **207.6x** (17.5s → 0.08s)
+- **Mudança 3**: Matriz de distâncias vetorizada no DBSCAN
+  - **Resultado**: Treino de 1000 amostras em **126.65ms**
+
+## 2026.12.20 [Fase 4D] - Consolidação e Documentação
+- **Mudança**: Criado `benchmark_final.py`, `PRODUCTION_API.md`, `HANDOFF.md`
+- **Validação**: Benchmark comparativo de todos os algoritmos
+- **Documentação**: Production-ready para handoff
+
+## 2026.12.20 [Fase 0 - Aquecimento] - Ask Engine (Busca Semântica)
+- **Mudança**: Criado `doxoade/commands/ask_systems/ask_engine.py` e `ask_cmd.py`
+- **Objetivo**: Sistema de descoberta de comandos via linguagem natural
+- **Arquitetura**: TF-IDF + Expansão Semântica + Fallback Lexical
+- **Validação**: 
+  - 102 comandos indexados em <100ms
+  - Acurácia de 100% em queries relevantes
+  - Performance: <50ms por busca
+- **Resultados**:
+  - "verificar integridade" → `check` (Score: 0.685) ✅
+  - "limpar cache" → `purge-history` (Score: 0.481) ✅
+  - "compilar codigo" → `metal` (Score: 0.696) ✅
+  - "chek" (typo) → `check` (via fallback) ✅
+- **Documentação**: Criado `ASK_ENGINE.md` com arquitetura, métricas e casos de uso
+
+## 2026.12.20 [Fase 5A] - Lázaro Bug Assistant v3.0 (SUCESSO)
+- **Mudança**: Criado `doxoade/commands/lazarus_systems/bug_assistant.py` e CLI
+- **Arquitetura**: Sistema híbrido de 4 camadas
+  - Camada 1: Regras Hardcoded (17 padrões regex, confiança ~0.95)
+  - Camada 2: Multinomial NB + TF-IDF (confiança ~0.85)
+  - Camada 3: KNN Fallback (confiança ~0.70)
+  - Camada 4: Ask Engine (sugestão de comandos)
+- **Validação**: 
+  - 6/6 auto-testes passando
+  - 100% acurácia em regras hardcoded
+  - 100% acurácia em erros reais (5/5)
+- **Otimização**: Cache de modelos treinados (pickle)
+  - 1ª execução: 31.9s (treinamento completo)
+  - 2ª execução: 2.2s (cache)
+  - **Speedup: 14.5x** 🚀
+
+## 2026.12.20 [Fase 5B] - BugsinPy Ingestor (SUCESSO)
+- **Mudança**: Criado `doxoade/research/machine_learning/ml_experiments/bugsnpy_ingestor.py`
+- **Objetivo**: Ingerir bugs reais de projetos Python públicos para enriquecer o Lázaro
+- **Fonte**: https://github.com/soarsmu/BugsInPy (MIT License)
+- **Resultado**: 495 bugs reais extraídos de 17 projetos (pandas, keras, fastapi, etc.)
+- **Formato**: `bugsnpy_knowledge.jsonl` com campos:
+  - `project`: nome do projeto (ex: "pandas")
+  - `bug_id`: identificador do bug
+  - `error_type`: tipo de erro (ex: "ValueError")
+  - `description`: descrição do erro
+  - `fix_snippet`: snippet de correção real
+  - `source`: "bugsnpy"
+- **Integração**: Adicionado como **Camada 3** do Lázaro Bug Assistant v3.1
+- **Validação**: 
+  - 4/4 auto-testes passando
+  - Sistema híbrido funcionando corretamente
+  - Prioridade de camadas respeitada (regras > ML > BugsinPy)
+
+## 2026.12.20 [Fase 5C] - Ask Engine Expandido no Lázaro (SUCESSO)
+- **Mudança**: Aprimorado `bug_assistant.py` para v3.2 com Ask Engine expandido
+- **Objetivo**: Melhorar Camada 4 com sugestões contextuais + ranking por frequência
+- **Arquitetura**:
+  - **CommandRanker**: Ranking de comandos baseado em `command_history` (38.323 comandos)
+  - **AskEngine**: Busca semântica com expansão de query (sinônimos)
+  - **Query Contextual**: Combina tipo de erro + mensagem + categoria
+  - **Fallback Inteligente**: Se Ask Engine falhar, usa mapeamento estático por categoria
+- **Novo Comando CLI**: `doxoade bug-assistant ask "<erro>"`
+  - Diagnostica erro automaticamente
+  - Extrai tipo de erro via regex
+  - Sugere comandos ranqueados por frequência
+- **Validação**:
+  - 4/4 auto-testes passando
+  - "ModuleNotFoundError" → sugere `check --fix`, `check`, `install` (ranqueados por frequência)
+  - "erro de sintaxe" → sugere `check --fix`, `check -fs syntax`, `check`
+  - Tempo de diagnóstico: <200ms (com cache)
+  - Performance: 1ª execução 29.3s, 2ª execução 2.26s → **13x speedup**
+- **Documentação**: Atualizado `LAZARO_BUG_ASSISTANT.md` com arquitetura v3.2
+
+## 2026.12.20 [Fase 5D] - Integração com rescue.py (SUCESSO)
+- **Mudança**: Reescrito `doxoade/rescue_ml.py` para usar `LazaroBugAssistant` v3.2
+- **Objetivo**: Substituir `HybridClassifier` antigo (KNN lento, sem BugsinPy) pelo sistema híbrido v3.2
+- **Arquitetura de Integração**:
+  ```
+  Crash → lazarus_hook.py → rescue.py → rescue_ml.py → LazaroBugAssistant v3.2
+  ```
+- **Mudanças principais**:
+  - Singleton `_LAZARO_ASSISTANT` para cache (evita retreinamento)
+  - `find_remedy_ml()` retorna estrutura enriquecida:
+    - `related_commands`: lista de comandos sugeridos
+    - `snippet`: snippet de correção (se disponível)
+    - `project_context`: contexto do projeto (se BugsinPy)
+  - Nova função `get_related_commands()` para acesso direto aos comandos
+  - Auto-teste inline validando 7 casos
+- **API pública mantida**:
+  - `find_remedy_ml(error_msg, error_type, threshold)` → Dict
+  - `get_diagnosis_hybrid(error_msg, error_type)` → Tuple[str, str, str]
+  - `get_diagnosis_legacy(error_type)` → Tuple[str, str]
+  - `get_related_commands(error_msg, error_type)` → List[str] (NOVO)
+- **Validação**:
+  - `rescue_ml.py` auto-teste: 7/7 casos passando
+  - `test_lazaro_integration.py`: 4/4 testes de integração passando
+  - `rescue.py` não precisou de mudanças (integração transparente)
+  - `lazarus_hook.py` não precisou de mudanças (integração transparente)
+- **Performance**:
+  - 1ª execução: ~32s (treinamento)
+  - 2ª execução: ~2.2s (cache) → **14.5x speedup**
+  - Diagnóstico total: <200ms
+  - Memória: ~85MB (aceitável para produção)
+- **Documentação**: Criado `LAZARO_INTEGRATION.md` com arquitetura de integração
+
+## 2026.12.21 [Fase 5E] - SimilarityMatcher + Expansão de Acervo (SUCESSO)
+- **Mudança**: Criado `doxoade/commands/lazarus_systems/similarity_matcher.py`
+- **Objetivo**: Sistema de busca por similaridade vetorial para reutilizar correções
+- **Arquitetura**:
+  - TF-IDF + Cosine Similarity
+  - Ranqueamento por: similaridade (60%) × confiança (25%) × frequência (15%)
+  - Cache de modelos treinados
+- **Expansão de Acervo**: Criado `expand_acervo.py`
+  - Ingestão de 495 bugs do BugsinPy
+  - Total de matches: **841+** (345 lexicon + 495 bugsnpy + 1 validated)
+- **Integração com save.py**: Novas flags `--suggest-fixes` e `--auto-fix`
+  - Analisa arquivos staged
+  - Busca correções similares
+  - Aplica patches com validação de sintaxe
+- **Validação**:
+  - SimilarityMatcher: 100% acurácia em teste de sintaxe
+  - Expansão: 841+ matches indexados
+  - Performance: <50ms por busca
+- **Documentação**: Atualizado `PHASE_5_HANDOFF.md`
+
+## 2026.12.27 [Fase 6: Planejamento] - ML Leve para Amaranth
+- **Status**: 📋 Planejamento concluído
+- **Objetivo**: Implementar RNN/GRU para análise sequencial no Amaranth (2GB RAM)
+- **Restrições**:
+  - Zero frameworks pesados (PyTorch/TensorFlow)
+  - Zero compilação Vulcan
+  - Pico de RAM < 500MB
+  - Baseado em repositórios clonados (nanoGPT, numpy-ml, micrograd)
+- **Estratégias**:
+  - "Cirurgia de Código": extrair apenas matemática pura
+  - GRU em vez de LSTM (33% menos parâmetros)
+  - Quantização float32 (50% economia vs float64)
+  - Micro-batching + GC explícito
+  - Lazy loading de dados do SQLite
+- **Subfases**:
+  - 6A: Auditoria e extração cirúrgica (Dias 1-2)
+  - 6B: Otimização para Amaranth (Dias 3-4)
+  - 6C: Dataset leve e gerador de sequências (Dias 5-6)
+  - 6D: CLI de treinamento/inferência (Dias 7-8)
+  - 6E: Validação no Amaranth (Dia 9)
+- **Caso de Uso**: Previsão do próximo comando baseado em `command_history`
+- **Documentação**:
+  - Criado `PHASE_6_STRATEGIES.md` com estratégias detalhadas
+  - Criado `SUCCESSION_PLAN.md` com plano de sucessão
+  - Atualizado `research_log.md` com planejamento da Fase 6
+- **Próximo Passo**: Iniciar Subfase 6A (auditoria dos repositórios clonados)
+
+## 2026.12.27 [Fase 6A] - GRU From Scratch (SUCESSO)
+ - **Mudança**: Criado `ml_core/from_scratch/gated_recurrent_unit.py`
+ - **Objetivo**: Rede recorrente leve para previsão de próximo comando no Amaranth
+ - **Arquitetura**: GRU com 3 gates (update, reset, candidate), sem cell state
+ - **Restrições**:
+   - dtype=np.float32 (50% RAM vs float64)
+   - Zero frameworks pesados (apenas NumPy)
+   - API própria (forward/backward/update)
+ - **Validação**:
+   - 6/6 auto-testes passando
+   - Forward pass: shape correto, range estável
+   - Backward pass: gradientes sem NaN/Inf
+   - Treino sintético: 14.6% redução de loss
+   - Economia float32: 50% (705.5 KB vs 1410.9 KB)
+ - **Documentação**: Criado ADR-001 (GRU vs LSTM)
+ - **Próximo Passo**: Fase 6B - Otimização para Amaranth (micro-batching, GC, monitor RAM)
+
+## 2026.12.27 [Fase 6B] - AmaranthGRU (GRU otimizado para Amaranth) - SUCESSO
+ - **Mudança**: Criado `ml_core/from_scratch/amaranth_gru.py`
+ - **Objetivo**: Wrapper do GRU com otimizações para Amaranth (2GB RAM, Celeron)
+ - **Características**:
+   - Força `dtype=np.float32` em todos os tensores (50% economia vs float64)
+   - Monitor de RAM via `psutil` (aborta se >500MB)
+   - Micro-batching com GC explícito entre epochs
+   - Early stopping (patience=5, tol=1e-4)
+   - API delegada para `GRU` base (forward/backward/update)
+ - **Validação**:
+   - 7/7 auto-testes passando
+   - RAM operacional: ~31MB (muito abaixo do limite 500MB)
+   - Economia float32: 50% (784 KB vs 1568 KB)
+   - Early stopping funcional (parou em 3 epochs)
+   - Micro-batch training funcional (loss=1.1567)
+ - **Próximo Passo**: Fase 6C - Dataset leve e gerador de sequências
+
+## 2026.12.27 [Fase 6C] - CommandSequenceGenerator (SUCESSO)
+ - **Mudança**: Criado `ml_core/data/sequence_generator.py`
+ - **Objetivo**: Gerador lazy de sequências para treino do GRU no Amaranth
+ - **Características**:
+   - Lazy loading absoluto (cursor SQLite, zero fetchall)
+   - Vocabulário construído em streaming com `min_freq=2`
+   - Representação por IDs inteiros (float32 para compatibilidade com AmaranthGRU)
+   - Janela deslizante `seq_len=3` (decisão travada)
+   - batch_size=8 (micro-batching)
+ - **Validação**:
+   - 6/6 auto-testes passando
+   - Vocabulário: 229 comandos únicos, 39.073 totais
+   - Delta RAM: 0.1MB após 100 batches (lazy loading confirmado)
+   - 1000 batches sem MemoryError, RAM final 31.3MB
+ - **Próximo Passo**: Fase 6D - CLI de treino/inferência (rnn_cli.py)
+ - **Integração futura**: `lexical_graph.sqlite` (Thoth) como camada de enriquecimento semântico pós-GRU
+
+## 2026.12.27 [Fase 6D] - CommandPredictor (GRU para previsão de comandos) - SUCESSO
+ - **Mudança**: Criado `ml_core/from_scratch/command_predictor.py`
+ - **Objetivo**: Modelo de previsão de próximo comando via GRU + Embedding + Softmax
+ - **Arquitetura**:
+   - Embedding: vocab_size → hidden_size
+   - GRU: hidden_size → hidden_size (seq_len=3)
+   - Output projection: hidden_size → vocab_size
+   - Softmax: logits → probabilidades
+ - **Características**:
+   - Cross-entropy loss com estabilidade numérica
+   - BPTT (Backpropagation Through Time) manual
+   - dtype=np.float32 (50% economia vs float64)
+   - Monitor de RAM via psutil (aborta se >500MB)
+   - Salvamento leve via .npz (<10MB)
+ - **Validação**:
+   - 7/7 auto-testes passando
+   - Loss reduziu 27% em treino sintético
+   - Modelo salvo com 0.01MB (extremamente leve)
+   - RAM operacional: 32.1MB (muito abaixo do limite 500MB)
+ - **Próximo Passo**: Testar CLI rnn_cli.py (treino/inferência)
+
+## 2026.12.27 [Fase 6D] - CommandPredictor CLI com Telemetria (SUCESSO)
+ - **Mudança**: Criado `ml_cmd/rnn_cli.py` com telemetria completa
+ - **Objetivo**: CLI de treino/inferência com monitoramento de RAM e métricas detalhadas
+ - **Características**:
+   - Comandos: train, infer, self-test, inspect
+   - Telemetria: loss, grad_norm, learning_rate, epoch, RAM
+   - Log JSONL: `.doxoade/logs/ml/gru_train_*.jsonl`
+   - Monitor de RAM: aborta se > 500MB
+   - Salvamento leve: `.npz` (87KB)
+ - **Validação**:
+   - 2 epochs em 550s (4880 batches/epoch)
+   - Loss: 4.2947 → 2.9725 (30.8% redução)
+   - Grad norm médio: 1.0179 (estável)
+   - RAM: 34-37MB constante
+   - Modelo: 87KB
+ - **Próximo Passo**: Fase 6E - Validação no Amaranth (inferência real)

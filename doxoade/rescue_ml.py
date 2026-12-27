@@ -10,11 +10,13 @@ Arquitetura:
 - Camada 2: Multinomial NB + TF-IDF (7.637 mensagens)
 - Camada 3: BugsinPy Matcher (495 bugs reais)
 - Camada 4: Ask Engine + CommandRanker (sugestão de comandos)
+- Camada 5: Git Diff (comparação com versão estável para SyntaxError)
 
 Otimizações:
 - Cache singleton (evita retreinamento)
 - 14.5x speedup com cache
 - 100% acurácia em erros padrão Python
+- Git diff para SyntaxError (sugestão precisa)
 """
 
 import sys
@@ -81,7 +83,9 @@ def _get_git_diff_suggestion(file_path: str, line_num: int) -> Optional[Dict[str
             ['git', 'ls-files', '--error-unmatch', file_path],
             capture_output=True,
             text=True,
-            timeout=5
+            timeout=5,
+            encoding='utf-8',
+            errors='ignore'
         )
         
         if result.returncode != 0:
@@ -92,7 +96,9 @@ def _get_git_diff_suggestion(file_path: str, line_num: int) -> Optional[Dict[str
             ['git', 'diff', 'HEAD', '--', file_path],
             capture_output=True,
             text=True,
-            timeout=10
+            timeout=10,
+            encoding='utf-8',
+            errors='ignore'
         )
         
         if not result.stdout.strip():
@@ -103,7 +109,9 @@ def _get_git_diff_suggestion(file_path: str, line_num: int) -> Optional[Dict[str
             ['git', 'show', f'HEAD:{Path(file_path).relative_to(Path.cwd())}'],
             capture_output=True,
             text=True,
-            timeout=10
+            timeout=10,
+            encoding='utf-8',
+            errors='ignore'
         )
         
         if result_stable.returncode != 0:
@@ -163,7 +171,7 @@ def find_remedy_ml(error_msg: str, error_type: str = "", threshold: float = 0.35
         - project_context: Optional[str] (contexto do projeto, se BugsinPy)
         - git_diff: Optional[str] (diff do git, se aplicável)
     """
-    # Para SyntaxError, usa git diff (mais preciso que ML)
+    # MELHORIA: Para SyntaxError, usa git diff PRIMEIRO (mais preciso que ML)
     if error_type == 'SyntaxError' and file_path and line_num:
         git_result = _get_git_diff_suggestion(file_path, line_num)
         if git_result:
