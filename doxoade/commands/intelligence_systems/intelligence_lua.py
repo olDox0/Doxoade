@@ -71,3 +71,12 @@ class LuaSemanticAnalyzer:
                 'dependencies_count': self.requires_count
             }
         }
+
+if __name__ == "__main__":
+    lua = LuaSemanticAnalyzer('local m = require("mod")\nlocal function calc(x)\n  if x > 0 then return x end\nend')
+    s = lua.get_summary()
+    assert s["functions"] == ["calc"]
+    assert s["lua_stats"]["local_functions"] == 1
+    assert s["lua_stats"]["dependencies_count"] == 1
+    print("[✔] Testes de intelligence_lua passaram!")
+

@@ -215,3 +215,47 @@ def get_graph_neighbors(initial_files_abs, project_root, ignore_spec, depth):
         os.path.join(project_root, x) for x in (visited - initial_files_rel)
     )
     return edges_abs, new_files_abs
+def _run_self_tests():
+    import tempfile
+    import pathspec
+
+    print("[TESTE] Iniciando verificação de graph_builder...")
+
+    assert get_module_path("doxoade/cli.py", ".") == "doxoade.cli"
+    assert get_module_path("pkg/__init__.py", ".") == "pkg"
+    assert resolve_import("pkg.sub", {"pkg.sub": "pkg/sub.py"}) == "pkg/sub.py"
+    print("[OK] Teste 1 (get_module_path / resolve_import) passou")
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        pkg = Path(tmpdir) / "pkg"
+        ign = Path(tmpdir) / "ignored"
+        pkg.mkdir()
+        ign.mkdir()
+
+        a_py = pkg / "a.py"
+        b_py = pkg / "b.py"
+        c_py = pkg / "c.py"
+        s_py = ign / "secret.py"
+
+        a_py.write_text("import pkg.b\nimport os\n", encoding="utf-8")
+        b_py.write_text("from pkg.c import helper\n", encoding="utf-8")
+        c_py.write_text("def helper():\n    return 1\n", encoding="utf-8")
+        s_py.write_text("x = 1\n", encoding="utf-8")
+
+        assert extract_imports(str(a_py)) == {"pkg.b", "os"}
+
+        spec = pathspec.PathSpec.from_lines("gitwildmatch", ["ignored/"])
+
+        edges_d1, new_d1 = get_graph_neighbors([str(a_py)], tmpdir, spec, depth=1)
+        assert [Path(p).name for p in new_d1] == ["b.py"], f"Depth 1 inesperado: {new_d1}"
+        assert len(edges_d1) == 1
+
+        edges_d2, new_d2 = get_graph_neighbors([str(a_py)], tmpdir, spec, depth=2)
+        assert sorted(Path(p).name for p in new_d2) == ["b.py", "c.py"], f"Depth 2 inesperado: {new_d2}"
+        print("[OK] Teste 2 (extract_imports / get_graph_neighbors depth=1,2) passou")
+
+    print("\n[✔] Todos os testes de graph_builder passaram!")
+
+
+if __name__ == "__main__":
+    _run_self_tests()

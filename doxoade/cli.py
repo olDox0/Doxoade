@@ -73,6 +73,7 @@ class DoxoadeLazyGroup(click.Group):
             'db-query': 'doxoade.commands.db_query:db_query',
             'debug': 'doxoade.commands.debug:debug',
             'deepcheck': 'doxoade.commands.deepcheck:deepcheck',
+            'dependency': 'doxoade.commands.dependency_mod.cmd_dep_mod:dependece_group',
             'dia': 'doxoade.commands.diagnose:diagnose',
             'diff': 'doxoade.commands.diff:diff',
             'doctor': 'doxoade.commands.vulcan_cmd.vulcan_command:doctor',

@@ -87,3 +87,38 @@ def verify_dossier_integrity(output_path: str) -> tuple[bool, str]:
             return False, f"JSON TRUNCADO/CORROMPIDO: {e}"
             
     return True, "Integridade validada (Ma'at)."
+
+if __name__ == "__main__":
+    import tempfile
+
+    print("[TESTE] Iniciando verificação de intelligence_truncation...")
+
+    assert TruncationChecker.analyze("ok.py", "def f():\n    return 1\n")["status"] == "intact"
+    assert TruncationChecker.analyze("eof.py", "def f(\n")["status"] == "truncated"
+    assert TruncationChecker.analyze("bad.py", "def f(:\n    pass\n")["status"] == "corrupt"
+    assert TruncationChecker.analyze("trunc.c", "int f() {\n    return 0;\n")["status"] == "truncated"
+    assert TruncationChecker.analyze("trunc.lua", "if a then\n    print(1)\n")["status"] == "truncated"
+    print("[OK] Teste 1 (TruncationChecker.analyze) passou")
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        xml_ok = os.path.join(tmpdir, "ok.xml")
+        xml_bad = os.path.join(tmpdir, "bad.xml")
+        json_ok = os.path.join(tmpdir, "ok.json")
+        json_bad = os.path.join(tmpdir, "bad.json")
+
+        with open(xml_ok, "w", encoding="utf-8") as f:
+            f.write("<doxoade_nexus_report></doxoade_nexus_report>")
+        with open(xml_bad, "w", encoding="utf-8") as f:
+            f.write("<doxoade_nexus_report><file>")
+        with open(json_ok, "w", encoding="utf-8") as f:
+            json.dump({"ok": True}, f)
+        with open(json_bad, "w", encoding="utf-8") as f:
+            f.write('{"ok": ')
+
+        assert verify_dossier_integrity(xml_ok)[0] is True
+        assert verify_dossier_integrity(xml_bad)[0] is False
+        assert verify_dossier_integrity(json_ok)[0] is True
+        assert verify_dossier_integrity(json_bad)[0] is False
+        print("[OK] Teste 2 (verify_dossier_integrity) passou")
+
+    print("\n[✔] Todos os testes de intelligence_truncation passaram!")

@@ -2,6 +2,7 @@
 # doxoade/commands/intelligence_systems/intelligence_engine.py
 # [DOX-UNUSED] import re
 import os
+import re
 import ast
 from datetime import datetime
 
@@ -31,12 +32,11 @@ def analyze_file_chief(file_path: str, project_root: str, docs=False, source=Fal
     }
     
     valid_exts = (
-        '.py', '.c', '.cpp', '.h', '.hpp', '.html', '.css', 
-        '.js', '.jsx', '.ts', '.tsx', '.pyd', '.so', '.toml', 
-        '.md', '.s', '.asm', '.json', '.txt', '.lua'
+        '.py', '.c', '.cpp', '.h', '.hpp', '.html', '.css',
+        '.js', '.jsx', '.ts', '.tsx', '.pyd', '.so', '.dll', '.exe',
+        '.toml', '.md', '.s', '.asm', '.json', '.txt', '.lua'
     )
     if not file_path.endswith(valid_exts): return data
-
     try:
         if file_path.endswith(('.pyd', '.so', '.dll', '.exe')):
             data.update({
@@ -280,4 +280,84 @@ def _analyze_layer(level, b_path, curr_funcs):
         from doxoade.tools.error_info import handle_error
         handle_error(e, context="intelligence_engine._analyze_layer", silent=True)
         return None
-        
+
+def _run_self_tests():
+    import tempfile
+    from pathlib import Path
+
+    print("[TESTE] Iniciando verificação de intelligence_engine...")
+
+    with tempfile.TemporaryDirectory() as tmpdir:
+        root = Path(tmpdir)
+
+        # 1. Python estável + strip de docstring + TODO tag
+        py_ok = root / "sample.py"
+        py_ok.write_text(
+            'def greet(name):\n'
+            '    """Docstring."""\n'
+            '    # TODO: validar vazio\n'
+            '    if not name:\n'
+            '        return "anon"\n'
+            '    return name\n',
+            encoding="utf-8",
+        )
+        res_py = analyze_file_chief(str(py_ok), tmpdir, source=True, no_docstrings=True)
+        assert res_py.get("status") == "stable", f"Esperado stable, veio {res_py}"
+        assert "error" not in res_py, f"Erro inesperado: {res_py.get('error')}"
+        assert res_py.get("complexity", 0) >= 1
+        assert len(res_py.get("debt_tags", [])) == 1, "Deveria detectar 1 debt tag (TODO)"
+        assert '"""Docstring."""' not in res_py.get("source_minified", ""), "Docstring deveria ter sido removida"
+        print("[OK] Teste 1 (Python + no_docstrings + debt_tags) passou")
+
+        # 2. Python truncado -> Anúbis
+        py_bad = root / "broken.py"
+        py_bad.write_text("def broken(\n", encoding="utf-8")
+        res_bad = analyze_file_chief(str(py_bad), tmpdir, source=True)
+        assert res_bad.get("status") == "truncated", f"Esperado truncated, veio {res_bad}"
+        assert res_bad.get("god_assignment") == "Anúbis"
+        print("[OK] Teste 2 (Python truncado) passou")
+
+        # 3. C/C++ com no_docstrings=True (valida import re)
+        c_file = root / "mod.c"
+        c_file.write_text(
+            "/** doc */\nint add_one(int x) {\n    if (x > 0) { return x + 1; }\n    return 0;\n}\n",
+            encoding="utf-8",
+        )
+        res_c = analyze_file_chief(str(c_file), tmpdir, source=True, no_docstrings=True)
+        assert "error" not in res_c, f"Erro C (import re?): {res_c.get('error')}"
+        assert res_c.get("status") == "stable_c_cpp"
+        assert "/** doc */" not in res_c.get("source_minified", "")
+        print("[OK] Teste 3 (C + no_docstrings) passou")
+
+        # 4. Lua com no_docstrings=True (valida import re + integridade)
+        lua_file = root / "script.lua"
+        lua_file.write_text(
+            "--[[ comentario longo ]]\nlocal function ping()\n    if true then return 1 end\nend\n",
+            encoding="utf-8",
+        )
+        res_lua = analyze_file_chief(str(lua_file), tmpdir, source=True, no_docstrings=True)
+        assert "error" not in res_lua, f"Erro Lua: {res_lua.get('error')}"
+        assert "lua_stats" in res_lua
+        assert "--[[" not in res_lua.get("source_minified", "")
+        print("[OK] Teste 4 (Lua + no_docstrings) passou")
+
+        # 5. Binário (.dll) -> Vulcan
+        dll_file = root / "native.dll"
+        dll_file.write_bytes(b"MZ\x00\x00")
+        res_dll = analyze_file_chief(str(dll_file), tmpdir)
+        assert res_dll.get("status") == "native_compiled"
+        assert res_dll.get("god_assignment") == "Vulcan"
+        print("[OK] Teste 5 (binário Vulcan) passou")
+
+        # 6. Triple diff arqueológico
+        bak_file = root / "old.py.bak"
+        bak_file.write_text("def legacy_fn():\n    return 42\n", encoding="utf-8")
+        diff_res = _perform_triple_diff("def current_fn():\n    return 1\n", [str(bak_file)])
+        assert len(diff_res) == 1 and diff_res[0]["lost_logic"][0]["function"] == "legacy_fn"
+        print("[OK] Teste 6 (_perform_triple_diff) passou")
+
+    print("\n[✔] Todos os testes de intelligence_engine passaram!")
+
+
+if __name__ == "__main__":
+    _run_self_tests()

@@ -319,3 +319,60 @@ flags = [
 opt = "O2"
 soteria = false
 
+# Target: GRU Backward (otimização de performance)
+[[targets]]
+name = "gru_backward"
+sources = ["doxoade/research/machine_learning/native/gru_backward.c"]
+output = "doxoade/research/machine_learning/native/gru_backward.dll"
+flags = ["-shared", "-lm"]
+opt = "O3"
+soteria = false
+
+# Target: Teste do GRU Backward (com main)
+[[targets]]
+name = "gru_backward_test"
+sources = ["doxoade/research/machine_learning/native/gru_backward.c"]
+output = "doxoade/research/machine_learning/native/gru_backward_test.exe"
+flags = ["-DTEST_GRU_BACKWARD", "-lm"]
+opt = "O2"
+soteria = false
+
+# Target: Testes do GRU Backward (greatest framework)
+[[targets]]
+name = "test_gru_backward"
+sources = ["doxoade/research/machine_learning/native/test_gru_backward.c"]
+output = "doxoade/research/machine_learning/native/test_gru_backward.exe"
+flags = ["-Idoxoade/research/machine_learning/native/include", "-lm"]
+opt = "O2"
+soteria = false
+
+# Target: Testes do GRU Backward (greatest framework)
+[[targets]]
+name = "test_gru_backward"
+sources = ["doxoade/research/machine_learning/native/test_gru_backward.c"]
+output = "doxoade/research/machine_learning/native/test_gru_backward.exe"
+flags = [
+    "-Ithirdparty/greatest/include",
+    "-Idoxoade/research/machine_learning/native/include",
+    "-lm"
+]
+opt = "O2"
+soteria = false
+
+# Target: GRU Backward Otimizado (Memory Arena + Loop Reordering)
+[[targets]]
+name = "gru_backward_optimized"
+sources = ["doxoade/research/machine_learning/native/gru_backward_optimized.c"]
+output = "doxoade/research/machine_learning/native/gru_backward_optimized.dll"
+flags = ["-shared", "-lm"]
+opt = "O3"
+soteria = false
+
+# Target: Teste do GRU Backward Otimizado
+[[targets]]
+name = "test_gru_backward_optimized"
+sources = ["doxoade/research/machine_learning/native/gru_backward_optimized.c"]
+output = "doxoade/research/machine_learning/native/test_gru_backward_optimized.exe"
+flags = ["-DTEST_OPTIMIZED", "-lm"]
+opt = "O2"
+soteria = false

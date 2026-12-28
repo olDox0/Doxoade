@@ -334,6 +334,33 @@ def clean_visual_noise(code: str) -> str:
         
     return "\n".join(cleaned)
 
+def _strip_py_comments(lines: List[str]) -> List[str]:
+    """Remove apenas comentários Python reais (tokenize.COMMENT), preservando '#' em strings/regexes."""
+    import io
+    import tokenize
+
+    if not lines:
+        return lines
+
+    source = "\n".join(lines)
+    comments_by_line: Dict[int, List[int]] = {}
+    try:
+        for tok in tokenize.generate_tokens(io.StringIO(source).readline):
+            if tok.type == tokenize.COMMENT:
+                srow, scol = tok.start
+                comments_by_line.setdefault(srow, []).append(scol)
+    except (tokenize.TokenError, IndentationError):
+        return [l for l in lines if not l.lstrip().startswith('#')]
+
+    cleaned = []
+    for idx, line in enumerate(lines, start=1):
+        cols = comments_by_line.get(idx)
+        if cols:
+            cleaned.append(line[:min(cols)].rstrip())
+        else:
+            cleaned.append(line)
+    return cleaned
+
 def minify_code(code: str, filename: str, no_comments: bool, no_spaces: bool, 
                 no_docstrings: bool = False, compact_blocks: bool = False, 
                 compact_imports: bool = False, clean_noise: bool = False) -> str:
@@ -346,7 +373,7 @@ def minify_code(code: str, filename: str, no_comments: bool, no_spaces: bool,
     # 0. CAMADA DE REMOÇÃO DE DOCSTRINGS (-nd)
     if no_docstrings:
         if filename.endswith('.py'):
-            code = strip_py_docstrings(code)
+            body = _strip_py_comments(body)
         elif filename.endswith(('.c', '.cpp', '.h', '.hpp')):
             code = re.sub(r'/\*\*[\s\S]*?\*/', '', code)
         elif filename.endswith('.lua'):
@@ -379,7 +406,7 @@ def minify_code(code: str, filename: str, no_comments: bool, no_spaces: bool,
     # 1. CAMADA DE REMOÇÃO DE COMENTÁRIOS (-nc)
     if no_comments:
         if filename.endswith('.py'):
-            body = [re.sub(r'#.*$', '', line) for line in body]
+            body = _strip_py_comments(body)
         elif filename.endswith('.lua'):
             temp_body = '\n'.join(body)
             temp_body = re.sub(r'--\[(=*)\[.*?\]\1\]', '', temp_body, flags=re.DOTALL)
@@ -727,55 +754,165 @@ def minify_dict_keys(obj, key_map: dict, active: bool = True):
     return obj
 
 def apply_variable_renaming(source_code: str, mapping: dict) -> str:
-    if not mapping:
+    """
+    Renomeia apenas variáveis locais seguras por escopo de função (AST + bytes UTF-8).
+    Preserva atributos (.attr), kwargs (fn(k=v)), defs/classes, closures e renomeia dentro de f-strings.
+    """
+    if not mapping or not source_code:
         return source_code
-    
-    # 🆕 Coletar todos os nomes de parâmetros via AST (proteção)
-    param_names = set()
+
     try:
         tree = ast.parse(source_code)
-        for node in ast.walk(tree):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                for arg in node.args.args + node.args.kwonlyargs + node.args.posonlyargs:
-                    param_names.add(arg.arg)
-                if node.args.vararg: param_names.add(node.args.vararg.arg)
-                if node.args.kwarg: param_names.add(node.args.kwarg.arg)
-            elif isinstance(node, ast.Lambda):
-                for arg in node.args.args:
-                    param_names.add(arg.arg)
     except SyntaxError:
-        pass
-    
-    # Filtrar mapping: remover nomes que são parâmetros
-    safe_mapping = {k: v for k, v in mapping.items() if k not in param_names}
-    if not safe_mapping:
         return source_code
-    
-    protected = []
-    
-    def save(m):
-        protected.append(m.group(0))
-        return f"__P{len(protected)-1}__"
-    
-    # 1. Proteger strings
-    code = re.sub(
-        r'(?i)(?:[frb]?"""[\s\S]*?"""|[frb]?\'\'\'[\s\S]*?\'\'\'|[frb]?"(?:\\.|[^"\\])*"|[frb]?\'(?:\\.|[^\'\\])*\')',
-        save, source_code
-    )
-    
-    # 2. Proteger atributos
-    code = re.sub(r'\.[a-zA-Z_]\w*', save, code)
-    
-    # 3. Aplicar renomeação (só com safe_mapping)
-    sorted_items = sorted(safe_mapping.items(), key=lambda x: len(x[0]), reverse=True)
-    for original, suggested in sorted_items:
-        code = re.sub(r'\b' + re.escape(original) + r'\b', suggested, code)
-    
-    # 4. Restaurar
-    for i in range(len(protected) - 1, -1, -1):
-        code = code.replace(f"__P{i}__", protected[i])
-    
-    return code
+
+    module_globals = set()
+    for node in ast.iter_child_nodes(tree):
+        if isinstance(node, ast.Assign):
+            for t in node.targets:
+                for n in ast.walk(t):
+                    if isinstance(n, ast.Name):
+                        module_globals.add(n.id)
+        elif isinstance(node, (ast.AnnAssign, ast.AugAssign)):
+            if isinstance(node.target, ast.Name):
+                module_globals.add(node.target.id)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for a in node.names:
+                module_globals.add(a.asname or a.name.split('.')[0])
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            module_globals.add(node.name)
+
+    def _walk_target(target_node, dest_set):
+        if isinstance(target_node, ast.Name):
+            dest_set.add(target_node.id)
+        elif isinstance(target_node, (ast.Tuple, ast.List)):
+            for elt in target_node.elts:
+                _walk_target(elt, dest_set)
+        elif isinstance(target_node, ast.Starred):
+            _walk_target(target_node.value, dest_set)
+
+    def _collect_local_scope_info(fn_node):
+        params = {
+            arg.arg for arg in (
+                fn_node.args.args + fn_node.args.kwonlyargs + fn_node.args.posonlyargs
+            )
+        }
+        if fn_node.args.vararg:
+            params.add(fn_node.args.vararg.arg)
+        if fn_node.args.kwarg:
+            params.add(fn_node.args.kwarg.arg)
+
+        local_bound = set()
+        excluded = set(params) | module_globals
+        all_used_names = set(params)
+        name_nodes_by_id: Dict[str, List[ast.Name]] = {}
+        nested_roots = []
+
+        stack = list(fn_node.body)
+        while stack:
+            cur = stack.pop()
+            if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+                if isinstance(cur, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    excluded.add(cur.name)
+                    all_used_names.add(cur.name)
+                nested_roots.append(cur)
+                continue
+
+            if isinstance(cur, (ast.Global, ast.Nonlocal)):
+                excluded.update(cur.names)
+                all_used_names.update(cur.names)
+            elif isinstance(cur, (ast.Import, ast.ImportFrom)):
+                for a in cur.names:
+                    alias_name = a.asname or a.name.split('.')[0]
+                    excluded.add(alias_name)
+                    all_used_names.add(alias_name)
+            elif isinstance(cur, ast.ExceptHandler) and cur.name:
+                excluded.add(cur.name)
+                all_used_names.add(cur.name)
+            elif isinstance(cur, ast.Assign):
+                for t in cur.targets:
+                    _walk_target(t, local_bound)
+            elif isinstance(cur, ast.AnnAssign):
+                _walk_target(cur.target, local_bound)
+            elif isinstance(cur, ast.NamedExpr):
+                _walk_target(cur.target, local_bound)
+            elif isinstance(cur, (ast.For, ast.AsyncFor)):
+                _walk_target(cur.target, local_bound)
+            elif isinstance(cur, (ast.With, ast.AsyncWith)):
+                for item in cur.items:
+                    if item.optional_vars is not None:
+                        _walk_target(item.optional_vars, local_bound)
+            elif isinstance(cur, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+                for gen in cur.generators:
+                    _walk_target(gen.target, excluded)
+            elif isinstance(cur, ast.Name):
+                all_used_names.add(cur.id)
+                name_nodes_by_id.setdefault(cur.id, []).append(cur)
+
+            stack.extend(ast.iter_child_nodes(cur))
+
+        for nroot in nested_roots:
+            for sub in ast.walk(nroot):
+                if isinstance(sub, ast.Name):
+                    excluded.add(sub.id)
+                    all_used_names.add(sub.id)
+                elif isinstance(sub, ast.arg):
+                    all_used_names.add(sub.arg)
+
+        return local_bound, excluded, all_used_names, name_nodes_by_id
+
+    lines_bytes = [line.encode('utf-8') for line in source_code.splitlines(keepends=True)]
+    edits = []
+
+    for fn_node in ast.walk(tree):
+        if not isinstance(fn_node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+
+        local_bound, excluded, all_used_names, name_nodes_by_id = _collect_local_scope_info(fn_node)
+        used_targets = set(all_used_names) | module_globals
+
+        for orig, sug in mapping.items():
+            if orig not in local_bound or orig in excluded:
+                continue
+            if not sug or sug == orig or sug in used_targets:
+                continue
+
+            nodes = name_nodes_by_id.get(orig, [])
+            if not nodes:
+                continue
+
+            orig_bytes = orig.encode('utf-8')
+            sug_bytes = sug.encode('utf-8')
+            pending = []
+            all_valid = True
+            for n in nodes:
+                end_col = getattr(n, 'end_col_offset', None)
+                if end_col is None or n.lineno != getattr(n, 'end_lineno', n.lineno):
+                    all_valid = False
+                    break
+                line_idx = n.lineno - 1
+                if line_idx < 0 or line_idx >= len(lines_bytes):
+                    all_valid = False
+                    break
+                if lines_bytes[line_idx][n.col_offset:end_col] != orig_bytes:
+                    all_valid = False
+                    break
+                pending.append((n.lineno, n.col_offset, end_col, sug_bytes))
+
+            if all_valid:
+                edits.extend(pending)
+                used_targets.add(sug)
+
+    if not edits:
+        return source_code
+
+    edits.sort(key=lambda e: (e[0], e[1]), reverse=True)
+    for lineno, col_start, col_end, repl in edits:
+        line_idx = lineno - 1
+        lb = lines_bytes[line_idx]
+        lines_bytes[line_idx] = lb[:col_start] + repl + lb[col_end:]
+
+    return b"".join(lines_bytes).decode('utf-8')
 
 class ChiefInsightVisitor(ast.NodeVisitor):
     def __init__(self, no_docstrings: bool = False):
@@ -1331,5 +1468,43 @@ def f():
     assert suggestions.get("total_count")   == "tot_cnt",  f"total_count → {suggestions.get('total_count')}"
     assert suggestions.get("current_index") == "cur_idx",  f"current_index → {suggestions.get('current_index')}"
     print("[OK] Teste 4b passou")
+
+    print("\n[TESTE 6] _strip_py_comments / minify_code (-nc preserva # em strings)")
+    py_with_hashes = (
+        "def fx(hex_code):\n"
+        "    h = hex_code.lstrip('#')  # comentario real\n"
+        "    pat = r'^#.*'\n"
+        "    # linha so de comentario\n"
+        "    return f'{h}#L1'\n"
+    )
+    min_nc = minify_code(py_with_hashes, "a.py", no_comments=True, no_spaces=True)
+    assert "lstrip('#')" in min_nc, f"Perdeu '#' em lstrip: {min_nc}"
+    assert "r'^#.*'" in min_nc, f"Perdeu '#' em regex: {min_nc}"
+    assert "f'{h}#L1'" in min_nc, f"Perdeu '#' em f-string: {min_nc}"
+    assert "comentario real" not in min_nc, f"Comentario real nao removido: {min_nc}"
+    compile(min_nc, "<test_nc>", "exec")
+    print("[OK] Teste 6 passou")
+
+    print("\n[TESTE 7] apply_variable_renaming (attr, f-string, kwarg, method, emoji)")
+    tricky_src = (
+        "class Box:\n"
+        "    def count(self):\n"
+        "        return self.count\n"
+        "def run(total_arg):\n"
+        "    queue = [1, 2]\n"
+        "    total = len(queue)\n"
+        "    x = queue.pop(0)\n"
+        "    bar = dict(total=total)\n"
+        "    msg = f'📊 {total} / {queue}'\n"
+        "    return x, bar, msg\n"
+    )
+    tricky_map = {"queue": "que", "total": "tot", "count": "cnt"}
+    renamed = apply_variable_renaming(tricky_src, tricky_map)
+    assert "def count(self):" in renamed, f"Renomeou def count: {renamed}"
+    assert "que = [1, 2]" in renamed and "que.pop(0)" in renamed, f"Quebrou queue.pop: {renamed}"
+    assert "dict(total=tot)" in renamed, f"Quebrou kwarg total=tot: {renamed}"
+    assert "f'📊 {tot} / {que}'" in renamed, f"Quebrou f-string com emoji: {renamed}"
+    compile(renamed, "<test_renaming>", "exec")
+    print("[OK] Teste 7 passou")
     
     print("\n[✔] Todos os testes de intelligence_utils passaram!")
