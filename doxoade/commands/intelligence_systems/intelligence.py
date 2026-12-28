@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from rich.console import Console
 
-from typing import Dict # List, Any
+from typing import Dict, List, Any
 
 from doxoade.dnm import DNM
 from doxoade.rescue import activate_protocol 
@@ -49,6 +49,53 @@ def _md_path(output_path: str) -> str:
     if p.suffix.lower() in ('.json', '.xml'): return str(p.with_suffix('.md'))
     if p.suffix.lower() == '.md': return str(p)
     return str(p.with_name(p.name + '.md'))
+
+def _split_output_path(base_path: str, part_idx: int, total_parts: int) -> str:
+    """Gera <stem>_<idx><ext> quando total_parts > 1."""
+    if total_parts <= 1:
+        return base_path
+    p = Path(base_path)
+    ext = p.suffix
+    stem = p.stem if ext else p.name
+    return str(p.with_name(f"{stem}_{part_idx}{ext}"))
+
+
+def _estimate_entry_weight(entry: Dict[str, Any], include_source: bool = False) -> int:
+    """Estima o peso de um arquivo no relatório sem nunca parti-lo."""
+    if include_source:
+        src = entry.get("source_minified")
+        if isinstance(src, str):
+            return len(src) + 256
+    funcs = entry.get("functions")
+    func_w = len(funcs) * 32 if isinstance(funcs, list) else 0
+    neighbors = entry.get("graph_neighbors") or []
+    return 256 + func_w + len(neighbors) * 40
+
+
+def _split_report_files(
+    entries: List[Dict[str, Any]],
+    parts: int,
+    include_source: bool = False,
+) -> List[List[Dict[str, Any]]]:
+    """Divide `entries` em até `parts` grupos preservando cada arquivo inteiro."""
+    if not entries:
+        return [[]]
+    if parts <= 1 or len(entries) <= 1:
+        return [list(entries)]
+
+    actual_parts = min(parts, len(entries))
+    buckets: List[List[Dict[str, Any]]] = [[] for _ in range(actual_parts)]
+    loads = [0] * actual_parts
+
+    for item in sorted(entries, key=lambda e: _estimate_entry_weight(e, include_source), reverse=True):
+        target_idx = min(range(actual_parts), key=loads.__getitem__)
+        buckets[target_idx].append(item)
+        loads[target_idx] += _estimate_entry_weight(item, include_source)
+
+    for bucket in buckets:
+        bucket.sort(key=lambda x: x.get("path", ""))
+
+    return buckets
 
 #print(_md_path("doxly"))  # Deve retornar "doxly.md"
 
@@ -92,6 +139,7 @@ class IntelligenceGroup(click.Group):
 @click.option('--opt-val-apply',   '-ova', is_flag=True, help="Aplica renomeação de variáveis no source do dossiê (preserva arquivo real).")
 @click.option('--output',          '-o',  default='chief_dossier.json', help="Saída do dossiê.")
 @click.option('--focus',           '-f',  type=click.Choice(['vulcan', 'check', 'economic']))
+@click.option('--files',           '-F',  'split_files', default=1, show_default=True, type=click.IntRange(1), help="Divide o relatório em N arquivos sem quebrar arquivos individuais.")
 @click.option('--exclude',         '-x',  multiple=True, help="Pastas ou arquivos a ignorar.")
 @click.option('--ext-exclude',     '-xe', multiple=True, help="Extensões específicas a ignorar.")
 @click.option('--analyze',         '-a',  is_flag=True, help="Auditoria de Cobertura.")
@@ -102,9 +150,9 @@ class IntelligenceGroup(click.Group):
 @click.pass_context
 def intelligence(
     ctx, docs, source, no_comments, no_spaces, no_docstrings, level, compact_blocks,
-    compact_imports, concatenate, ai_export, md, opt_val, opt_val_apply, opt_val_semantic, 
-    minify_keys, clean_noise, output, focus, exclude, ext_exclude, analyze, verbose, 
-    manifest, paths, graph
+    compact_imports, concatenate, ai_export, md, opt_val, opt_val_apply, opt_val_semantic,
+    minify_keys, clean_noise, output, focus, exclude, ext_exclude, analyze, verbose,
+    manifest, paths, graph, split_files
 ):
 
     """Módulo de Inteligência Topológica (v95.6 - Qwen Ready)."""
@@ -130,6 +178,7 @@ def intelligence(
                 focus=focus, ai_export=ai_export, md_export=md, opt_val=opt_val, opt_val_apply=opt_val_apply,
                 opt_val_semantic=opt_val_semantic, minify_keys=minify_keys, clean_noise=clean_noise,
                 ctx=ctx, cli_excludes=exclude, ext_excludes=ext_exclude, graph_depth=graph, level=level,
+                split_files=split_files,
             )
         except Exception:
             activate_protocol(traceback.format_exc())
@@ -141,7 +190,7 @@ def _run_dossier_scan(
     scan_paths, output, include_docs, include_source, compact_imports,
     no_comments, no_spaces, no_docstrings, compact_blocks, concat, focus,
     ai_export, md_export, opt_val, opt_val_apply, opt_val_semantic, minify_keys, clean_noise,
-    ctx, cli_excludes, ext_excludes, graph_depth, level=None
+    ctx, cli_excludes, ext_excludes, graph_depth, level=None, split_files=1
 ):
     from doxoade.commands.intelligence_systems.intelligence_engine import analyze_file_chief
     from doxoade.commands.intelligence_systems.intelligence_utils import minify_code, get_ignore_spec 
@@ -229,9 +278,14 @@ def _run_dossier_scan(
                 )
                 def _is_self_output(f_abs: str) -> bool:
                    f_abs_l = f_abs.lower()
+                   f_stem = Path(f_abs).stem.lower()
                    if os.path.abspath(f_abs) == output_abs: return True
                    if any(f_abs_l.endswith(p) for p in _OUTPUT_PATTERNS): return True
-                   if output_stem and Path(f_abs).stem.lower() == output_stem: return True
+                   if output_stem and (
+                       f_stem == output_stem
+                       or re.match(rf"^{re.escape(output_stem)}(?:_llm)?_\d+$", f_stem)
+                   ):
+                       return True
                    return False
 
                 before = len(unique_files)
@@ -383,12 +437,14 @@ def _run_dossier_scan(
         dossier_files, output, root, concat, focus, ai_export, md_export,
         console, graph_depth, include_source, no_docstrings,
         optval_mapping=optval_mapping, minify_keys=minify_keys,
-        suppress_mapping=opt_val_semantic,   # ← 🆕 D16.a
+        suppress_mapping=opt_val_semantic,
+        split_files=split_files,
     )
 
 def _save_report(files, output, root, concat, focus, ai_export, md_export, console,
                  graph_depth=0, include_source=False, no_docstrings=False,
-                 optval_mapping=None, minify_keys=False, suppress_mapping=False):
+                 optval_mapping=None, minify_keys=False, suppress_mapping=False,
+                 split_files=1):
     from datetime import datetime, timezone
     
     report_files = []
@@ -467,38 +523,64 @@ def _save_report(files, output, root, concat, focus, ai_export, md_export, conso
         economic_summary["graph_depth"] = graph_depth
 
     from doxoade.commands.intelligence_systems.intelligence_utils import get_god_glossary
-    
-    report = {
-        report_type: {
+
+    chunks = _split_report_files(report_files, split_files, include_source=include_source)
+    total_parts = len(chunks)
+    if split_files > total_parts:
+        console.print(
+            f"[yellow]ℹ -F {split_files} ajustado para {total_parts} parte(s) "
+            f"(máximo de arquivos disponíveis no relatório).[/yellow]"
+        )
+
+    generated_at = datetime.now(timezone.utc).isoformat()
+    god_glossary = get_god_glossary()
+
+    for part_idx, chunk in enumerate(chunks, start=1):
+        meta = {
             "version": "2026.Chief.v2",
-            "generated_at": datetime.now(timezone.utc).isoformat(),
+            "generated_at": generated_at,
             "target_project": os.path.basename(root),
             "token_optimization": "ENABLED" if concat else "DISABLED",
             "focus_applied": focus if focus else "NONE",
-            "no_docstrings": no_docstrings
-        },
-        "god_glossary": get_god_glossary(),
-        "economic_summary": economic_summary,
-        "codebase_map": report_files
-    }
-    
-    if optval_mapping and not suppress_mapping:
-        report["optval_mapping"] = dict(sorted(optval_mapping.items()))
-    
-    if ai_export:
-        ai_output = (output[:-5] if output.endswith('.json') else output) + "_llm.xml"
-        _save_llm_report(report, ai_output, console, include_source=include_source, no_docstrings=no_docstrings)
-    
-    if md_export:
-        _save_md_report(report, output, console, include_source=include_source, no_docstrings=no_docstrings)
-    
-    if not ai_export and not md_export:
-        from doxoade.commands.intelligence_systems.intelligence_utils import minify_dict_keys, VariableOptimizer
-        payload = minify_dict_keys(report, VariableOptimizer.KEY_MINIFY_MAP, active=minify_keys)
-        with open(output, 'w', encoding='utf-8', newline='\n') as f:
-            json.dump(payload, f, indent=None if concat else 2, ensure_ascii=False)
-        console.print(f"\n[bold green]✅ Dossiê NEXUS Gerado: {output}[/bold green]")
+            "no_docstrings": no_docstrings,
+        }
+        if total_parts > 1:
+            meta["part"] = part_idx
+            meta["total_parts"] = total_parts
+            meta["files_in_part"] = len(chunk)
 
+        report = {
+            report_type: meta,
+            "economic_summary": economic_summary,
+            "codebase_map": chunk,
+        }
+
+        if part_idx == 1:
+            report["god_glossary"] = god_glossary
+            if optval_mapping and not suppress_mapping:
+                report["optval_mapping"] = dict(sorted(optval_mapping.items()))
+
+        if ai_export:
+            ai_base = (output[:-5] if output.endswith('.json') else output) + "_llm.xml"
+            ai_output = _split_output_path(ai_base, part_idx, total_parts)
+            _save_llm_report(report, ai_output, console, include_source=include_source, no_docstrings=no_docstrings)
+
+        if md_export:
+            md_base = _md_path(output)
+            md_output = _split_output_path(md_base, part_idx, total_parts)
+            _save_md_report(report, md_output, console, include_source=include_source, no_docstrings=no_docstrings)
+
+        if not ai_export and not md_export:
+            from doxoade.commands.intelligence_systems.intelligence_utils import minify_dict_keys, VariableOptimizer
+            json_base = output if Path(output).suffix else f"{output}.json"
+            json_output = _split_output_path(json_base, part_idx, total_parts) if total_parts > 1 else output
+            payload = minify_dict_keys(report, VariableOptimizer.KEY_MINIFY_MAP, active=minify_keys)
+            with open(json_output, 'w', encoding='utf-8', newline='\n') as f:
+                json.dump(payload, f, indent=None if concat else 2, ensure_ascii=False)
+            console.print(f"\n[bold green]✅ Dossiê NEXUS Gerado: {json_output}[/bold green]")
+            is_intact, msg = verify_dossier_integrity(json_output)
+            if not is_intact:
+                console.print(f"[bold red]⚠️ [ANÚBIS] {msg}[/bold red]")
 
 def _calculate_distribution(files):
     dist = {}
@@ -511,20 +593,27 @@ import tempfile
 import shutil
 
 def _save_md_report(report_data, output_path, console, include_source=False, no_docstrings=False):
-    import sys
     lines = []
     meta = None
     for key in report_data.keys():
         if key.endswith("intelligence_report"):
             meta = report_data[key]
             break
-            
-    lines.append("# 🧠 Doxoade Intelligence Report\n")
+
+    if meta and meta.get("total_parts", 1) > 1:
+        lines.append(f"# 🧠 Doxoade Intelligence Report (Part {meta['part']}/{meta['total_parts']})\n")
+    else:
+        lines.append("# 🧠 Doxoade Intelligence Report\n")
+
     if meta:
         lines.append(f"**Target:** `{meta.get('target_project')}`")
         lines.append(f"**Generated:** {meta.get('generated_at')}")
-        lines.append(f"**Focus:** {meta.get('focus_applied') or 'NONE'}\n")
-    
+        lines.append(f"**Focus:** {meta.get('focus_applied') or 'NONE'}")
+        if meta.get("total_parts", 1) > 1:
+            lines.append(f"**Part:** {meta['part']}/{meta['total_parts']} ({meta.get('files_in_part', 0)} files)\n")
+        else:
+            lines.append("")
+
     # D10 — Seção de Mapeamento Global
     mapping = report_data.get("optval_mapping", {})
     if mapping:
@@ -534,34 +623,36 @@ def _save_md_report(report_data, output_path, console, include_source=False, no_
         for orig, sug in mapping.items():
             lines.append(f"| `{orig}` | `{sug}` |")
         lines.append("")
-    
+
     eco = report_data.get("economic_summary", {})
     lines.append("## 📊 Project Summary\n")
     lines.append(f"- **Files Scanned:** {eco.get('total_files_scanned', 0)}")
     lines.append(f"- **Files in Report:** {eco.get('total_files_in_report', 0)}")
+    if meta and meta.get("total_parts", 1) > 1:
+        lines.append(f"- **Files in Part:** {meta.get('files_in_part', 0)}")
     lines.append(f"- **Avg Complexity:** {eco.get('average_complexity_in_report', 0):.2f}")
     lines.append(f"- **Debt Tags:** {eco.get('total_debt_tags_in_report', 0)}")
     if "total_graph_edges" in eco:
         lines.append(f"- **Graph Edges:** {eco.get('total_graph_edges', 0)} (Depth: {eco.get('graph_depth', 0)})")
     lines.append("")
-    
+
     glossary = report_data.get("god_glossary", {})
     if glossary:
         lines.append("## 🏛️ God Glossary\n")
         for god, desc in glossary.items():
             lines.append(f"- **{god}**: {desc}")
         lines.append("")
-        
+
     lines.append("## 🗺️ Codebase Map\n")
     for f in report_data.get("codebase_map", []):
         path = f.get('path', 'unknown')
         god = f.get('god_assignment', 'Unknown')
         comp = f.get('complexity', 0)
         status = f.get('status', 'unknown')
-        
+
         lines.append(f"### ⚡ [{god}] `{path}`")
         lines.append(f"- **Complexity:** {comp} | **Status:** {status}")
-        
+
         funcs = f.get('functions', [])
         if funcs:
             funcs_str = []
@@ -570,18 +661,18 @@ def _save_md_report(report_data, output_path, console, include_source=False, no_
                 elif isinstance(fn, dict): funcs_str.append(str(fn.get('name', 'unknown')))
                 else: funcs_str.append(str(getattr(fn, 'name', fn)))
             lines.append(f"- **Functions:** {', '.join(funcs_str)}")
-            
+
         debt = f.get('debt_tags_count', len(f.get('debt_tags', [])))
         mpot = f.get('mpot_violations_count', f.get('mpot_4_violations', 0))
         if debt > 0 or mpot > 0:
             lines.append(f"- **⚠️ Technical Debt:** {debt} tags, {mpot} ProDeNov violations")
-            
+
         graph_n = f.get('graph_neighbors', [])
         if graph_n:
             lines.append("- **Graph Neighbors:**")
             for neighbor in graph_n:
                 lines.append(f"  - `{neighbor}`")
-                
+
         src = f.get('source_minified')
         if src and include_source:
             lang = MD_LANG.get(Path(path).suffix.lower(), '')
@@ -591,17 +682,17 @@ def _save_md_report(report_data, output_path, console, include_source=False, no_
             lines.append(f"{fence}\n")
         else:
             lines.append("")
-            
+
     md_output = _md_path(output_path)
     content = "\n".join(lines)
-    
+
     try:
         with open(md_output, 'w', encoding='utf-8', newline='\n') as f:
             f.write(content)
     except Exception as e:
         console.print(f"[red]✘ Falha ao gerar MD: {e}[/red]")
         return
-    
+
     console.print(f"\n[bold magenta]🤖 Dossiê Markdown Gerado: {md_output}[/bold magenta]")
 
 def _save_llm_report(report_data, output_path, console, include_source=False, no_docstrings=False):
@@ -619,7 +710,11 @@ def _save_llm_report(report_data, output_path, console, include_source=False, no
         lines.append(f'  <target_project>{meta.get("target_project")}</target_project>')
         lines.append(f'  <generated_at>{meta.get("generated_at")}</generated_at>')
         lines.append(f'  <focus_applied>{meta.get("focus_applied")}</focus_applied>')
-        
+        if meta.get("total_parts", 1) > 1:
+            lines.append(f'  <part>{meta.get("part")}</part>')
+            lines.append(f'  <total_parts>{meta.get("total_parts")}</total_parts>')
+            lines.append(f'  <files_in_part>{meta.get("files_in_part", 0)}</files_in_part>')
+            
         eco = report_data.get("economic_summary", {})
         lines.append('  <project_summary>')
         lines.append(f'    <total_files_scanned>{eco.get("total_files_scanned", 0)}</total_files_scanned>')
@@ -1042,5 +1137,82 @@ if __name__ == "__main__":
     fence2 = _md_fence(test_src2)
     assert len(fence2) == 4, f"Esperado fence de 4 crases, got {len(fence2)}"
     print("[OK] Teste 2 passou")
+
+    # Teste 3: _split_output_path e _split_report_files
+    print("\n[TESTE 3] _split_output_path / _split_report_files")
+    assert _split_output_path(_md_path("exemplo"), 1, 2) == "exemplo_1.md"
+    assert _split_output_path(_md_path("exemplo"), 2, 2) == "exemplo_2.md"
+    assert _split_output_path(_md_path("exemplo"), 1, 1) == "exemplo.md"
+
+    sample_entries = [
+        {"path": "a.py", "source_minified": "x" * 1000},
+        {"path": "b.py", "source_minified": "y" * 400},
+        {"path": "c.py", "source_minified": "z" * 400},
+    ]
+    parts = _split_report_files(sample_entries, 2, include_source=True)
+    assert len(parts) == 2
+    assert sum(len(p) for p in parts) == 3  # nenhum arquivo perdido ou duplicado
+    print("[OK] Teste 3 passou")
     
     print("\n[✔] Todos os testes de intelligence passaram!")
+
+    # Teste 4: _save_report ponta a ponta com -F (split_files=2)
+    print("\n[TESTE 4] _save_report com -F (MD, XML, JSON)")
+    from io import StringIO
+    quiet_console = Console(file=StringIO(), force_terminal=False)
+    sample_report_files = [
+        {
+            "path": "alpha.py", "god_assignment": "Zeus", "complexity": 5,
+            "status": "stable", "functions": ["f1"], "debt_tags": [],
+            "mpot_4_violations": 0, "source_minified": "def f1():\n    return 1\n" * 40,
+        },
+        {
+            "path": "beta.py", "god_assignment": "Anúbis", "complexity": 3,
+            "status": "stable", "functions": ["f2"], "debt_tags": [],
+            "mpot_4_violations": 0, "source_minified": "def f2():\n    return 2\n" * 10,
+        },
+        {
+            "path": "gamma.py", "god_assignment": "Hades", "complexity": 2,
+            "status": "stable", "functions": ["f3"], "debt_tags": [],
+            "mpot_4_violations": 0, "source_minified": "def f3():\n    return 3\n" * 10,
+        },
+    ]
+    with tempfile.TemporaryDirectory() as tmpdir:
+        base_out = os.path.join(tmpdir, "exemplo")
+
+        # 4a) Markdown
+        _save_report(
+            sample_report_files, base_out, tmpdir, concat=False, focus=None,
+            ai_export=False, md_export=True, console=quiet_console,
+            include_source=True, split_files=2,
+        )
+        md1 = Path(f"{base_out}_1.md").read_text(encoding="utf-8")
+        md2 = Path(f"{base_out}_2.md").read_text(encoding="utf-8")
+        assert "## 🏛️ God Glossary" in md1, "Parte 1 MD deve conter God Glossary"
+        assert "## 🏛️ God Glossary" not in md2, "Parte 2 MD NÃO deve conter God Glossary"
+        assert "Part 1/2" in md1 and "Part 2/2" in md2, "Cabeçalhos de parte ausentes no MD"
+
+        # 4b) XML (--ai-export)
+        _save_report(
+            sample_report_files, base_out, tmpdir, concat=False, focus=None,
+            ai_export=True, md_export=False, console=quiet_console,
+            include_source=True, split_files=2,
+        )
+        xml1_path = f"{base_out}_llm_1.xml"
+        xml2_path = f"{base_out}_llm_2.xml"
+        assert verify_dossier_integrity(xml1_path)[0], "XML parte 1 inválido"
+        assert verify_dossier_integrity(xml2_path)[0], "XML parte 2 inválido"
+        assert "<god_glossary>" in Path(xml1_path).read_text(encoding="utf-8")
+        assert "<god_glossary>" not in Path(xml2_path).read_text(encoding="utf-8")
+
+        # 4c) JSON
+        _save_report(
+            sample_report_files, base_out, tmpdir, concat=False, focus=None,
+            ai_export=False, md_export=False, console=quiet_console,
+            include_source=False, split_files=2,
+        )
+        j1 = json.loads(Path(f"{base_out}_1.json").read_text(encoding="utf-8"))
+        j2 = json.loads(Path(f"{base_out}_2.json").read_text(encoding="utf-8"))
+        assert "god_glossary" in j1 and "god_glossary" not in j2
+        assert len(j1["codebase_map"]) + len(j2["codebase_map"]) == 3
+    print("[OK] Teste 4 passou")

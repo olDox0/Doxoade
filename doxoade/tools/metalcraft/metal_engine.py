@@ -282,6 +282,12 @@ class NexusMetalEngine:
             def _normalize_flags(flags_list):
                 out = []
                 for f in flags_list:
+                    if f.startswith("-I") and len(f) > 2 and f[2] == ' ':
+                        print(f"      {Fore.YELLOW}⚠ Flag com espaço após -I ignorada: {f!r}{self.RST}")
+                        continue
+                    if f.startswith("-L") and len(f) > 2 and f[2] == ' ':
+                        print(f"      {Fore.YELLOW}⚠ Flag com espaço após -L ignorada: {f!r}{self.RST}")
+                        continue
                     if f.startswith("-L") and not os.path.isabs(f[2:]):
                         out.append("-L" + str(self.root / f[2:]))
                     elif f.startswith("-I") and not os.path.isabs(f[2:]):

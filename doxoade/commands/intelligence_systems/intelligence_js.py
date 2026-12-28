@@ -38,3 +38,13 @@ class JSSemanticAnalyzer:
 
     def get_summary(self):
         return {'lines': self.lines_of_code, 'complexity': self.complexity, 'js_stats': {'total_functions': self.functions_count, 'async_functions': self.async_functions, 'api_calls': self.api_calls, 'dom_manipulations': self.dom_manipulations, 'dependencies_count': len(self.imports)}}
+
+if __name__ == "__main__":
+    js = JSSemanticAnalyzer("import x from 'mod'; async function run() { await fetch('/api'); document.querySelector('#a'); }")
+    s = js.get_summary()
+    assert s["js_stats"]["async_functions"] >= 2
+    assert s["js_stats"]["api_calls"] == 1
+    assert s["js_stats"]["dom_manipulations"] == 1
+    assert s["js_stats"]["dependencies_count"] == 1
+    print("[✔] Testes de intelligence_js passaram!")
+

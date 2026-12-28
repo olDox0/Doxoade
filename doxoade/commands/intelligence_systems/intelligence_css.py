@@ -29,3 +29,11 @@ class CSSSemanticAnalyzer:
 
     def get_summary(self):
         return {'lines': self.lines_of_code, 'complexity': self.complexity, 'css_stats': {'rulesets': self.rulesets, 'media_queries': self.media_queries, 'important_tags': self.important_tags, 'css_variables': self.css_vars}}
+
+if __name__ == "__main__":
+    css = CSSSemanticAnalyzer(":root { --fg: #fff; } @media (max-width: 600px) { .a { color: red !important; } }")
+    s = css.get_summary()
+    assert s["css_stats"]["media_queries"] == 1
+    assert s["css_stats"]["important_tags"] == 1
+    assert s["css_stats"]["css_variables"] == 1
+    print("[✔] Testes de intelligence_css passaram!")
