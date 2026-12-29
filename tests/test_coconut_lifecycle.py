@@ -166,9 +166,13 @@ def test_start_persists_identity_and_stop_terminates_only_that_process(
     assert daemon.process_status(cfg)["state"] == "running"
     assert cfg.pid_file.is_file()
 
+    qmp_calls = []
+    monkeypatch.setattr(daemon, "qmp_execute", lambda port, command, timeout=3.0: qmp_calls.append((port, command)) or {"return": {}})
     stopped = daemon.stop_vm(cfg)
     assert stopped["state"] == "stopped"
-    assert fake_process.terminated
+    assert stopped["shutdown"] == "acpi"
+    assert qmp_calls == [(cfg.qmp_port, "system_powerdown")]
+    assert not fake_process.terminated
     assert not cfg.pid_file.exists()
 
 
