@@ -137,6 +137,8 @@ class DoxoadeLazyGroup(click.Group):
             'risk': 'doxoade.commands.risk:risk',
             'run': 'doxoade.commands.run:run',
             'save': 'doxoade.commands.git_systems.save:save',
+            #'sandbox': 'doxoade.commands.sandbox_cmd:sandbox_group',
+            'coconut': 'doxoade.commands.sandbox_cmd:sandbox_group',
             'search': 'doxoade.commands.search:search',
             'security': 'doxoade.commands.security_systems.security_cmd:security',
             'self-test': 'doxoade.commands.self_test:self_test',
