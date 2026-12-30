@@ -5,6 +5,7 @@ import subprocess
 import click
 
 from doxoade.coconut.config import load_config
+from doxoade.coconut.autoinstall import serve_answerfile
 from doxoade.coconut.daemon import (
     build_command,
     build_disk_command,
@@ -131,6 +132,41 @@ def sandbox_start(dry_run):
     except RuntimeError as exc:
         raise click.ClickException(str(exc)) from exc
     click.echo(f"COCONUT iniciado. PID: {result['pid']}")
+
+
+@sandbox_group.command("serve-answerfile")
+@click.option(
+    "--port", type=click.IntRange(1024, 65535), default=8376,
+    show_default=True, help="Porta HTTP temporaria acessivel pelo QEMU.",
+)
+@click.option(
+    "--timeout", type=click.IntRange(10, 1800), default=300,
+    show_default=True, help="Tempo maximo aguardando o download pelo Alpine.",
+)
+def sandbox_serve_answerfile(port, timeout):
+    """Serve answerfile de uso unico para automatizar setup-alpine."""
+    cfg = load_config()
+
+    def announce(url):
+        click.echo("Answerfile preparado; servidor temporario ativo.")
+        click.echo(f"URL para o Alpine: {url}")
+        click.echo("Na janela QEMU, entre como root e execute:")
+        click.echo("  udhcpc -i eth0")
+        click.echo(f'  setup-alpine -f "{url}"')
+        click.echo("A senha de root e a confirmacao de apagamento do /dev/vda continuarao interativas.")
+
+    try:
+        served = serve_answerfile(
+            cfg, port=port, timeout=timeout, on_ready=announce
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    if not served:
+        raise click.ClickException(
+            "O Alpine nao solicitou o answerfile antes do timeout ou a VM foi encerrada."
+        )
+    click.echo("Answerfile entregue uma vez; servidor HTTP encerrado.")
+    click.echo(f"Chave privada preservada em: {cfg.ssh_dir / 'id_ed25519'}")
 
 
 @sandbox_group.command("stop")
