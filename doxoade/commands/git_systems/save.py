@@ -124,6 +124,93 @@ def _get_staged_python_files(git_root):
     
     return valid
 
+def _heavy_scan_staged(git_root: str, limite: int) -> dict:
+    """Arquivos pesados atualmente no stage (todos os tipos, não só .py)."""
+    raw = _run_git_command(['diff', '--name-only', '--cached', '--diff-filter=AMR'],
+                           capture_output=True, silent_fail=True) or ''
+    pesados = {}
+    for c in (l.strip() for l in raw.splitlines() if l.strip()):
+        p = Path(git_root) / c
+        if p.is_file() and not p.is_symlink() and p.stat().st_size >= limite:
+            pesados[c] = p.stat().st_size
+    return pesados
+
+
+def _heavy_gate(git_root: str, console: Console, min_mb: float) -> bool:
+    """
+    🏋️ [HEAVY] Sensor de peso integrado ao save.
+    - Lixo conhecido novo (checkpoint-*, .old, .bak...): ignora sozinho (com backup).
+    - Demais pesados: o dev decide um a um ([i]gnorar / [m]anter / [s]air).
+    Retorna True para prosseguir com o commit, False para abortar.
+    """
+    from doxoade.commands.git_systems.git_heavy import MB, _git, _aplicar, _regra_segura
+
+    pesados = _heavy_scan_staged(git_root, int(min_mb * MB))
+    if not pesados:
+        console.print(f'[bold green]✔ [HEAVY] Stage limpo: nada acima de {min_mb:g} MB.[/bold green]')
+        return True
+
+    console.print(f'\n[bold red]🏋️ [HEAVY] {len(pesados)} arquivo(s) >= {min_mb:g} MB no stage:[/bold red]')
+    for c, t in sorted(pesados.items(), key=lambda x: -x[1]):
+        console.print(f'   {t / MB:>8.1f} MB │ {c}')
+
+    # Index atual (para rm --cached) x HEAD (rastreados de verdade, para o aviso)
+    no_index = set(filter(None, _git(['ls-files', '-z'], git_root).split('\0')))
+    head_raw = _run_git_command(['ls-tree', '-r', '--name-only', 'HEAD'],
+                                capture_output=True, silent_fail=True) or ''
+    no_head = {l.strip() for l in head_raw.splitlines() if l.strip()}
+
+    seguros, duvidas = [], []
+    for c in sorted(pesados):
+        regra = None if c in no_head else _regra_segura(c)
+        if regra:
+            seguros.append(regra)
+        else:
+            duvidas.append(c)
+    seguros = sorted(set(seguros))
+
+    mudou = False
+    if seguros:
+        console.print('[bold yellow]⚖️ [HEAVY] Lixo conhecido: ignorando automaticamente '
+                      '(backup em .doxoade/git_recovery)[/bold yellow]')
+        for r in seguros:
+            console.print(f'   [green]+ {r}[/green]')
+        _aplicar(Path(git_root), seguros, no_index)
+        mudou = True
+
+    for c in duvidas:
+        aviso = ' (rastreado: ignorar APAGA nas outras máquinas no pull)' if c in no_head else ''
+        r = click.prompt(f'{c}{aviso}\n  [i]gnorar, [m]anter, [s]air',
+                         type=click.Choice(['i', 'm', 's']), default='m', show_default=False)
+        if r == 's':
+            console.print('[bold red]✖ Commit cancelado pelo usuário (sensor de peso).[/bold red]')
+            return False
+        if r == 'i':
+            _aplicar(Path(git_root), [c], no_index)
+            mudou = True
+
+    if mudou:
+        # As regras novas do .gitignore também precisam entrar no commit
+        _run_git_command(['add', '.gitignore'], silent_fail=True)
+    return True
+
+
+def _heavy_preview(git_root: str, console: Console, min_mb: float) -> None:
+    """Prévia somente leitura (dry-run do --alfa): o que o sensor analisaria."""
+    from doxoade.commands.git_systems.git_heavy import MB, _locais
+    try:
+        locais, _ = _locais(Path(git_root), int(min_mb * MB))
+    except Exception:
+        return
+    if not locais:
+        console.print(f'[bold green]✔ [HEAVY] Prévia: nada acima de {min_mb:g} MB no disco.[/bold green]')
+        return
+    console.print(f'\n[bold yellow]🏋️ [HEAVY] Prévia: {len(locais)} arquivo(s) >= {min_mb:g} MB '
+                  f'entrariam na análise do commit:[/bold yellow]')
+    for c, t in sorted(locais.items(), key=lambda x: -x[1]):
+        console.print(f'   {t / MB:>8.1f} MB │ {c}')
+
+
 def _process_finding_for_learning(cursor: sqlite3.Cursor, finding: sqlite3.Row, 
                                   modified_files: Set[str], new_commit_hash: str, 
                                   project_path: str) -> bool:
@@ -312,10 +399,13 @@ def _check_contract_violations(staged_python: list[str], git_root: str) -> list[
 @click.option('--merge', 'merge_target', help='Alias de --branch (ex.: --merge main).')
 @click.option('--suggest-fixes', '-sf', is_flag=True, help='🔧 Sugere correções automáticas via SimilarityMatcher antes do commit.')
 @click.option('--auto-fix', '-af', is_flag=True, help='🤖 Aplica correções automáticas sem confirmação (use com --suggest-fixes).')
+@click.option('--skip-heavy', '-skh', is_flag=True, help='⏭️ Pula o sensor de peso (HEAVY).')
+@click.option('--min-mb', type=click.FloatRange(min=0.001), default=3.0, show_default=True,
+              help='🏋️ Threshold (MB) do sensor de peso no save.')
 @click.pass_context
 def save(ctx, message, local, archives, remove_commit, branch_target, merge_target,
          update_base, force, smart, apply, alfa, amend, skip_contracts, force_merge,
-         force_ignore, purge_ignore, suggest_fixes, auto_fix):
+         force_ignore, purge_ignore, suggest_fixes, auto_fix, skip_heavy, min_mb):
     """Executa commit seguro com aprendizado automatizado."""
     console = Console()
     project_path = os.getcwd()
@@ -362,6 +452,10 @@ def save(ctx, message, local, archives, remove_commit, branch_target, merge_targ
         
         # 🔍 DRY-RUN POR PADRÃO: se não tem --apply, apenas mostra e sai
         if not apply:
+            if not skip_heavy:
+                git_root = (_run_git_command(['rev-parse', '--show-toplevel'],
+                                            capture_output=True) or '.').strip()
+                _heavy_preview(git_root, console, min_mb)
             console.print(f'[bold yellow]🔍 DRY-RUN concluído. Use --apply para commitar.[/bold yellow]')
             return
     
@@ -529,6 +623,20 @@ def save(ctx, message, local, archives, remove_commit, branch_target, merge_targ
             if final_merge_target:
                 _auto_merge_local(current_branch, final_merge_target, merge_message=message, force=force)
             return
+
+        # ═══════════════════════════════════════════════════════════════════════════════
+        # 🏋️ [HEAVY] SENSOR DE PESO — resolve arquivos grandes antes do commit
+        # ═══════════════════════════════════════════════════════════════════════════════
+        if (not force) and (not skip_heavy):
+            console.print(f'[bold cyan]🏋️ [HEAVY] Escaneando stage (threshold {min_mb:g} MB)...[/bold cyan]')
+            if not _heavy_gate(git_root, console, min_mb):
+                sys.exit(1)
+            # O gate pode ter alterado .gitignore/index: re-sincroniza o status
+            status_after_add = _run_git_command(['status', '--porcelain'],
+                                                capture_output=True, silent_fail=True) or ''
+            if not status_after_add.strip():
+                console.print('[bold yellow][SAVE] Nada restou para salvar após o sensor de peso.[/bold yellow]')
+                return
         
         staged_prod = _get_staged_python_files(git_root)
         

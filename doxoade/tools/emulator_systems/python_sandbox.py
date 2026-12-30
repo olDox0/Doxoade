@@ -234,10 +234,12 @@ class PythonSandbox:
         
         Fluxo:
         1. Análise AST (bloqueia código malicioso)
-        2. Cria namespace isolado com builtins restritos
-        3. Captura stdout/stderr
-        4. Executa com watchdog thread (timeout)
-        5. Retorna resultado estruturado
+        2. Validação de contexto (previne objetos perigosos)
+        3. Cria namespace isolado com builtins restritos
+        4. Injeta contexto fantasma (Phasmoid)
+        5. Captura stdout/stderr
+        6. Executa com watchdog thread (timeout)
+        7. Retorna resultado estruturado
         """
         start_time = time.time()
         
@@ -254,21 +256,7 @@ class PythonSandbox:
                 blocked_operations=blocked
             )
         
-        # 2. Prepara namespace isolado
-        #safe_builtins = {k: __builtins__[k] for k in self.SAFE_BUILTINS if k in __builtins__}
-        # __builtins__ pode ser módulo ou dict dependendo do contexto
-        if isinstance(__builtins__, dict):
-            builtins_dict = __builtins__
-        else:
-            builtins_dict = vars(__builtins__)
-
-        safe_builtins = {k: builtins_dict[k] for k in self.SAFE_BUILTINS if k in builtins_dict}
-        sandbox_globals = {'__builtins__': safe_builtins}
-        
-        # Adiciona contexto se fornecido
-        # if context:
-        #     sandbox_globals.update(context)
-
+        # 2. Validação de contexto (se fornecido)
         if context:
             is_safe, blocked = self._validate_context(context)
             if not is_safe:
@@ -282,7 +270,21 @@ class PythonSandbox:
                     blocked_operations=blocked
                 )
         
-        # 3. Captura stdout/stderr
+        # 3. Prepara namespace isolado
+        import io
+        if isinstance(__builtins__, dict):
+            builtins_dict = __builtins__
+        else:
+            builtins_dict = vars(__builtins__)
+        
+        safe_builtins = {k: builtins_dict[k] for k in self.SAFE_BUILTINS if k in builtins_dict}
+        sandbox_globals = {'__builtins__': safe_builtins}
+        
+        # 4. CORREÇÃO CRÍTICA: Injeta contexto fantasma
+        if context:
+            sandbox_globals.update(context)
+        
+        # 5. Captura stdout/stderr
         old_stdout = sys.stdout
         old_stderr = sys.stderr
         captured_stdout = io.StringIO()
@@ -290,7 +292,7 @@ class PythonSandbox:
         sys.stdout = captured_stdout
         sys.stderr = captured_stderr
         
-        # 4. Executa com watchdog thread
+        # 6. Executa com watchdog thread
         execution_result = {'success': False, 'error': None}
         
         def execute_code():
@@ -302,22 +304,17 @@ class PythonSandbox:
                 execution_result['error'] = f"{type(e).__name__}: {e}"
                 traceback.print_exc(file=captured_stderr)
         
-        # Cria e inicia thread de execução
         exec_thread = threading.Thread(target=execute_code)
         exec_thread.daemon = True
         exec_thread.start()
-        
-        # Aguarda com timeout
         exec_thread.join(timeout=self.timeout)
         
-        # Verifica se terminou
         if exec_thread.is_alive():
-            # Timeout - não podemos matar a thread, mas marcamos como falha
             execution_result['success'] = False
             execution_result['error'] = f"[TIMEOUT] Execução excedeu {self.timeout}s"
             print(f"[TIMEOUT] Execução excedeu {self.timeout}s", file=captured_stderr)
         
-        # 5. Restaura stdout/stderr
+        # 7. Restaura stdout/stderr
         sys.stdout = old_stdout
         sys.stderr = old_stderr
         

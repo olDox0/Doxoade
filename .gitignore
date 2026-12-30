@@ -161,3 +161,9 @@ doxoade/research/machine_learning/ml_clones/nanoGPT
 doxoade/research/machine_learning/ml_clones/numpy-ml
 doxoade/research/machine_learning/ml_clones/BugsInPy
 *.macrothon 
+
+# --- doxoade git heavy ---
+/*.json
+/*.md
+!/README.md
+!/THIRD_PARTY_NOTICES.md

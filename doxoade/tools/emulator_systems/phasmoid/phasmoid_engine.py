@@ -252,6 +252,27 @@ class PhasmoidEngine:
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
         self._events: List[SacrificeEvent] = []
         self._patterns: Dict[str, BehaviorPattern] = {}
+        
+        # Carrega eventos existentes
+        self._load_events()
+    
+    def _load_events(self):
+        """Carrega eventos do arquivo de log."""
+        if not self.log_path.exists():
+            return
+        
+        try:
+            with open(self.log_path, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+            
+            for event_dict in data.get("events", []):
+                event = SacrificeEvent(**event_dict)
+                self._events.append(event)
+                self._update_patterns(event)
+            
+            print(f"[DEBUG] {len(self._events)} eventos carregados do log")
+        except Exception as e:
+            print(f"[WARN] Falha ao carregar eventos: {e}")
     
     def create_phantom_context(self) -> Dict[str, Any]:
         """
@@ -330,20 +351,42 @@ class PhasmoidEngine:
         return "LOW"
     
     def _save_event(self, event: SacrificeEvent):
-        """Salva evento em arquivo de log."""
+        """Salva evento em arquivo de log com tratamento de erros e migração."""
         try:
+            # Carrega dados existentes
             if self.log_path.exists():
                 with open(self.log_path, 'r', encoding='utf-8') as f:
                     data = json.load(f)
+                
+                # Migração: adiciona metadata se não existir (arquivos antigos)
+                if "metadata" not in data:
+                    data["metadata"] = {
+                        "created": datetime.now().isoformat(),
+                        "migrated": True,
+                        "migration_note": "Added metadata field for compatibility"
+                    }
             else:
-                data = {"events": []}
+                data = {
+                    "events": [],
+                    "metadata": {
+                        "created": datetime.now().isoformat()
+                    }
+                }
             
+            # Adiciona novo evento
             data["events"].append(asdict(event))
+            data["metadata"]["last_updated"] = datetime.now().isoformat()
+            data["metadata"]["total_events"] = len(data["events"])
             
+            # Salva
             with open(self.log_path, 'w', encoding='utf-8') as f:
                 json.dump(data, f, indent=2, ensure_ascii=False)
+            
+            print(f"[DEBUG] Evento salvo: {event.phantom_type}.{event.operation}")
         except Exception as e:
-            print(f"[WARN] Falha ao salvar evento Phasmoid: {e}")
+            print(f"[ERROR] Falha ao salvar evento Phasmoid: {e}")
+            import traceback
+            traceback.print_exc()
     
     def get_sacrifice_report(self) -> SacrificeReport:
         """
