@@ -23,7 +23,6 @@ import fnmatch
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 from datetime import datetime
@@ -41,14 +40,27 @@ DEFAULT_ROOT_MD_ALLOWED = (
     "license.md",
     "changelog.md",
     "contributing.md",
-    "*_planejamento.md",
-    "blitz_*.md",
+    "orn_planejamento.md",
 )
 
 
 # ═══════════════════════════════════════════════════════════════════════════
 # Helpers de processo
 # ═══════════════════════════════════════════════════════════════════════════
+
+def _espaco_livre(caminho) -> int:
+    """Espaço livre em bytes no volume de `caminho` (sem shutil — exigência do Aegis)."""
+    if os.name == "nt":
+        import ctypes
+        free = ctypes.c_ulonglong(0)
+        total = ctypes.c_ulonglong(0)
+        root = os.path.splitdrive(os.path.abspath(caminho))[0] + "\\"
+        ok = ctypes.windll.kernel32.GetDiskFreeSpaceExW(
+            root, None, ctypes.byref(total), ctypes.byref(free))
+        return free.value if ok else 0
+    st = os.statvfs(caminho)
+    return st.f_bavail * st.f_frsize
+
 
 def _run(cmd, cwd=None, input_text=None, check=True, show=False):
     if show:
@@ -378,7 +390,7 @@ def _apply_surgery(
 
     ignore_file = Path(source_root) / ".gitignore"
     if ignore_file.exists():
-        shutil.copy2(ignore_file, backup_dir / f"gitignore_{timestamp}.bak")
+        (backup_dir / f"gitignore_{timestamp}.bak").write_bytes(ignore_file.read_bytes())
 
     remote_url = _git(["remote", "get-url", remote], cwd=source_root, check=False).strip()
 
@@ -413,8 +425,7 @@ def _apply_surgery(
     _git(filter_args, cwd=surgery, show=True)
 
     console.print("[bold cyan]Compactando repositório cirúrgico...[/bold cyan]")
-    _git(["reflog", "expire", "--expire=now", "--all"], cwd=surgery)
-    _git(["gc", "--prune=now", "--quiet"], cwd=surgery)
+    _compact(surgery, console)
 
     console.print("[bold cyan]Validando repositório cirúrgico...[/bold cyan]")
     problems = []
@@ -541,11 +552,12 @@ def _plan(repo, targets, root_md_allowed, min_mb, console):
 # ═══════════════════════════════════════════════════════════════════════════
 
 @click.command("surgery")
-@click.argument("modo", type=click.Choice(["plan", "self-test", "apply", "recover"]), required=True)
+@click.argument("modo", type=click.Choice(["plan", "self-test", "apply", "recover", "clean"]), required=True)
 @click.option("--min-mb", type=click.FloatRange(min=0.001), default=3.0, show_default=True,
               help="Tamanho mínimo para considerar objeto pesado.")
 @click.option("--path", "extra_paths", multiple=True,
               help="Caminho extra para remover. Repetível.")
+@click.option("--dry-run", is_flag=True, help="Modo clean: apenas mostra o que faria.")
 @click.option("--keep", multiple=True,
               help="Padrão para preservar, ex.: --keep *.md. Repetível.")
 @click.option("--workdir", default="E:/git_surgery", show_default=True,
@@ -584,6 +596,7 @@ def surgery_cmd(
     force,
     yes,
     root_md_allowed,
+    dry_run,
 ):
     """
     🩹 Cirurgia automatizada do histórico Git com self-test.
@@ -608,6 +621,11 @@ def surgery_cmd(
         keep=keep,
         include_local=include_local,
     )
+
+    if modo == "clean":
+        _clean_local(repo, console, dry_run=dry_run)
+        return
+
 
     if modo == "plan":
         _plan(repo, targets, root_allowed, min_mb, console)
@@ -646,3 +664,83 @@ def surgery_cmd(
             console=console,
         )
         return
+
+def _clean_local(repo, console, dry_run=False):
+    """Limpa objetos lixo do .git local. Não toca no histórico."""
+    git_dir = Path(repo) / ".git"
+    
+    # 1) tmp_packs e tmp_objs (restos de operações interrompidas)
+    tmp_files = list(git_dir.glob("objects/pack/tmp_*")) + \
+                list(git_dir.glob("objects/**/tmp_*"))
+    tmp_size = sum(f.stat().st_size for f in tmp_files)
+    
+    # 2) Packs órfãos (sem .idx correspondente)
+    pack_dir = git_dir / "objects" / "pack"
+    orphan_packs = [p for p in pack_dir.glob("*.pack") 
+                    if not p.with_suffix(".idx").exists()]
+    orphan_size = sum(p.stat().st_size for p in orphan_packs)
+    
+    # 3) Estimativa de espaço recuperável
+    total_recoverable = tmp_size + orphan_size
+    
+    console.print(f"\n[bold cyan]🧹 [SURGERY CLEAN] Diagnóstico do .git:[/bold cyan]")
+    console.print(f"   tmp_packs/objs:  {len(tmp_files)} arquivo(s), {tmp_size/MB:.1f} MB")
+    console.print(f"   Packs órfãos:    {len(orphan_packs)} arquivo(s), {orphan_size/MB:.1f} MB")
+    console.print(f"   Recuperável:     {total_recoverable/MB:.1f} MB")
+    
+    # 4) Verificar espaço livre vs necessidade do gc
+    free = _espaco_livre(repo)
+    pack_size = sum(p.stat().st_size for p in pack_dir.glob("*.pack"))
+    gc_needs = pack_size  # gc precisa de ~1x o pack em espaço temporário
+    
+    console.print(f"\n   Pack atual:      {pack_size/MB:.1f} MB")
+    console.print(f"   Espaço livre:    {free/MB:.0f} MB")
+    console.print(f"   GC precisa de:   ~{gc_needs/MB:.0f} MB temporários")
+    
+    if free < gc_needs:
+        console.print(f"[bold red]   ⚠️ Espaço insuficiente para git gc.[/bold red]")
+        console.print(f"[yellow]   Apenas limpeza de tmp/órfãos será feita.[/yellow]")
+        can_gc = False
+    else:
+        can_gc = True
+    
+    if dry_run:
+        console.print(f"\n[yellow][DRY-RUN] Nada alterado.[/yellow]")
+        return
+    
+    # 5) Executar limpeza
+    deleted = 0
+    for f in tmp_files + orphan_packs:
+        try:
+            os.chmod(f, 0o600)
+            f.unlink()
+            deleted += 1
+        except Exception as e:
+            console.print(f"   [red]✘ {f.name}: {e}[/red]")
+    
+    console.print(f"[green]   ✔ {deleted} arquivo(s) lixo removido(s)[/green]")
+    
+    # 6) Expurgar reflog + gc (só se houver espaço)
+    _git(["reflog", "expire", "--expire=now", "--all"], cwd=repo)
+    
+    if can_gc:
+        console.print("[cyan]   Executando git gc...[/cyan]")
+        try:
+            _git(["gc", "--prune=now"], cwd=repo)
+            console.print("[green]   ✔ git gc concluído[/green]")
+        except Exception as e:
+            console.print(f"[yellow]   ⚠️ gc falhou: {e}[/yellow]")
+            console.print("[yellow]   Tentando repack incremental...[/yellow]")
+            try:
+                _git(["repack", "-d"], cwd=repo)  # -d é menos agressivo que -a -d -f
+                _git(["prune"], cwd=repo)
+                console.print("[green]   ✔ repack incremental concluído[/green]")
+            except Exception as e2:
+                console.print(f"[red]   ✘ repack também falhou: {e2}[/red]")
+    else:
+        console.print("[yellow]   ⚠️ git gc pulado (espaço insuficiente)[/yellow]")
+    
+    # 7) Resultado final
+    after_pack = sum(p.stat().st_size for p in pack_dir.glob("*.pack"))
+    console.print(f"\n[bold]   Pack final: {after_pack/MB:.1f} MB[/bold]")
+

@@ -167,3 +167,5 @@ doxoade/research/machine_learning/ml_clones/BugsInPy
 /*.md
 !/README.md
 !/THIRD_PARTY_NOTICES.md
+!*_planejamento.md
+!blitz_*.md
