@@ -83,10 +83,12 @@ void gru_init_workspace(GRUWorkspace* ws, int max_batch, int max_hidden, int max
     ws->max_h = max_hidden;
     ws->max_concat = max_concat;
     
-    /* Uma única alocação grande é mais rápida e fragmenta menos */
+    // ✅ CORREÇÃO: Cálculo correto do tamanho total
+    // 3 buffers de (max_batch * max_hidden): grad_z, grad_h_tilde, grad_r
+    // 4 buffers de (max_batch * max_concat): grad_concat, grad_concat_h, concat_h, concat
     size_t total_size = ((size_t)max_batch * max_hidden * 3) + 
-                        ((size_t)max_batch * max_concat * 3) + 
-                        ((size_t)max_batch * max_hidden);
+                        ((size_t)max_batch * max_concat * 4);
+    
     float* pool = (float*)malloc(total_size * sizeof(float));
     
     if (!pool) {
@@ -94,6 +96,7 @@ void gru_init_workspace(GRUWorkspace* ws, int max_batch, int max_hidden, int max
         return;
     }
     
+    // ✅ CORREÇÃO: Offsets corretos
     ws->grad_z = pool;
     ws->grad_h_tilde = pool + (max_batch * max_hidden);
     ws->grad_r = pool + (max_batch * max_hidden * 2);
@@ -146,6 +149,7 @@ void gru_cell_backward_optimized(
     
     /* OTIMIZAÇÃO 1: Pré-computar inv_batch UMA VEZ */
     float inv_batch = 1.0f / (float)B;
+    int total_elements = concat_dim * H;  // ✅ ADICIONAR ESTA LINHA
     
     /* Usar buffers da arena (zero-allocation) */
     float* grad_z = ws->grad_z;
@@ -186,57 +190,61 @@ void gru_cell_backward_optimized(
     }
     
     /* ========================================================================
-     * PASSO 2: Gradiente através de h_tilde (LOOP REORDENADO + OTIMIZAÇÕES)
+     * PASSO 2: Gradiente através de h_tilde (LOOP REORDENADO)
      * ======================================================================== */
     
-    /* Construir concat_h = [r * h_prev, x] */
-    /* OTIMIZAÇÃO 5: Loop fusion (combina dois loops em um) */
+    /* 1. Construir concat_h = [r * h_prev, x] */
     for (int b = 0; b < B; b++) {
         int base_h = b * concat_dim;
         int base_prev = b * H;
         int base_x = b * I;
         
-        /* Primeira parte: r * h_prev */
         for (int h = 0; h < H; h++) {
             concat_h[base_h + h] = r[base_prev + h] * h_prev[base_prev + h];
         }
-        
-        /* Segunda parte: x */
         for (int i = 0; i < I; i++) {
             concat_h[base_h + H + i] = x[base_x + i];
         }
     }
     
-    /* dW_h com loop reordenado (cache-friendly) */
+    /* 2. Calcular grad_concat_h = grad_h_tilde @ W_h.T  <-- CORREÇÃO CRÍTICA (estava faltando!) */
+    memset(grad_concat_h, 0, B * concat_dim * sizeof(float));
+    for (int b = 0; b < B; b++) {
+        float* grad_h_tilde_b = &grad_h_tilde[b * H];
+        float* grad_concat_h_b = &grad_concat_h[b * concat_dim];
+        
+        for (int k = 0; k < concat_dim; k++) {
+            float sum = 0.0f;
+            for (int h = 0; h < H; h++) {
+                sum += grad_h_tilde_b[h] * W_h[k * H + h];
+            }
+            grad_concat_h_b[k] = sum;
+        }
+    }
+
+    /* 3. dW_h com loop reordenado (cache-friendly) */
     memset(dW_h, 0, concat_dim * H * sizeof(float));
-    
-    /* LOOP REORDENADO: b é o loop mais interno */
     for (int b = 0; b < B; b++) {
         float* concat_h_b = &concat_h[b * concat_dim];
         float* grad_h_tilde_b = &grad_h_tilde[b * H];
         
         for (int k = 0; k < concat_dim; k++) {
-            float ch_val = concat_h_b[k];  /* Carrega uma vez */
-            
-            /* OTIMIZAÇÃO 6: Loop interno vetorizável pelo compilador */
+            float ch_val = concat_h_b[k];
             for (int h = 0; h < H; h++) {
                 dW_h[k * H + h] += ch_val * grad_h_tilde_b[h];
             }
         }
     }
     
-    /* OTIMIZAÇÃO 7: Multiplicação por inv_batch FORA do loop aninhado */
-    int total_elements = concat_dim * H;
-    for (int i = 0; i < total_elements; i++) {
+    for (int i = 0; i < concat_dim * H; i++) {
         dW_h[i] *= inv_batch;
     }
     
-    /* db_h */
+    /* 4. db_h */
     memset(db_h, 0, H * sizeof(float));
     for (int b = 0; b < B; b++) {
-        float* grad_h_tilde_b = &grad_h_tilde[b * H];
         for (int h = 0; h < H; h++) {
-            db_h[h] += grad_h_tilde_b[h];
+            db_h[h] += grad_h_tilde[b * H + h];
         }
     }
     for (int h = 0; h < H; h++) {

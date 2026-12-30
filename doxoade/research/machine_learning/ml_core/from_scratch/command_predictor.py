@@ -23,7 +23,6 @@ from doxoade.research.machine_learning.ml_core.from_scratch.gated_recurrent_unit
 USE_C_BACKEND = False
 _c_backend = None
 
-# ✅ DEPOIS (carrega DLL otimizada):
 try:
     from doxoade.research.machine_learning.native.gru_c_optimized import (
         is_c_optimized_available, gru_cell_backward_optimized
@@ -32,6 +31,7 @@ try:
         USE_C_BACKEND = True
         _c_backend = gru_cell_backward_optimized
         print("[OK] Backend C OTIMIZADO (Memory Arena + Loop Reordering) ativado.")
+        print("     Speedup esperado: 1.75-2.5x sobre NumPy puro")
     else:
         print("[INFO] Backend C otimizado não disponível. Usando fallback NumPy puro.")
 except ImportError as e:

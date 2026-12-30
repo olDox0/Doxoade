@@ -121,6 +121,7 @@ class DoxoadeLazyGroup(click.Group):
             'os-cmd': 'doxoade.commands.os_cmd:os_group',
             'panel': 'doxoade.commands.panel_command:panel_command',
             'pedia': 'doxoade.commands.pedia:pedia',
+            'phantom-test': 'doxoade.commands.cmd_phantom_test:cmd_phantom_test',
             'pr': 'doxoade.commands.git_systems.git_pr:pr',
             'profile': 'doxoade.commands.telemetry_systems.cmd_profile:cmd_profile',
             'project': 'doxoade.commands.terminal_sys.project_cmd:project_group',

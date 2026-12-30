@@ -23,6 +23,7 @@ if str(_project_root) not in sys.path:
 
 from ml_core.from_scratch.command_predictor import CommandPredictor, get_ram_mb
 from ml_core.data.sequence_generator import CommandSequenceGenerator
+from doxoade.tools.hermes_systems.async_echo import echout
 from doxoade.tools.doxcolors import Fore, Style
 
 
@@ -164,13 +165,7 @@ def train(epochs: int, batch_size: int, hidden_size: int, learning_rate: float,
                     ram_mb = get_ram_mb()
 
                     if log_level == 'batch' and batch_count % 100 == 0:
-                        click.echo(
-                            f"  [Epoch {epoch+1}/{epochs}, Batch {batch_count}] "
-                            f"loss={metrics['loss']:.4f} | "
-                            f"grad_norm={metrics['grad_norm']:.4f} | "
-                            f"lr={metrics['learning_rate']:.2e} | "
-                            f"RAM={ram_mb:.1f}MB"
-                        )
+                        echout(f"[Epoch {epoch+1}/{epochs}] loss={avg_loss:.4f} | grad_norm={avg_grad_norm:.4f} | RAM={ram_mb:.1f}MB")
 
                     log_entry = {
                         'timestamp': datetime.now().isoformat(),

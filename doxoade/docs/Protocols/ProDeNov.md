@@ -100,7 +100,8 @@ Timeout por config: 300s
 [01:49:47] (  7.7s) [DEBUG] _save_md_report chamado com output_path=.doxoade\probe_tokens_output\out_1.md
 [01:49:47] (  7.7s) [DEBUG] report_data keys: ['nexus_intelligence_report', 'god_glossary', 'economic_summary', 'codebase_map']
 ```
-      3.1.9.5. para C, recomendo usar o unity(ThrowTheSwitch) que é excelente e robusto, ou greatest(silentbicycle)
+      3.1.9.5. para C, recomendo usar o unity(ThrowTheSwitch) que é excelente e robusto, ou greatest(silentbicycle).
+      3.1.9.6. recomendo o greatest por ser um arquivo simples, assim pode-se fazer no C a chamda para a testa para suportas a flag --self-test no exe, facilitando as coisas, pode-se usar meios auxiliares se for deito um .dll
 4. Situações reais
   4.1. Caso o prazo não permitir o sistema estiver estavel o suficiente, pode-se não seguir o protocolo
     4.1.1. se o sistema funciona naquele contexto limitado, pode-se cosidera-lo pronto temporariamente até a proxima revisão.
@@ -155,9 +156,7 @@ Timeout por config: 300s
 
 2026.12.01 - Dox. Lazarus - deu lock-in na hora de rodar teste de sistema, se não fosse o logging adicionado nunca se saberia o problema. ```
 
-(venv) C:\Users\olDox222\Documents\A20251122\DOSSIER\Altonomo\Projetos_E_Programas\Projeto OADE\doxoade>python tests/probe_tokens.py
-[TESTE] Iniciando Sonda de Benchmark de Tokens...
-
+([TESTE] Iniciando Sonda de Benchmark de Tokens...
 Target: doxoade/commands/intelligence_systems/     Output: .doxoade\probe_tokens_output
 Configurações: 4                                   Timeout por config: 300s
 
@@ -165,51 +164,42 @@ Configurações: 4                                   Timeout por config: 300s
   Comando: doxoade intelligence "doxoade/commands/intelligence_systems/" --md -s  -o ".doxoade\probe_tokens_output\out_1.md"
   Timeout: 300s
 
-[01:21:30] (  6.2s)
-[01:21:30] (  6.2s)                                            [SYSTEM CRASH DETECTED]
-[01:21:30] (  6.2s)
-[01:21:30] (  6.2s) ______________________________________________________________________________________________________________
-[01:21:30] (  6.2s)                                              [RELATÓRIO SOB ERRO]
-[01:21:30] (  6.2s)
-[01:21:30] (  6.2s)   🆔 ID EVENTO   : C13F6FFF             📅 HORÁRIO : 2026-12-01 01:21:29
-[01:21:30] (  6.2s)   🚀 INVOCAÇÃO   : doxoade              🚪 EXIT CODE : 1
-[01:21:30] (  6.2s)
-[01:21:30] (  6.2s)   ■ CAUSA RAIZ (Necropsia de Sistema):
-[01:21:30] (  6.2s)     STATUS : FALHA_DE_CONTRATO
-[01:21:30] (  6.2s)     LAUDO  : AttributeError: o código assumiu uma garantia que o contrato não oferece (chave/atributo/índice inexistente). 'tuple' object has no attribute 'params'
-[01:21:30] (  6.2s)
-[01:21:30] (  6.2s)   ■ CENA DO CRIME (Triangulação de Código):
-[01:21:30] (  6.2s)     ALVO FONTE  : intelligence.py | COORDENADA: C:\Users\olDox222\Documents\A20251122\DOSSIER\Altonomo\Projetos_E_Programas\Projeto OADE\doxoade\doxoade\commands\intelligence_systems\intelligence.py:152
-[01:21:30] (  6.2s)          150 | ignore_spec = get_ignore_spec(root, extra_patterns=extra_patterns)
-[01:21:30] (  6.2s)          151 |
-[01:21:30] (  6.2s)      >>  152 | with ExecutionLogger('intelligence', root, ctx.params):
-[01:21:30] (  6.2s)          153 | console.print("[bold gold3]🔍 Doxoade Chief Insight v95.6 (Qwen Ready)[/bold gold3]")
-[01:21:30] (  6.2s)          154 | if level and level > 0:
-[01:21:30] (  6.2s)
-[01:21:30] (  6.2s)   ■ CADEIA DE ENVOLVIMENTO (Anatomia da Queda):
-[01:21:30] (  6.3s)     [0] [PY] ↳ intelligence              (intelligence.py:121)
-[01:21:30] (  6.3s)          119 | scan_paths = paths if paths else ('.',)
-[01:21:30] (  6.3s)          120 | try:
-[01:21:30] (  6.3s)      >>  121 | _run_dossier_scan(
-[01:21:30] (  6.3s)          122 | scan_paths, output, docs, source, compact_imports, no_comments, no_spaces,
-[01:21:30] (  6.3s)          123 | no_docstrings, compact_blocks, concatenate, focus, ai_export, md, opt_val,
-[01:21:30] (  6.3s)     [1] [PY] ↳ _run_dossier_scan         (intelligence.py:152)
-[01:21:30] (  6.3s)          150 | ignore_spec = get_ignore_spec(root, extra_patterns=extra_patterns)
-[01:21:30] (  6.3s)          151 |
-[01:21:30] (  6.3s)      >>  152 | with ExecutionLogger('intelligence', root, ctx.params):
-[01:21:30] (  6.3s)          153 | console.print("[bold gold3]🔍 Doxoade Chief Insight v95.6 (Qwen Ready)[/bold gold3]")
-[01:21:30] (  6.3s)          154 | if level and level > 0:
-[01:21:30] (  6.3s)
-[01:21:30] (  6.3s) ______________________________________________________________________________________________________________
-[01:21:30] (  6.3s)                                            [OPÇÕES DE INTERVENÇÃO]
-[01:21:30] (  6.3s)
-[01:21:30] (  6.3s)
-[01:21:30] (  6.3s)   1.  [GIT]  Diff intelligence.py                         2.  [EDIT] Abrir no Doxly (Lite XL) Linha 152
-[01:21:30] (  6.3s)   3.  [INFO] Ver logs brutos                              4.  [DEBUG] Diagnóstico Pipeline
-[01:21:30] (  6.3s)   5.  [IO]    Analisar Dados e Memória                    6.  [CODE]  Console Interativo
-[01:21:30] (  6.3s)   7.  [HORUS] Ver Timeline NSR (Shadow)                   0.  [EXIT] Encerrar sessão
-[01:21:30] (  6.3s)   8.  [FIX]  Dry-Run da Correção (Anúbis)
-[01:21:30] (  6.3s)
+                                            [SYSTEM CRASH DETECTED]
+ ______________________________________________________________________________________________________________
+                                              [RELATÓRIO SOB ERRO]
+   🆔 ID EVENTO   : C13F6FFF             📅 HORÁRIO : 2026-12-01 01:21:29
+   🚀 INVOCAÇÃO   : doxoade              🚪 EXIT CODE : 1
+   ■ CAUSA RAIZ (Necropsia de Sistema):
+     STATUS : FALHA_DE_CONTRATO
+     LAUDO  : AttributeError: o código assumiu uma garantia que o contrato não oferece (chave/atributo/índice inexistente). 'tuple' object has no attribute 'params'
+   ■ CENA DO CRIME (Triangulação de Código):
+     ALVO FONTE  : intelligence.py | COORDENADA: C:\Users\olDox222\Documents\A20251122\DOSSIER\Altonomo\Projetos_E_Programas\Projeto OADE\doxoade\doxoade\commands\intelligence_systems\intelligence.py:152
+          150 | ignore_spec = get_ignore_spec(root, extra_patterns=extra_patterns)
+          151 |
+      >>  152 | with ExecutionLogger('intelligence', root, ctx.params):
+          153 | console.print("[bold gold3]🔍 Doxoade Chief Insight v95.6 (Qwen Ready)[/bold gold3]")
+          154 | if level and level > 0:
+   ■ CADEIA DE ENVOLVIMENTO (Anatomia da Queda):
+     [0] [PY] ↳ intelligence              (intelligence.py:121)
+          119 | scan_paths = paths if paths else ('.',)
+          120 | try:
+      >>  121 | _run_dossier_scan(
+          122 | scan_paths, output, docs, source, compact_imports, no_comments, no_spaces,
+          123 | no_docstrings, compact_blocks, concatenate, focus, ai_export, md, opt_val,
+     [1] [PY] ↳ _run_dossier_scan         (intelligence.py:152)
+          150 | ignore_spec = get_ignore_spec(root, extra_patterns=extra_patterns)
+          151 |
+      >>  152 | with ExecutionLogger('intelligence', root, ctx.params):
+          153 | console.print("[bold gold3]🔍 Doxoade Chief Insight v95.6 (Qwen Ready)[/bold gold3]")
+          154 | if level and level > 0:
+ ______________________________________________________________________________________________________________
+                                            [OPÇÕES DE INTERVENÇÃO]
+   1.  [GIT]  Diff intelligence.py                         2.  [EDIT] Abrir no Doxly (Lite XL) Linha 152
+   3.  [INFO] Ver logs brutos                              4.  [DEBUG] Diagnóstico Pipeline
+   5.  [IO]    Analisar Dados e Memória                    6.  [CODE]  Console Interativo
+   7.  [HORUS] Ver Timeline NSR (Shadow)                   0.  [EXIT] Encerrar sessão
+   8.  [FIX]  Dry-Run da Correção (Anúbis)
+
 3
 [01:22:18] ( 54.5s)   Sua decisão (ex: 34):
 
@@ -341,6 +331,16 @@ if __name__ == "__main__": run_probe()
 
 ---
 
+8. otimizacao
+  8.1. analise do garga-lo
+    8.1.1. analise telemtrica dos sistemas e dependecias ou importacoes terceiras, com isso vai desde o dado que vai ser usado, ate o sistema em si
+    8.1.2. garga-lo seja em python, sql, C e afins, pegue o maximo de dados possiveis de telemetria de cada passo, um shadowing para automatizar é elegante
+    8.1.3. em sistemas complexos, trocar por C caso exija processamento mais bruto é boa ideia para caso esteja lidada=ndo com alto volume de dados.
+    8.1.4. os maiores gargalos sao o print, recomenda-se usar ou fazer um log async; o sql sem indice é um gargalo grande, os dados nao adequados tambem podem ser gargalos
+    8.1.5. em sistemas complexos, recomenda-se fazer uma analise de componente e dependecia para fazer o sistema de analise de bottleneck(profiler/telemetry).
+    8.1.5. terceirizar analise, recomenda-se para python o FuncProfiler(Infinitode), 
+    8.1.6. para C\C++ vai variar da versao, finalidade e tamanho, dependendo vai ser melhor voce mesmo fazer.
+    8.1.7. integração python-C, o ctypes não tem GC, entao recomenda-se lidar com isso.
 '''
 
 ## conceitos
@@ -390,61 +390,54 @@ wherex "." teste_*.py
 ´´´python
 # -*- coding: utf-8 -*-
 # doxoade/commands/lite_xl_systems/cmd_typhon_deploy.py
-"""
-Comandos CLI para o Typhon Deploy Engine v2.0.
-Separação clara entre PRODUCTION, SANDBOX e TEST modes com Launch Automático.
-"""
+""" Comandos CLI para o Typhon Deploy Engine v2.0.
+Separação clara entre PRODUCTION, SANDBOX e TEST modes com Launch Automático. """
 import click
 from pathlib import Path
 from doxoade.tools.doxcolors import Fore, Style
-from .typhon_deploy import TyphonDeployEngine
-
+from .typhon_deploy import TyphonDeployEngine as TDE
 @click.group("deploy", help="🐉 Pipeline de deploy com separação produção/testes.")
 def deploy_group():
     """Grupo de comandos de deploy Typhon."""
     pass
-
 @deploy_group.command("status", help="Mostra status de todos os modos de deploy.")
 @click.option("--mode", "-m", type=click.Choice(["production", "sandbox", "test"]), help="Modo específico.")
 def cmd_status(mode):
     """Exibe status completo dos modos de deploy."""
-    TyphonDeployEngine.print_status(mode)
-
+    TDE.print_status(mode)
 @deploy_group.command("production", help="Deploy em PRODUÇÃO (com backup e launch automático).")
 @click.option("--force", "-f", is_flag=True, help="Força deploy mesmo com warnings.")
 @click.option("--launch/--no-launch", "-l/-nl", default=True, help="Lança o Lite XL após deploy (Padrão: True).")
 def cmd_deploy_production(force, launch):
     """Deploy seguro em produção com backup e lançamento automático."""
     print(f"\n{Fore.GREEN}{Style.BRIGHT}🟢 DEPLOY PRODUCTION{Style.RESET_ALL}\n")
-    result = TyphonDeployEngine.deploy("production", force=force)
+    result = TDE.deploy("production", force=force)
     if result["success"]:
         print(f"\n{Fore.GREEN}✔ Deploy de produção concluído com sucesso!{Fore.RESET}")
         if result["backup"]:
             print(f"{Fore.CYAN}💾 Backup de segurança: {result['backup'].name}{Fore.RESET}")
         if launch:
             print()
-            TyphonDeployEngine.launch("production", exorcise=False)
+            TDE.launch("production", exorcise=False)
     else:
         print(f"\n{Fore.RED}✖ Deploy falhou: {result['error']}{Fore.RESET}")
         if result["backup"]:
             print(f"{Fore.YELLOW}🔄 Rollback automático executado.{Fore.RESET}")
-
 @deploy_group.command("sandbox", help="Deploy em SANDBOX (isolamento total + launch automático).")
 @click.option("--launch/--no-launch", "-l/-nl", default=True, help="Lança o Lite XL após deploy (Padrão: True).")
 @click.option("--exorcise", is_flag=True, default=False, help="Mata instâncias antigas de sandbox.")
 def cmd_deploy_sandbox(launch, exorcise):
     """Deploy isolado no sandbox sem interferir na produção."""
     print(f"\n{Fore.BLUE}{Style.BRIGHT}🔵 DEPLOY SANDBOX{Style.RESET_ALL}\n")
-    result = TyphonDeployEngine.deploy("sandbox")
+    result = TDE.deploy("sandbox")
     if result["success"]:
         print(f"\n{Fore.GREEN}✔ Deploy de sandbox concluído!{Fore.RESET}")
         print(f"{Fore.LIGHTBLACK_EX}   Diretório isolado: {result['init'].parent}{Fore.RESET}")
         if launch:
             print()
-            TyphonDeployEngine.launch("sandbox", exorcise=exorcise)
+            TDE.launch("sandbox", exorcise=exorcise)
     else:
         print(f"\n{Fore.RED}✖ Deploy falhou: {result['error']}{Fore.RESET}")
-
 ´´´
 
 exemplo de arquitetura simples de python

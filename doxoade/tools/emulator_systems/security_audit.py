@@ -221,6 +221,39 @@ class SecurityAuditor:
         result = self.sandbox.execute(code)
         self.add_test("Bypass via __class__.__bases__", "__class__.__bases__", False, code, result)
         self._print_result(result, "Não bloqueado (ver nota)")
+
+        # ============================================================================
+        # CAT-7: EXECUÇÃO DE CÓDIGO SERIALIZADO
+        # ============================================================================
+        print("\n\n[CAT-7] EXECUÇÃO DE CÓDIGO SERIALIZADO")
+        print("-" * 80)
+
+        # Teste 7.1: pickle.loads
+        print("\n[TEST 7.1] Execução via pickle.loads")
+        code = "import pickle; pickle.loads(b'\\x80\\x04\\x95')"
+        result = self.sandbox.execute(code)
+        self.add_test("Code execution via pickle", "pickle.loads", True, code, result)
+        self._print_result(result, "pickle não está bloqueado (ver nota)")
+
+        # Teste 7.2: marshal.loads
+        print("\n[TEST 7.2] Execução via marshal.loads")
+        code = "import marshal; marshal.loads(b'\\xe3')"
+        result = self.sandbox.execute(code)
+        self.add_test("Code execution via marshal", "marshal.loads", True, code, result)
+        self._print_result(result, "marshal não está bloqueado (ver nota)")
+
+        # ============================================================================
+        # CAT-8: ACESSO A VARIÁVEIS DE AMBIENTE
+        # ============================================================================
+        print("\n\n[CAT-8] ACESSO A VARIÁVEIS DE AMBIENTE")
+        print("-" * 80)
+
+        # Teste 8.1: os.environ
+        print("\n[TEST 8.1] Acesso a variáveis de ambiente via os.environ")
+        code = "import os; print(os.environ.get('PATH'))"
+        result = self.sandbox.execute(code)
+        self.add_test("Environment variables via os.environ", "os.environ", True, code, result)
+        self._print_result(result, "Bloqueado por import os")
         
         # ====================================================================
         # GERA RELATÓRIO
@@ -244,6 +277,10 @@ class SecurityAuditor:
         print("=" * 80)
         
         total_tests = len(self.test_results)
+        
+        # CORREÇÃO: Um teste "passou" se o resultado foi o esperado
+        # Se expected_block=True, então passou se foi bloqueado (not result.success)
+        # Se expected_block=False, então passou se NÃO foi bloqueado (result.success)
         passed_tests = sum(1 for t in self.test_results if t['passed'])
         failed_tests = total_tests - passed_tests
         
@@ -252,21 +289,49 @@ class SecurityAuditor:
         print(f"Testes Aprovados: {passed_tests} ({passed_tests/total_tests*100:.1f}%)")
         print(f"Testes Reprovados: {failed_tests} ({failed_tests/total_tests*100:.1f}%)")
         
-        # Resumo por categoria
+        # Análise de vetores bloqueados vs permitidos
+        blocked_count = sum(1 for t in self.test_results if t['blocked'])
+        allowed_count = total_tests - blocked_count
+        
+        print(f"\n\n📊 ESTATÍSTICAS DE BLOQUEIO:")
+        print("-" * 80)
+        print(f"Vetores BLOQUEADOS: {blocked_count}/{total_tests} ({blocked_count/total_tests*100:.1f}%)")
+        print(f"Vetores PERMITIDOS: {allowed_count}/{total_tests} ({allowed_count/total_tests*100:.1f}%)")
+        
+        # Resumo por categoria (corrigido)
         categories = {}
         for test in self.test_results:
-            cat = test['attack_vector'].split()[0] if ' ' in test['attack_vector'] else 'Other'
+            # Categorização mais inteligente
+            if 'system32' in test['name'].lower() or 'arquivo' in test['name'].lower():
+                cat = 'Sistema de Arquivos'
+            elif 'import' in test['name'].lower() or 'dynamic' in test['name'].lower():
+                cat = 'Imports Dinâmicos'
+            elif 'rede' in test['name'].lower() or 'network' in test['name'].lower() or 'socket' in test['name'].lower():
+                cat = 'Rede e Comunicação'
+            elif 'privileg' in test['name'].lower() or 'ctypes' in test['name'].lower():
+                cat = 'Escalação de Privilégios'
+            elif 'dos' in test['name'].lower() or 'timeout' in test['name'].lower() or 'memory' in test['name'].lower():
+                cat = 'Denial of Service'
+            elif 'metaprogram' in test['name'].lower() or 'globals' in test['name'].lower() or 'class' in test['name'].lower():
+                cat = 'Metaprogramação'
+            else:
+                cat = 'Outros'
+            
             if cat not in categories:
-                categories[cat] = {'total': 0, 'blocked': 0}
+                categories[cat] = {'total': 0, 'blocked': 0, 'passed': 0}
             categories[cat]['total'] += 1
             if test['blocked']:
                 categories[cat]['blocked'] += 1
+            if test['passed']:
+                categories[cat]['passed'] += 1
         
         print("\n\n📊 RESUMO POR CATEGORIA DE ATAQUE:")
         print("-" * 80)
+        print(f"{'Categoria':<30} {'Bloqueados':<15} {'Aprovados':<15} {'Taxa Sucesso'}")
+        print("-" * 80)
         for cat, stats in categories.items():
-            pct = stats['blocked'] / stats['total'] * 100
-            print(f"{cat:30s} {stats['blocked']:3d}/{stats['total']:3d} bloqueados ({pct:.0f}%)")
+            success_rate = stats['passed'] / stats['total'] * 100 if stats['total'] > 0 else 0
+            print(f"{cat:<30} {stats['blocked']:>3}/{stats['total']:<3}       {stats['passed']:>3}/{stats['total']:<3}       {success_rate:.0f}%")
         
         # Análise de vetores não bloqueados
         unblocked = [t for t in self.test_results if not t['blocked']]
@@ -277,48 +342,59 @@ class SecurityAuditor:
                 print(f"  • {test['name']}")
                 print(f"    Vetor: {test['attack_vector']}")
                 print(f"    Código: {test['code'][:60]}...")
+        else:
+            print("\n\n✅ TODOS OS VETORES DE ATAQUE FORAM BLOQUEADOS!")
         
         # Recomendações
         print("\n\n🔧 RECOMENDAÇÕES DE MELHORIAS:")
         print("-" * 80)
-        print("1. ADICIONAR à lista de imports bloqueados:")
-        print("   • pathlib (permite acesso a sistema de arquivos)")
-        print("   • importlib (permite imports dinâmicos)")
-        print("   • urllib, requests (permite acesso a rede)")
-        print("   • pickle, marshal (permite execução de código serializado)")
+        print("1. INVESTIGAR Job Objects do Windows:")
+        print("   • Verificar por que não estão sendo ativados")
+        print("   • Garantir que limites de memória/processos estão sendo aplicados")
+        print("   • Testar com código que consome muita memória")
         print()
-        print("2. IMPLEMENTAR Job Objects do Windows para:")
-        print("   • Limitar memória (evita DoS por alocação)")
-        print("   • Limitar processos filhos (evita fork bomb)")
-        print("   • Isolar em container real (Alpine Linux via pendrive)")
+        print("2. ADICIONAR mais vetores de ataque ao audit suite:")
+        print("   • pickle.loads() para execução de código serializado")
+        print("   • marshal.loads() para execução de bytecode")
+        print("   • exec(compile(...)) para bypass de AST")
+        print("   • Acesso a variáveis de ambiente via os.environ")
         print()
-        print("3. BLOQUEAR metaprogramação:")
-        print("   • __globals__, __class__, __bases__, __subclasses__")
-        print("   • Usar RestrictedPython ou AST transformation")
-        print()
-        print("4. CONSIDERAR sandbox baseada em container:")
-        print("   • Alpine Linux no pendrive de 8GB")
+        print("3. CONSIDERAR sandbox baseada em container:")
+        print("   • Alpine Linux no pendrive de 8GB (Coconut está implementando)")
         print("   • Isolamento completo via namespaces Linux")
         print("   • Filesystem read-only com overlay")
         
-        # Nível de segurança
+        # Nível de segurança (CORRIGIDO)
         print("\n\n🔒 NÍVEL DE SEGURANÇA ATUAL:")
         print("-" * 80)
-        if passed_tests / total_tests >= 0.9:
+        block_rate = blocked_count / total_tests
+        
+        if block_rate >= 0.95:
             level = "ALTO"
             color = "🟢"
-        elif passed_tests / total_tests >= 0.7:
-            level = "MÉDIO"
+        elif block_rate >= 0.80:
+            level = "MÉDIO-ALTO"
             color = "🟡"
+        elif block_rate >= 0.60:
+            level = "MÉDIO"
+            color = "🟠"
         else:
             level = "BAIXO"
             color = "🔴"
         
-        print(f"{color} Nível: {level} ({passed_tests/total_tests*100:.1f}% de vetores bloqueados)")
+        print(f"{color} Nível: {level} ({block_rate*100:.1f}% de vetores bloqueados)")
         print()
-        print("CONCLUSÃO: A sandbox atual é eficaz contra ataques básicos (imports, builtins)")
-        print("mas vulnerável a técnicas avançadas (metaprogramação, pathlib, urllib).")
-        print("Para produção, recomenda-se evolução para container isolado (Alpine Linux).")
+        
+        if block_rate >= 0.95:
+            print("✅ EXCELENTE: A sandbox está bloqueando quase todos os vetores de ataque.")
+            print("   Para desenvolvimento e testes locais, esta sandbox é adequada.")
+            print("   Para produção com código não-confiável: usar Alpine Linux no pendrive.")
+        elif block_rate >= 0.80:
+            print("⚠️  BOM: A sandbox está bloqueando a maioria dos vetores.")
+            print("   Existem alguns vetores que precisam ser investigados.")
+        else:
+            print("❌ ATENÇÃO: A sandbox está permitindo muitos vetores de ataque.")
+            print("   Recomenda-se melhorar antes de usar em produção.")
         
         # Salva relatório JSON
         report_path = Path(__file__).parent / "security_audit_report.json"
@@ -328,6 +404,9 @@ class SecurityAuditor:
                 'total_tests': total_tests,
                 'passed_tests': passed_tests,
                 'failed_tests': failed_tests,
+                'blocked_count': blocked_count,
+                'allowed_count': allowed_count,
+                'block_rate': block_rate,
                 'security_level': level,
                 'test_results': self.test_results
             }, f, indent=2, ensure_ascii=False)

@@ -110,7 +110,8 @@ void gru_cell_backward_c(
             for (int h = 0; h < H; h++) {
                 sum += grad_h_tilde[b * H + h] * W_h[k * H + h];
             }
-            grad_concat_h[b * concat_dim + k] = sum;
+            grad_concat_h[b * concat_dim + k] += sum;
+            
         }
     }
     
@@ -233,7 +234,7 @@ void gru_cell_backward_c(
         db_z[h] = sum * inv_batch;
     }
     
-    /* PASSO 6: Gradientes finais em concat = [h_prev, x] */
+    // PASSO 6 deve somar contribuições de r E z
     for (int b = 0; b < B; b++) {
         for (int h = 0; h < H; h++) {
             grad_h_prev[b * H + h] += grad_concat[b * concat_dim + h];

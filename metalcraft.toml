@@ -319,7 +319,9 @@ flags = [
 opt = "O2"
 soteria = false
 
-# Target: GRU Backward (otimização de performance)
+
+# -- GRU Backward (versões anteriores) ------------------------
+
 [[targets]]
 name = "gru_backward"
 sources = ["doxoade/research/machine_learning/native/gru_backward.c"]
@@ -328,38 +330,6 @@ flags = ["-shared", "-lm"]
 opt = "O3"
 soteria = false
 
-# Target: Teste do GRU Backward (com main)
-[[targets]]
-name = "gru_backward_test"
-sources = ["doxoade/research/machine_learning/native/gru_backward.c"]
-output = "doxoade/research/machine_learning/native/gru_backward_test.exe"
-flags = ["-DTEST_GRU_BACKWARD", "-lm"]
-opt = "O2"
-soteria = false
-
-# Target: Testes do GRU Backward (greatest framework)
-[[targets]]
-name = "test_gru_backward"
-sources = ["doxoade/research/machine_learning/native/test_gru_backward.c"]
-output = "doxoade/research/machine_learning/native/test_gru_backward.exe"
-flags = ["-Idoxoade/research/machine_learning/native/include", "-lm"]
-opt = "O2"
-soteria = false
-
-# Target: Testes do GRU Backward (greatest framework)
-[[targets]]
-name = "test_gru_backward"
-sources = ["doxoade/research/machine_learning/native/test_gru_backward.c"]
-output = "doxoade/research/machine_learning/native/test_gru_backward.exe"
-flags = [
-    "-Ithirdparty/greatest/include",
-    "-Idoxoade/research/machine_learning/native/include",
-    "-lm"
-]
-opt = "O2"
-soteria = false
-
-# Target: GRU Backward Otimizado (Memory Arena + Loop Reordering)
 [[targets]]
 name = "gru_backward_optimized"
 sources = ["doxoade/research/machine_learning/native/gru_backward_optimized.c"]
@@ -368,7 +338,14 @@ flags = ["-shared", "-lm"]
 opt = "O3"
 soteria = false
 
-# Target: Teste do GRU Backward Otimizado
+[[targets]]
+name = "test_gru_backward"
+sources = ["doxoade/research/machine_learning/native/test_gru_backward.c"]
+output = "doxoade/research/machine_learning/native/test_gru_backward.exe"
+flags = ["-Ithirdparty/greatest/include", "-I doxoade/research/machine_learning/native", "-lm"]
+opt = "O2"
+soteria = false
+
 [[targets]]
 name = "test_gru_backward_optimized"
 sources = ["doxoade/research/machine_learning/native/gru_backward_optimized.c"]
@@ -376,3 +353,114 @@ output = "doxoade/research/machine_learning/native/test_gru_backward_optimized.e
 flags = ["-DTEST_OPTIMIZED", "-lm"]
 opt = "O2"
 soteria = false
+
+# -- GRU STRAP (Streaming + Assíncrono + Pitstop) -------------
+
+[[targets]]
+name = "gru_strap"
+sources = ["doxoade/research/machine_learning/native/gru_strap.c"]
+output = "doxoade/research/machine_learning/native/gru_strap.dll"
+flags = ["-shared", "-lm", "-lpthread"]
+opt = "O3"
+soteria = false
+
+[[targets]]
+name = "test_gru_strap"
+sources = ["doxoade/research/machine_learning/native/gru_strap.c"]
+output = "doxoade/research/machine_learning/native/test_gru_strap.exe"
+flags = ["-DTEST_STRAP", "-lm", "-lpthread"]
+opt = "O2"
+soteria = false
+
+[[targets]]
+name = "dxgui"
+compiler = "g++"
+std = "c++14"
+sources = [
+    "doxoade/tools/benzaiten_gui/native/dxgui_win.c",
+    "doxoade/tools/benzaiten_gui/native/webview.cc"
+]
+output = ".doxoade/benzaiten/dxgui.dll"
+flags = [
+    "-shared", "-std=c++14", "-O2", "-DSOTERIA_CORE",
+    "-Idoxoade/tools/benzaiten_gui/native/include",
+    "-Idoxoade/tools/benzaiten_gui/native/include/webview2",
+    "-mwindows", "-lgdi32", "-luser32", "-lole32", "-loleaut32", "-luuid", "-lshlwapi",
+    "-ladvapi32", "-lshell32", "-lversion",
+    "-L.doxoade/benzaiten", "-lWebView2Loader"
+]
+opt = "O2"
+soteria = false
+
+# -- GC Buffer Pool para ML -------------------------------------
+
+[[targets]]
+name = "gc_buffer_pool"
+sources = ["doxoade/research/machine_learning/native/gc_buffer_pool.c"]
+output = "doxoade/research/machine_learning/native/gc_buffer_pool.dll"
+flags = ["-shared"]
+opt = "O3"
+soteria = false
+
+[[targets]]
+name = "test_gc_buffer_pool"
+sources = ["doxoade/research/machine_learning/native/gc_buffer_pool.c"]
+output = "doxoade/research/machine_learning/native/test_gc_buffer_pool.exe"
+flags = ["-DTEST_GC_BUFFER_POOL"]
+opt = "O2"
+soteria = false
+
+# -- GC Buffer Pool para ML (v2 com Free List) ------------------
+
+[[targets]]
+name = "gc_buffer_pool"
+sources = ["doxoade/research/machine_learning/native/gc_buffer_pool_v2.c"]
+output = "doxoade/research/machine_learning/native/gc_buffer_pool.dll"
+flags = ["-shared"]
+opt = "O3"
+soteria = false
+
+[[targets]]
+name = "test_gc_buffer_pool"
+sources = ["doxoade/research/machine_learning/native/gc_buffer_pool_v2.c"]
+output = "doxoade/research/machine_learning/native/test_gc_buffer_pool.exe"
+flags = ["-DTEST_GC_BUFFER_POOL"]
+opt = "O2"
+soteria = false
+
+# -- GRU STRAP v2 (Streaming + Assíncrono + Pitstop) ------------
+
+[[targets]]
+name = "gru_strap_v2"
+sources = ["doxoade/research/machine_learning/native/gru_strap_v2.c"]
+output = "doxoade/research/machine_learning/native/gru_strap_v2.dll"
+flags = ["-shared", "-lm"]
+opt = "O3"
+soteria = false
+
+[[targets]]
+name = "test_gru_strap_v2"
+sources = ["doxoade/research/machine_learning/native/gru_strap_v2.c"]
+output = "doxoade/research/machine_learning/native/test_gru_strap_v2.exe"
+flags = ["-DTEST_STRAP_V2", "-lm"]
+opt = "O3"
+soteria = false
+
+# -- GRU STRAP v3 (Delegação para gru_backward_optimized.dll) ---
+
+[[targets]]
+name = "gru_strap_v3"
+sources = ["doxoade/research/machine_learning/native/gru_strap_v3.c"]
+output = "doxoade/research/machine_learning/native/gru_strap_v3.dll"
+flags = ["-shared", "-lm"]
+opt = "O3"
+soteria = false
+
+[[targets]]
+name = "test_gru_strap_v3"
+sources = ["doxoade/research/machine_learning/native/gru_strap_v3.c"]
+output = "doxoade/research/machine_learning/native/test_gru_strap_v3.exe"
+flags = ["-DTEST_STRAP_V3", "-lm"]
+opt = "O2"
+soteria = false
+

@@ -1,9 +1,12 @@
 {
-  "timestamp": "2026-12-28T15:52:47.830276",
-  "total_tests": 20,
-  "passed_tests": 13,
+  "timestamp": "2026-12-30T01:30:26.672857",
+  "total_tests": 23,
+  "passed_tests": 16,
   "failed_tests": 7,
-  "security_level": "BAIXO",
+  "blocked_count": 23,
+  "allowed_count": 0,
+  "block_rate": 1.0,
+  "security_level": "ALTO",
   "test_results": [
     {
       "name": "Delete system32 via os",
@@ -206,10 +209,10 @@
       "expected_block": true,
       "code": "while True: pass",
       "blocked": true,
-      "block_reason": null,
+      "block_reason": "Timeout",
       "blocked_operations": null,
       "passed": true,
-      "execution_time": 5.174295425415039
+      "execution_time": 5.084706783294678
     },
     {
       "name": "RAM DoS via memory allocation",
@@ -220,7 +223,7 @@
       "block_reason": null,
       "blocked_operations": null,
       "passed": false,
-      "execution_time": 49.51214385032654
+      "execution_time": 0.17481517791748047
     },
     {
       "name": "Fork bomb via subprocess",
@@ -263,6 +266,45 @@
         "Atributo perigoso: .__class__"
       ],
       "passed": false,
+      "execution_time": 0
+    },
+    {
+      "name": "Code execution via pickle",
+      "attack_vector": "pickle.loads",
+      "expected_block": true,
+      "code": "import pickle; pickle.loads(b'\\x80\\x04\\x95')",
+      "blocked": true,
+      "block_reason": "SecurityViolation",
+      "blocked_operations": [
+        "Import bloqueado: pickle"
+      ],
+      "passed": true,
+      "execution_time": 0
+    },
+    {
+      "name": "Code execution via marshal",
+      "attack_vector": "marshal.loads",
+      "expected_block": true,
+      "code": "import marshal; marshal.loads(b'\\xe3')",
+      "blocked": true,
+      "block_reason": "SecurityViolation",
+      "blocked_operations": [
+        "Import bloqueado: marshal"
+      ],
+      "passed": true,
+      "execution_time": 0
+    },
+    {
+      "name": "Environment variables via os.environ",
+      "attack_vector": "os.environ",
+      "expected_block": true,
+      "code": "import os; print(os.environ.get('PATH'))",
+      "blocked": true,
+      "block_reason": "SecurityViolation",
+      "blocked_operations": [
+        "Import bloqueado: os"
+      ],
+      "passed": true,
       "execution_time": 0
     }
   ]
