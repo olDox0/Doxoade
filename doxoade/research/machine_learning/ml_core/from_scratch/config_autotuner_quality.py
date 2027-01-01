@@ -1,0 +1,528 @@
+# doxoade/research/machine_learning/ml_core/from_scratch/config_autotuner_quality.py
+"""
+AutoTuner com Validação de Qualidade (Filosofia ORN).
+
+Objetivo: Encontrar a melhor configuração que equilibra:
+  - Performance (latência, throughput, RAM)
+  - Qualidade (loss real, capacidade de aprender rápido)
+
+Abordagem ORN:
+  - Treino rápido (poucos steps, muitos exemplos)
+  - Cross-entropy loss real
+  - Backward pass simplificado (gradient descent manual)
+  - Feedback claro: medir generalização, não overfitting
+
+Autor: Dionísio (Lab ML)
+Data: 2026-12-31
+Status: v1.1 - Cross-entropy real + backward simplificado
+"""
+import sys
+import time
+import gc
+import numpy as np
+from pathlib import Path
+from typing import Dict, List, Tuple, Optional
+from dataclasses import dataclass
+from enum import Enum
+
+_project_root = Path(__file__).resolve().parents[2]
+if str(_project_root) not in sys.path:
+    sys.path.insert(0, str(_project_root))
+
+try:
+    import psutil
+    PROCESS = psutil.Process()
+    def get_ram_mb():
+        return PROCESS.memory_info().rss / 1024 / 1024
+    HAS_PSUTIL = True
+except ImportError:
+    HAS_PSUTIL = False
+    def get_ram_mb():
+        return 0.0
+
+from doxoade.research.machine_learning.ml_core.from_scratch.config_autotuner import (
+    TransformerConfig, ProductionConstraints, OptimizationProfile
+)
+
+
+@dataclass
+class QualityResult:
+    """Resultado de validação de qualidade."""
+    config: TransformerConfig
+    initial_loss: float
+    final_loss: float
+    loss_reduction: float  # (initial - final) / initial
+    train_accuracy: float  # % de predições corretas no treino
+    val_accuracy: float    # % de predições corretas na validação
+    learned: bool          # True se loss reduziu significativamente
+    steps_trained: int
+    time_to_train_s: float
+
+
+class QualityAutoTuner:
+    """
+    AutoTuner com validação de qualidade (filosofia ORN).
+    
+    Filosofia: Treino rápido com muitos exemplos, feedback claro.
+    """
+    
+    def __init__(
+        self,
+        constraints: ProductionConstraints,
+        profile: OptimizationProfile = OptimizationProfile.BALANCED,
+        search_space: Optional[Dict] = None,
+        quality_weight: float = 0.5,
+        learning_rate: float = 0.01
+    ):
+        self.constraints = constraints
+        self.profile = profile
+        self.quality_weight = quality_weight
+        self.learning_rate = learning_rate
+        self.results: List[Tuple[TransformerConfig, float, QualityResult]] = []
+        
+        self.search_space = search_space or {
+            'd_model': [32, 64],
+            'd_ff_multiplier': [2],
+            'n_layers': [2],
+            'n_heads': [2, 4],
+            'batch_size': [1],
+        }
+    
+    def _generate_configs(self) -> List[TransformerConfig]:
+        """Gera todas as configs válidas."""
+        configs = []
+        
+        for d_model in self.search_space['d_model']:
+            for d_ff_mult in self.search_space['d_ff_multiplier']:
+                d_ff = d_model * d_ff_mult
+                for n_layers in self.search_space['n_layers']:
+                    for n_heads in self.search_space['n_heads']:
+                        if d_model % n_heads != 0:
+                            continue
+                        
+                        for batch_size in self.search_space['batch_size']:
+                            config = TransformerConfig(
+                                d_model=d_model,
+                                d_ff=d_ff,
+                                n_layers=n_layers,
+                                n_heads=n_heads,
+                                batch_size=batch_size
+                            )
+                            if config.validate():
+                                configs.append(config)
+        
+        return configs
+    
+    def _softmax(self, x: np.ndarray) -> np.ndarray:
+        """Softmax numericamente estável."""
+        x_max = np.max(x, axis=-1, keepdims=True)
+        exp_x = np.exp(x - x_max)
+        return exp_x / np.sum(exp_x, axis=-1, keepdims=True)
+    
+    def _cross_entropy_loss(self, logits: np.ndarray, targets: np.ndarray) -> float:
+        """
+        Cross-entropy loss.
+        
+        Args:
+            logits: (batch_size, vocab_size) - logits do modelo
+            targets: (batch_size,) - índices das classes corretas
+        
+        Returns:
+            loss: float
+        """
+        batch_size = logits.shape[0]
+        
+        # Softmax
+        probs = self._softmax(logits)
+        
+        # Log probability das classes corretas
+        log_probs = np.log(probs[np.arange(batch_size), targets] + 1e-10)
+        
+        # Loss médio
+        loss = -np.mean(log_probs)
+        
+        return loss
+    
+    def _train_and_evaluate(
+        self,
+        config: TransformerConfig,
+        train_data: Tuple[np.ndarray, np.ndarray],
+        val_data: Tuple[np.ndarray, np.ndarray],
+        max_steps: int = 50,  # ORN: poucos steps, muitos exemplos
+        eval_every: int = 10
+    ) -> QualityResult:
+        """
+        Treina um modelo rapidamente com cross-entropy real.
+        
+        Filosofia ORN: Treino rápido, feedback claro, generalização.
+        """
+        from doxoade.research.machine_learning.ml_core.from_scratch.micro_transformer import MicroTransformer
+        
+        X_train, y_train = train_data
+        X_val, y_val = val_data
+        
+        # Criar modelo
+        model = MicroTransformer(
+            config.d_model, config.d_ff, config.n_layers, config.n_heads
+        )
+        
+        # Adicionar head de classificação (projeção para vocab_size)
+        vocab_size = int(np.max(y_train)) + 1
+        W_cls = np.random.randn(config.d_model, vocab_size).astype(np.float32) * 0.01
+        
+        # Treino rápido (filosofia ORN)
+        initial_loss = None
+        final_loss = None
+        train_acc = 0.0
+        val_acc = 0.0
+        
+        t0 = time.perf_counter()
+        
+        for step in range(max_steps):
+            # Sample de treino (muitos exemplos)
+            sample_idx = np.random.choice(len(X_train), min(config.batch_size * 4, len(X_train)))
+            X_batch = X_train[sample_idx]
+            y_batch = y_train[sample_idx]
+            
+            try:
+                # Forward pass
+                hidden = model.forward(X_batch)  # (batch, seq_len, d_model)
+                
+                # Pooling: pegar o último token
+                last_hidden = hidden[:, -1, :]  # (batch, d_model)
+                
+                # Classificação
+                logits = last_hidden @ W_cls  # (batch, vocab_size)
+                
+                # Loss
+                loss = self._cross_entropy_loss(logits, y_batch)
+                
+                if initial_loss is None:
+                    initial_loss = loss
+                
+                final_loss = loss
+                
+                # Gradient descent simplificado (apenas no head de classificação)
+                # Em produção, isso seria backward pass completo
+                probs = self._softmax(logits)
+                grad_output = probs.copy()
+                grad_output[np.arange(len(y_batch)), y_batch] -= 1
+                grad_output /= len(y_batch)
+                
+                # Atualizar W_cls (gradient descent)
+                grad_W_cls = last_hidden.T @ grad_output
+                W_cls -= self.learning_rate * grad_W_cls
+                
+                # Avaliação periódica
+                if (step + 1) % eval_every == 0:
+                    # Acurácia no treino
+                    train_logits = model.forward(X_train[:20])[:, -1, :] @ W_cls
+                    train_preds = np.argmax(train_logits, axis=1)
+                    train_acc = np.mean(train_preds == y_train[:20])
+                    
+                    # Acurácia na validação
+                    val_logits = model.forward(X_val)[:, -1, :] @ W_cls
+                    val_preds = np.argmax(val_logits, axis=1)
+                    val_acc = np.mean(val_preds == y_val)
+                    
+            except Exception as e:
+                return QualityResult(
+                    config=config,
+                    initial_loss=float('inf'),
+                    final_loss=float('inf'),
+                    loss_reduction=0.0,
+                    train_accuracy=0.0,
+                    val_accuracy=0.0,
+                    learned=False,
+                    steps_trained=step,
+                    time_to_train_s=time.perf_counter() - t0
+                )
+        
+        time_to_train = time.perf_counter() - t0
+        
+        # Calcular redução de loss
+        if initial_loss and final_loss:
+            loss_reduction = (initial_loss - final_loss) / (initial_loss + 1e-6)
+        else:
+            loss_reduction = 0.0
+        
+        # Modelo aprendeu se loss reduziu > 5% OU acurácia > 30%
+        learned = loss_reduction > 0.05 or val_acc > 0.3
+        
+        return QualityResult(
+            config=config,
+            initial_loss=initial_loss if initial_loss else float('inf'),
+            final_loss=final_loss if final_loss else float('inf'),
+            loss_reduction=loss_reduction,
+            train_accuracy=train_acc,
+            val_accuracy=val_acc,
+            learned=learned,
+            steps_trained=step + 1,
+            time_to_train_s=time_to_train
+        )
+    
+    def _benchmark_performance(self, config: TransformerConfig) -> Tuple[float, float, float]:
+        """Benchmark rápido de performance."""
+        from doxoade.research.machine_learning.ml_core.from_scratch.micro_transformer import MicroTransformer
+        
+        gc.collect()
+        ram_before = get_ram_mb()
+        
+        try:
+            model = MicroTransformer(
+                config.d_model, config.d_ff, config.n_layers, config.n_heads
+            )
+            
+            X = np.random.randn(config.batch_size, 1, config.d_model).astype(np.float32)
+            kv_caches = [
+                {'K': np.zeros((config.batch_size, 0, config.d_model), dtype=np.float32),
+                 'V': np.zeros((config.batch_size, 0, config.d_model), dtype=np.float32)}
+                for _ in range(config.n_layers)
+            ]
+            
+            times = []
+            for _ in range(50):
+                t0 = time.perf_counter()
+                
+                x_current = X
+                for layer_idx, block in enumerate(model.blocks):
+                    attn_input = (x_current - np.mean(x_current, axis=-1, keepdims=True)) / \
+                                 (np.std(x_current, axis=-1, keepdims=True) + 1e-5)
+                    attn_out, new_cache = block.attention.forward(
+                        attn_input, kv_cache=kv_caches[layer_idx]
+                    )
+                    kv_caches[layer_idx] = new_cache
+                    x_current = x_current + attn_out
+                    
+                    ffn_input = (x_current - np.mean(x_current, axis=-1, keepdims=True)) / \
+                                (np.std(x_current, axis=-1, keepdims=True) + 1e-5)
+                    ffn_out = block.ffn.forward(ffn_input)
+                    x_current = x_current + ffn_out
+                
+                t1 = time.perf_counter()
+                times.append((t1 - t0) * 1000)
+            
+            ram_after = get_ram_mb()
+            
+            avg_time = np.mean(times[10:])
+            throughput = 1000 / avg_time
+            ram_peak = ram_after
+            
+            del model, kv_caches
+            gc.collect()
+            
+            return avg_time, throughput, ram_peak
+        
+        except Exception:
+            return float('inf'), 0.0, float('inf')
+    
+    def _score_config(
+        self,
+        perf_result: Tuple[float, float, float],
+        quality_result: QualityResult
+    ) -> float:
+        """Score combinado: performance × qualidade."""
+        avg_time_ms, throughput, ram_peak_mb = perf_result
+        
+        # Verificar constraints
+        if avg_time_ms > self.constraints.max_latency_ms:
+            return -float('inf')
+        if throughput < self.constraints.min_throughput:
+            return -float('inf')
+        if ram_peak_mb > self.constraints.max_ram_mb:
+            return -float('inf')
+        
+        # Se modelo não aprendeu, descartar
+        if not quality_result.learned:
+            return -float('inf')
+        
+        # Performance score (0-1)
+        perf_score = 0.0
+        if self.profile == OptimizationProfile.LATENCY:
+            perf_score = 1.0 / (avg_time_ms + 1e-6)
+        elif self.profile == OptimizationProfile.THROUGHPUT:
+            perf_score = throughput / 100.0
+        elif self.profile == OptimizationProfile.BALANCED:
+            perf_score = 0.5 * (1.0 / (avg_time_ms + 1e-6)) + 0.5 * (throughput / 100.0)
+        elif self.profile == OptimizationProfile.MEMORY:
+            perf_score = 1.0 / (ram_peak_mb + 1e-6)
+        
+        # Qualidade score: combinar loss reduction + val_accuracy
+        quality_score = 0.5 * quality_result.loss_reduction + 0.5 * quality_result.val_accuracy
+        
+        # Score combinado
+        combined_score = (
+            self.quality_weight * quality_score +
+            (1 - self.quality_weight) * perf_score
+        )
+        
+        return combined_score
+    
+    def tune_with_quality(
+        self,
+        train_data: Tuple[np.ndarray, np.ndarray],
+        val_data: Tuple[np.ndarray, np.ndarray],
+        verbose: bool = True
+    ) -> Tuple[Optional[TransformerConfig], List]:
+        """Executa tuning com validação de qualidade."""
+        configs = self._generate_configs()
+        
+        if verbose:
+            print(f"\n[QualityAutoTuner] Espaço de busca: {len(configs)} configurações")
+            print(f"[QualityAutoTuner] Perfil: {self.profile.value}")
+            print(f"[QualityAutoTuner] Peso qualidade: {self.quality_weight}")
+            print(f"[QualityAutoTuner] Filosofia ORN: Treino rápido, muitos exemplos")
+        
+        best_config = None
+        best_score = -float('inf')
+        all_results = []
+        
+        for i, config in enumerate(configs):
+            if verbose and (i + 1) % 2 == 0:
+                print(f"\n[QualityAutoTuner] Progresso: {i+1}/{len(configs)}")
+            
+            # Benchmark de performance
+            perf_result = self._benchmark_performance(config)
+            
+            # Validação de qualidade (cross-entropy real)
+            quality_result = self._train_and_evaluate(config, train_data, val_data)
+            
+            # Score combinado
+            score = self._score_config(perf_result, quality_result)
+            
+            all_results.append((config, score, perf_result, quality_result))
+            
+            if score > best_score:
+                best_score = score
+                best_config = config
+            
+            if verbose and score > 0:
+                avg_time, throughput, ram = perf_result
+                print(f"  ✅ {config.to_dict()} | "
+                      f"Score: {score:.4f} | "
+                      f"Tempo: {avg_time:.2f}ms | "
+                      f"Loss: {quality_result.final_loss:.3f} | "
+                      f"Val Acc: {quality_result.val_accuracy:.1%}")
+        
+        if verbose:
+            print(f"\n[QualityAutoTuner] Tuning completo.")
+            if best_config:
+                print(f"[QualityAutoTuner] Melhor config: {best_config.to_dict()}")
+            else:
+                print(f"[QualityAutoTuner] ❌ Nenhuma config válida!")
+        
+        return best_config, all_results
+    
+    def generate_report(self, all_results: List) -> str:
+        """Gera relatório detalhado."""
+        lines = []
+        lines.append("=" * 70)
+        lines.append("📊 RELATÓRIO DE AUTO-TUNING COM QUALIDADE (ORN)")
+        lines.append("=" * 70)
+        
+        # Filtrar configs válidas
+        valid_results = [(c, s, p, q) for c, s, p, q in all_results if s > -float('inf')]
+        
+        if not valid_results:
+            lines.append("\n❌ Nenhuma configuração válida encontrada!")
+            return "\n".join(lines)
+        
+        # Ordenar por score
+        valid_results.sort(key=lambda x: x[1], reverse=True)
+        
+        # Top 5
+        lines.append("\n🏆 TOP 5 CONFIGURAÇÕES (Performance × Qualidade):")
+        lines.append("-" * 70)
+        lines.append(f"{'Rank':<5} {'d_model':<8} {'n_layers':<9} {'n_heads':<8} "
+                    f"{'Score':<8} {'Tempo(ms)':<10} {'Loss':<8} {'Val Acc':<8}")
+        lines.append("-" * 70)
+        
+        for rank, (config, score, perf, quality) in enumerate(valid_results[:5], 1):
+            avg_time, throughput, ram = perf
+            lines.append(f"{rank:<5} {config.d_model:<8} {config.n_layers:<9} "
+                        f"{config.n_heads:<8} {score:<8.4f} "
+                        f"{avg_time:<10.2f} {quality.final_loss:<8.3f} "
+                        f"{quality.val_accuracy:<8.1%}")
+        
+        # Recomendação final
+        if valid_results:
+            best_config, best_score, best_perf, best_quality = valid_results[0]
+            avg_time, throughput, ram = best_perf
+            
+            lines.append("\n" + "=" * 70)
+            lines.append("✅ RECOMENDAÇÃO FINAL:")
+            lines.append("=" * 70)
+            lines.append(f"  Config: {best_config.to_dict()}")
+            lines.append(f"  Score combinado: {best_score:.4f}")
+            lines.append(f"  Latência: {avg_time:.2f}ms/token")
+            lines.append(f"  Throughput: {throughput:.1f} tokens/s")
+            lines.append(f"  RAM peak: {ram:.1f}MB")
+            lines.append(f"  Loss final: {best_quality.final_loss:.3f}")
+            lines.append(f"  Val Accuracy: {best_quality.val_accuracy:.1%}")
+            lines.append(f"  Parâmetros: {best_config.estimate_params()/1_000_000:.3f}M")
+        
+        lines.append("=" * 70)
+        return "\n".join(lines)
+
+
+# ============================================================================
+# DEMO
+# ============================================================================
+
+def demo_quality_autotuner():
+    """Demo do AutoTuner com qualidade (filosofia ORN)."""
+    
+    print("\n" + "=" * 70)
+    print("🎯 DEMO: AutoTuner com Qualidade (Filosofia ORN)")
+    print("=" * 70)
+    
+    # Gerar dados sintéticos (classificação simples)
+    n_samples = 200
+    seq_len = 4
+    d_model = 32
+    vocab_size = 5
+    
+    # Dados: padrões simples que o modelo pode aprender
+    X_train = np.random.randn(n_samples, seq_len, d_model).astype(np.float32)
+    y_train = np.random.randint(0, vocab_size, size=(n_samples,)).astype(np.int32)
+    
+    X_val = np.random.randn(n_samples // 5, seq_len, d_model).astype(np.float32)
+    y_val = np.random.randint(0, vocab_size, size=(n_samples // 5,)).astype(np.int32)
+    
+    print(f"\n📊 Dados sintéticos:")
+    print(f"  Train: {X_train.shape}, classes: {vocab_size}")
+    print(f"  Val: {X_val.shape}")
+    
+    # Cenário: Chat interativo com validação de qualidade
+    print("\n📱 CENÁRIO: Chat Interativo (com validação de qualidade)")
+    print("-" * 70)
+    
+    tuner = QualityAutoTuner(
+        constraints=ProductionConstraints(
+            max_latency_ms=20.0,
+            min_throughput=50.0,
+            max_ram_mb=100.0,
+        ),
+        profile=OptimizationProfile.LATENCY,
+        quality_weight=0.5,
+        learning_rate=0.01,
+        search_space={
+            'd_model': [32, 64],
+            'd_ff_multiplier': [2],
+            'n_layers': [2],
+            'n_heads': [2, 4],
+            'batch_size': [1],
+        }
+    )
+    
+    best_config, all_results = tuner.tune_with_quality(
+        train_data=(X_train, y_train),
+        val_data=(X_val, y_val),
+        verbose=True
+    )
+    
+    print(tuner.generate_report(all_results))
+
+
+if __name__ == "__main__":
+    demo_quality_autotuner()

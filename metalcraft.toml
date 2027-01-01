@@ -464,3 +464,16 @@ flags = ["-DTEST_STRAP_V3", "-lm"]
 opt = "O2"
 soteria = false
 
+
+# -- NanoGPT: Softmax Causal em C (Fase 8 - Otimizacao) --------
+# Delega softmax forward/backward para C puro, eliminando overhead
+# do NumPy em operacoes transcendentais (exp, log, max, sum).
+# Speedup esperado: 2-5x no componente softmax.
+
+[[targets]]
+name = "softmax_c"
+sources = ["doxoade/research/machine_learning/ml_core/from_scratch/c_softmax/softmax.c"]
+output = "doxoade/research/machine_learning/ml_core/from_scratch/c_softmax/softmax.dll"
+flags = ["-shared", "-lm"]
+opt = "O3"
+soteria = true
